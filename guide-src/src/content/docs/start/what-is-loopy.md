@@ -6,43 +6,34 @@ sidebar:
 ---
 loopy is a set of fun games that help you learn. Play, get stars, and get better every day!
 
-## Learn. Play. Repeat.
+## In short
 
-loopy is a free website with learning games for kids from grade 1 to grade 10, about ages 3 to 16. Ages 3 to 5 get a Little mode. A child picks a game, answers short problems and earns a star for each right answer. After each answer the game says why, so a mistake becomes something to learn from.
+- Free learning games for kids from 3 to 16 (preschool to grade 10).
+- Math, languages, science, geography and chess.
+- A star for every right answer. After each answer, one line says why.
+- **Little mode** for ages 3 to 5: big pictures and a voice.
+- English and German.
 
 ## What it costs
 
-Nothing. There are no ads, no sign-up to play and nothing to buy. On loopykids.de a card may ask a grown-up to sign in, and **Not now, keep playing** always works.
+Nothing. No ads, no sign-up to play, nothing to buy.
 
 ## What it does not do
 
-- No accounts for children. Nobody needs an email or a password to play. A grown-up can sign in with Google, if they want to.
-- No tracking and no analytics.
-- No outside code. Stars and settings stay in the browser on your device. Only the optional grown-up sign-in goes to Google's own page.
+- No accounts for children.
+- No tracking and no ads.
+- No outside code. Stars stay on your device.
 
-See [Is it safe?](/loopy/guide/start/is-it-safe/) for the details.
-
-## The games
-
-There are 21 games, plus **Today's 10**, a short daily mix:
-
-- **Math:** 13 games, from simple sums up to percents, graphs and first steps in algebra.
-- **Languages:** 4 games for sounds, words, spelling and sentences.
-- **Science:** 2 games. Short quizzes about space, animals and the body, and sorting things into groups.
-- **Geography:** 2 games with maps, flags and capitals.
-
-Each game gets easier or harder to match the child's age. See [all games](/loopy/guide/games/).
+A grown-up can sign in with Google if they want to. On loopykids.de a card may ask; **Not now, keep playing** always works. See [Is it safe?](/loopy/guide/start/is-it-safe/).
 
 ## Where it works
 
-- On a phone, a tablet or a computer, in the browser.
-- In English and German. Tap **EN** or **DE** in ⚙ **Settings**.
-- Offline too, after one visit with internet. See [Works offline](/loopy/guide/setup/offline/).
-
-You can also add loopy to the home screen, so it opens like an app. See [Add to the home screen](/loopy/guide/setup/home-screen/).
+- On any phone, tablet or computer, in the browser.
+- Offline too, after one visit. See [Works offline](/loopy/guide/setup/offline/).
+- Like an app from the home screen. See [Add to the home screen](/loopy/guide/setup/home-screen/).
 
 ## Who makes it
 
-loopy was made by a parent for their own child. It is open source, so anyone can read the code on [GitHub](https://github.com/amalrajvinoth/loopy).
+A parent made loopy for their own child. The code is open on [GitHub](https://github.com/amalrajvinoth/loopy).
 
 Next: [Your first minutes](/loopy/guide/start/first-minutes/).

@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-11 | The guide is shorter and easier to read, in English and German, with new pictures of every game, the same icons as the games, and calm Meadow colours in light mode. | [Guide](https://loopykids.de/guide/) | |
 | 2026-12-11 | Every game opens a little faster: each page sends about a fifth less, because its code is packed smaller before it goes live. Nothing else changes for children. | [Home](https://loopykids.de/) | |
 | 2026-12-11 | New: **Little mode** for children of 3 to 5 who cannot read yet, with big picture buttons, a voice, and two new games, **Count Along** and **Colours**. It is on by itself at ages 3 and 4 and offered at 5, and a grown-up opens Settings by tapping the lock and holding the ring for 3 seconds. | [Home](https://loopykids.de/) ⚙ Settings, [Count Along](https://loopykids.de/math/count-along/), [Colours](https://loopykids.de/languages/colours/), [Guide](https://loopykids.de/guide/settings/home-settings/#little-mode) | #458 |
 | 2026-12-10 | A tidier home page: each subject has a round picture, its name and a game count, all centred. The last row of games is centred too, and tablets and big screens fit more games in a row. The **List** look keeps its own layout. | [Home](https://loopykids.de/) | #457 |

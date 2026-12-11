@@ -2,7 +2,7 @@
 
 The guide explains all of loopy in plain words, for kids and grown-ups, in English and German.
 It is built with [Astro](https://astro.build) and its docs theme Starlight, and goes live at
-https://amalrajvinoth.github.io/loopy/guide/ next to the games.
+https://loopykids.de/guide/ next to the games.
 
 ## Build and look at it
 
@@ -33,7 +33,7 @@ On loopykids.de (Cloudflare Pages) the same build is served at `/guide/`: the Pa
 | `src/components/GameCards.astro` | Picture cards for the games |
 | `src/games.ts` | Every game, in home page order |
 | `src/assets/screens/` | Pictures made by `npm run screens` |
-| `src/styles/loopy.css` | The loopy look: Black (dark) and Sunny (light) |
+| `src/styles/loopy.css` | The loopy look: Black (dark) and Meadow (light) |
 | `scripts/finish.mjs` | After the build: turns `style="..."` into classes, for the security policy |
 
 ## Add a page for a new game
@@ -48,7 +48,7 @@ On loopykids.de (Cloudflare Pages) the same build is served at `/guide/`: the Pa
 ## How to write
 
 - Short sentences. Simple words. One idea per sentence.
-- Name buttons the way the screen does, in **bold**: **Check**, **Next**, ⚙ **Settings**.
+- Name buttons the way the screen does, in **bold**: **Check**, **Next**, **Settings**. No emoji for the app's icons (they are Lucide line icons now): say "the flag", "the gear".
   In German pages, use the German words from the game itself (`Loopy.addStrings` `de`).
 - German pages say "du", like the games.
 - The **For kids** box has 3 steps of up to 10 easy words each. A 7-year-old should be able to read it.
@@ -60,9 +60,14 @@ On loopykids.de (Cloudflare Pages) the same build is served at `/guide/`: the Pa
 
 1. `<KidsBox game="<subject>/<game>" steps={[…]} />`
 2. One or two sentences: what it teaches and for which ages.
-3. `## How to play`
-4. `## When an answer is wrong`
+3. `## How to play` (a few short steps)
+4. Any part only this game needs, kept short (like "The ten-frame picture")
 5. `## Age levels` (a table; with 4 columns or more it becomes one card per row on phones, see `scripts/finish.mjs`)
-6. `## Settings`
-7. `## Example help text`
-8. `## Something wrong?` (points to the 🚩 flag and Report a problem)
+6. `## Settings`: only this game's own choices. Read aloud, Print worksheet and Reset score are on the "Settings in a game" page.
+7. One last line: **Something wrong?** Tap the flag at the top of the game, with a link to Report a problem.
+
+Keep pages short: bullets over paragraphs, no help-text examples, nothing the shared pages (Levels, Try again, Settings in a game) already say.
+
+## Pictures
+
+`npm run screens` takes every picture again from the current site (Playwright, a 390 × 844 phone, Black theme). Run it after a game looks different. A monthly Claude task runs it too, checks the text against the games, and opens a pull request.
