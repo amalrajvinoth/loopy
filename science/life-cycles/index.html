@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lkv61moyi/EceUdDxwihn2yyJr3ON8VOuLUEHc/moWg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-htVjRC/CEJSxLXapo7FXu4CfQMwTF/7cMJZA1dFthKE=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-mDaoEot+mQonVGewHZ6vGpEdQOwrH4PVxuFWk+LgohA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lkv61moyi/EceUdDxwihn2yyJr3ON8VOuLUEHc/moWg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-htVjRC/CEJSxLXapo7FXu4CfQMwTF/7cMJZA1dFthKE=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-zeu8dVLtdF5iN8H9TERV8eZx5c2zKkc4aLklG8NwNF8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -208,12 +208,12 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 /* The printed worksheet: the steps mixed up, each with an empty box for its number. Small enough for two rows in a line box.
    .loopy-sheet .sheet-grid wins over print.css, which loads after this page's rules. */
 @media print {
-  .loopy-sheet .sheet-grid.sheet-line { grid-template-rows: none; grid-auto-rows: 19.6mm; }
+  .loopy-sheet .sheet-grid.sheet-line { grid-template-rows: none; grid-auto-rows: minmax(18mm, auto); gap: 1.2mm 4mm; }
   .loopy-sheet .sheet-line li { padding-left: 8mm; padding-right: 1mm; }
   .loopy-sheet .sheet-line .sheet-n { left: 2mm; }
   .loopy-sheet .ws-lc { display: flex; flex-direction: column; align-items: flex-start; flex: 1 1 auto; min-width: 0; gap: 0.8mm; }
-  .loopy-sheet .ws-lcn { font-size: 9.5pt; font-weight: 700; line-height: 1.15; }
-  .loopy-sheet .ws-lcs { display: flex; flex-wrap: wrap; gap: 0.8mm 2.6mm; font-size: 8.5pt; line-height: 1.15; color: #333; }
+  .loopy-sheet .ws-lcn { font-size: 9pt; font-weight: 700; line-height: 1.12; }
+  .loopy-sheet .ws-lcs { display: flex; flex-wrap: wrap; gap: 0.6mm 2.4mm; font-size: 8.5pt; line-height: 1.1; color: #333; }
   .loopy-sheet .ws-lcs span { display: inline-flex; align-items: center; gap: 1mm; }
   .loopy-sheet .ws-lcs i { display: inline-block; width: 4.2mm; height: 4.2mm; border: 0.35mm solid #000; border-radius: 0.8mm; }
   .loopy-sheet .sheet-key { font-size: 12pt; }
