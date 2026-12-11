@@ -115,20 +115,24 @@ CI runs it in a browser-tests part of its own ("family sync"), side by side with
 
 ## Little mode test
 
-`little.mjs` checks Little mode, the picture home and the two Little games for a child who cannot read yet (issue #442):
+`little.mjs` checks Little mode, the picture home, the four Little games, break time and the loopy little page for a child who cannot read yet (issues #442 and #443):
 
 ```sh
 node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 ```
 
-1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. Count Along and Colours are tiles.
+1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. The four Little games are tiles.
 2. Age 5 shows the Little home row in Settings, off, and On opens the Little home. Age 6 has no row.
 3. The saved choice: "off" gives the normal home at age 3, a junk value means "by age", "on" is ignored from age 6.
 4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
-5. The eight sizes, English and German: the Little home, Count Along and Colours do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
+5. The eight sizes, English and German: the Little home and the four Little games do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
+7. Four tiles are two by two upright and four across on their side, inside the screen.
+8. Shapes and Letters: the tiles at each age, the shadow level, the German sentences with their article, the spoken letter name, and no b and d or p and q together on the first two levels.
+9. Break time: the Settings row, the break screen on the home page and in a game (after the next right answer), the lock that holds 3 seconds, two windows that follow each other and count the time once, and a broken saved count that starts again.
+10. The loopy little page (`/little/`, `/de/little/`): a new device gets age 4 and the Little home, a child of 4 with Little off gets it on, a child of 9 alone sees the text page, another child of 4 is switched to, the German page is German, and the lock goes to the home page's grown-up view.
 
-A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the two Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
+A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the four Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 
 ## Taskbar test
 

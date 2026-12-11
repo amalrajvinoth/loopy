@@ -289,7 +289,7 @@ jobs:
         run: node tools/e2e/hello.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
-      - name: "Little mode: the picture home for ages 3 and 4, the grown-up gate, the two Little games at the eight sizes"
+      - name: "Little mode: the picture home for ages 3 and 4, the grown-up gate, the four Little games at the eight sizes, break time and the loopy little page"
         if: contains(matrix.group.tests, 'little')
         run: node tools/e2e/little.mjs
         env:

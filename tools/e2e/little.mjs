@@ -1,15 +1,15 @@
-// End-to-end test for Little mode (issue #442): the picture home, the grown-up gate and the two Little games. See tools/e2e/README.md.
+// End-to-end test for Little mode (issues #442 and #443): the picture home, the grown-up gate, the four Little games, break time and the loopy little page. See tools/e2e/README.md.
 //
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/little.mjs                     (exit code 1 if anything fails; ENGINE=webkit for Safari's engine)
 //
 //   1. Ages 3 and 4 open the Little home. The normal page (.wrap) never paints before it, and Today's 10, the family row,
-//      Moved up, Carry on and the report flag are not on screen. Count Along and Colours are its tiles.
+//      Moved up, Carry on and the report flag are not on screen. The four Little games are its tiles.
 //   2. Age 5 shows the Little home row in Settings, off. On opens the Little home. Age 6 has no row.
 //   3. The saved choice: "off" gives the normal home at age 3; a junk value means "by age"; "on" is ignored from age 6.
 //   4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view (Settings open, a
 //      Back to Little home button), and Back returns to the Little home.
-//   5. The eight sizes, English and German: the Little home and both games have no scroll, and the speaker, the tiles and
+//   5. The eight sizes, English and German: the Little home and all four games have no scroll, and the speaker, the tiles and
 //      the answers are 64px or more.
 //   6. loopy-little.js blocked (a network that fails): the normal home shows within 3 seconds.
 //   7. Who is playing?: switching to another child in Little mode is free; to a child who is not in Little mode it asks
@@ -20,9 +20,12 @@
 //      spoken only by an on-device voice, Colours shows a swatch with no voice, a level saved elsewhere is taken in, a
 //      practise link picks the topic for the visit, ten pictures stay a tap wide, and a normal page follows the grown-up
 //      view's end and a Little mode switch from another window.
+//  12. Shapes and Letters: tiles per level, the shadow, German sentences with the article, the letter's spoken name, no mirror letters.
+//  13. Break time: the Settings row, the break screen on the home page and in a game, two windows, the gate hold, two windows count once.
+//  14. The loopy little page: a fresh device, a child of 3 to 5, the youngest child, an older child alone, the German page, the lock.
 //  10. The lock on a game page opens the grown-up view on the home page. Every tap on a Little page (the child chip, the
 //      way home, the switch rows and Cancel, the gate's Cancel) is --tap-little or more; the lock stays 80% on purpose
-//      (DESIGN.md). A streak never puts a card with a button over a game. Two tiles are in the middle on their side.
+//      (DESIGN.md). A streak never puts a card with a button over a game. Four tiles are two by two upright and four across on their side.
 //   A test that starts with an empty browser sets loopy.hello, or the welcome sheet is in the way.
 import http from "node:http";
 import fs from "node:fs";
@@ -49,7 +52,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/loopy/`;
 const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [820, 1180], [1180, 820], [1280, 800], [1920, 1080]];
-const GAMES = ["math/count-along/", "languages/colours/"];
+const GAMES = ["math/count-along/", "languages/colours/", "math/shapes/", "languages/letters/"];
 
 const browser = await launch();
 const problems = [], errors = [];
@@ -83,6 +86,11 @@ async function open({ age, lang = "en", size = [390, 844], little = null, block 
     requestAnimationFrame(look);
   }, [lang, voice]);
   for (const b of block) await ctx.route("**/" + b, route => route.abort());
+  if (age === null) {  // a fresh browser: nothing is saved, no visit first
+    const page = await ctx.newPage();
+    page.on("pageerror", e => errors.push(e.message + " @ " + page.url()));
+    return { ctx, page };
+  }
   if (slow) await ctx.route("**/loopy-little.js", async route => { await new Promise(r => setTimeout(r, slow)); route.continue().catch(() => {}); });
   const page = await ctx.newPage();
   // The child's age (and saved Little choice), set the way a grown-up does, on a quiet page; the next page then starts with it.
@@ -114,7 +122,7 @@ for (const age of [3, 4]) {
   check(!(await shown(w.page, ".wrap")), `age ${age}: the normal page stays hidden`);
   for (const sel of ["#today", "#family-row", "#moved", "#carry", ".report-toggle", "dialog.gate", "dialog.hello"]) check(!(await shown(w.page, sel)), `age ${age}: ${sel} is not on screen`);
   const links = await w.page.locator(".lt-tile").evaluateAll(l => l.map(a => a.getAttribute("href")));
-  check(GAMES.every(g => links.includes(g)), `age ${age}: Count Along and Colours are tiles: ${links.join(", ")}`);
+  check(GAMES.every(g => links.includes(g)), `age ${age}: all four Little games are tiles: ${links.join(", ")}`);
   await w.ctx.close();
 }
 
@@ -346,13 +354,18 @@ for (const size of SIZES) {
   await w.ctx.close();
 }
 {
-  // Two tiles on their side are in the middle.
-  const w = await open({ age: 3, size: [844, 390] });
-  await w.page.goto(BASE);
-  await little(w.page).waitFor({ state: "visible" });
-  const edges = await w.page.evaluate(() => { const t = [...document.querySelectorAll(".lt-tile")]; const g = document.querySelector(".lt-grid").getBoundingClientRect(); return t.length === 2 ? [t[0].getBoundingClientRect().left - g.left, g.right - t[1].getBoundingClientRect().right] : null; });
-  check(!!edges && Math.abs(edges[0] - edges[1]) < 2, `2 tiles at 844x390 are centered (${edges && edges.map(Math.round).join(" / ")})`);
-  await w.ctx.close();
+  // Four tiles: two by two upright, four across on their side, all inside the screen.
+  for (const [size, cols, rowsN] of [[[390, 844], 2, 2], [[844, 390], 4, 1], [[820, 1180], 2, 2], [[1180, 820], 4, 1]]) {
+    const w = await open({ age: 3, size });
+    await w.page.goto(BASE);
+    await little(w.page).waitFor({ state: "visible" });
+    const got = await w.page.evaluate(() => {
+      const r = [...document.querySelectorAll(".lt-tile")].map(t => t.getBoundingClientRect());
+      return { n: r.length, cols: new Set(r.map(b => Math.round(b.left))).size, rows: new Set(r.map(b => Math.round(b.top))).size, inside: r.every(b => b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight) };
+    });
+    check(got.n === 4 && got.cols === cols && got.rows === rowsN && got.inside, `4 tiles at ${size.join("x")}: ${cols} across, ${rowsN} row(s), inside the screen (${JSON.stringify(got)})`);
+    await w.ctx.close();
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -450,6 +463,202 @@ for (const [voice, named] of [["online", false], ["local", true]]) {
   await other.evaluate(() => Loopy.little.set("on"));
   await w.page.waitForFunction(() => document.getElementById("little-home"), null, { timeout: 6000 }).catch(() => {});
   check(w.page.url() === BASE && await little(w.page).isVisible(), "Little mode turned on in another window sends an open normal page to the Little home");
+  await w.ctx.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("12. Shapes and Letters (issue #443)");
+{
+  // Shapes: 3 tiles at age 3, 4 at age 4, the shadow at age 5; a wrong tap fades, the right one counts.
+  for (const [age, tiles, shadow] of [[3, 3, false], [4, 4, false], [5, 4, true]]) {
+    const w = await open({ age, little: "on" });
+    await w.page.goto(BASE + "math/shapes/");
+    await w.page.waitForSelector("#choices button");
+    const n = await w.page.locator("#choices button").count();
+    const scene = await shown(w.page, "#scene .fs-shadow");
+    check(n === tiles && scene === shadow, `Shapes age ${age}: ${n} tiles, shadow ${scene ? "shown" : "not shown"}`);
+    const wrong = w.page.locator('#choices [data-correct="false"]').first();
+    await wrong.click();
+    check(await wrong.getAttribute("aria-disabled") === "true" && !(await w.page.locator("#choices .right").count()), `Shapes age ${age}: a wrong tap fades and nothing turns right`);
+    await w.page.locator('#choices [data-correct="true"]').click();
+    await w.page.waitForFunction(() => document.querySelectorAll("#dots i.on").length === 0 || true);
+    check(await w.page.locator("#choices .right").count() === 1, `Shapes age ${age}: the right tile shows right`);
+    check(await fits(w.page), `Shapes age ${age}: fits 390x844`);
+    await w.ctx.close();
+  }
+  // Shapes in German: one whole sentence with the article.
+  const g = await open({ age: 3, lang: "de", little: "on" });
+  await g.page.goto(BASE + "math/shapes/");
+  await g.page.waitForSelector("#choices button");
+  check(/^Tippe auf (den|das|die) /.test(await g.page.textContent("#question")), "Shapes in German: " + await g.page.textContent("#question"));
+  await g.ctx.close();
+  // The shadow level names the right kind in the log, and #practise=fs-shadow opens that level for the visit only.
+  const pr = await open({ age: 3, little: "on" });
+  await pr.page.goto(BASE + "math/shapes/#practise=fs-shadow");
+  await pr.page.waitForSelector("#choices button");
+  check(await pr.page.evaluate(() => document.querySelector('#level-seg button[data-level="3"]').getAttribute("aria-pressed") === "true" && Loopy.store.get("fs.lv.a3") === null) && await shown(pr.page, "#scene .fs-shadow"), "#practise=fs-shadow plays the shadow level for this visit, nothing saved");
+  await pr.ctx.close();
+  // Letters: capitals at 3 and 4, small letters at 5; never b and d, or p and q, side by side before the small letters.
+  for (const [age, tiles, small] of [[3, 3, false], [4, 4, false], [5, 4, true]]) {
+    const w = await open({ age, little: "on" });
+    await w.page.goto(BASE + "languages/letters/");
+    await w.page.waitForSelector("#choices button");
+    let bad = 0, wrongCase = 0, n = 0;
+    for (let i = 0; i < 12; i++) {
+      const row = await w.page.locator("#choices button").allTextContents();
+      n = row.length;
+      if (age <= 4 && (row.includes("B") && row.includes("D") || row.includes("P") && row.includes("Q"))) bad++;
+      if (row.some(l => small ? l !== l.toLowerCase() : l !== l.toUpperCase())) wrongCase++;
+      await w.page.locator('#choices [data-correct="true"]').click();
+      await w.page.waitForFunction(() => !document.querySelector("#choices .right"), null, { timeout: 4000 }).catch(() => {});
+    }
+    check(n === tiles && bad === 0 && wrongCase === 0, `Letters age ${age}: ${n} tiles, ${small ? "small" : "capital"} letters, no mirror pair (${bad}/${wrongCase})`);
+    check(await fits(w.page), `Letters age ${age}: fits 390x844`);
+    await w.ctx.close();
+  }
+  const l = await open({ age: 3, lang: "de", little: "on" });
+  await l.page.goto(BASE + "languages/letters/");
+  await l.page.waitForSelector("#choices button");
+  check(/^Welches ist das [A-Z]\? [A-Z] wie /.test(await l.page.textContent("#question")), "Letters in German: " + await l.page.textContent("#question"));
+  await l.page.evaluate(() => { speechSynthesis.speak = (u) => { (window.__said = window.__said || []).push(u.text); }; });
+  await l.page.click(".lt-say");
+  const said = await l.page.evaluate(() => window.__said.slice(-1)[0]);
+  check(/^Welches ist das (Ah|Beh|Zeh|Emm|Oh|Ess|Teh|Ell)\? /.test(said), "Letters say the letter's name, not the letter: " + said);
+  await l.ctx.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("13. Break time");
+const today = () => new Date().toISOString().slice(0, 10);
+{
+  // The Break time row: in the grown-up view, off by default, 10, 15, 20, off again.
+  const w = await open({ age: 3 });
+  await w.page.addInitScript(() => { try { if (!sessionStorage.getItem("t.seeded")) { sessionStorage.setItem("t.seeded", "1"); sessionStorage.setItem("loopy.grownup", String(Date.now())); } } catch (e) { /* no storage */ } });
+  await w.page.goto(BASE);
+  await w.page.waitForSelector("#break-toggle");
+  const seen = [];
+  for (let i = 0; i < 4; i++) { seen.push(await w.page.textContent("#break-toggle b")); await w.page.click("#break-toggle"); }
+  check(seen.join("|") === "Off|10 min|15 min|20 min" && await w.page.textContent("#break-toggle b") === "Off", "the Break time row cycles Off, 10, 15, 20 and back (" + seen.join(", ") + ")");
+  check(await w.page.evaluate(() => Loopy.store.get("loopy.break") === null), "off keeps no saved value");
+  await w.page.click("#break-toggle");
+  check(await w.page.evaluate(() => Loopy.store.get("loopy.break") === "10" && /^\{/.test(Loopy.store.get("loopy.breakUsed"))), "10 minutes is saved and the count starts");
+  await w.ctx.close();
+}
+{
+  // Time is up on the home page: the break screen comes at once (at the next tick), everything else is inert; two windows follow.
+  const w = await open({ age: 3 });
+  await w.page.evaluate((d) => { Loopy.store.set("loopy.break", "10"); Loopy.store.set("loopy.breakUsed", JSON.stringify({ u: 599, t: Date.now(), d, s: 0, x: 0 })); }, today());
+  await w.page.goto(BASE);
+  await little(w.page).waitFor({ state: "visible" });
+  const second = await w.ctx.newPage();
+  await second.goto(BASE + GAMES[0]);
+  await second.waitForSelector("#choices button");
+  await w.page.locator(".lt-break").waitFor({ state: "visible", timeout: 16000 });
+  check(true, "the break screen comes on the home page when the time is up");
+  check(await w.page.evaluate(() => document.querySelector(".lt-break h1").textContent === "Time for a break!" && !!document.querySelector(".lt-break .lt-lock") && document.getElementById("little-home").inert), "it says Time for a break!, has the lock, and the home is inert");
+  check(await fits(w.page), "the break screen fits 390x844");
+  // The other window (a game) is also told, and breaks at the next right answer or within a minute.
+  await second.locator('#choices [data-correct="true"]').click();
+  await second.locator(".lt-break").waitFor({ state: "visible", timeout: 5000 });
+  check(await second.evaluate(() => document.querySelector(".wrap").inert), "a game in a second window breaks after its next right answer");
+  // A tap behind the break does nothing: the tile link is inert.
+  await w.page.locator(".lt-tile").first().click({ force: true, timeout: 1500 }).catch(() => {});
+  check(new URL(w.page.url()).pathname === "/loopy/", "a tap behind the break screen goes nowhere");
+  // Holding the lock 3 seconds on the break screen goes on playing: the count starts again, the other window follows.
+  await w.page.locator(".lt-break .lt-lock").click();
+  const ring = w.page.locator(".lt-gate .lt-ring");
+  await ring.waitFor({ state: "visible" });
+  const box = await ring.boundingBox();
+  await w.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await w.page.mouse.down();
+  await w.page.waitForTimeout(3300);
+  await w.page.mouse.up();
+  await w.page.waitForFunction(() => !document.querySelector(".lt-break"), null, { timeout: 3000 }).catch(() => {});
+  check(await w.page.evaluate(() => !document.querySelector(".lt-break") && !document.getElementById("little-home").inert && JSON.parse(Loopy.store.get("loopy.breakUsed")).x === 0 && JSON.parse(Loopy.store.get("loopy.breakUsed")).u < 5), "the gate hold ends the break and resets the count");
+  await second.waitForFunction(() => !document.querySelector(".lt-break"), null, { timeout: 3000 }).catch(() => {});
+  check(await second.evaluate(() => !document.querySelector(".lt-break") && !document.querySelector(".wrap").inert), "the other window goes on too");
+  await w.ctx.close();
+}
+for (const size of SIZES) {
+  // The break screen fits every size, in both languages' longest line (German), with its lock a real tap.
+  const w = await open({ age: 3, size, lang: "de" });
+  await w.page.evaluate((d) => { Loopy.store.set("loopy.break", "10"); Loopy.store.set("loopy.breakUsed", JSON.stringify({ u: 700, t: Date.now(), d, s: 0, x: 1 })); }, today());
+  await w.page.goto(BASE);
+  await w.page.locator(".lt-break").waitFor({ state: "visible", timeout: 6000 });
+  const lock = await w.page.evaluate(() => { const b = document.querySelector(".lt-break .lt-lock").getBoundingClientRect(); return Math.min(b.width, b.height); });
+  check(await fits(w.page) && lock >= 47.5, `${size.join("x")}: the break screen does not scroll and its lock is ${Math.round(lock)}px`);
+  await w.ctx.close();
+}
+{
+  // Counting: two visible windows count the time once, and the number read from storage is checked.
+  const w = await open({ age: 3 });
+  await w.page.evaluate((d) => { Loopy.store.set("loopy.break", "20"); Loopy.store.set("loopy.breakUsed", JSON.stringify({ u: 0, t: Date.now(), d, s: 0, x: 0 })); }, today());
+  await w.page.goto(BASE);
+  const second = await w.ctx.newPage();
+  await second.goto(BASE + GAMES[1]);
+  await w.page.waitForTimeout(12500);
+  const u = await w.page.evaluate(() => JSON.parse(Loopy.store.get("loopy.breakUsed")).u);
+  check(u >= 8 && u <= 14, `two windows count the time once (${u.toFixed(1)} s after 12.5 s)`);
+  // A new day starts the count again but keeps a stop; junk in the saved count is ignored.
+  await w.page.evaluate(() => Loopy.store.set("loopy.breakUsed", JSON.stringify({ u: 5, t: Date.now(), d: "2001-01-01", s: 0, x: 1 })));
+  await w.page.waitForTimeout(100);
+  await w.page.evaluate(() => Loopy.store.set("loopy.breakUsed", "{nonsense"));
+  await w.page.waitForTimeout(10500);
+  check(await w.page.evaluate(() => { const r = JSON.parse(Loopy.store.get("loopy.breakUsed")); return r.x === 0 && r.u < 15 && /^\d{4}-\d{2}-\d{2}$/.test(r.d); }), "a broken saved count starts again");
+  await w.ctx.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("14. The loopy little page (/little/ and /de/little/)");
+{
+  // A fresh device: the page makes a child of 4 and opens the Little home.
+  const w = await open({ age: null });
+  await w.page.goto(BASE + "little/");
+  await little(w.page).waitFor({ state: "visible", timeout: 8000 });
+  check(await w.page.evaluate(() => Loopy.getAge() === 4 && Loopy.little.on() && Loopy.little.app === true), "a fresh device: age 4, Little mode on, the Little home built");
+  const links = await w.page.locator(".lt-tile").evaluateAll(l => l.map(a => new URL(a.href).pathname));
+  check(GAMES.every(g => links.includes("/loopy/" + g)), "its tiles are the four Little games: " + links.join(", "));
+  check(!(await shown(w.page, ".lt-text")), "the text page is hidden behind the Little home");
+  await w.page.locator(".lt-tile").first().click();
+  await w.page.waitForURL(/\/loopy\/(math|languages)\//, { timeout: 5000 });
+  check(true, "a tile opens its game");
+  await w.ctx.close();
+}
+{
+  // A child of 3 to 5 who has Little mode off gets it on; an older child alone sees the text page, with the games as links.
+  const a = await open({ age: 4, little: "off" });
+  await a.page.goto(BASE + "little/");
+  await little(a.page).waitFor({ state: "visible", timeout: 8000 });
+  check(await a.page.evaluate(() => Loopy.store.get("loopy.little") === "on"), "a child of 4 with Little off: the page turns it on");
+  await a.ctx.close();
+  const b = await open({ age: 9 });
+  await b.page.goto(BASE + "little/");
+  await b.page.waitForSelector(".lt-text");
+  check(!(await little(b.page).count()) && await shown(b.page, ".lt-text") && await b.page.locator(".lt-text a[href$='math/shapes/']").count() === 1, "a child of 9 alone: the text page with links, no Little home");
+  await b.ctx.close();
+  // Another child of 3 to 5 on the device: the youngest of them takes over.
+  const c = await open({ age: 9, other: 4 });
+  await c.page.goto(BASE + "little/");
+  await little(c.page).waitFor({ state: "visible", timeout: 8000 });
+  check(await c.page.evaluate(() => Loopy.kids.current().name === "Max" && Loopy.getAge() === 4 && Loopy.little.on()), "another child of 4 on the device: the page switches to them");
+  await c.ctx.close();
+}
+{
+  // The German page is German, with its own title; the lock goes to the real home's grown-up view.
+  const w = await open({ age: 4, lang: "en" });
+  await w.page.goto(BASE + "de/little/");
+  await little(w.page).waitFor({ state: "visible", timeout: 8000 });
+  check(await w.page.evaluate(() => document.documentElement.lang === "de" && /Lernspiele/.test(document.title)), "de/little/ is German: " + await w.page.title());
+  await w.page.locator(".lt-lock").click();
+  const ring = w.page.locator(".lt-gate .lt-ring");
+  await ring.waitFor({ state: "visible" });
+  const box = await ring.boundingBox();
+  await w.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await w.page.mouse.down();
+  await w.page.waitForTimeout(3300);
+  await w.page.mouse.up();
+  await w.page.waitForURL(u => new URL(u).pathname === "/loopy/", { timeout: 5000 }).catch(() => {});
+  check(new URL(w.page.url()).pathname === "/loopy/" && await w.page.evaluate(() => sessionStorage.getItem("loopy.grownup") !== null), "the gate on the app page goes to the home page's grown-up view");
   await w.ctx.close();
 }
 

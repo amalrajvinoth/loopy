@@ -51,7 +51,7 @@
     "checks.yml: \"Switching the child mid-game: each child keeps their own stars, log and last game\"",
     "checks.yml: \"Two windows on one child: stars earned in one are never written over by the other\"",
     "checks.yml: \"The first visit: the welcome sheet once, the family code row until a code is set\"",
-    "checks.yml: \"Little mode: the picture home for ages 3 and 4, the grown-up gate, the two Little games at the eight sizes\"",
+    "checks.yml: \"Little mode: the picture home for ages 3 and 4, the grown-up gate, the four Little games at the eight sizes, break time and the loopy little page\"",
     "checks.yml: \"Home screen app: nothing under the phone's or tablet's bar at the bottom\"",
     "checks.yml: \"On loopykids.de a card asks a grown-up to sign in: Not now always works, and nothing breaks anywhere else\"",
     "checks.yml: picture test",

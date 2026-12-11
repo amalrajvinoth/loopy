@@ -39,6 +39,16 @@ class Picks(unittest.TestCase):
         self.assertEqual(pages(p["play"]), ["mix/daily-mix/"])
         self.assertIn("levels", json.loads(p["extras"]))
 
+    def test_the_loopy_little_pages_are_pages_not_games(self):
+        # little/ and de/little/ are fixed pages; the de/ folder is never read as a subject, so de/little/ is not a game.
+        p = plan("little/index.html")
+        self.assertEqual(pages(p["a11y"]), ["little/"])
+        self.assertEqual(p["play"], "none")
+        self.assertEqual(pages(plan("de/little/index.html")["a11y"]), ["de/little/"])
+        self.assertEqual(plan("de/little/index.html")["retry"], "none")
+        self.assertIn("math/shapes/", pages(plan("math/shapes/index.html")["play"]))
+        self.assertIn("little", json.loads(plan("src/loopy-little.js")["extras"]))
+
     def test_home_and_help(self):
         p = plan("index.html")
         self.assertEqual(pages(p["a11y"]), [""])
