@@ -3,7 +3,7 @@
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/fit.mjs                        (exit code 1 if anything fails)
 //   GAME=plus-minus SIZE=360x640 LANG=de node tools/e2e/fit.mjs     one game, one size, one language
-//   SHARD=1/4 node tools/e2e/fit.mjs              a quarter of the games (CI runs the parts side by side)
+//   SHARD=1/3 node tools/e2e/fit.mjs              a third of the games (CI runs the parts side by side)
 //
 // "One phone or tablet screen, no scrolling" (AGENTS.md "Site") and "nothing is cut off" (DESIGN.md "Screens") were checked by
 // eye and by pictures of a few pages. This opens every game at the eight sizes of DESIGN.md "Screens", in English
