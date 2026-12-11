@@ -11,6 +11,8 @@ Then it refreshes every page's security policy (tools/csp.py).
 Run after editing anything in src/:   python3 tools/build.py
 Also rebuild the fonts:               python3 tools/build.py --fonts
 Check without changing anything (used by the GitHub check):   python3 tools/build.py --check
+Also minify every page's own script and style and the games' data files, in place:   python3 tools/build.py --pages
+  (CI and the Pages deploy only: pages in git stay readable. Locally, undo it with: git checkout -- '*.html' '*.js')
 
 The built files (loopy.js, loopy.css, the loopy-*.js parts, print.css and sw.js) are not in git
 (.gitignore): the checks and the Pages deploy build them from src/, so two pull requests never
@@ -22,7 +24,7 @@ Needs Node.js and the minifier (esbuild) in tools/build/:   npm ci --prefix tool
 The --fonts step also needs fonttools and brotli.
 Never edit loopy.js or loopy.css by hand: the next build overwrites them and the check fails.
 """
-import hashlib, io, json, pathlib, subprocess, sys
+import hashlib, io, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -62,6 +64,67 @@ def minify(sources):
     if run.returncode:
         sys.exit("The minifier failed (see above).")
     return json.loads(run.stdout)
+
+
+# What --pages makes smaller: each page's own <script> and <style> blocks, and the games' data files (words.js,
+# data.js, the chess puzzle files). Pages in git stay readable; only CI and the Pages deploy minify them.
+BLOCK = re.compile(r"(<(script|style)(\s[^>]*)?>)(.*?)(</\2>)", re.S)
+# An HTML comment goes, except a marker such as <!-- seo --> or <!-- /games -->: tools rewrite what is between them.
+COMMENT = re.compile(r"<!--(?!\s*/?[a-z-]+\s*-->).*?-->", re.S)
+
+
+def shippable(rel):
+    """True for a page or a game's data file: the files --pages minifies (rel is a path from the repo root)."""
+    p = pathlib.PurePosixPath(rel)
+    if SKIP_DIRS & set(p.parts) or p.suffix not in (".html", ".js"):
+        return False
+    return p.suffix == ".html" or (len(p.parts) > 1)  # root .js files are the built parts and sw.js
+
+
+def ship(files):
+    """{rel: minified text} for {rel: text} of pages and data files (see shippable), in one minifier run."""
+    jobs, parts = {}, {}
+    for rel, text in files.items():
+        if rel.endswith(".js"):
+            jobs[rel] = text
+            continue
+        pieces = BLOCK.split(text)  # [html, open, tag, attrs, body, close, html, ...]
+        parts[rel] = pieces
+        for i in range(0, len(pieces) - 1, 6):
+            tag, attrs = pieces[i + 2], pieces[i + 3] or ""
+            if tag == "style" or not ("src=" in attrs or "ld+json" in attrs):
+                if pieces[i + 4].strip():
+                    jobs[f"{rel}#{i}.{'css' if tag == 'style' else 'js'}"] = pieces[i + 4]
+    small = minify(jobs) if jobs else {}
+    out = {}
+    for rel, text in files.items():
+        if rel.endswith(".js"):
+            out[rel] = small[rel]
+            continue
+        pieces, html = parts[rel], []
+        for i in range(0, len(pieces), 6):
+            html.append(COMMENT.sub("", pieces[i]))
+            if i + 1 < len(pieces):
+                tag = pieces[i + 2]
+                key = f"{rel}#{i}.{'css' if tag == 'style' else 'js'}"
+                html += [pieces[i + 1], small[key].strip() if key in small else pieces[i + 4], pieces[i + 5]]
+        out[rel] = "".join(html)
+    return out
+
+
+def ship_pages():
+    """--pages: minify every page and data file in place (CI and the deploy only; never commit the result)."""
+    files = {rel(p): p.read_text(encoding="utf-8") for p in offline_files().values() if shippable(rel(p))}
+    small = ship(files)
+    before = sum(len(t.encode()) for t in files.values())
+    for name, text in small.items():
+        (ROOT / name).write_text(text, encoding="utf-8")
+    after = sum(len(t.encode()) for t in small.values())
+    print(f"--pages: {len(files)} pages and data files minified, {before:,} to {after:,} bytes")
+
+
+def rel(p):
+    return p.relative_to(ROOT).as_posix()
 
 
 def minified():
@@ -174,6 +237,9 @@ def main():
         stale += 1
     # The search and share tags go in the pages first: the policy and sw.js hash what the pages say.
     seo = subprocess.run([sys.executable, str(ROOT / "tools" / "seo.py")] + (["--check"] if check else []))
+    # --pages (CI and the deploy): minify the pages and data files in place before the policy hashes them.
+    if "--pages" in sys.argv and not check:
+        ship_pages()
     csp = subprocess.run([sys.executable, str(ROOT / "tools" / "csp.py")] + (["--check"] if check else []))
     # Last, because its hash covers the files written above and the pages csp.py just updated.
     # With --check, only that src/sw.js builds: sw.js hashes the built files, which --check does not write.

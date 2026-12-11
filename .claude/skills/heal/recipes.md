@@ -29,6 +29,10 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Looks like: "play test (part 1 of 2, webkit)" or "accessibility (part 2 of 2, webkit)" red while the chromium job of the same part is green.
 - Fix: Safari does something differently. Read the failing page and age in the job's table, run `ENGINE=webkit node tools/e2e/play.mjs` with `GAME=<id>` (once: `node tools/a11y/node_modules/playwright-core/cli.js install --with-deps webkit`), and fix the page for both engines (`dvh` units, `:has()`, `<dialog>` focus, speech and audio timing are the usual suspects). Never drop the WebKit run. If WebKit itself could not install (the step before the test is red), re-run the job once; a second time, pin the Playwright download to the version in `tools/a11y/package-lock.json`.
 
+## A page breaks only in CI or on the live site (minified pages)
+- Cause: CI's browser tests and the deploy run `python3 tools/build.py --pages`, which minifies each page's own script and style and the data files. Code that leans on a comment, on `Function.name`, or on a `</script>` in a string can break only there.
+- Fix: run `python3 tools/build.py --pages` locally, run the red test, fix the page source, then `git checkout -- '*.html' '*.js'` so the minified copies are never committed.
+
 ## Something loads from outside
 - Looks like: `check_external.py` lists a URL.
 - Cause: a font, picture, script or style pointing at another website.
