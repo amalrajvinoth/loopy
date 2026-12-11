@@ -294,6 +294,11 @@ jobs:
         run: node tools/e2e/little.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
+      - name: "The github.io copy opens the same page on loopykids.de and takes the stars along"
+        if: contains(matrix.group.tests, 'move')
+        run: node tools/e2e/move.mjs
+        env:
+          A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Home screen app: nothing under the phone's or tablet's bar at the bottom"
         if: contains(matrix.group.tests, 'taskbar')
         run: node tools/e2e/taskbar.mjs

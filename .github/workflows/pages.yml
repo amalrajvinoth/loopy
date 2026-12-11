@@ -1,12 +1,14 @@
-# Put loopy live on GitHub Pages: the games as they are in the repo plus the files tools/build.py builds from src/
-# (loopy.js, loopy.css, the parts, print.css and sw.js, which are not in git), and the guide,
-# built from guide-src/, at /loopy/guide/. The same files also go to Cloudflare Pages, the site's
-# own address (the guide moved to /guide/ there, plus a _headers file), once the repo has the Cloudflare secrets and a CF_PAGES_PROJECT variable (README, "Two addresses").
+# Put loopy live: the games as they are in the repo plus the files tools/build.py builds from src/
+# (loopy.js, loopy.css, the parts, print.css and sw.js, which are not in git), and the guide, built from guide-src/.
+# The whole site goes to Cloudflare Pages, the site's own address loopykids.de (the guide at /guide/ there, plus a
+# _headers file), once the repo has the Cloudflare secrets and a CF_PAGES_PROJECT variable (docs/developers.md, "Two addresses").
+# GitHub Pages (amalrajvinoth.github.io/loopy) gets a copy that only leads to loopykids.de and takes the stars along
+# (tools/github_io.py, issue #481).
 #
 # One-time setup by the repo owner: Settings → Pages → Build and deployment → Source: GitHub Actions.
 # Until then Pages keeps serving the main branch as before, and this workflow's deploy step fails.
 #
-# The last job opens the live site and checks that it serves this very version. If it does not within
+# The last job opens loopykids.de and github.io and checks that they serve this very version. If it does not within
 # ten minutes, the run goes red, so nobody has to open the site by hand after a merge.
 name: Pages
 
@@ -28,6 +30,7 @@ jobs:
     outputs:
       cloudflare: ${{ steps.cf.outcome }}
       sw: ${{ steps.sw.outputs.sha }}
+      ghsw: ${{ steps.gh.outputs.sha }}
     env:
       # For the Cloudflare Pages step only. Empty until the owner sets them (sync/README.md); the step then skips.
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -76,7 +79,6 @@ jobs:
               -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
           # The guide.
           cp -R guide-src/dist "$RUNNER_TEMP/site/guide"
-          tar --dereference --hard-dereference -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/artifact.tar" .
       - name: Nothing a visitor loads was left out
         run: |
           # Every file the offline helper saves (tools/build.py knows the list), the helper itself, the
@@ -137,6 +139,22 @@ jobs:
           done
           echo "::error::Two minutes after the deploy, $url still serves an older version, or its guide does not answer."
           exit 1
+      - name: The github.io copy only leads to loopykids.de, with the stars
+        id: gh
+        env:
+          CF: ${{ steps.cf.outcome }}
+        run: |
+          # Cloudflare Pages (above) got the whole site. GitHub Pages gets a small page in place of every page, which
+          # opens the same page on loopykids.de and takes the stars along, and an sw.js that drops the old offline
+          # copy (tools/github_io.py, issue #481). Only when loopykids.de really got this version: if the Cloudflare
+          # step failed or did not run, github.io keeps the whole site for this run, so nobody is sent to an old one.
+          if [ "$CF" = "success" ]; then
+            python3 tools/github_io.py "$RUNNER_TEMP/site"
+          else
+            echo "::warning::loopykids.de did not get this version, so github.io keeps the whole site this time."
+          fi
+          echo "sha=$(sha256sum "$RUNNER_TEMP/site/sw.js" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          tar --dereference --hard-dereference -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/artifact.tar" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: github-pages
@@ -182,24 +200,31 @@ jobs:
           persist-credentials: false
       - name: The live site serves what was just deployed
         env:
-          SITE: https://amalrajvinoth.github.io/loopy
-          # sw.js is built in the build job (it is not in git); this is its SHA-256.
+          SITE: https://loopykids.de
+          OLD: https://amalrajvinoth.github.io/loopy
+          # Both sw.js files are built in the build job (they are not in git); these are their SHA-256.
           SW_SHA: ${{ needs.build.outputs.sw }}
+          OLD_SW_SHA: ${{ needs.build.outputs.ghsw }}
         run: |
-          # Pages hands out the new version a little after the deploy says done, so this tries for up to
-          # ten minutes. The ?v= part makes every fetch skip any older copy a cache still holds.
+          # The site's own address is loopykids.de (Cloudflare Pages, deployed in the build job). github.io only leads
+          # there (issue #481). Pages hands out the new version a little after the deploy says done, so this tries
+          # for up to ten minutes. The ?v= part makes every fetch skip any older copy a cache still holds.
           # sw.js is the one file that changes with every release (it lists a hash per page), so when it
           # matches, the whole site is this version. The home page and the guide must answer too.
+          # On github.io, sw.js must be the one that drops the old offline copy, and the home page the one that moves.
           for try in $(seq 1 20); do
             if curl -fsS "$SITE/sw.js?v=$GITHUB_SHA" -o "$RUNNER_TEMP/sw.js" \
                && [ "$(sha256sum "$RUNNER_TEMP/sw.js" | cut -d' ' -f1)" = "$SW_SHA" ] \
                && curl -fsS -o /dev/null "$SITE/?v=$GITHUB_SHA" \
-               && curl -fsS -o /dev/null "$SITE/guide/?v=$GITHUB_SHA"; then
-              echo "The live site has this version: sw.js matches, the home page and the guide answer."
+               && curl -fsS -o /dev/null "$SITE/guide/?v=$GITHUB_SHA" \
+               && curl -fsS "$OLD/sw.js?v=$GITHUB_SHA" -o "$RUNNER_TEMP/old-sw.js" \
+               && [ "$(sha256sum "$RUNNER_TEMP/old-sw.js" | cut -d' ' -f1)" = "$OLD_SW_SHA" ] \
+               && { [ "$OLD_SW_SHA" = "$SW_SHA" ] || curl -fsS "$OLD/?v=$GITHUB_SHA" | grep -q 'href="https://loopykids.de/"'; }; then
+              echo "loopykids.de has this version (sw.js matches, the home page and the guide answer), and github.io leads there."
               exit 0
             fi
             echo "Not live yet (try $try of 20). Waiting 30 seconds."
             sleep 30
           done
-          echo "::error::Ten minutes after the deploy the live site still serves an older version, or a page does not answer. Compare $SITE/sw.js with the sw.js this run built, and look at Settings → Pages for the last deploy."
+          echo "::error::Ten minutes after the deploy, $SITE still serves an older version or a page does not answer, or $OLD is not the copy that leads there. Compare $SITE/sw.js and $OLD/sw.js with the ones this run built, and look at Settings → Pages and the Cloudflare step for the last deploy."
           exit 1

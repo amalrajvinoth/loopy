@@ -2,7 +2,7 @@
 
 One word, change its form. Plurals (one cat, two cats), past tense (Today I run. Yesterday I ran.), comparing (big, bigger, biggest), opposites and a or an. In German: Mehrzahl, Vergangenheit, Steigern, Gegenteile and der, die, das. The child sees a word with a picture and a sentence with a blank, and picks the right form. One line says the rule. In German the game is called "Wortformen".
 
-[Play it](https://amalrajvinoth.github.io/loopy/languages/word-forms/)
+[Play it](https://loopykids.de/languages/word-forms/)
 
 ## How to play
 

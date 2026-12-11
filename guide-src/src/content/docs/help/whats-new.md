@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 11 December 2026
 
+- **One address: loopykids.de.** The old address now opens the same page on loopykids.de and takes your stars along. Tap **Load** once.
 - **A simpler guide.** Shorter pages, the same icons as the games, and Meadow colors in light mode.
 - **Little mode for ages 3 to 5.** Big picture buttons, a voice, and two new games: **Count Along** and **Colours**. See [Little mode](/loopy/guide/settings/home-settings/#little-mode).
 - **Where Is It?** A finger tap on a small country now counts.

@@ -2,7 +2,7 @@
 
 A row of numbers with one box empty. The child works out the rule and types the missing number. After the answer, the jumps between the boxes show ("+3", "×2") and one line says the rule. In German the game is called "Zahlenmuster".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/number-patterns/)
+[Play it](https://loopykids.de/math/number-patterns/)
 
 ## How to play
 
