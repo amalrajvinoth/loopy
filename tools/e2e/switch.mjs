@@ -152,6 +152,7 @@ console.log("6. Change a child's age from the sheet");
 await page.evaluate(() => localStorage.setItem("loopy.kid.1.loopy.ageOffset", String(8 - Loopy.defaultAge())));
 const dioAge0 = await page.evaluate(() => Loopy.kids.ageOf(1)); // 8 whatever the date, so two taps on + never reach 16+
 await page.click(".kid-set-row .kid-chip");
+await page.locator(".kid-switch .kid-list .kid-row-age").first().waitFor({ timeout: 3000 }).catch(() => {});  // loopy-kids.js loads at the tap
 const ageRows = await page.locator(".kid-switch .kid-list .kid-row-age").allTextContents();
 check(ageRows.length === 2 && ageRows[0] === "Age " + dioAge0, "each row shows the child's age: " + ageRows.join(", "));
 await page.locator(".kid-switch .kid-line-edit").first().click();
