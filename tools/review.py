@@ -482,7 +482,7 @@ def main():
         if gid and f'"{gid.group(1)}"' not in (ROOT / "src/loopy.js").read_text(encoding="utf-8"):
             add("must", rel(page), f"game id `{gid.group(1)}` is not in the Loopy.GAMES list in src/loopy.js")
         if f"]({g})" not in readme:
-            add("should", "README.md", f"no row in \"The games\" table for `{g}`")
+            add("should", "README.md", f"no link in the \"The games\" list for `{g}`")
         rd = ROOT / g / "README.md"
         if not rd.exists():
             add("must", g, "no README.md")
