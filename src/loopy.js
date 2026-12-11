@@ -918,7 +918,7 @@ document.documentElement.classList.add("loopy-building");
   var Loopy = window.Loopy;
   var KEY = "loopy.readAloud", OLDEST_ON = 7;
   var can = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null;
+  var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null, readSeq = 0;
   var v = Loopy.store.get(KEY); if (v === "on" || v === "off") choice = v;
   var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg>';
 
@@ -930,26 +930,45 @@ document.documentElement.classList.add("loopy-building");
   function isOn() { return choice ? choice === "on" : Loopy.getAge() <= OLDEST_ON; }
   function voices() { try { return speechSynthesis.getVoices() || []; } catch (e) { return []; } }
   function hasVoice() { return can && voices().length > 0; }
+  // Voices that are made to sound funny or robotic (macOS novelty voices, old speech-chip voices). Chrome and Brave list them
+  // with the real ones, in A to Z order, so "the first English voice" can be "Albert" or "Bad News". They are never picked
+  // unless a device has nothing else for the language.
+  var NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+  // A name that says the voice is the better, bigger kind.
+  var NICE = /premium|enhanced|natural|neural/i;
   // An English or German voice for the page's language. Some phones write "de_DE" instead of "de-DE".
   function voiceFor(lang) {
     var list = voices().map(function (v) { return { v: v, l: String(v.lang).toLowerCase().replace("_", "-") }; });
     var mine = list.filter(function (x) { return x.l === lang || x.l.indexOf(lang + "-") === 0; });
     // A child in Little mode gets a voice that stays on the device when there is one: an online voice sends the words away.
+    // This comes first, so a joke voice that stays on the device still wins over an online voice.
     var local = mine.filter(function (x) { return x.v.localService; });
     if (local.length && Loopy.little && Loopy.little.on()) mine = local;
-    var pick = mine.filter(function (x) { return x.v.default; })[0] || mine.filter(function (x) { return x.v.localService; })[0] || mine[0];
+    var plain = mine.filter(function (x) { return !NOVELTY.test(x.v.name) && !/espeak/i.test(x.v.name); });
+    if (!plain.length) plain = mine.filter(function (x) { return !NOVELTY.test(x.v.name); });
+    if (plain.length) mine = plain;
+    var pick = mine.filter(function (x) { return x.v.default; })[0] || mine.filter(function (x) { return NICE.test(x.v.name); })[0] ||
+      mine.filter(function (x) { return x.v.localService; })[0] || mine[0];
     return pick ? pick.v : null;
+  }
+  // Stops a voice that is talking or waiting. Stopping one that is not makes some browsers (Brave and Chrome among them) and
+  // phones clip or garble the next words, so a quiet voice is left alone.
+  function stop() {
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
   }
   function say(text) {
     if (!hasVoice() || !text) return;
     try {
-      speechSynthesis.cancel();
+      stop();
       var u = new SpeechSynthesisUtterance(text);
       var lang = opts && opts.lang ? opts.lang() : Loopy.lang;
-      u.lang = lang === "de" ? "de-DE" : "en-US";
       var v = voiceFor(lang);
       if (v) u.voice = v;
+      // The voice and the language must agree, or some phones and Brave play a distorted voice.
+      u.lang = v ? v.lang : (lang === "de" ? "de-DE" : "en-US");
       u.rate = 0.9;
+      u.pitch = 1;
+      u.volume = 1;
       talking = u;
       if (btn) btn.classList.add("speaking");
       u.onend = u.onerror = function () { if (talking === u && btn) btn.classList.remove("speaking"); };
@@ -1004,7 +1023,8 @@ document.documentElement.classList.add("loopy-building");
       choice = isOn() ? "off" : "on";
       Loopy.store.set(KEY, choice);
       sync();
-      if (isOn()) say(opts.text()); else speechSynthesis.cancel();
+      readSeq++;
+      if (isOn()) say(opts.text()); else stop();
     });
     // Some browsers load their voices a moment after the page.
     try { speechSynthesis.addEventListener("voiceschanged", sync); } catch (e) {}
@@ -1016,6 +1036,10 @@ document.documentElement.classList.add("loopy-building");
   Loopy.speech = {
     // Reads text now with the voice for the page's language (Little mode's speaker buttons; they are a tap, so the browser allows it).
     say: say,
+    // The voice say() would use for "en" or "de" (null when there is none), and a stop that leaves a quiet voice alone.
+    // The word games that read with their own utterance use these, so every page picks the same voice.
+    voice: voiceFor,
+    stop: stop,
     // True when the voice that say() would use stays on the device (localService). An online voice sends the spoken words
     // to the browser's maker, so a child's name is never spoken with one.
     local: function () { var v = hasVoice() ? voiceFor(opts && opts.lang ? opts.lang() : Loopy.lang) : null; return !!(v && v.localService); },
@@ -1041,8 +1065,12 @@ document.documentElement.classList.add("loopy-building");
     // Reads the new question by itself when Read aloud and the sound are on.
     read: function () {
       if (!opts || !btn) return;
-      if (!isOn() || !Loopy.sound.isOn() || !tapped) { try { speechSynthesis.cancel(); } catch (e) {} return; }
-      say(opts.text());
+      var seq = ++readSeq;
+      if (!isOn() || !Loopy.sound.isOn() || !tapped) { stop(); return; }
+      // After the answer's tone, never over it: a voice over a tone, or over the sound chip while it is awake, sounds broken.
+      // A newer question or a switch to Off while it waits cancels this reading.
+      var text = opts.text();
+      Loopy.sound.quiet(function () { if (seq === readSeq && isOn() && Loopy.sound.isOn()) say(text); });
     }
   };
 })();

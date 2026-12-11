@@ -60,6 +60,10 @@ Ja. Siehe [Zum Home-Bildschirm](/loopy/guide/de/setup/home-screen/) und [Geht au
 
 Ja, in den meisten Spielen. Schalte **Vorlesen** in den **Einstellungen** des Spiels ein. Mit 5 bis 7 Jahren ist es von selbst an.
 
+## Die Stimme klingt komisch oder verzerrt. Was kann ich tun?
+
+loopy nutzt die Stimme deines Geräts. Wie sie klingt, hängt also vom Gerät und vom Browser ab. loopy nimmt jetzt lieber eine normale Stimme als Spaß- und Roboterstimmen, wenn das Gerät eine hat. Klingt es trotzdem falsch, probiere einen anderen Browser oder ändere die Stimme in den Spracheinstellungen deines Geräts (am Mac: Bedienungshilfen, Gesprochene Inhalte). Im Brave-Browser kannst du die Shields für loopykids.de ausschalten: Tippe auf den Löwen neben der Adressleiste. Lade die Seite danach neu.
+
 ## Wie öffnet ein Erwachsener im Kleinen-Modus die Einstellungen?
 
 Tippe auf das Schloss und halte dann den Ring 3 Sekunden gedrückt.
