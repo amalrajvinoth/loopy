@@ -247,15 +247,33 @@ def sent(data, path):
     return len(data) if path.endswith((".woff2", ".png")) else len(gzip.compress(data, 9))
 
 
+def built(read):
+    """{name: bytes} for loopy.js, loopy.css and the other built files, made from the sources read() returns.
+    They are not in git (CONTRIBUTING.md, "Built files"), so the base's copies are built from its src/.
+    Empty when the minifier is not installed (npm ci --prefix tools/build --ignore-scripts)."""
+    sources = {name: text for name in build.BUILT if (text := read(f"src/{name}")) is not None}
+    if not sources or not (build.ROOT / "tools/build/node_modules/esbuild").is_dir():
+        return {}
+    small = build.minify(sources)
+    return {name: (build.banner(name) + small[name].strip() + "\n").encode() for name in sources}
+
+
 def served(base):
     """{path: bytes} for every file the site serves, now and on the base."""
     now = {rel(p): p.read_bytes() for p in build.offline_files().values()}
+    missing = [name for name in build.BUILT if name not in now]
+    if missing:    # not built in this checkout yet: build them in memory
+        made = built(lambda path: (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).is_file() else None)
+        now.update({name: made[name] for name in missing if name in made})
     before = {}
     if base:
         for path in (git("ls-tree", "-r", "--name-only", base) or b"").decode().splitlines():
             parts = set(pathlib.PurePosixPath(path).parts)
             if pathlib.PurePosixPath(path).suffix in build.SAVE and not build.SKIP_DIRS & parts and path != "sw.js" and path not in build.NOT_OFFLINE:
                 before[path] = git("show", f"{base}:{path}")
+        if any(name not in before for name in build.BUILT):
+            made = built(lambda path: base_text(base, path))
+            before.update({name: made[name] for name in made if name not in before})
     return now, before
 
 

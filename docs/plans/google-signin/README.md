@@ -1,5 +1,7 @@
 # Plan: Google sign-in and emails for tracking who uses loopy
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin).
+
 The owner asked on 1 November 2026: add email with Google sign-in, store it in the Cloudflare Worker database, and use it to see and track who uses loopy. Picked: options 1 and 2 (issues #167, #168). Later: #169 (2b, built 23 November 2026), #170 (3), #171 (4, parked).
 
 This plan lays out four ways to do it, from "no change" to "sign in to play". No code has changed. Pick a number and I will build it.
@@ -36,7 +38,7 @@ No option can show what a child does. The sync copy is locked on the device and 
 
 ## Option 1. Count families, no email (no promise changes) ✅ recommended for monitoring
 
-![Nightly counts](1-nightly-counts.png)
+![Nightly counts](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin/1-nightly-counts.png)
 
 This is option 4 from the sync-usage plan. The Worker's nightly job (it already runs at 03:17 to delete old copies) writes one row a day into a new `stats` table: date, families, active in 7 days, active in 30 days, new today, database size. You read it in the D1 Console, or I add a `GET /stats` so a tiny page can draw a line.
 
@@ -46,7 +48,7 @@ This is option 4 from the sync-usage plan. The Worker's nightly job (it already 
 
 ## Option 2. "Stay in touch": a grown-up types an email, no Google
 
-![Email box](2-email-box.png) ![Email box in German](2-email-box-de.png)
+![Email box](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin/2-email-box.png) ![Email box in German](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin/2-email-box-de.png)
 
 A new part in ⚙ Settings on the home page, above Family sync: "Grown-ups: stay in touch". An email field, a tick box "I am a grown-up and I agree to the privacy note", Save and Remove. Saving sends `{ email, lang, time }` to the Worker, which stores it in a new table `grownups` in a new EU database. The browser keeps a small token so Remove works later.
 
@@ -60,7 +62,7 @@ A new part in ⚙ Settings on the home page, above Family sync: "Grown-ups: stay
 
 ## Option 3. "Sign in with Google" for grown-ups, optional
 
-![Before sign-in](3a-google-sign-in.png) ![After sign-in](3b-google-signed-in.png)
+![Before sign-in](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin/3a-google-sign-in.png) ![After sign-in](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin/3b-google-signed-in.png)
 
 Same place in Settings, but a Google button instead of a field. Tapping it loads Google's script, shows Google's own pop-up, and Google hands loopy a signed token with the email, name and picture. The home page sends the token to the Worker, the Worker checks the signature against Google's public keys (one fetch to `www.googleapis.com`, cached), and stores `{ sub, email, name, lang, time }` in table `grownups`. The page shows "Signed in as Amal", Sign out, and Delete my data.
 
@@ -74,7 +76,7 @@ Same place in Settings, but a Google button instead of a field. Tapping it loads
 
 ## Option 4. Sign in to play ❌ not recommended
 
-![Sign-in wall](4-sign-in-wall.png)
+![Sign-in wall](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/google-signin/4-sign-in-wall.png)
 
 Every device must sign in with Google before the games open, and the family id is always stored with the email. This gives the most complete "who uses it" answer. I do not recommend it:
 

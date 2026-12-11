@@ -1,5 +1,7 @@
 # Plan: loopy for preschool kids (ages 3 to 5)
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 2489ac8](https://github.com/amalrajvinoth/loopy/tree/2489ac87b77a2887c5713f497e39e195a14dbe47/docs/plans/preschool).
+
 Written 10 December 2026. Option 3 was picked. Round 1 is built; rounds 2 and 3 are not.
 
 **Kept in the repo:** option 3 was picked and round 1 is built (issue #442). Only the pictures for option 3 are kept here. The pictures for options 1 and 2 are left out to keep the folder small.

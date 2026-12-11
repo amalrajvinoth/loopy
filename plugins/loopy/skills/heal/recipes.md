@@ -3,9 +3,9 @@
 One per failure. Add new ones at the end (the heal skill step 3). Keep each to four lines. Nobody reads this file whole: the heal skill searches it for the error text, and `python3 tools/check.py` names the recipe for a red check by its title, so a title that changes here changes there too (`drift.py` checks it).
 
 ## Built files out of date
-- Looks like: `loopy.js, loopy.css and sw.js do not match` or `build.py --check` fails, or CI "match their sources in src/".
-- Cause: `src/` or a page changed and the build was not run (or a merge mixed two builds).
-- Fix: `python3 tools/build.py`, commit the result. The Stop hook does this by itself.
+- Looks like: `build.py --check` fails, a page or test finds no `loopy.js` or `sw.js`, or a built file shows in the diff.
+- Cause: the build was not run. `loopy.js`, `loopy.css`, the parts, `print.css` and `sw.js` are not in git (.gitignore); CI and the deploy build them.
+- Fix: `python3 tools/build.py`, commit only the pages it changed. A built file in the diff: `git rm --cached <file>`. The Stop hook builds by itself.
 
 ## Search and share tags out of date, or a title or description rule
 - Looks like: `build.py --check` prints `<page>: the search and share tags are out of date`, `the description is 209 characters, it should be 60 to 200`, `the same title as ...` or an `og-card.png` size line.

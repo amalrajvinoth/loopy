@@ -1,5 +1,7 @@
 # Plan: new games for loopy
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/new-games).
+
 Written 5 November 2026. Nothing is built yet. Pick numbers, or say "use recommended" for the ⭐ set.
 
 The pictures in this folder are mock-ups drawn on today's site at phone size (390 × 844), Black theme. `options.png` shows all eight side by side. The script that made them is in `src/mock.mjs`.
