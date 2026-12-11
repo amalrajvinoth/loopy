@@ -148,7 +148,7 @@ html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-
   padding: var(--card-pad); background: var(--card); border: 2px solid var(--line); border-radius: 24px; overflow: hidden;
 }
 .lt-ask { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; }
-.lt-ask p { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, min(6.6cqw, 7cqh), 2.6rem); line-height: 1.15; text-wrap: balance; }
+.lt-ask p { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, min(6.6cqw, 7cqh), 2.6rem); line-height: 1.15; text-wrap: balance; text-align: center; }
 .lt-scene { flex: 1 1 0; min-height: 0; width: 100%; container-type: size; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
 .lt-well { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.6rem, 9cqw, 3rem); text-align: center; text-wrap: balance; }
 .lt-star-big { width: min(40cqw, 30cqh); height: auto; fill: var(--c5); }
