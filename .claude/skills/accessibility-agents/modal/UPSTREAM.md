@@ -155,12 +155,3 @@ Read one only when the task reaches it. Do not read them all up front.
 
 - `references/non-negotiable-rules.md` - Non-Negotiable Rules
 - `references/filter-modal-pattern.md` - Filter Modal Pattern
-- `references/structured-output-for-sub-agent-use.md` - Structured Output for Sub-Agent Use
-
-## Output contract
-
-Return only JSON matching `skills/a11y-core/schemas/findings.schema.json`.
-No prose, no summary, no restated instructions. One object, one array of findings.
-
-Shared rules, dispatch contract and schemas: `skills/a11y-core/SKILL.md`.
-Authoritative specifications for this skill: `skills/a11y-core/references/sources.md`.

@@ -1,26 +1,27 @@
 ---
 name: web-quality
-description: Accessibility (WCAG 2.2), Core Web Vitals, speed and SEO checks with fixes. Use for "a11y audit", "make it faster", "Lighthouse", "LCP/CLS/INP" or "SEO check".
+description: Accessibility (WCAG 2.2), speed, Core Web Vitals, SEO, English and German hreflang, and a rule list for UI code. Use for "a11y audit", "make it faster", "Lighthouse", "SEO" or "hreflang".
 ---
 
-Source: [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills), MIT. The `UPSTREAM.md` files are copied word for word (except where noted) so nothing is fetched at run time; the licence is in this folder. Only this file is loopy's own.
-
-Four guides, each copied word for word. Read the one that fits:
+Sources, each copied as its own `UPSTREAM.md` with the licence in its folder or this one:
+- [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills), MIT (`LICENSE` here): accessibility, core-web-vitals, performance, seo. Left out: the `web-quality-audit` skill and its shell script.
+- [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo), MIT (`hreflang/LICENSE`): its hreflang skill. Left out: the other 32 skills, its scripts, and the lines that fetch the live site or use DataForSEO or Google APIs. The seo-schema, seo-geo and seo-content skills it names are not here.
+- [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines), MIT (`interface/LICENSE`): Web Interface Guidelines, rules pinned in `interface/references/command.md`. Left out: the steps that download a newer copy.
 
 | Ask | Read |
 | --- | --- |
 | Accessibility, keyboard, screen reader, contrast | `accessibility/UPSTREAM.md` |
 | LCP, CLS, INP | `core-web-vitals/UPSTREAM.md` |
 | Page weight, loading, caching | `performance/UPSTREAM.md` |
-| Search tags, crawling, structured data | `seo/UPSTREAM.md` |
+| Search tags, robots.txt, sitemap, structured data | `seo/UPSTREAM.md` |
+| English and German page links, translation quality | `hreflang/UPSTREAM.md` and its `references/` |
+| A rule list for given UI files, findings as file and line | `interface/UPSTREAM.md`, then `interface/references/command.md` |
 
 In loopy:
-- Measure with loopy's own tools: `node tools/a11y/check.mjs`, the Lighthouse check in `tools/lighthouse/`, and Chrome DevTools MCP from `.mcp.json`. Never `npx lighthouse` or a global `npm install`.
-- Search tags, `robots.txt` and `sitemap.xml` come from `tools/seo.py`. Change that, never a page by hand.
+- Measure with loopy's own tools: `node tools/a11y/check.mjs`, the Lighthouse check in `tools/lighthouse/`, Chrome DevTools MCP from `.mcp.json`. Never `npx lighthouse` or a global `npm install`.
+- Search tags, hreflang links, `robots.txt` and `sitemap.xml` come from `tools/seo.py` (German pages: `tools/seo_de.py`). Fix the tool, never a page by hand. A live check of https://loopykids.de is the owner's (`references/other-design-skills.md` in improve-ui).
 - Size budgets: `python3 tools/review.py --budget`. A red budget means make it smaller.
-- The site has no server code, no cookies and no tracking; skip what does not apply and say so.
+- Interface rules name React or Tailwind (`onKeyDown`, `focus-visible:ring-*`): read them as plain HTML, CSS and JS. The look of a page is `/improve-ui`'s job; use this list as a second opinion.
+- No server code, cookies or tracking: skip what does not apply and say so.
 
-## In loopy
-- loopy's rules win where this skill differs: AGENTS.md, then DESIGN.md for the look.
-- No outside requests, no `style=`, no `on*=`. Colours come from `var(--...)`, sizes from the size-class variables, phone bars from `--safe-top` and `--safe-bottom`.
-- Run nothing from this skill that installs, downloads or writes files in the repo. Use loopy's own checks (`python3 tools/check.py`) and the browser tools in `.mcp.json`.
+loopy's rules win: AGENTS.md, then DESIGN.md. Run nothing from here that installs, downloads or writes in the repo; use `python3 tools/check.py` and the browser tools in `.mcp.json`.

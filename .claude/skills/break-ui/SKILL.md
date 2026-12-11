@@ -3,7 +3,7 @@ name: break-ui
 description: Stress-test a loopy screen with worst-case data. Long German words, big star counts, many children, empty logs. Use for "break it", "worst case", "edge cases".
 ---
 
-Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/main/skills/break-ui), MIT. The `UPSTREAM.md` files are copied word for word (except where noted) so nothing is fetched at run time; the licence is in this folder. Only this file is loopy's own.
+Source: [emilkowalski/skills](https://github.com/emilkowalski/skills/tree/main/skills/break-ui), MIT. `UPSTREAM.md` is the original text, with only the trims named here; the licence is in this folder.
 
 Read `UPSTREAM.md` and `CATALOG.md` and follow them, with these limits:
 
@@ -12,7 +12,4 @@ Read `UPSTREAM.md` and `CATALOG.md` and follow them, with these limits:
 - The Demo / Worst case toggle never goes into a page: every page file goes live. Build it in a Playwright script under `tools/e2e/` or a scratch folder outside the repo.
 - Check at the eight sizes in AGENTS.md. Report first; fix on "fix all" or "fix 1, 3".
 
-## In loopy
-- loopy's rules win where this skill differs: AGENTS.md, then DESIGN.md for the look.
-- No outside requests, no `style=`, no `on*=`. Colours come from `var(--...)`, sizes from the size-class variables, phone bars from `--safe-top` and `--safe-bottom`.
-- Run nothing from this skill that installs, downloads or writes files in the repo. Use loopy's own checks (`python3 tools/check.py`) and the browser tools in `.mcp.json`.
+loopy's rules win: AGENTS.md, then DESIGN.md. Run nothing from here that installs, downloads or writes in the repo; use `python3 tools/check.py` and the browser tools in `.mcp.json`.

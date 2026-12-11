@@ -259,25 +259,12 @@ If a finding seems questionable, return to Phase 2 and probe more edge cases.
 - **Cryptographic APIs**: See [references/crypto-apis.md](references/crypto-apis.md)
 - **Configuration Patterns**: See [references/config-patterns.md](references/config-patterns.md)
 - **Authentication/Session**: See [references/auth-patterns.md](references/auth-patterns.md)
-- **Real-World Case Studies**: See [references/case-studies.md](references/case-studies.md) (OpenSSL, GMP, etc.)
 
 **By language** (general footguns, not crypto-specific):
 
 | Language | Guide |
 |----------|-------|
-| C/C++ | [references/lang-c.md](references/lang-c.md) |
-| Go | [references/lang-go.md](references/lang-go.md) |
-| Rust | [references/lang-rust.md](references/lang-rust.md) |
-| Swift | [references/lang-swift.md](references/lang-swift.md) |
-| Java | [references/lang-java.md](references/lang-java.md) |
-| Kotlin | [references/lang-kotlin.md](references/lang-kotlin.md) |
-| C# | [references/lang-csharp.md](references/lang-csharp.md) |
-| PHP | [references/lang-php.md](references/lang-php.md) |
 | JavaScript/TypeScript | [references/lang-javascript.md](references/lang-javascript.md) |
-| Python | [references/lang-python.md](references/lang-python.md) |
-| Ruby | [references/lang-ruby.md](references/lang-ruby.md) |
-
-See also [references/language-specific.md](references/language-specific.md) for a combined quick reference.
 
 ## Quality Checklist
 
