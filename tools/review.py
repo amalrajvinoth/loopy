@@ -147,7 +147,7 @@ def base_text(base, path):
 def code_files(read):
     """{path: text} for src/loopy.js and every page, read with read(path) (now or on the base)."""
     out = {}
-    for path in ["src/loopy.js", "src/loopy-report.js", "src/loopy-backup.js", "src/loopy-sheet.js", "src/loopy-levels.js", "src/loopy-install.js", "src/loopy-sync.js", "src/loopy-hello.js", "src/loopy-hint.js"] + [rel(p) for p in sorted(ROOT.glob("**/index.html"))
+    for path in ["src/loopy.js", "src/loopy-report.js", "src/loopy-backup.js", "src/loopy-sheet.js", "src/loopy-levels.js", "src/loopy-install.js", "src/loopy-sync.js", "src/loopy-hello.js", "src/loopy-hint.js", "src/loopy-little.js", "src/loopy-kids.js"] + [rel(p) for p in sorted(ROOT.glob("**/index.html"))
                                      if not build.SKIP_DIRS & set(p.relative_to(ROOT).parts)]:
         text = read(path)
         if text is not None:
@@ -247,15 +247,33 @@ def sent(data, path):
     return len(data) if path.endswith((".woff2", ".png")) else len(gzip.compress(data, 9))
 
 
+def built(read):
+    """{name: bytes} for loopy.js, loopy.css and the other built files, made from the sources read() returns.
+    They are not in git (CONTRIBUTING.md, "Built files"), so the base's copies are built from its src/.
+    Empty when the minifier is not installed (npm ci --prefix tools/build --ignore-scripts)."""
+    sources = {name: text for name in build.BUILT if (text := read(f"src/{name}")) is not None}
+    if not sources or not (build.ROOT / "tools/build/node_modules/esbuild").is_dir():
+        return {}
+    small = build.minify(sources)
+    return {name: (build.banner(name) + small[name].strip() + "\n").encode() for name in sources}
+
+
 def served(base):
     """{path: bytes} for every file the site serves, now and on the base."""
     now = {rel(p): p.read_bytes() for p in build.offline_files().values()}
+    missing = [name for name in build.BUILT if name not in now]
+    if missing:    # not built in this checkout yet: build them in memory
+        made = built(lambda path: (ROOT / path).read_text(encoding="utf-8") if (ROOT / path).is_file() else None)
+        now.update({name: made[name] for name in missing if name in made})
     before = {}
     if base:
         for path in (git("ls-tree", "-r", "--name-only", base) or b"").decode().splitlines():
             parts = set(pathlib.PurePosixPath(path).parts)
-            if pathlib.PurePosixPath(path).suffix in build.SAVE and not build.SKIP_DIRS & parts and path != "sw.js":
+            if pathlib.PurePosixPath(path).suffix in build.SAVE and not build.SKIP_DIRS & parts and path != "sw.js" and path not in build.NOT_OFFLINE:
                 before[path] = git("show", f"{base}:{path}")
+        if any(name not in before for name in build.BUILT):
+            made = built(lambda path: base_text(base, path))
+            before.update({name: made[name] for name in made if name not in before})
     return now, before
 
 
@@ -275,8 +293,14 @@ def own_scripts(path, data):
     return out
 
 
+def shipped(files):
+    """The files as the deploy sends them: pages and data files minified (tools/build.py --pages)."""
+    texts = {f: d.decode("utf-8") for f, d in files.items() if d is not None and build.shippable(f)}
+    return {**files, **{f: t.encode("utf-8") for f, t in build.ship(texts).items()}} if texts else files
+
+
 def check_size(base):
-    now, before = served(base)
+    now, before = (shipped(f) for f in served(base))
     shared = lambda files: sum(sent(files.get(f), f) or 0 for f in ["loopy.js", "loopy.css"] + FONTS_ON_PAGE)
     own = lambda files, path: sum(sent(files.get(f), f) or 0 for f in own_scripts(path, files.get(path)))
     for path in sorted(set(now) | set(before)):
@@ -482,7 +506,7 @@ def main():
         if gid and f'"{gid.group(1)}"' not in (ROOT / "src/loopy.js").read_text(encoding="utf-8"):
             add("must", rel(page), f"game id `{gid.group(1)}` is not in the Loopy.GAMES list in src/loopy.js")
         if f"]({g})" not in readme:
-            add("should", "README.md", f"no row in \"The games\" table for `{g}`")
+            add("should", "README.md", f"no link in the \"The games\" list for `{g}`")
         rd = ROOT / g / "README.md"
         if not rd.exists():
             add("must", g, "no README.md")

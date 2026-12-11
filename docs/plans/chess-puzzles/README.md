@@ -1,5 +1,7 @@
 # Plan: chess puzzles by category
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/chess-puzzles).
+
 > Picked on 25 Nov 2026: option 1 with add-on C, built as `brain/chess-puzzles/` (issue #355). Only `options.png` of the pictures is kept here; the rest stay in the project files.
 
 Written 25 November 2026. Nothing is built yet. Pick a number, or say "use recommended" for the ⭐ one.

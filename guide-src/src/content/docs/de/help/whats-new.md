@@ -8,6 +8,33 @@ loopy bekommt immer wieder neue Spiele. Das ist zuletzt dazugekommen!
 
 Die großen Änderungen, die neuesten zuerst. Kleine Korrekturen stehen nicht dabei. Die [ganze Liste steht auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md) (auf Englisch).
 
+## 11. Dezember 2026
+
+- **Kleinen-Modus für 3 bis 5 Jahre.** Ein Kind, das noch nicht lesen kann, bekommt eine Startseite mit großen Bildknöpfen und eine Stimme, die sagt, was zu tun ist. Es gibt zwei neue Spiele: **Zähl mit** und **Farben**. Eine falsche Antwort wird sanft blass und nie rot. Der Kleinen-Modus ist mit 3 und 4 Jahren von selbst an und wird mit 5 angeboten. Erwachsene öffnen die Einstellungen, indem sie das Schloss 3 Sekunden gedrückt halten. Mehr unter [Einstellungen auf der Startseite](/loopy/guide/de/settings/home-settings/#kleinen-modus).
+
+## 10. Dezember 2026
+
+- **Eine aufgeräumte Startseite.** Jedes Fach hat jetzt ein rundes Bild, seinen Namen und die Zahl seiner Spiele, alles in der Mitte. Auch die letzte Reihe Spiele steht in der Mitte. Auf Tablets und großen Bildschirmen passen mehr Spiele in eine Reihe. Der Look **Liste** behält sein eigenes Layout
+- **Leichter zu finden und schöner zu teilen.** Ein Link zu loopy zeigt jetzt in WhatsApp, iMessage und Signal das loopy-Bild und eine kurze Zeile. Suchmaschinen bekommen eine Sitemap und eine klare Adresse für jedes Spiel. Dazu gibt es eine deutsche Startseite, loopykids.de/de/, mit allen Spielen auf Deutsch. Für Kinder ändert sich nichts: weiter keine Werbung, kein Tracking.
+- **Problem melden geht jetzt per E-Mail, ohne GitHub-Konto.** Tippe im Spiel auf die 🚩 Fahne, wähle, was falsch ist, und ein Erwachsener meldet sich mit Google an oder tippt eine E-Mail und tippt auf **Senden**. Mehr unter [Problem melden](/loopy/guide/de/help/report-a-problem/).
+- **Jetzt abgleichen weiß, wer wer ist.** Jedes Kind hat eine versteckte Kennung, darum macht ein fehlender, falsch geschriebener oder geänderter Name kein zweites Kind mehr auf einem anderen Gerät. Zwei Kinder, die eins sind, werden zusammengefügt, und die Sterne zählen zusammen. Ist loopy nicht sicher, fragt es einmal: **Dasselbe Kind?** **Zusammenfügen rückgängig machen** zeigt ⚙ **Einstellungen**, **Kinder**, bis das zusammengefügte Kind etwas Neues speichert. **Jetzt abgleichen** sagt auch, wenn es nichts Neues gibt.
+- **Jetzt abgleichen zeigt, in welcher Familie ein Gerät ist.** „Familie 7K2M“ sind die ersten 4 Buchstaben des Familien-Codes. Zeigen zwei Geräte verschiedene Buchstaben, sind sie in verschiedenen Familien und teilen keine Sterne. Ein Erwachsener, der sich auf so einem Gerät gerade angemeldet hat, kann **Der Familie meines Kontos beitreten** antippen, und die Sterne von beiden werden zusammengezählt.
+
+## 9. Dezember 2026
+
+- **Der Familien-Sync zählt Sterne zusammen.** Ein Kind, das gleichzeitig auf zwei Geräten spielt, oder auf einem ohne Internet, behält jetzt jeden Stern auf beiden. Vorher blieb nur die größere Zahl.
+
+## 8. Dezember 2026
+
+- **Ein neues Aussehen namens Wiese ersetzt Klar.** Ein ruhiges, frisches helles Thema mit hellmintfarbener Seite, weißen Karten, dunkelgrüner Schrift und Grün, Blau und Gold. Wer Klar gewählt hatte, sieht loopy jetzt von selbst in Wiese. Eine alte Sicherung mit Klar wählt Wiese auf einem Gerät, auf dem noch keine Farbe gewählt ist.
+- **Angemeldet mit Familien-Sync? Kein Punkt „Sterne auf ein anderes Gerät bringen“ mehr.** Die Sterne kommen schon von selbst auf jedes Gerät, das eurer Familie beigetreten ist, darum lässt die Startseite ihn weg. Bist du angemeldet ohne Familien-Sync, bleibt der Punkt und sagt, wie du den Sync einschaltest. Ohne Konto ändert sich nichts.
+
+## 7. Dezember 2026
+
+- **Ein Erwachsener kann sich schon beim allerersten Besuch mit Google anmelden.** Das ist ein neuer, freiwilliger Schritt in der Begrüßung, nach dem Familien-Code. Tippe auf **Später**, um ihn zu überspringen. Die Einstellungen sind auch einfacher: Ist der Familien-Code bei deinem Konto gespeichert, sagt der Familien-Sync, dass ein neues Gerät sich nur anmelden muss, und der Code wartet hinter **Familien-Code zeigen**.
+- **Das Alter in „Wer spielt?“ ändern.** Neben jedem Kind steht ein ✎. Tippe darauf, um Name, Bild oder Alter zu ändern, ohne in ⚙ Einstellungen zu gehen. Das höchste Alter heißt jetzt **16+**, für alle ab 16.
+- **Auf loopykids.de kann jetzt eine Karte einen Erwachsenen bitten, sich anzumelden.** Sie kommt ungefähr nach 5 Fragen und danach nach je 5 weiteren Fragen. Tippe auf **Jetzt nicht, weiterspielen**, und dein Kind spielt weiter. loopy bleibt kostenlos, ohne Anmeldung zum Spielen, und die Sterne bleiben auf dem Gerät. Anmelden ist freiwillig und nur für Erwachsene. Die alte Adresse fragt nie.
+
 ## 5. Dezember 2026
 
 - **Die Anleitung öffnet sich jetzt auch auf loopykids.de.** Links, Bilder und die Suche funktionieren auf Deutsch und Englisch. loopykids.de sorgt außerdem dafür, dass andere Webseiten loopy nicht in ihren eigenen Seiten anzeigen können.

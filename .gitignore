@@ -30,3 +30,11 @@ tools/chess/download/
 # Merge and patch leftovers never belong in the repo.
 *.orig
 *.rej
+# Built from src/ by tools/build.py. Not in git, so two pull requests never conflict over them: the checks and
+# the Pages deploy build them (CONTRIBUTING.md, "Built files"). Run python3 tools/build.py to preview locally.
+/loopy.js
+/loopy.css
+/loopy-*.js
+/print.css
+/sw.js
+/little.css

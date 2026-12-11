@@ -109,8 +109,26 @@ It serves the site as if `Loopy.syncHost` were `sync.test`. Requests to that add
 6. New stars in a game are sent when the game is left, and the other device gets them on its home page.
 7. After 5 minutes without a tap, a game page left open gets the other device's new stars and reloads once. A tap starts the 5 minutes again, and nothing is read while loopy is hidden. The page runs on a fake clock (Playwright `clock`), so this takes seconds.
 8. **Turn off everywhere** removes the copy on the server and the code on this device. Both devices keep their stars, and the other device says the copy was deleted.
+9. **Report a problem** (issue #410), the last part of the test. The Worker runs with a stand-in for the mail service (Resend), so it is on for this part only. The box is checked in both steps: the dropdown has the placeholder and exactly six choices (and the page's six match the Worker's), and the note's hint changes with the choice. Nothing goes to the sync server before **Send**. Send makes one puzzle request and one report request, and the stand-in gets one mail, to `REPORT_TO` only. A 503 (off) turns the box into the "cannot send" one. A 502, a full day and a refused puzzle (more than 20 bits) each say "Not sent" or "Try again tomorrow". A report whose answer never comes says it could not tell if it arrived. All keep the box open with Copy text and the mail link (for the first three the test checks both, for the unanswered one the mail link). The picture's own size is read from the PNG: long side 1000px or less. A 403 puzzle is replaced once. Signed in, step 2 says "Sending as" and sends the session; a 401 says "You were signed out" and shows the typed email box. With children called Mia and Anna-Lena, none of "Mia", "Mias", "Anna" or "Lena" is in the posted text, the note or the picture's page copy. A report on its way to Google comes back at step 2 on the same game with the grown-up tick on and no thank-you cheer; one older than 10 minutes, or one left when the sign-in fails, is dropped. With no sync server there is no Send. The box fits the eight DESIGN.md sizes without scrolling, in English and German, in both steps and with the longest result line, and in German nothing stays English.
 
 CI runs it with the Try again test.
+
+## Little mode test
+
+`little.mjs` checks Little mode, the picture home and the two Little games for a child who cannot read yet (issue #442):
+
+```sh
+node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
+```
+
+1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. Count Along and Colours are tiles.
+2. Age 5 shows the Little home row in Settings, off, and On opens the Little home. Age 6 has no row.
+3. The saved choice: "off" gives the normal home at age 3, a junk value means "by age", "on" is ignored from age 6.
+4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
+5. The eight sizes, English and German: the Little home, Count Along and Colours do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
+6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
+
+A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the two Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 
 ## Taskbar test
 
@@ -121,6 +139,22 @@ node tools/e2e/taskbar.mjs            # GAME=chess-puzzles for one game
 ```
 
 Chrome on Android draws a home screen app under the system's bar at the bottom and can say the bar is 0px tall. So loopy keeps a floor under every game (`--safe-bottom` in `src/loopy.css`). Headless Chrome cannot be a home screen app, so the test's server turns that rule on. Then, at 390 × 844 (a 24px gesture bar) and at 720 × 1112, 820 × 1180 and 1180 × 820 (a 48px tablet taskbar), it checks that no button, field or problem card ends under the bar, and that the page does not scroll. It came from issue #366: on an Android tablet the taskbar covered Clue and Skip in Chess Puzzles. CI runs it when a game or a shared file changes.
+
+## Sign-in card test
+
+`gate.mjs` checks the card that asks a grown-up to sign in on loopykids.de (issue #415):
+
+```sh
+node tools/e2e/gate.mjs               # ENGINE=webkit for Safari's engine
+```
+
+It makes the browser really visit `https://loopykids.de`. Every request is answered from the built files on disk, so nothing goes out and the host and the secure page are real. Google and the sync server are faked the same way. No test code is in the shipped files. The hard and off modes are the shipped `loopy.js` with its one word changed on the way to the browser. The test fails if that word is not in the file exactly once, or if the shipped word is not `soft`.
+
+It checks that every answer counts, a wrong one too, and that a bad saved value is the default. It checks the card at answer 5, 10, 15 and 20 (every 5 answers, on the same page too, one card at a time), with "5 more questions". It checks Not now, closing the card and offline. A signed-in grown-up is not asked again for 40 answers. One older than 90 days is asked. Other addresses (127.0.0.1, www) are never asked and write nothing. Hard has no Not now, and a reload brings the card back on every game page, Today's 10 and the class test too. Hard closes Settings and the first-time hint to show the card. Soft shows no card while a box, a big cheer, the hint or Settings is open. A sign-in goes back to the game with a thank-you, and a bad game address stays on the home page. It also checks English and German, the eight screen sizes with no scroll and buttons of 44px, and axe on the open card.
+
+In Little mode (a child of 4) 10 answers bring no card and write no `loopy.gate` count, in the soft and the hard mode.
+
+Known limit: when a grown-up signs in and loopy asks the kept-family-code question, the tab stays on the home page and the child taps the game again.
 
 ## Switch test
 

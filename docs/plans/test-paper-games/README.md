@@ -1,5 +1,7 @@
 # Plan: games from the grade 3 maths test
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/test-paper-games).
+
 Written 6 November 2026. Nothing is built yet. Pick numbers, or say "use recommended" for the ⭐ set.
 
 The three photos show "Klassenarbeit Nr. 4: Rückblick 2. Klasse" (grade 3, a look back at grade 2). The pictures in this folder are mock-ups drawn on today's site at phone size (390 × 844), Black theme. `options.png` shows all six side by side. The script that made them is in `src/mock.mjs`.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-w1zXYrcK3gOqabKSN4Lr6IKxsGrjERDb+AEoKCtzzg8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-TsRdcKdaxeo5vPHObICGQDXi1Af7L2GI/zl6jL/Vt7E=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-oMgrrIUOMei2K/9c4uul+ajBCMTl13TIRIFoGE2xaM8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s610BV8uOBB7QSRPo9q8xHe/lzxIT1gMyJRewqgShuQ='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-TsRdcKdaxeo5vPHObICGQDXi1Af7L2GI/zl6jL/Vt7E=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-oMgrrIUOMei2K/9c4uul+ajBCMTl13TIRIFoGE2xaM8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,8 +14,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="wtName">Word Trail</title>
-<meta name="description" content="Word Trail on loopy: find the words hidden in a grid of letters. Connect letters that touch to spell the words on the list, with pictures to help. From 4 × 4 grids with short straight words to 6 × 6 grids with long bending ones, in English or German. Free, no ads.">
+<title data-t="wtName" data-sfx=" · loopy">Word Trail · loopy</title>
+<meta name="description" content="Word Trail on loopy: find the words hidden in a letter grid. Connect touching letters to spell the words on the list, with pictures to help. Grids from 4 × 4 to 6 × 6, English or German. Free, no ads.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/languages/word-trail/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Word Trail · loopy">
+<meta property="og:url" content="https://loopykids.de/languages/word-trail/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Word Trail","url":"https://loopykids.de/languages/word-trail/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Layout: the letter grid on a card, the word list and buttons below. Shared look with the other games. */
@@ -323,6 +335,22 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 </div>
 
 <script>
+// Lucide icons (ISC, icons/LICENSE.txt) in place of the emoji in this page's labels. luText() swaps a
+// leading or trailing emoji it knows for its icon, in the label's own colour, and keeps the words.
+const LU = {
+  "🔎": '<path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="8"/>',
+  "🔀": '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h2a4 4 0 0 0 3.3-1.7l5.5-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h2a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6a4 4 0 0 1-3.3-1.8l-.4-.5"/>',
+  "⭐": '<path d="M11.5 2.3a.5.5 0 0 1 .9 0l2.3 4.7a2.1 2.1 0 0 0 1.6 1.2l5.2.8a.5.5 0 0 1 .3.9l-3.7 3.6a2.1 2.1 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2.1 2.1 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.6l.9-5.1a2.1 2.1 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.8a2.1 2.1 0 0 0 1.6-1.2z"/>'
+};
+const luSvg = (k) => '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">' + LU[k] + "</svg>";
+function luText(node, s) {
+  const w = String(s).split(" "), head = LU[w[0]] ? w.shift() : "", tail = !head && w.length > 1 && LU[w[w.length - 1]] ? w.pop() : "";
+  if (!head && !tail) { node.textContent = s; return; }
+  node.textContent = "";
+  if (head) node.insertAdjacentHTML("beforeend", luSvg(head));
+  node.append((head ? " " : "") + w.join(" ") + (tail ? " " : ""));
+  if (tail) node.insertAdjacentHTML("beforeend", luSvg(tail));
+}
 Loopy.addStrings({
   en: {
     wordsNote: "The words follow loopy's language. Pick the other one here to practise it.",
@@ -331,7 +359,7 @@ Loopy.addStrings({
     wtKbd: "Keyboard works too: arrows move, Space or Enter picks a letter, Enter checks, Backspace goes back.",
     wtFound: "{n} of {m} found", wtClue: "🔎 Clue", wtLeft: "{n} left", wtNoClues: "No clues left",
     wtShort: "A word needs 3 letters or more.", wtAlready: "You found “{w}” already.", wtNotList: "Not on the list. “{w}” was here.",
-    wtGot: "“{w}”! ⭐", wtAllDone: "All {n} words found!", wtSomeDone: "{r} of {n} words found.", wtStars: "+{n} stars",
+    wtGot: "“{w}”! ⭐", wtAllDone: "All {n} words found!", wtSomeDone: "{r} of {n} words found.", wtStars: "+{n} stars", wtStar: "+1 star",
     wtNext: "Next grid →", wtGo: "Next word →", wtClear: "Clear", wtClearAria: "Clear the trail",
     wtCell: "{l}, row {r}, box {c}", wtFind: "Find this one", wtLetters: "{n} letters",
     wtRead: "Find these words: {w}.", wtReadHidden: "Topic: {t}. {n} words to find. The next one has {l} letters.",
@@ -347,7 +375,7 @@ Loopy.addStrings({
     wtKbd: "Die Tastatur geht auch: Pfeile bewegen, Leertaste oder Enter wählt einen Buchstaben, Enter prüft, Rücktaste geht zurück.",
     wtFound: "{n} von {m} gefunden", wtClue: "🔎 Hinweis", wtLeft: "{n} übrig", wtNoClues: "Keine Hinweise mehr",
     wtShort: "Ein Wort braucht mindestens 3 Buchstaben.", wtAlready: "„{w}“ hast du schon gefunden.", wtNotList: "Steht nicht auf der Liste. „{w}“ war hier.",
-    wtGot: "„{w}“! ⭐", wtAllDone: "Alle {n} Wörter gefunden!", wtSomeDone: "{r} von {n} Wörtern gefunden.", wtStars: "+{n} Sterne",
+    wtGot: "„{w}“! ⭐", wtAllDone: "Alle {n} Wörter gefunden!", wtSomeDone: "{r} von {n} Wörtern gefunden.", wtStars: "+{n} Sterne", wtStar: "+1 Stern",
     wtNext: "Nächstes Gitter →", wtGo: "Nächstes Wort →", wtClear: "Löschen", wtClearAria: "Pfad löschen",
     wtCell: "{l}, Zeile {r}, Feld {c}", wtFind: "Dieses Wort suchen", wtLetters: "{n} Buchstaben",
     wtRead: "Finde diese Wörter: {w}.", wtReadHidden: "Thema: {t}. {n} Wörter zu finden. Das nächste hat {l} Buchstaben.",
@@ -631,7 +659,7 @@ function makeGrid(lang, lv, topic, avoid, must) {
     $("streak").textContent = streak;
     wordsBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.words === wordsLang)));
     levelBtns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
-    topicBtns.forEach(b => { b.textContent = (b.dataset.topic === "mix" ? "🔀 " : themePic(b.dataset.topic) + " ") + themeName(b.dataset.topic); b.setAttribute("aria-pressed", String(b.dataset.topic === topic)); });
+    topicBtns.forEach(b => { luText(b, (b.dataset.topic === "mix" ? "🔀 " : themePic(b.dataset.topic) + " ") + themeName(b.dataset.topic)); b.setAttribute("aria-pressed", String(b.dataset.topic === topic)); });
     topicEl.textContent = themePic(grid.theme) + " " + themeName(grid.theme);
     const found = grid.words.filter(w => w.done).length;
     foundEl.textContent = t("wtFound", { n: Loopy.num(found), m: Loopy.num(grid.words.length) });
@@ -639,7 +667,7 @@ function makeGrid(lang, lv, topic, avoid, must) {
     drawWords();
     spellEl.textContent = trail.map(i => grid.cells[i]).join("");
     const left = maxClues() - clues;
-    moreBtn.textContent = t("wtClue") + " · " + (left ? t("wtLeft", { n: Loopy.num(left) }) : t("wtNoClues"));
+    luText(moreBtn, t("wtClue") + " · " + (left ? t("wtLeft", { n: Loopy.num(left) }) : t("wtNoClues")));
     moreBtn.disabled = answered || !left;
     nextBtn.hidden = !answered;
     nextBtn.textContent = t(remaining().length ? "wtGo" : "wtNext");
@@ -748,7 +776,7 @@ function makeGrid(lang, lv, topic, avoid, must) {
     // A level up by itself (Loopy.levels) has started a new grid already.
     if (grid !== g) return;
     feedbackEl.className = "feedback good";
-    feedbackEl.textContent = t("wtGot", { w: w.e.word });
+    luText(feedbackEl, t("wtGot", { w: w.e.word }));
     if (w !== target) { render(); return; }
     if (remaining().length) { const fb = feedbackEl.textContent; newQuestion(); feedbackEl.className = "feedback good"; feedbackEl.textContent = fb; }
     else summary();
@@ -774,8 +802,8 @@ function makeGrid(lang, lv, topic, avoid, must) {
     resultEl.textContent = "";
     resultEl.appendChild(el("h2", "big", ok === n ? t("wtAllDone", { n: Loopy.num(n) }) : t("wtSomeDone", { r: Loopy.num(ok), n: Loopy.num(n) })));
     const stars = el("div", "stars");
-    stars.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-    stars.appendChild(document.createTextNode(t("wtStars", { n: Loopy.num(ok) })));
+    stars.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 2.3a.5.5 0 0 1 .9 0l2.3 4.7a2.1 2.1 0 0 0 1.6 1.2l5.2.8a.5.5 0 0 1 .3.9l-3.7 3.6a2.1 2.1 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2.1 2.1 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.6l.9-5.1a2.1 2.1 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.8a2.1 2.1 0 0 0 1.6-1.2z"/></svg>';
+    stars.appendChild(document.createTextNode(ok === 1 ? t("wtStar") : t("wtStars", { n: Loopy.num(ok) })));
     resultEl.appendChild(stars);
     resultEl.hidden = false;
     feedbackEl.textContent = "";

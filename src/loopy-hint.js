@@ -3,13 +3,13 @@
 // 8 seconds and hides at the first tap or key press. Loopy.hint.done (in loopy.js) hides it and keeps the game's name.
 (function () {
   var Loopy = window.Loopy;
-  var AREAS = [["#letters", "hintLetters"], ["#words", "hintWords"], ["#pad", "hintPad"], ["#map", "hintMap"], ["#choices", "hintChoices"], ["#answers", "hintChoices"], ["#board", "hintBoard"]];
+  var AREAS = [["#letters", "hintLetters"], ["#words", "hintWords"], ["#pad", "hintPad"], ["#map", "hintMap"], ["#choices.lt-ans", "hintSpeaker", ".lt-say"], ["#choices", "hintChoices"], ["#answers", "hintChoices"], ["#board", "hintBoard"]];
   var bubble = null, target = null, fadeTimer = null, words = "";
 
   Loopy.addStrings({
-    en: { hintChoices: "Tap the right answer!", hintPad: "Tap the numbers, then Check!",
+    en: { hintSpeaker: "Tap the speaker, then the answer!", hintChoices: "Tap the right answer!", hintPad: "Tap the numbers, then Check!",
       hintLetters: "Tap the letters to spell the word!", hintWords: "Tap the words in order!", hintMap: "Tap the right place on the map!" },
-    de: { hintChoices: "Tippe auf die richtige Antwort!", hintPad: "Tippe die Zahlen, dann Prüfen!",
+    de: { hintSpeaker: "Tippe auf den Lautsprecher, dann auf die Antwort!", hintChoices: "Tippe auf die richtige Antwort!", hintPad: "Tippe die Zahlen, dann Prüfen!",
       hintLetters: "Tippe die Buchstaben für das Wort!", hintWords: "Tippe die Wörter der Reihe nach an!", hintMap: "Tippe die richtige Stelle auf der Karte an!" }
   });
 
@@ -89,12 +89,13 @@
   function look(tight, plain) {
     bubble.classList.toggle("tight", tight);
     bubble.classList.toggle("plain", !!plain);
-    var hand = "👆";
+    var turn = 0;
     if (tight || plain) {
       var b = bubble.getBoundingClientRect(), t = target.getBoundingClientRect();
-      hand = t.left >= b.right - 2 ? "👉" : t.right <= b.left + 2 ? "👈" : "👇";
+      turn = t.left >= b.right - 2 ? 90 : t.right <= b.left + 2 ? -90 : 180;
     }
-    bubble.textContent = hand + " " + words;
+    bubble.innerHTML = '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(' + turn + ' 12 12)"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></g></svg>';
+    bubble.append(" " + words);
   }
   // Where a key's own words or number sit, without the room around them.
   function ink(el) {
@@ -137,7 +138,9 @@
   }
   function show() {
     if (!Loopy.hint.fresh()) return;
-    var pick = AREAS.filter(function (a) { var n = document.querySelector(a[0]); return n && n.getClientRects().length; })[0];
+    // A third item is a second thing that must show too (the speaker of a Little game: no voice, no speaker, and the hint says "Tap the right answer!").
+    var shown = function (q) { var n = document.querySelector(q); return n && n.getClientRects().length; };
+    var pick = AREAS.filter(function (a) { return shown(a[0]) && (!a[2] || shown(a[2])); })[0];
     if (!pick) return;
     target = document.querySelector(pick[0]);
     bubble = document.createElement("div");
