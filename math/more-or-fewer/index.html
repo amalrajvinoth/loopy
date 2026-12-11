@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U8Q7FO1NbLv7dGCC1OhRM0iAkjoIQQcJVIefGqeC/fY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-OavVjkf+oq1AoxNJw2SmyExBjZo5ZFhOkz/Ch5OrGpA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+7Zu8PCN2BJj7p/qsZN+363kwOqmL8MbJ88DkW0Btv0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-1ZxsvxyHoGlZw3gZiASIyJBaOIRg9uRkFkVBvVbgj+o='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -32,7 +32,7 @@
 <style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
 <style>
 /* More or Fewer: "Tap the group with more." The card holds the question; the two groups are the two big answers, so the pictures get most of the screen.
-   Both groups share one picture size (the larger group sets it), so a group with more pictures is not drawn with bigger ones. The look of the page is in little.css. */
+   Both groups share one cell size; on level 3 each picture gets a random size. The look of the page is in little.css. */
 .lt-play.mf-play { display: flex; flex-direction: column; }
 .lt-card.mf-card { flex: none; container-type: inline-size; gap: 8px; }
 .lt-ask.mf-ask p { font-size: clamp(1.3rem, 6.6cqw, 2.4rem); }
@@ -40,6 +40,11 @@
 .lt-ans.mf-ans { flex: 1 1 0; min-height: 0; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: stretch; padding-bottom: 6px; }
 @media (orientation: landscape) { .lt-ans.mf-ans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } }
 .lt-ans.mf-ans button { position: relative; height: 100%; container-type: size; padding: 8px; font-size: 1rem; }
+/* The first-time hint sits in an empty band at the card's bottom edge, so it covers no picture and no group; the band goes with the bubble. */
+.lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 84px); }
+/* Settings open (grown-up view): the page scrolls, so the groups keep a height of their own instead of sharing what is left. */
+html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card.mf-card { min-height: 0; }
+html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-ans.mf-ans { flex: none; min-height: max(320px, 55dvh); }
 /* How the pictures sit in a group: a wide box takes two rows, a tall one three columns (one class per size of the larger group). */
 .mf-m1 { --wc: 1; --wr: 1; --tc: 1; --tr: 1; } .mf-m2 { --wc: 2; --wr: 1; --tc: 2; --tr: 1; } .mf-m3 { --wc: 3; --wr: 1; --tc: 2; --tr: 2; }
 .mf-m4 { --wc: 2; --wr: 2; --tc: 2; --tr: 2; } .mf-m5 { --wc: 3; --wr: 2; --tc: 3; --tr: 2; } .mf-m6 { --wc: 3; --wr: 2; --tc: 3; --tr: 2; }
@@ -144,6 +149,8 @@ Loopy.addStrings({
   const sp = ui.speaker(askEl, () => text(current));
   const dots = ui.dots($("dots"), ROUND);
   askEl.append(signEl, qEl);
+  // The first-time hint bubble sets and clears this event; while it shows, the card keeps an empty band for it.
+  window.addEventListener("loopy-fit", () => $("card").classList.toggle("mf-hinted", !!document.querySelector(".loopy-hint")));
 
   let current = null, recent = [], answered = false, missed = false, timer = 0, focusBack = false;
   let done = 0, rights = 0, misses = 0, streak = 0, stepped = false;

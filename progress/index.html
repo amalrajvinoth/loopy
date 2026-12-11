@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PtNy0uZxoJ8Ya55f7xCshKj6Z/xAPDkZNTG4GnYpnYg='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bw3ecooOmKpysu3CfgPUXQfRoFG3JdCQzp45V5zNidA='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -381,14 +381,7 @@ Loopy.addStrings({
     "tip-ca-3": "Count small things together, like three spoons. Touch each one and say its number.",
     "tip-ca-5": "Count things you find all day, like steps or grapes. Touch each one as you say its number.",
     "tip-ca-10": "Count up to ten with real things, like blocks or socks. Move each one aside as you count it.",
-    "tip-co-red": "Look for red things at home and on walks.",
-    "tip-co-yellow": "Look for yellow things at home and on walks.",
-    "tip-co-blue": "Look for blue things at home and on walks.",
-    "tip-co-green": "Look for green things at home and on walks.",
-    "tip-co-orange": "Look for orange things at home and on walks.",
-    "tip-co-purple": "Look for purple things at home and on walks.",
-    "tip-co-pink": "Look for pink things at home and on walks.",
-    "tip-co-brown": "Look for brown things at home and on walks.",
+    "tip-co": "Look for things in this colour at home and on walks.",
     "tip-fs-circle": "Look for circles at home: a plate, a clock, a wheel.",
     "tip-fs-square": "Look for squares at home: a tile, a window, a napkin.",
     "tip-fs-triangle": "Look for triangles: a roof, a slice of pizza, a sail.",
@@ -589,14 +582,7 @@ Loopy.addStrings({
     "tip-ca-3": "Zählt kleine Dinge, zum Beispiel drei Löffel. Tippt jedes an und sagt seine Zahl.",
     "tip-ca-5": "Zählt Dinge im Alltag, zum Beispiel Stufen oder Trauben. Tippt jedes an und sagt seine Zahl.",
     "tip-ca-10": "Zählt bis zehn mit echten Dingen, zum Beispiel Bausteinen oder Socken. Schiebt jedes beim Zählen zur Seite.",
-    "tip-co-red": "Sucht Dinge, die rot sind, zu Hause und beim Spazieren.",
-    "tip-co-yellow": "Sucht Dinge, die gelb sind, zu Hause und beim Spazieren.",
-    "tip-co-blue": "Sucht Dinge, die blau sind, zu Hause und beim Spazieren.",
-    "tip-co-green": "Sucht Dinge, die grün sind, zu Hause und beim Spazieren.",
-    "tip-co-orange": "Sucht Dinge, die orange sind, zu Hause und beim Spazieren.",
-    "tip-co-purple": "Sucht Dinge, die lila sind, zu Hause und beim Spazieren.",
-    "tip-co-pink": "Sucht Dinge, die rosa sind, zu Hause und beim Spazieren.",
-    "tip-co-brown": "Sucht Dinge, die braun sind, zu Hause und beim Spazieren.",
+    "tip-co": "Sucht Dinge in dieser Farbe zu Hause und beim Spazieren.",
     "tip-fs-circle": "Sucht Kreise zu Hause: einen Teller, eine Uhr, ein Rad.",
     "tip-fs-square": "Sucht Quadrate zu Hause: eine Fliese, ein Fenster, eine Serviette.",
     "tip-fs-triangle": "Sucht Dreiecke: ein Dach, ein Stück Pizza, ein Segel.",
@@ -739,7 +725,7 @@ Loopy.addStrings({
   }
   function kindTip(k) {
     const m = /^(mul|div|pa)-(\d+)$/.exec(k);
-    return m ? t("tip-" + m[1], { n: num(+m[2]) }) : t("tip-" + (k.startsWith("mf-") ? "mf" : k));
+    return m ? t("tip-" + m[1], { n: num(+m[2]) }) : t("tip-" + (k.startsWith("mf-") ? "mf" : k.startsWith("co-") ? "co" : k));
   }
   // The wrong answers of these days, counted by kind: { kind: { n, games: { game: n } } }, most missed first.
   function missedBy(days) {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KjmzNXOgH56xRtxSen/V7aIbJ2kOOY5FliduUTDMSDs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-rtBy0v6W1cNIMxJrpBgXRlwPlfRnLROuFmgc7i4PI/8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ojg0dgaZAApPl9KnZW2as5wy7ULQBpQd7lp0JeeQnDg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3yxYahVRcBVJpFA67Ii4ojyXoj1HKoxUKZwV8sAIU9Q='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -42,7 +42,7 @@
   .pa-head .lt-ask { flex-direction: column; }
   .lt-card .pa-scene { flex: 1 1 0; width: auto; align-self: stretch; min-width: 0; }
 }
-.pa-board { --gap: 10px; --cell: min((100cqw - (var(--c) - 1) * var(--gap)) / var(--c), (100cqh - (var(--r) - 1) * var(--gap)) / var(--r), 200px); width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--c), var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); justify-content: center; align-content: center; }
+.pa-board { --gap: 10px; --cell: min((100cqw - (var(--c) - 1) * var(--gap)) / var(--c), (100cqh - (var(--r) - 1) * var(--gap)) / var(--r), 34cqmin); width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--c), var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); justify-content: center; align-content: center; }
 .pa-n6 { --c: 3; --r: 2; } .pa-n8 { --c: 4; --r: 2; } .pa-n12 { --c: 4; --r: 3; }
 @container (aspect-ratio < 1) { .pa-n6 { --c: 2; --r: 3; } .pa-n8 { --c: 2; --r: 4; } .pa-n12 { --c: 3; --r: 4; } }
 @container (aspect-ratio > 2) { .pa-n12 { --c: 6; --r: 2; } }
@@ -106,7 +106,7 @@ Loopy.addStrings({
   },
   de: {
     paName: "Paare", paLevel: "Karten", paL1: "6 Karten", paL2: "8 Karten", paL3: "12 Karten",
-    paKbd: "Die Tastatur geht auch: Tab zu einer Karte, dann Enter.", hintBoard: "Tippe zwei Karten an und finde ein Paar!", paBoard: "Karten", paAsk: "Finde zwei gleiche Karten.", paCard: "Karte {n}", paFound: "gefunden",
+    paKbd: "Die Tastatur geht auch: Tab zu einer Karte, dann Enter.", hintBoard: "Tippe zwei Karten an!", paBoard: "Karten", paAsk: "Finde zwei gleiche Karten.", paCard: "Karte {n}", paFound: "gefunden",
     pa_dog: "Hund", pa_cat: "Katze", pa_frog: "Frosch", pa_monkey: "Affe", pa_penguin: "Pinguin", pa_elephant: "Elefant", pa_turtle: "Schildkröte", pa_fish: "Fisch",
     pa_duck: "Ente", pa_chicken: "Huhn", pa_lion: "Löwe", pa_pig: "Schwein", pa_apple: "Apfel", pa_banana: "Banane", pa_car: "Auto", pa_star: "Stern"
   }
@@ -146,7 +146,7 @@ Loopy.addStrings({
   askEl.appendChild(qEl);
 
   let current = null, recent = [], timer = 0, focusBack = false, dots = null, board = null;
-  let open = [], busy = false, found = 0, boardMiss = 0, streak = 0, stepped = false;
+  let open = [], busy = false, found = 0, boardMiss = 0, streak = 0, stepped = false, pending = null;
   const word = (n) => t("pa_" + n);
 
   // One board: the pictures (half the cards), and the key. Try again keeps the same pictures.
@@ -194,6 +194,7 @@ Loopy.addStrings({
 
   function ask() {
     clearTimeout(timer);
+    pending = null;
     current = Loopy.retry.fresh(GAME, recent, make, rebuild, 10);
     open = []; busy = false; found = 0; boardMiss = 0;
     // A child using the keyboard keeps the focus on the cards from one board to the next.
@@ -218,10 +219,8 @@ Loopy.addStrings({
       open = [];
       [x, y].forEach((c) => { c.classList.add("right"); c.setAttribute("aria-disabled", "true"); label(c); });
       found++; streak++;
-      // A level-up inside correct() starts a new round by itself: no second board.
-      const before = level;
+      // A level-up inside correct() waits (pending) until this board is done, so the cards never change mid-play.
       Loopy.rewards.correct(GAME, streak, "pa-" + cards());
-      if (level !== before) return;
       dots.set(found);
       if (found >= cards() / 2) {
         busy = true;
@@ -246,6 +245,7 @@ Loopy.addStrings({
   // A finished board: a calm cheer, then a new one. Many misses on a board take one level down, once a visit.
   function finish() {
     if (scene.contains(document.activeElement)) focusBack = true;
+    if (pending !== null) { setLevel(pending); return; }
     const i = LEVELS.indexOf(level);
     if (boardMiss > cards() && !stepped && i > 0) { stepped = true; setLevel(LEVELS[i - 1]); } else ask();
   }
@@ -258,8 +258,11 @@ Loopy.addStrings({
   }
 
   Loopy.levels.init({ names: ["paL1", "paL2", "paL3"], quiet: true,
-    get: () => LEVELS.indexOf(level), base: () => levelForAge(age),
-    set: (i) => setLevel(LEVELS[i]) });
+    get: () => LEVELS.indexOf(pending !== null ? pending : level), base: () => levelForAge(age),
+    set: (i) => {
+      // Mid-board: remember the level now, deal the new board when this one is done.
+      if (found > 0 || open.length) { pending = LEVELS[i]; Loopy.store.set("pa.lv.a" + age, JSON.stringify(pending)); levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === pending))); } else setLevel(LEVELS[i]);
+    } });
   levelBtns.forEach((b) => {
     b.textContent = t("paL" + b.dataset.level);
     b.setAttribute("aria-pressed", String(+b.dataset.level === level));

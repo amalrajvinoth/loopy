@@ -1135,6 +1135,37 @@ console.log("16. Pairs and More or Fewer (#444)");
     await w.ctx.close();
   }
 
+  // The first-time hint bubble covers no picture, group or card: Pairs and More or Fewer, every size, English and German.
+  for (const [game, sel, age] of [[PA, ".pa-card", 3], [MF, ".mf-p, .mf-ans button", 3], [MF, ".mf-p, .mf-ans button", 5]]) for (const lang of ["en", "de"]) for (const size of SIZES) {
+    const w = await open({ age, lang, size });
+    await w.page.goto(BASE + game);
+    await w.page.waitForSelector(".loopy-hint", { timeout: 4000 }).catch(() => {});
+    await w.page.waitForTimeout(1500);
+    const hit = await w.page.evaluate((q) => {
+      const b = document.querySelector(".loopy-hint");
+      if (!b) return "no bubble";
+      const br = b.getBoundingClientRect(), out = [];
+      document.querySelectorAll(q).forEach((el) => {
+        const r = el.getBoundingClientRect(), ox = Math.min(r.right, br.right) - Math.max(r.left, br.left), oy = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
+        if (ox > 2 && oy > 2) out.push(el.className.split(" ")[0] + " " + Math.round(oy) + "px");
+      });
+      return out.join(", ");
+    }, sel);
+    check(hit === "", `${game} age ${age}, ${lang} ${size.join("x")}: the first-time hint covers no picture, group or card${hit ? " (" + hit + ")" : ""}`);
+    await w.ctx.close();
+  }
+  // More or Fewer in the grown-up view (Settings open): both groups keep room for their pictures.
+  for (const size of SIZES) {
+    const w = await open({ age: 3, size, little: "off" });
+    await w.page.goto(BASE + MF);
+    await w.page.waitForSelector("#choices button");
+    await w.page.click("#settings-toggle");
+    await w.page.waitForTimeout(200);
+    const hs = await w.page.locator("#choices button").evaluateAll(l => l.map(b => Math.round(b.getBoundingClientRect().height)));
+    check(hs.length === 2 && Math.min(...hs) >= 120, `More or Fewer, Settings open, ${size.join("x")}: each group is 120px tall or more (${hs.join(", ")})`);
+    await w.ctx.close();
+  }
+
   // Pairs at age 3: a pair found earns a star and a dot; two cards that do not match turn back by themselves, and one row is logged per board.
   {
     const w = await open({ age: 3 }), p = w.page;
