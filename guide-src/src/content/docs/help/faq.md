@@ -60,6 +60,10 @@ Yes. See [Add to the home screen](/loopy/guide/setup/home-screen/) and [Works of
 
 Yes, in most games. Turn on **Read aloud** in the game's **Settings**. It is on by itself for ages 5 to 7.
 
+## The voice sounds odd or broken. What can I do?
+
+loopy uses your device's own voice, so how it sounds depends on the device and the browser. loopy now skips joke and robot voices and picks a normal one. If it still sounds wrong, try another browser, or change the voice in your device's speech settings (on a Mac: Accessibility, Spoken Content). In Brave, try turning Shields off for loopykids.de: tap the lion next to the address bar. Then reload the page.
+
 ## How does a grown-up open Settings in Little mode?
 
 Tap the lock, then press and hold the ring for 3 seconds.
