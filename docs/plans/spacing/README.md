@@ -1,5 +1,7 @@
 # Plan: less empty space, bigger main content on every screen size
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/spacing).
+
 Date: 16 November 2026. Measured on `main` at `000db75` (after PR #259). No code was changed.
 
 **Goal:** name the screen size classes loopy designs for (S, M, XL phones, tablet, wide, desktop), and in each one cut the empty space so the game itself (the sum, the flag, the word, the keys and the answer buttons) is as big as the screen allows. Still one screen, no scrolling, settings behind ⚙.

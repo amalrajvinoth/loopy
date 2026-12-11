@@ -117,7 +117,11 @@ edit = lambda path, new: {"tool_name": "Edit", "tool_input": {"file_path": str(R
 write = lambda path, text: {"tool_name": "Write", "tool_input": {"file_path": str(ROOT / path), "content": text}}
 expect("edit built loopy.js", blocked(gf, edit("loopy.js", "x")), True)
 expect("edit built sw.js", blocked(gf, edit("sw.js", "x")), True)
+expect("edit built loopy-little.js", blocked(gf, edit("loopy-little.js", "x")), True)
+expect("edit built little.css", blocked(gf, edit("little.css", "x")), True)
 expect("edit src/loopy.js", blocked(gf, edit("src/loopy.js", "x")), False)
+expect("edit src/loopy-little.js", blocked(gf, edit("src/loopy-little.js", "x")), False)
+expect("edit src/little.css", blocked(gf, edit("src/little.css", "x")), False)
 expect("style= in a page", blocked(gf, write("math/x/index.html", '<div class="a" sty' 'le="color:red">')), True)
 expect("onclick= in a page", blocked(gf, edit("index.html", '<button on' 'click="go()">')), True)
 expect("data-onclick is fine", blocked(gf, edit("index.html", '<button data-onclick="go">')), False)
