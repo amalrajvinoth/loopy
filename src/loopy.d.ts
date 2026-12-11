@@ -169,8 +169,10 @@ interface LoopyLittle {
   grown(): boolean;
   /** Milliseconds left of the grown-up view (0 when it is not open). */
   left(): number;
-  /** True on the home page. */
+  /** True on the home page (and on the Little app page, /little/). */
   isHome: boolean;
+  /** True on the Little app page (/little/, /de/little/): it turns Little mode on for a child of 3 to 5 when it opens. */
+  app: boolean;
   /** Saves "on" or "off" for the child playing; the home page reloads when its look changes. */
   set(v: "on" | "off"): void;
   /** Loads little.css and resolves when it is in. */

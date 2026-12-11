@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1vB2CQ+vDXaHw6iwx2BMCJ+5Q7mjYMmiU/NxPVTS8Zs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-BZmRyZuYG1UnBFiJTjfQgy7Ep15uiG+QPFSvLj8+Cec='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="fsName" data-sfx=" · loopy">Shapes · loopy</title>
+<meta name="description" content="Shapes on loopy: hear the shape, then tap it. Later, find the shape that fits the shadow. Big friendly pictures and a voice for ages 3 to 5. Free, English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/math/shapes/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shapes · loopy">
+<meta property="og:url" content="https://loopykids.de/math/shapes/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Shapes","url":"https://loopykids.de/math/shapes/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
+<style>
+/* Shapes: "Tap the circle", big tiles, each a shape in one of the theme colours with an ink outline. At the third level the card shows a shadow. The look of the page is in little.css. */
+.fs-svg { height: min(72cqh, 80cqw); width: auto; aspect-ratio: 1; overflow: visible; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+.fs-svg .o { fill: var(--paint); }
+.fs-h1 { --paint: var(--c1); } .fs-h2 { --paint: var(--c2); } .fs-h3 { --paint: var(--c3); } .fs-h4 { --paint: var(--c4); } .fs-h5 { --paint: var(--c5); }
+.lt-ans button.fs-tile { padding: 4px; container-type: size; }
+.fs-ask { margin-block: 0; }
+.fs-ask p { font-size: clamp(1.8rem, min(9cqw, 10cqh), 3.6rem); }
+.fs-ask .lt-say { width: calc(var(--tap-little) * 1.25); height: calc(var(--tap-little) * 1.25); }
+.fs-hint { flex: none; width: min(18cqh, 24cqw); aspect-ratio: 1; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 6; stroke-linejoin: round; }
+.fs-hint[hidden] { display: none; }
+.fs-scene { flex: 1 1 0; display: grid; place-items: center; }
+.fs-scene[hidden] { display: none; }
+.fs-shadow { height: min(100cqh, 80cqw); width: auto; aspect-ratio: 1; fill: var(--ink); opacity: 0.4; stroke: none; }
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+<link rel="stylesheet" href="../../little.css">
+<script src="../../loopy-little.js"></script>
+</head>
+<body class="lt-page">
+
+<div class="wrap lt-wrap">
+  <header class="game-bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <div class="bar-right">
+      <span id="star-chip"></span>
+      <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    </div>
+  </header>
+  <section class="loopy-sr" aria-labelledby="title"><h1 id="title" data-t="fsName">Shapes</h1></section>
+  <div class="settings-panel" id="settings-panel" hidden>
+    <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
+    <div>
+      <p class="seg-label" id="level-label" data-t="fsLevel">Shapes</p>
+      <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
+        <button type="button" data-level="1"></button>
+        <button type="button" data-level="2"></button>
+        <button type="button" data-level="3"></button>
+      </div>
+    </div>
+    <div class="score" aria-live="polite"><div id="level"></div><div id="last5" data-game="shapes"></div></div>
+    <div class="panel-foot"><p data-t="fsKbd">Keyboard works too: 1 to 4 picks a tile.</p></div>
+  </div>
+
+  <main class="lt-play">
+    <div class="problem-card lt-card" id="card">
+      <div id="dots"></div>
+      <div class="lt-ask fs-ask" id="ask"><p id="question"></p></div>
+      <div class="lt-scene fs-scene" id="scene" hidden></div>
+    </div>
+    <div class="lt-ans" id="choices" role="group" data-t-aria="fsAnswers" aria-label="Answers"></div>
+  </main>
+</div>
+
+<script>
+Loopy.addStrings({
+  en: {
+    fsName: "Shapes", fsLevel: "Shapes", fsL1: "4 shapes", fsL2: "8 shapes", fsL3: "Match the shadow",
+    fsKbd: "Keyboard works too: 1 to 4 picks a tile.", fsAnswers: "Answers", fsShadow: "Which one fits the shadow?",
+    fs_circle: "circle", fs_square: "square", fs_triangle: "triangle", fs_star: "star", fs_heart: "heart", fs_rectangle: "rectangle", fs_oval: "oval", fs_diamond: "diamond",
+    fsAsk_circle: "Tap the circle", fsAsk_square: "Tap the square", fsAsk_triangle: "Tap the triangle", fsAsk_star: "Tap the star",
+    fsAsk_heart: "Tap the heart", fsAsk_rectangle: "Tap the rectangle", fsAsk_oval: "Tap the oval", fsAsk_diamond: "Tap the diamond"
+  },
+  de: {
+    fsName: "Formen", fsLevel: "Formen", fsL1: "4 Formen", fsL2: "8 Formen", fsL3: "Den Schatten finden",
+    fsKbd: "Die Tastatur geht auch: 1 bis 4 wählt ein Bild.", fsAnswers: "Antworten", fsShadow: "Welche Form passt zum Schatten?",
+    fs_circle: "Kreis", fs_square: "Quadrat", fs_triangle: "Dreieck", fs_star: "Stern", fs_heart: "Herz", fs_rectangle: "Rechteck", fs_oval: "Oval", fs_diamond: "Raute",
+    fsAsk_circle: "Tippe auf den Kreis", fsAsk_square: "Tippe auf das Quadrat", fsAsk_triangle: "Tippe auf das Dreieck", fsAsk_star: "Tippe auf den Stern",
+    fsAsk_heart: "Tippe auf das Herz", fsAsk_rectangle: "Tippe auf das Rechteck", fsAsk_oval: "Tippe auf das Oval", fsAsk_diamond: "Tippe auf die Raute"
+  }
+});
+
+// The eight shapes, as drawing parts. The first four are the first level; the near-miss pairs (circle and oval, square and
+// rectangle, triangle and diamond, star and heart) are what makes the third level a little harder.
+const PARTS = {
+  circle: '<circle cx="50" cy="50" r="40"/>',
+  square: '<rect x="14" y="14" width="72" height="72" rx="4"/>',
+  triangle: '<path d="M50 12L90 84H10z"/>',
+  star: '<path d="M50 8l12 27 29 3-22 19 7 29-26-15-26 15 7-29L9 38l29-3z"/>',
+  heart: '<path d="M50 88C20 66 8 48 8 32 8 20 17 12 29 12c9 0 17 5 21 13 4-8 12-13 21-13 12 0 21 8 21 20 0 16-12 34-42 56z"/>',
+  rectangle: '<rect x="6" y="26" width="88" height="48" rx="4"/>',
+  oval: '<ellipse cx="50" cy="50" rx="44" ry="28"/>',
+  diamond: '<path d="M50 6L88 50 50 94 12 50z"/>'
+};
+const SHAPES = Object.keys(PARTS);
+const BASIC = SHAPES.slice(0, 4);
+const NEAR = { circle: "oval", oval: "circle", square: "rectangle", rectangle: "square", triangle: "diamond", diamond: "triangle", star: "heart", heart: "star" };
+// The three levels and the kind each one logs (the Progress page and Practise use it): 4 shapes, 8 shapes, match the shadow.
+const KINDS = ["basic", "more", "shadow"];
+const LEVELS = [1, 2, 3];
+const SVG = "http://www.w3.org/2000/svg";
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const GAME = "shapes", ROUND = 5, NEXT_MS = 1200, DONE_MS = 2400;
+  const qEl = $("question"), choicesEl = $("choices"), askEl = $("ask"), sceneEl = $("scene");
+  const levelBtns = [...document.querySelectorAll("#level-seg button")];
+  const t = Loopy.t, ui = Loopy.little.ui;
+  // Age 3 starts with 4 shapes, age 4 with 8, age 5 and up matches the shadow.
+  const levelForAge = (a) => (a <= 3 ? 1 : a === 4 ? 2 : 3);
+  const randInt = (n) => Math.floor(Math.random() * n);
+  const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+
+  let age = Loopy.getAge(), level = levelForAge(age);
+  // The level is remembered per age; a saved value that is not on the list falls back to the age's own.
+  function loadForAge() {
+    let v;
+    try { v = JSON.parse(Loopy.store.get("fs.lv.a" + age)); } catch (e) { v = null; }
+    level = LEVELS.includes(v) ? v : levelForAge(age);
+  }
+  loadForAge();
+  // Practise (#practise=fs-shadow, or harder): this visit plays that level, or one more step, and the saved level stays as it was.
+  {
+    const h = Loopy.log.hint || "", m = /^fs-(basic|more|shadow)$/.exec(h);
+    if (m) { level = KINDS.indexOf(m[1]) + 1; Loopy.log.hint = ""; }
+    else if (h === "harder") { level = Math.min(LEVELS.length, level + 1); Loopy.log.hint = ""; }
+  }
+  const sp = ui.speaker(askEl, () => text(current));
+  // A device with no voice shows the shape to find as an outline too, for a child who cannot read the words.
+  const hint = document.createElementNS(SVG, "svg");
+  hint.setAttribute("viewBox", "0 0 100 100");
+  hint.setAttribute("class", "fs-hint");
+  hint.setAttribute("aria-hidden", "true");
+  askEl.insertBefore(hint, sp.btn);
+  ui.watchVoice(() => { hint.hidden = !ui.noVoice() || level === 3; });
+  const dots = ui.dots($("dots"), ROUND);
+  askEl.appendChild(qEl);
+
+  let current = null, recent = [], answered = false, missed = false, timer = 0, focusBack = false;
+  let done = 0, rights = 0, misses = 0, streak = 0, stepped = false;
+
+  const name = (s) => t("fs_" + s);
+  const text = (q) => (q ? (q.kind === "shadow" ? t("fsShadow") : t("fsAsk_" + q.shape)) : "");
+  const note = (q) => q.kind + ":" + q.shape;
+  const pool = () => (level === 1 ? BASIC : SHAPES);
+  // The shape to find, and its tiles: 3 at the first level, 4 after. The shadow level has the target, its near-miss and a second near-miss pair.
+  function make() { const p = pool(); return build(p[randInt(p.length)]); }
+  function build(shape) {
+    let others;
+    if (level === 3) {
+      const x = shuffle(SHAPES.filter((s) => s !== shape && s !== NEAR[shape]))[0];
+      others = [NEAR[shape], x, NEAR[x]];
+    } else others = shuffle(pool().filter((s) => s !== shape)).slice(0, level === 1 ? 2 : 3);
+    // The colours differ from tile to tile and are not the clue.
+    const hues = shuffle([1, 2, 3, 4, 5]);
+    const tiles = shuffle([shape, ...others]).map((s, i) => ({ shape: s, hue: hues[i] }));
+    return { shape, kind: KINDS[level - 1], tiles, key: "fs:" + shape };
+  }
+  // Try again: the note is "basic:circle". A level or a shape this level does not use waits.
+  function rebuild(r) {
+    const m = /^(basic|more|shadow):([a-z]+)$/.exec(r);
+    if (!m || KINDS.indexOf(m[1]) !== level - 1 || !pool().includes(m[2])) return null;
+    return build(m[2]);
+  }
+
+  function picture(shape, cls, hue) {
+    const s = document.createElementNS(SVG, "svg");
+    s.setAttribute("viewBox", "0 0 100 100");
+    s.setAttribute("class", cls + (hue ? " fs-h" + hue : ""));
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML = PARTS[shape];
+    if (hue) s.querySelectorAll("*").forEach((n) => n.setAttribute("class", "o"));
+    return s;
+  }
+
+  function ask() {
+    clearTimeout(timer);
+    current = Loopy.retry.fresh(GAME, recent, make, rebuild, Math.min(10, pool().length - 1));
+    answered = false; missed = false;
+    // A child using the keyboard keeps the focus on the answers from one question to the next.
+    focusBack = focusBack || choicesEl.contains(document.activeElement);
+    choicesEl.classList.remove("lt-off");
+    choicesEl.classList.toggle("sq", current.tiles.length === 4);
+    qEl.textContent = text(current);
+    // The shadow level shows the shape as a dark shadow on the card; the others show an outline when the device has no voice.
+    sceneEl.hidden = level !== 3;
+    sceneEl.textContent = "";
+    if (level === 3) sceneEl.appendChild(picture(current.shape, "fs-shadow"));
+    hint.innerHTML = PARTS[current.shape];
+    hint.hidden = !ui.noVoice() || level === 3;
+    choicesEl.textContent = "";
+    current.tiles.forEach((tile, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "choice-" + i; b.className = "fs-tile";
+      b.setAttribute("aria-label", name(tile.shape));
+      b.dataset.correct = String(tile.shape === current.shape);
+      b.appendChild(picture(tile.shape, "fs-svg", tile.hue));
+      b.addEventListener("click", () => choose(b, tile.shape));
+      choicesEl.appendChild(b);
+    });
+    if (focusBack) { choicesEl.firstElementChild.focus({ preventScroll: true }); focusBack = false; }
+    Loopy.levels.render();
+    sp.read();
+  }
+
+  function choose(btn, shape) {
+    if (answered || btn.getAttribute("aria-disabled") === "true") return;
+    if (shape === current.shape) {
+      answered = true;
+      [...choicesEl.children].forEach((b) => b.setAttribute("aria-disabled", "true"));
+      btn.classList.add("right");
+      // Only a right answer on the first try earns the star and counts in the log.
+      if (!missed) {
+        streak++; rights++;
+        // A level-up inside correct() starts a new round by itself: no second question.
+        const before = level;
+        Loopy.rewards.correct(GAME, streak, "fs-" + current.kind);
+        if (level !== before) return;
+        dots.set(rights);
+      }
+      ui.cheer(t("correct"));
+      done++;
+      timer = setTimeout(done >= ROUND ? finish : ask, NEXT_MS);
+    } else {
+      // One wrong answer is logged per question; more taps only fade.
+      if (!missed) {
+        missed = true; misses++; streak = 0;
+        Loopy.rewards.wrong(GAME, { q: text(current), a: name(current.shape), y: name(shape), k: "fs-" + current.kind, r: note(current) });
+      }
+      ui.soft(btn);
+      sp.say(t("notQuite") + " " + t("littleTry"));
+    }
+  }
+
+  // After 5 questions: a calm cheer, then a new round. 3 first-try misses in a round take one level down, once a visit.
+  function finish() {
+    if (choicesEl.contains(document.activeElement)) focusBack = true;
+    choicesEl.classList.add("lt-off");
+    qEl.textContent = t("littleWell");
+    sceneEl.hidden = true;
+    ui.cheer(t("littleWell"));
+    timer = setTimeout(() => {
+      if (misses >= 3 && !stepped && level > 1) { stepped = true; setLevel(level - 1); } else restart(false);
+    }, DONE_MS);
+  }
+  function restart(fresh) { done = 0; rights = 0; misses = 0; if (fresh) recent = []; dots.set(0); ask(); }
+  function pressed() { levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); }
+  function setLevel(n) {
+    level = n;
+    Loopy.store.set("fs.lv.a" + age, JSON.stringify(level));
+    pressed();
+    restart(true);
+  }
+
+  Loopy.levels.init({ names: ["fsL1", "fsL2", "fsL3"], quiet: true,
+    get: () => level - 1, base: () => levelForAge(age) - 1,
+    set: (i) => setLevel(i + 1) });
+  levelBtns.forEach((b) => {
+    b.textContent = t("fsL" + b.dataset.level);
+    b.addEventListener("click", () => setLevel(+b.dataset.level));
+  });
+  pressed();
+  // A level saved in another window (this child, this age) is taken in at once, so the next promotion here never writes an older one over it.
+  const watched = new Set();
+  function watchLevel() {
+    if (watched.has(age)) return;
+    watched.add(age);
+    const a = age;
+    Loopy.store.watch("fs.lv.a" + a, (text) => {
+      let v;
+      try { v = JSON.parse(text); } catch (e) { return; }
+      if (a !== age || !LEVELS.includes(v) || v === level) return;
+      level = v;
+      pressed();
+      restart(true);
+    });
+  }
+  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); watchLevel(); stepped = false; pressed(); restart(true); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || document.querySelector(".loopy-cheer.big, dialog[open]")) return;
+    const k = parseInt(e.key, 10);
+    if (k >= 1 && k <= 4 && !answered) { const b = choicesEl.children[k - 1]; if (b) b.click(); }
+  });
+
+  watchLevel();
+  ask();
+})();
+</script>
+</body>
+</html>
