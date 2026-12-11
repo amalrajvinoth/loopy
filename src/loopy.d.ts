@@ -184,13 +184,13 @@ interface LoopyLittle {
   ui?: LoopyLittleUi;
   /** Break time (Little pages only). limit(): the saved minutes, 10, 15 or 20 (0 = off). used(): seconds of active play today. onBreak(): the limit is reached.
    *  reset(): a new stretch of play (the grown-up's "Back to Little home" calls it only while on a break). */
-  rest?: { limit(): number; used(): number; onBreak(): boolean; reset(): void };
+  rest?: { limit(): number; used(): number; onBreak(): boolean; reset(): void; more(): void };
 }
 
 interface LoopyLittleUi {
   /** A big pulsing speaker button in host. The first tap lets the page speak and reads textFn(). read() reads it again
    *  by itself (after the first tap, and only while the sound is on); say(text) reads other text the same way. */
-  speaker(host: HTMLElement, textFn: () => string): { btn: HTMLButtonElement; read(): void; say(text: string): void };
+  speaker(host: HTMLElement, textFn: () => string): { btn: HTMLButtonElement; read(): void; say(text: string): void; willRead(): boolean };
   /** n dots in host; set(k) fills the first k. */
   dots(host: HTMLElement, n: number): { box: HTMLElement; set(k: number): void };
   /** A happy burst for a right answer. text, if given, is read when the voice is on. */

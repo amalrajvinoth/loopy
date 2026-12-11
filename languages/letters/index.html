@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hr+KTQxz0CYwEBJMYXGbhPZj8RCSiztCelJaDvYVJVA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-XGIIWUuknBWqH/jg6q0hCOkxUkdU2USoNlQAQYT8MGs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RzPXXEK/+I9z9qCCY5vN2kWIYbqYJvXk3lP65Znm+f0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-XGIIWUuknBWqH/jg6q0hCOkxUkdU2USoNlQAQYT8MGs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -129,6 +129,7 @@ Loopy.addStrings({
     else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
   }
   const sp = ui.speaker(askEl, () => spoken(current));
+  sp.btn.addEventListener("click", () => unveil());
   const dots = ui.dots($("dots"), ROUND);
   askEl.appendChild(qEl);
 
@@ -152,14 +153,40 @@ Loopy.addStrings({
     return build(m[1]);
   }
 
+  // With a voice about to read the question, the letter waits behind a "?" for a moment, so the child listens first.
+  // A screen reader still gets the letter (the .loopy-sr copy). Any tap on the speaker, any answer or the timer shows it.
+  const VEIL_MS = 2600;
+  let veiled = [], veilTimer = 0;
+  function letterEl(tag, cls, ch, veil) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (!veil) { n.textContent = ch; return n; }
+    const q = document.createElement("span"), r = document.createElement("span");
+    q.setAttribute("aria-hidden", "true"); q.textContent = "?";
+    r.className = "loopy-sr"; r.textContent = ch;
+    n.append(q, r);
+    veiled.push([n, tag, cls, ch]);
+    return n;
+  }
+  function unveil() {
+    clearTimeout(veilTimer);
+    veiled.forEach(([n, tag, cls, ch]) => n.replaceWith(letterEl(tag, cls, ch, false)));
+    veiled = [];
+  }
+  // The question with the letter in it, as nodes: "Which letter is B?".
+  function fillQuestion(q, veil) {
+    const [a, b] = t(level === 3 ? "lbAskLow" : "lbAsk", { l: "\u0001" }).split("\u0001");
+    qEl.textContent = "";
+    qEl.append(a, letterEl("span", "", shown(q.letter), veil), b || "");
+  }
+
   // The card: the picture and "B like Bear". A letter with no picture shows the letter alone, big.
-  function show(q) {
+  function show(q, veil) {
     scene.textContent = "";
     const [, pic, word] = data()[q.letter];
     const p = document.createElement("p");
     p.className = "lb-word" + (word ? "" : " alone");
-    const l = document.createElement("b");
-    l.className = "lb-l"; l.textContent = shown(q.letter);
+    const l = letterEl("b", "lb-l", shown(q.letter), veil);
     if (word) {
       const [a, b] = t("lbLike", { l: "\u0001", w: word }).split("\u0001");
       p.append(a, l, b);
@@ -177,8 +204,11 @@ Loopy.addStrings({
     // A child using the keyboard keeps the focus on the answers from one question to the next.
     focusBack = focusBack || choicesEl.contains(document.activeElement);
     choicesEl.classList.remove("lt-off");
-    qEl.textContent = text(current);
-    show(current);
+    unveil();
+    const veil = sp.willRead();
+    fillQuestion(current, veil);
+    show(current, veil);
+    if (veil) veilTimer = setTimeout(unveil, VEIL_MS);
     choicesEl.textContent = "";
     current.options.forEach((c, i) => {
       const b = document.createElement("button");
@@ -195,6 +225,7 @@ Loopy.addStrings({
 
   function choose(btn, c) {
     if (answered || btn.getAttribute("aria-disabled") === "true") return;
+    unveil();
     if (c === current.letter) {
       answered = true;
       [...choicesEl.children].forEach((b) => b.setAttribute("aria-disabled", "true"));
