@@ -1,5 +1,5 @@
 # How to report a security problem in loopy (RFC 9116)
-Contact: mailto:info@loopykids.de
+Contact: mailto:security@loopykids.de
 Policy: https://loopykids.de/guide/help/security/
 Preferred-Languages: en, de
 Canonical: https://loopykids.de/.well-known/security.txt
