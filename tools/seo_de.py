@@ -94,8 +94,8 @@ def little_page(lang):
     script = ("const GAMES = " + json.dumps(games, ensure_ascii=False, separators=(",", ":")) + ";\n"
               "const ICONS = " + json.dumps({g["pic"]: pics[g["pic"]] for g in games}, ensure_ascii=False, separators=(",", ":")) + ";\n"
               "Loopy.addStrings(" + json.dumps(names, ensure_ascii=False, separators=(",", ":")) + ");\n"
-              "// A child of 3 to 5 gets the picture home; the text below stays for everyone else and for search engines.\n"
-              "Loopy.load(\"little\").then(() => Loopy.little.build({ games: GAMES, pic: g => '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">' + ICONS[g.pic] + \"</svg>\", "
+              "// A child of 3 to 5 gets the picture home; the text below stays for everyone else and for search engines (they never load the Little part).\n"
+              "if (document.documentElement.getAttribute(\"data-little\") === \"home\") Loopy.load(\"little\").then(() => Loopy.little.build({ games: GAMES, pic: g => '<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">' + ICONS[g.pic] + \"</svg>\", "
               "name: g => Loopy.t(g.id + \"Title\") }), () => {});\n")
     return f"""<!doctype html>
 <html lang="{lang}">

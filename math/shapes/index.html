@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1vB2CQ+vDXaHw6iwx2BMCJ+5Q7mjYMmiU/NxPVTS8Zs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-BZmRyZuYG1UnBFiJTjfQgy7Ep15uiG+QPFSvLj8+Cec='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ue0/oUs9pVI30BHQxgJKLsHnZL1kOgHBJ7s4JAHqlL8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-BZmRyZuYG1UnBFiJTjfQgy7Ep15uiG+QPFSvLj8+Cec='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -155,7 +155,7 @@ const SVG = "http://www.w3.org/2000/svg";
   hint.setAttribute("class", "fs-hint");
   hint.setAttribute("aria-hidden", "true");
   askEl.insertBefore(hint, sp.btn);
-  ui.watchVoice(() => { hint.hidden = !ui.noVoice() || level === 3; });
+  ui.watchVoice(() => { hint.toggleAttribute("hidden", !ui.noVoice() || level === 3); });
   const dots = ui.dots($("dots"), ROUND);
   askEl.appendChild(qEl);
 
@@ -210,7 +210,7 @@ const SVG = "http://www.w3.org/2000/svg";
     sceneEl.textContent = "";
     if (level === 3) sceneEl.appendChild(picture(current.shape, "fs-shadow"));
     hint.innerHTML = PARTS[current.shape];
-    hint.hidden = !ui.noVoice() || level === 3;
+    hint.toggleAttribute("hidden", !ui.noVoice() || level === 3);
     choicesEl.textContent = "";
     current.tiles.forEach((tile, i) => {
       const b = document.createElement("button");

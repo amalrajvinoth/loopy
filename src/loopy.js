@@ -820,23 +820,40 @@ document.documentElement.classList.add("loopy-building");
     setTimeout(over, left() + 20);
   }
   // The app page claims Little mode for a child (3 to 5) when it opens: this child, else a new device at 4, else the
-  // youngest child of 3 to 5. Nobody of that age: the page stays a plain text page. A switch reloads the page.
+  // youngest child of 3 to 5. A child a grown-up turned Little mode off for is skipped. Nobody of that age: the page
+  // stays a plain text page. A switch reloads the page.
   function claim() {
     if (!app || on()) return;
     var K = Loopy.kids, pick = 0, best = 9;
-    if (Loopy.getAge() <= 5) { Loopy.store.set(KEY, "on"); return; }
-    if (K.fresh) { Loopy.store.set(KEY, "on"); Loopy.setAge(4); return; }
-    K.list().forEach(function (k) { var a = K.ageOf(k.id); if (a <= 5 && a < best) { best = a; pick = k.id; } });
+    if (Loopy.getAge() <= 5 && saved() !== "off") { Loopy.store.set(KEY, "on"); return; }
+    if (K.fresh) {
+      // A new device: age 4. Never over an age that was already saved, and never before Loopy.keep has looked for a
+      // copy in IndexedDB (a cleared browser gets its children and stars back, and then the page reloads).
+      // The page stays hidden meanwhile (no flash of the text page before the Little home); it shows at once when
+      // nothing changes.
+      var begin = function () {
+        if (Loopy.store.get("loopy.ageOffset") !== null || on()) { Loopy.little.waiting = false; window.dispatchEvent(new Event("loopy:little")); return; }
+        Loopy.store.set(KEY, "on");
+        Loopy.setAge(4);
+      };
+      if (Loopy.keep && !Loopy.keep.done) { Loopy.little.waiting = true; window.addEventListener("loopy:kept", begin, { once: true }); } else begin();
+      return;
+    }
+    K.list().forEach(function (k) {
+      var a = K.ageOf(k.id), v = null;
+      try { v = localStorage.getItem(K.key(k.id, KEY)); } catch (e) {}
+      if (v !== "off" && a <= 5 && a < best) { best = a; pick = k.id; }
+    });
     if (!pick) return;
     try { localStorage.setItem(K.key(pick, KEY), "on"); } catch (e) {}
     K.use(pick);
   }
   Loopy.little = { KEY: KEY, on: on, saved: saved, grown: grown, left: left, isHome: home, app: app, set: function (v) { Loopy.store.set(KEY, v === "on" ? "on" : "off"); change(); } };
+  claim();
   window.addEventListener("loopy:age", change);
   Loopy.store.watch(KEY, change);
   // A Little child gets no install banner (a grown-up's step); the home page also keeps the event for Settings.
   window.addEventListener("beforeinstallprompt", function (e) { if (html.hasAttribute("data-little")) e.preventDefault(); });
-  claim();
   var m0 = mark();
   arm();
   if (m0 === "on" && !LITTLE_PAGE.test(location.pathname)) {
@@ -2383,7 +2400,7 @@ Loopy.nextButton = function (btn, answered) {
   var show = function () {
     var h = document.documentElement, go = function () { h.classList.remove("loopy-building"); };
     // The Little home shows when it is built (or when it gave up: loopy:little, see Loopy.little).
-    if (h.getAttribute("data-little") !== "home" || document.getElementById("little-home")) go();
+    if ((h.getAttribute("data-little") !== "home" && !(Loopy.little && Loopy.little.waiting)) || document.getElementById("little-home")) go();
     else window.addEventListener("loopy:little", go, { once: true });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);

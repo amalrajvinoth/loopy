@@ -173,6 +173,8 @@ interface LoopyLittle {
   isHome: boolean;
   /** True on the Little app page (/little/, /de/little/): it turns Little mode on for a child of 3 to 5 when it opens. */
   app: boolean;
+  /** True while the Little app page waits for the safe copy check before it knows whether this is a new device (the page stays hidden). */
+  waiting?: boolean;
   /** Saves "on" or "off" for the child playing; the home page reloads when its look changes. */
   set(v: "on" | "off"): void;
   /** Loads little.css and resolves when it is in. */

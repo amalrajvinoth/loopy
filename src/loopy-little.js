@@ -372,6 +372,11 @@
   function sweep() {
     [].forEach.call(document.body.children, function (c) { if (c !== shown.box && !c.inert) { c.inert = true; shown.gone.push(c); } });
   }
+  // While the break screen shows, no key reaches the game behind it (inert stops taps, not a game's key handler).
+  // Only the grown-up lock may take keys.
+  function mute(e) {
+    if (shown && !(e.target instanceof Element && e.target.closest(".lt-gate"))) e.stopImmediatePropagation();
+  }
   function stop() {
     clearTimeout(soon); soon = 0;
     if (shown || !over()) return;
@@ -390,6 +395,7 @@
     document.body.appendChild(box);
     // Everything else is inert: no tap, no key, no screen reader reaches the game behind.
     shown = { box: box, gone: [] };
+    window.addEventListener("keydown", mute, true);
     sweep();
     key.focus({ preventScroll: true });
   }
@@ -400,17 +406,23 @@
       shown.box.remove();
       shown = null;
     }
+    window.removeEventListener("keydown", mute, true);
     held = false; clearTimeout(soon); soon = 0;
     write(fresh(0));
   }
   function change() {
     var r = read();
-    if (!limit() || !r.x) { if (shown) { shown.gone.forEach(function (c) { c.inert = false; }); shown.box.remove(); shown = null; held = false; } }
+    if (!limit() || !r.x) { if (shown) { shown.gone.forEach(function (c) { c.inert = false; }); shown.box.remove(); shown = null; held = false; window.removeEventListener("keydown", mute, true); } }
     else react();
+    pulse();
   }
   Loopy.store.watch(USED, change);
   Loopy.store.watch("loopy.break", change);
-  setInterval(tick, TICK);
+  // The ten-second count runs only with a break limit set, on a Little page.
+  var ticker = 0;
+  function pulse() { if (!ticker && limit() && html.hasAttribute("data-little")) ticker = setInterval(tick, TICK); }
+  pulse();
+  window.addEventListener("loopy:little", pulse);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") react(); });
   window.addEventListener("loopy:little", react);
   react();
@@ -439,6 +451,7 @@
       var i = LIMITS.indexOf(limit()) + 1;
       if (i >= LIMITS.length) Loopy.store.remove("loopy.break"); else Loopy.store.set("loopy.break", String(LIMITS[i]));
       write(fresh(0));
+      pulse();
       sync();
     });
     anchor.parentNode.insertBefore(note, anchor.nextSibling);

@@ -484,8 +484,15 @@ console.log("12. Shapes and Letters (issue #443)");
     await w.page.waitForFunction(() => document.querySelectorAll("#dots i.on").length === 0 || true);
     check(await w.page.locator("#choices .right").count() === 1, `Shapes age ${age}: the right tile shows right`);
     check(await fits(w.page), `Shapes age ${age}: fits 390x844`);
+    check(!(await shown(w.page, ".fs-hint")), `Shapes age ${age}: with a voice the outline of the shape is not shown`);
     await w.ctx.close();
   }
+  // With no voice the outline of the shape to find shows (level 1 and 2); the shadow level has its own picture.
+  const nv = await open({ age: 3, little: "on", voice: "none" });
+  await nv.page.goto(BASE + "math/shapes/");
+  await nv.page.waitForSelector("#choices button");
+  check(await shown(nv.page, ".fs-hint"), "Shapes with no voice: the outline of the shape is shown");
+  await nv.ctx.close();
   // Shapes in German: one whole sentence with the article.
   const g = await open({ age: 3, lang: "de", little: "on" });
   await g.page.goto(BASE + "math/shapes/");
@@ -561,6 +568,19 @@ const today = () => new Date().toISOString().slice(0, 10);
   await second.locator('#choices [data-correct="true"]').click();
   await second.locator(".lt-break").waitFor({ state: "visible", timeout: 5000 });
   check(await second.evaluate(() => document.querySelector(".wrap").inert), "a game in a second window breaks after its next right answer");
+  // A key behind the break does nothing either: a game's key handler would click an inert answer. A third window (a game
+  // that opens while the time is up) breaks by itself; digits 1 to 3 would answer in Count Along.
+  const third = await w.ctx.newPage();
+  await third.goto(BASE + GAMES[0]);
+  await third.waitForSelector("#choices button");
+  await third.evaluate(() => { window.__clicks = 0; document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#choices")) window.__clicks++; }, true); });
+  await third.evaluate(() => Loopy.rewards.correct("count-along", 1, null)); // the next right answer breaks it in 1.5 s
+  await third.locator(".lt-break").waitFor({ state: "visible", timeout: 8000 });
+  const stars0 = await third.evaluate(() => Loopy.rewards.get().stars);
+  for (const k of ["1", "2", "3"]) await third.keyboard.press(k);
+  await third.waitForTimeout(200);
+  check(await third.evaluate((n) => window.__clicks === 0 && Loopy.rewards.get().stars === n, stars0), "keys 1, 2, 3 behind the break screen answer nothing and add no stars");
+  await third.close();
   // A tap behind the break does nothing: the tile link is inert.
   await w.page.locator(".lt-tile").first().click({ force: true, timeout: 1500 }).catch(() => {});
   check(new URL(w.page.url()).pathname === "/loopy/", "a tap behind the break screen goes nowhere");
@@ -625,11 +645,11 @@ console.log("14. The loopy little page (/little/ and /de/little/)");
   await w.ctx.close();
 }
 {
-  // A child of 3 to 5 who has Little mode off gets it on; an older child alone sees the text page, with the games as links.
+  // A child of 3 to 5 who has Little mode off is left alone; an older child alone sees the text page, with the games as links.
   const a = await open({ age: 4, little: "off" });
   await a.page.goto(BASE + "little/");
-  await little(a.page).waitFor({ state: "visible", timeout: 8000 });
-  check(await a.page.evaluate(() => Loopy.store.get("loopy.little") === "on"), "a child of 4 with Little off: the page turns it on");
+  await a.page.waitForSelector(".lt-text");
+  check(!(await little(a.page).count()) && await a.page.evaluate(() => Loopy.store.get("loopy.little") === "off"), "a child of 4 with Little off (a grown-up's choice): the text page, the choice stays");
   await a.ctx.close();
   const b = await open({ age: 9 });
   await b.page.goto(BASE + "little/");
@@ -659,6 +679,37 @@ console.log("14. The loopy little page (/little/ and /de/little/)");
   await w.page.mouse.up();
   await w.page.waitForURL(u => new URL(u).pathname === "/loopy/", { timeout: 5000 }).catch(() => {});
   check(new URL(w.page.url()).pathname === "/loopy/" && await w.page.evaluate(() => sessionStorage.getItem("loopy.grownup") !== null), "the gate on the app page goes to the home page's grown-up view");
+  await w.ctx.close();
+}
+
+{
+  // A cleared browser with a safe copy in IndexedDB: the child's age and stars come back, and the page does not make a child of 4.
+  const w = await open({ age: null });
+  await w.page.goto(BASE + "privacy/");
+  await w.page.evaluate(() => { Loopy.setAge(9); for (let i = 0; i < 5; i++) Loopy.rewards.correct("count-along", 1, null); });
+  const stars = await w.page.evaluate(() => Loopy.rewards.get().stars);
+  await w.page.waitForTimeout(1500);
+  await w.page.evaluate(() => localStorage.clear());
+  await w.page.goto(BASE + "little/");
+  await w.page.waitForFunction(() => Loopy.keep.done, null, { timeout: 8000 }).catch(() => {});
+  await w.page.waitForTimeout(800);
+  check(stars > 0 && await w.page.evaluate((n) => Loopy.getAge() === 9 && Loopy.rewards.get().stars === n && !Loopy.little.on(), stars), `localStorage cleared, safe copy kept: age 9 and ${stars} stars come back, no new child of 4`);
+  await w.ctx.close();
+  // A device from before children, with a saved age of its own: that age stays; the page is the text page.
+  const o = await open({ age: null });
+  await o.page.addInitScript(() => { try { if (!localStorage.getItem("t.seed")) { localStorage.setItem("t.seed", "1"); localStorage.setItem("loopy.ageOffset", "1"); } } catch (e) { /* no storage */ } });
+  await o.page.goto(BASE + "little/");
+  await o.page.waitForSelector(".lt-text");
+  await o.page.waitForTimeout(800);
+  check(await o.page.evaluate(() => Loopy.getAge() === Loopy.defaultAge() + 1 && Loopy.getAge() > 5 && !Loopy.little.on()), "a device from before children with its own age keeps it (not made 4)");
+  await o.ctx.close();
+}
+{
+  // A child a grown-up turned Little mode off for (age 4, off) is not claimed when another child of 3 to 5 can be.
+  const w = await open({ age: 4, little: "off", other: 3 });
+  await w.page.goto(BASE + "little/");
+  await little(w.page).waitFor({ state: "visible", timeout: 8000 });
+  check(await w.page.evaluate(() => Loopy.kids.current().name === "Max" && Loopy.getAge() === 3 && Loopy.little.on()), "the page picks a child whose Little mode is not off");
   await w.ctx.close();
 }
 

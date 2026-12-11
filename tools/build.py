@@ -136,8 +136,8 @@ def minified():
 # folders and file types below, which are for people working on loopy, not for the site.
 SKIP_DIRS = {".git", ".github", ".claude", ".ralph", ".claude-plugin", ".well-known", "docs", "plugins", "src", "sync", "tools", "node_modules", "guide-src"}
 SAVE = {".html", ".js", ".css", ".woff2", ".png", ".svg", ".webmanifest"}
-# Served, but not worth saving on every phone: only link previews (WhatsApp, search) ask for them.
-NOT_OFFLINE = {"og-card.png"}
+# Served, but not worth saving on every phone: only link previews (WhatsApp, search) and the install step of loopy little ask for them.
+NOT_OFFLINE = {"og-card.png", "little/icon-192.png", "little/icon-512.png", "little/apple-touch-icon.png", "little/icon.svg"}
 
 
 def offline_files():

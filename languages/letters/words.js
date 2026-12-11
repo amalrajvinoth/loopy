@@ -6,7 +6,7 @@ const LETTER_WORDS = {
   en: {
     A: ["apple", "🍎"], B: ["bear", "🐻"], C: ["cat", "🐱"], D: ["dog", "🐶"], E: ["elephant", "🐘"], F: ["fish", "🐟"], G: ["grapes", "🍇"],
     H: ["horse", "🐴"], I: ["ice cream", "🍦"], J: ["jeans", "👖"], K: ["key", "🔑"], L: ["lion", "🦁"], M: ["moon", "🌙"], N: ["nose", "👃"],
-    O: ["owl", "🦉"], P: ["pig", "🐷"], Q: ["queen", "👸"], R: ["rabbit", "🐰"], S: ["sun", "☀️"], T: ["tree", "🌳"], U: ["umbrella", "☂️"],
+    O: ["octopus", "🐙"], P: ["pig", "🐷"], Q: ["queen", "👸"], R: ["rabbit", "🐰"], S: ["sun", "☀️"], T: ["tree", "🌳"], U: ["umbrella", "☂️"],
     V: ["violin", "🎻"], W: ["whale", "🐳"], Y: ["yarn", "🧶"], Z: ["zebra", "🦓"]
   },
   de: {
