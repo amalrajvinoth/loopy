@@ -161,6 +161,11 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
           for (let i = 0; i < 12 && await page.locator('[data-order="on"]').count(); i++) await page.locator('#words [data-correct="true"]:enabled').first().click();
           await page.waitForTimeout(300);
           report("after the last step", await page.evaluate(measure, "wrong"));
+          // The why-line must show in full: no scrolling box, no cut text, and it is there at all (level 4: two lines).
+          const why = await page.evaluate(() => { const e = document.getElementById("why"); if (!e || e.hidden) return null;
+            const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cut: e.scrollHeight > e.clientHeight + 1, scrolls: /auto|scroll/.test(s.overflowY), out: r.bottom > innerHeight + 1 || r.right > innerWidth + 1 }; });
+          if (!why) found.push("after the last step: the why-line is not showing");
+          else if (why.cut || why.scrolls || why.out) found.push(`after the last step: the why-line is ${why.out ? "off the screen" : "cut off or in a scrolling box"}`);
           const nx = page.locator("#next");
           if (await nx.isEnabled()) await nx.click();
         }

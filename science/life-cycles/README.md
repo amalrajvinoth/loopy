@@ -75,5 +75,5 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 - It needs a short `id` (letters only) and a topic: `animal`, `plant`, `earth`, `food` or `made`. It needs one picture for each step. For English and German it needs the name, the steps and one line of why.
 - A chain has 3, 4 or 5 steps. In a cycle add `"cycle":1`: the game then names the first step, and the line says it goes round again.
 - Run `python3 tools/build.py` after a change. The `id` is saved with Try again mistakes, so never rename one.
-- At level 4 two chains in one round share no step word and no picture, so a tile can only belong to one of them.
+- At level 4 two chains in one round share no step word and no picture. So a tile can only belong to one of them.
 - The progress page groups missed answers by topic, like "Animals" or "Food", with a tip for each.
