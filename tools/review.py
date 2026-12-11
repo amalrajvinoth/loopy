@@ -147,7 +147,7 @@ def base_text(base, path):
 def code_files(read):
     """{path: text} for src/loopy.js and every page, read with read(path) (now or on the base)."""
     out = {}
-    for path in ["src/loopy.js", "src/loopy-report.js", "src/loopy-backup.js", "src/loopy-sheet.js", "src/loopy-levels.js", "src/loopy-install.js", "src/loopy-sync.js", "src/loopy-hello.js", "src/loopy-hint.js"] + [rel(p) for p in sorted(ROOT.glob("**/index.html"))
+    for path in ["src/loopy.js", "src/loopy-report.js", "src/loopy-backup.js", "src/loopy-sheet.js", "src/loopy-levels.js", "src/loopy-install.js", "src/loopy-sync.js", "src/loopy-hello.js", "src/loopy-hint.js", "src/loopy-little.js"] + [rel(p) for p in sorted(ROOT.glob("**/index.html"))
                                      if not build.SKIP_DIRS & set(p.relative_to(ROOT).parts)]:
         text = read(path)
         if text is not None:
@@ -269,7 +269,7 @@ def served(base):
     if base:
         for path in (git("ls-tree", "-r", "--name-only", base) or b"").decode().splitlines():
             parts = set(pathlib.PurePosixPath(path).parts)
-            if pathlib.PurePosixPath(path).suffix in build.SAVE and not build.SKIP_DIRS & parts and path != "sw.js":
+            if pathlib.PurePosixPath(path).suffix in build.SAVE and not build.SKIP_DIRS & parts and path != "sw.js" and path not in build.NOT_OFFLINE:
                 before[path] = git("show", f"{base}:{path}")
         if any(name not in before for name in build.BUILT):
             made = built(lambda path: base_text(base, path))

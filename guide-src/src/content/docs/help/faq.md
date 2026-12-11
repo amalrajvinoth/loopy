@@ -18,7 +18,7 @@ No. Children never need an account. There are no ads, no tracking and no analyti
 
 ## Which ages is loopy for?
 
-Kids from about 5 to 16 (grades 1 to 10). Set the age with − and + in ⚙ Settings. Games that fit that age show first. See [Kids and ages](/loopy/guide/setup/kids-and-ages/).
+Kids from about 3 to 16 (preschool to grade 10). Set the age with − and + in ⚙ Settings. Games that fit that age show first. Ages 3 to 5 get [Little mode](/loopy/guide/settings/home-settings/#little-mode), made for children who cannot read yet. See [Kids and ages](/loopy/guide/setup/kids-and-ages/).
 
 ## What does "Level 2 of 5" mean?
 
@@ -42,7 +42,7 @@ Yes. loopy now also lives at loopykids.de. Stars are saved per address, so the n
 
 ## Can the stars stay the same on all our devices?
 
-Yes, with Family sync. As long as no family code is set, the home page shows a row under **My stars**: tap **Turn on** there. The very first visit offers it too. It is also in ⚙ **Settings** under **For grown-ups**. On the other device, scan the QR code, or open the link from **Share the link**. New stars then go to every family device by themselves: every child's stars, badges, answers, levels and game choices. Colors, sound, language and your email stay on each device. Everything is locked before it is sent, and there is no account. See [Family sync](/loopy/guide/stars/family-sync/). Every child has a hidden id, so loopy knows who is who even when a name is missing, spelled differently or changed. A new name on one device reaches the others. If two children turn out to be one, loopy joins them. If it is not sure, it asks once: **Same child?** Joining adds the stars up (two children who earned stars on the same device keep the bigger number, so none is counted twice), and **Undo join** in Settings, Kids works until the child has saved something new, for up to 7 days. Under **Sync now**, "Family 7K2M" shows the first 4 letters of the family code. If two devices show different letters, they are in different families. A grown-up who just signed in can tap **Join my account's family** to bring that device into the account's family.
+Yes, with Family sync. As long as no family code is set, the home page shows a row under **My stars**: tap **Turn on** there. The very first visit offers it too. It is also in ⚙ **Settings** under **For grown-ups**. On the other device, scan the QR code, or open the link from **Share the link**. New stars then go to every family device by themselves: every child's stars, badges, answers, levels and game choices. Colours, sound, language and your email stay on each device. Everything is locked before it is sent, and there is no account. See [Family sync](/loopy/guide/stars/family-sync/). Every child has a hidden id, so loopy knows who is who even when a name is missing, spelled differently or changed. A new name on one device reaches the others. If two children turn out to be one, loopy joins them. If it is not sure, it asks once: **Same child?** Joining adds the stars up (two children who earned stars on the same device keep the bigger number, so none is counted twice), and **Undo join** in Settings, Kids works until the child has saved something new, for up to 7 days. Under **Sync now**, "Family 7K2M" shows the first 4 letters of the family code. If two devices show different letters, they are in different families. A grown-up who just signed in can tap **Join my account's family** to bring that device into the account's family.
 
 ## Is there a page for a teacher or a parents' meeting?
 
@@ -62,7 +62,23 @@ Yes. Open ⚙ Settings on the home page and tap **Add loopy to the home screen**
 
 ## Can loopy read the questions out loud?
 
-Yes, in most games. Turn on **Read aloud** in the game's ⚙ Settings. It is on by itself for ages 5 to 7. See [Settings in a game](/loopy/guide/settings/game-settings/).
+Yes, in most games. Turn on **Read aloud** in the game's ⚙ Settings. In Count Along and Colours a big speaker button says the question, with no setting. It is on by itself for ages 5 to 7. See [Settings in a game](/loopy/guide/settings/game-settings/).
+
+## What is Little mode?
+
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
+
+## How does a grown-up open Settings in Little mode?
+
+Tap the lock at the top, then press and hold the ring for 3 seconds. A small child who only taps does not get in. Then you see the normal home page with Settings open, for 10 minutes. Tap **Back to Little home** to close it sooner. This is also where you turn Little mode off.
+
+## Does the voice work offline?
+
+Mostly yes. The voice is your device's own, so loopy downloads no recordings. Once loopy is saved for offline use, it can speak without internet. Some devices use an online voice, and those need internet. An online voice sends the spoken words to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and it never speaks a child's name with an online voice. The voice starts after the first tap on a page, because a browser does not let a page speak before that. If a device has no voice, the little games show pictures only, and Settings says so.
+
+## Does a little child see the sign-in card?
+
+No. In Little mode there is no sign-in card, no banner, no Today's 10 and no family code row. Those are for grown-ups, and they are behind the lock.
 
 ## Can loopy be easier to see or read?
 
