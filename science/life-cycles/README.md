@@ -8,7 +8,7 @@ A game about order. The child sees the steps of one thing mixed up, like egg, ca
 2. Tap the step that comes next. A right step jumps into its box.
 3. A wrong step shakes and stays. Try another one.
 4. When all the boxes are full, a line says why, like "A frog lays eggs in water. A tadpole hatches, grows legs and turns into a frog. Then it goes round again."
-5. Tap **Next** to go on. Every chain done with no wrong tap earns a star.
+5. Tap **Next** to go on. Every chain done with no wrong tap earns a star. At level 4 both chains count as one answer: any wrong tap means no star, both right means one star.
 
 A chain counts as one answer. One wrong tap makes it a wrong answer, but the child still finishes it and reads why.
 
@@ -37,7 +37,7 @@ The level shows next to the score. After 10 right in a row, or 18 of the last 20
 
 ## No repeats
 
-- A chain does not come back within 10 questions. At level 4 a chain also waits, so the same one is not in a new pair at once.
+- A chain does not come back within 10 questions, alone or in a pair, as long as the level has enough other chains. At level 4 a chain also waits, so the same one is not in a new pair at once.
 - A missed chain still comes back on purpose, as Try again, until it is answered right twice.
 
 ## Last 5
@@ -59,7 +59,7 @@ The keyboard works too: 1 to 9 tap a step, Enter goes on.
 
 Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or save it as a PDF.
 
-- Page 1 has 20 chains at the same level as the game. The steps are mixed up, each with an empty box. The child writes 1, 2, 3 ... in the boxes.
+- Page 1 has 20 questions at the same level as the game. The steps are mixed up, each with an empty box. The child writes 1, 2, 3 ... in the boxes. At level 4 each question has two chains.
 - Page 2 has the answers: the number of each step in the order printed, for example "Frog: 2 4 1 3". No chain is on the sheet twice, until the level runs out of new ones.
 
 ## Example help text

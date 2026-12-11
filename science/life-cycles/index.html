@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lkv61moyi/EceUdDxwihn2yyJr3ON8VOuLUEHc/moWg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-htVjRC/CEJSxLXapo7FXu4CfQMwTF/7cMJZA1dFthKE=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-zeu8dVLtdF5iN8H9TERV8eZx5c2zKkc4aLklG8NwNF8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ObnBS/PWxHi5ypIr63NsSMWWqQLJgRcmXKrdzacALqY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-+NFFzhzs1Nz0JjmhQ8KNOtmed12RCoIEIkIjYqbIMwI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-zeu8dVLtdF5iN8H9TERV8eZx5c2zKkc4aLklG8NwNF8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -63,6 +63,12 @@ h1 { margin: 0; font-size: 1.6rem; font-weight: 700; text-wrap: balance; }
 .score { display: flex; flex-wrap: wrap; gap: 8px; font-variant-numeric: tabular-nums; }
 .pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 1rem; white-space: nowrap; }
 .pill span { color: var(--muted); font-weight: 400; margin-right: 4px; }
+/* The shared top-row squeeze starts at 419px; with the level pill this game needs it up to 439px (a 430px phone). */
+@media (min-width: 420px) and (max-width: 439px) {
+  .score:has(.pill-level) { gap: 6px; }
+  .score:has(.pill-level) .pill { padding-left: 10px; padding-right: 10px; }
+  .score:has(.pill-level) .last5 > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 .settings { display: flex; flex-direction: column; gap: 8px; }
 .seg-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px 4px; }
@@ -329,10 +335,10 @@ function makeProblem(level, only, avoid) {
   if (level < 4) return build([a], level);
   // The other thing: a different topic, if there is one, and 3 or 4 steps so that 7 tiles are the most.
   let others = poolFor(4).filter(b => apart(a, b) && a.n + b.n <= 7);
-  others = keep(keep(others, b => b.topic !== a.topic), b => !avoid.includes(b.id));
+  others = keep(keep(others, b => !avoid.includes(b.id)), b => b.topic !== a.topic);
   return build(shuffle([a, pick(others)]), level);
 }
-const recentIds = (recent) => recent.slice(-6).join("+").split("+");
+const recentIds = (recent) => recent.slice(-10).join("+").split("+");
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -393,6 +399,9 @@ const recentIds = (recent) => recent.slice(-6).join("+").split("+");
     if (list.some(c => !c) || list.length !== (level === 4 ? 2 : 1)) return null;
     const pool = poolFor(level);
     if (list.some(c => !pool.includes(c))) return null;
+    // A practise visit asks only its own topic: a single chain must be in it, a pair needs one chain in it.
+    if (only && !list.some(c => c.topic === only)) return null;
+    if (only && list.length === 1 && list[0].topic !== only) return null;
     if (list.length === 2 && !(apart(list[0], list[1]) && list[0].n + list[1].n <= 7)) return null;
     return build(list, level);
   }
@@ -488,7 +497,11 @@ const recentIds = (recent) => recent.slice(-6).join("+").split("+");
     render(); mark();
     nextBtn.focus({ preventScroll: true });
     // Last: the stars can level the game up, which starts a new round.
-    if (ok) { Loopy.speech.read(); Loopy.rewards.correct("life-cycles", streak, "lc-" + first.topic); }
+    if (ok) {
+      const round = current;
+      Loopy.rewards.correct("life-cycles", streak, "lc-" + first.topic);
+      if (current === round && answered) Loopy.speech.read();
+    }
   }
 
   // After Next with the keyboard, focus goes to the first step, so a keyboard child can go on.
