@@ -238,6 +238,7 @@ button.sq:disabled { cursor: default; color: var(--ink); }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
 <script src="../../loopy.js"></script>
+<script src="data.js"></script>
 </head>
 <body>
 
@@ -355,13 +356,6 @@ Loopy.addStrings({
   }
 });
 
-// The twelve places of the town. [id, picture, English name, German gender (m, f or n), German noun].
-const PLACES = [
-  ["house", "🏠", "house", "n", "Haus"], ["school", "🏫", "school", "f", "Schule"], ["hospital", "🏥", "hospital", "n", "Krankenhaus"],
-  ["shop", "🏪", "shop", "m", "Laden"], ["tree", "🌳", "tree", "m", "Baum"], ["church", "⛪", "church", "f", "Kirche"],
-  ["post", "🏤", "post office", "f", "Post"], ["bank", "🏦", "bank", "f", "Bank"], ["castle", "🏰", "castle", "f", "Burg"],
-  ["fire", "🚒", "fire brigade", "f", "Feuerwehr"], ["station", "🚉", "train station", "m", "Bahnhof"], ["fair", "🎡", "funfair", "m", "Jahrmarkt"]
-];
 const COLS = "ABCD";
 // The eight ways, clockwise from north: [across, down] on the map (row 1 is the top, so north is down -1).
 const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
