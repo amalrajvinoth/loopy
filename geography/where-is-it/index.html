@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qtTo77M0gC74uE+9SL39Tau79dcfUfr3j2t6mp6NknA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-x+YLjTuNIXqmA/3q5w3FeI2hP9R0ACPFFNKJxwtq654='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xHOHH01MIP+iNGkNwgAacYZHm0jm5xLjOfGZx47FGsM='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-x+YLjTuNIXqmA/3q5w3FeI2hP9R0ACPFFNKJxwtq654='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -527,13 +527,11 @@ function makeProblem(map, find, age, avoid) {
       return null;
     }
     const code = node.dataset.c && node.classList.contains("pool") ? node.dataset.c : null;
-    // Small countries are hard to hit with a finger. A tap on the sea or a country that is not asked,
-    // close to a small country, counts as a tap on it. Tiny ones (like Luxembourg) win over their neighbours too.
-    if (evt && code !== current.id && landPaths[current.id]) {
-      const r = landPaths[current.id][0].getBoundingClientRect();
-      const tiny = r.width < 16 && r.height < 16, small = r.width < 40 && r.height < 40;
-      const near = (d) => evt.clientX > r.left - d && evt.clientX < r.right + d && evt.clientY > r.top - d && evt.clientY < r.bottom + d;
-      if ((tiny && near(12)) || (small && !code && near(14))) return current.id;
+    // A fingertip is wider than a tap point: if the asked country is under it (10px round), it counts.
+    const paths = landPaths[current.id];
+    if (evt && code !== current.id && paths) for (let a = 0; a < 9; a++) {
+      const d = a && 10, x = evt.clientX + d * Math.cos(a * 0.785), y = evt.clientY + d * Math.sin(a * 0.785);
+      if (paths.some(p => p.isPointInFill(new DOMPoint(x, y).matrixTransform(p.getScreenCTM().inverse())))) return current.id;
     }
     return code;
   }
