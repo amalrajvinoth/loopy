@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0xBOMRHqOSo7UJ21QB+4x3561qM6jGr4dZskJkLVLKU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UC9H1DHsm7BWoxDbQTUZ3Q1BwJHjuMWjPxZp5LCINzw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cXsla/YSwgdiSAAwXzfZVR9O9nfjpn0fAWCu7kUEy1I='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cnsWieP0N4w3L0Lhk6z0JM3WbjuARUiCDJvsZTxbkf0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -160,13 +160,13 @@ button.sq:disabled { cursor: default; color: var(--ink); }
 .choices button.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
 .choices button.faded { opacity: 0.45; }
 
-.feedback { margin: 0; min-height: 2.6em; text-align: center; font-size: 1.05rem; line-height: 1.35; text-wrap: pretty; }
-.feedback strong { font-size: 1.2rem; margin-right: 0.4em; }
+.feedback { margin: 0; min-height: 2.6em; text-align: center; font-size: max(1.05rem, calc(var(--q-font) * 0.62)); line-height: 1.35; text-wrap: pretty; }
+.feedback strong { font-size: max(1.2rem, calc(var(--q-font) * 0.72)); margin-right: 0.4em; }
 .feedback.good strong { color: var(--good); }
 .feedback.bad strong { color: var(--bad); }
 .next { font: inherit; font-size: 1.25rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 16px; min-height: clamp(48px, 7dvh, 72px); cursor: pointer; width: 100%; touch-action: manipulation; }
 
-:root { --rose: clamp(44px, calc(var(--pic-h) * 0.28), 96px); }
+:root { --rose: clamp(42px, calc(var(--pic-h) * 0.28), 96px); }
 /* Portrait: the page is exactly one screen tall. The map takes what the question, answers and Next leave. */
 @media (orientation: portrait) {
   body { height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -191,8 +191,11 @@ button.sq:disabled { cursor: default; color: var(--ink); }
 /* Short screens: smaller question and feedback, so the map keeps its squares. */
 @media (max-height: 760px) and (orientation: portrait) {
   .question { font-size: clamp(1rem, 4.4vw, 1.2rem); }
-  .feedback { font-size: 0.95rem; line-height: 1.3; }
-  .feedback strong { font-size: 1.05rem; }
+  .choices button { font-size: 1rem; min-height: 44px; }
+  .next { min-height: 44px; }
+  .play { gap: 6px; }
+  .feedback { font-size: 0.9rem; line-height: 1.25; min-height: 2.5em; }
+  .feedback strong { font-size: 1rem; }
 }
 @media (max-height: 500px) {
   .question { font-size: 1rem; }
@@ -309,8 +312,8 @@ Loopy.addStrings({
     cmrN: "N", cmrE: "E", cmrS: "S", cmrW: "W",
     cmdN: "north", cmdNE: "north-east", cmdE: "east", cmdSE: "south-east", cmdS: "south", cmdSW: "south-west", cmdW: "west", cmdNW: "north-west",
     cmnN: "north", cmnNE: "north-east", cmnE: "east", cmnSE: "south-east", cmnS: "south", cmnSW: "south-west", cmnW: "west", cmnNW: "north-west",
-    cmuN: "North is up the map.", cmuE: "East is on the right.", cmuS: "South is down the map.", cmuW: "West is on the left.",
-    cmuNE: "North-east is up and to the right.", cmuSE: "South-east is down and to the right.", cmuSW: "South-west is down and to the left.", cmuNW: "North-west is up and to the left.",
+    cmuN: "North is up.", cmuE: "East is right.", cmuS: "South is down.", cmuW: "West is left.",
+    cmuNE: "North-east: up and right.", cmuSE: "South-east: down and right.", cmuSW: "South-west: down and left.", cmuNW: "North-west: up and left.",
     cmDir: "{b} is {d} of {a}.", cmDirSay: "Which way is {b} from {a}?",
     cmGridQ: "Which square is {p} in?", cmGridDone: "{p} is in {s}: column {c}, row {r}.",
     cmTapQ: "Tap square {s}.", cmTapRight: "{s}: column {c}, row {r}.", cmTapWrong: "You tapped {y}. Square {s} is column {c}, row {r}.",
@@ -333,8 +336,8 @@ Loopy.addStrings({
     cmrN: "N", cmrE: "O", cmrS: "S", cmrW: "W",
     cmdN: "nördlich", cmdNE: "nordöstlich", cmdE: "östlich", cmdSE: "südöstlich", cmdS: "südlich", cmdSW: "südwestlich", cmdW: "westlich", cmdNW: "nordwestlich",
     cmnN: "Norden", cmnNE: "Nordosten", cmnE: "Osten", cmnSE: "Südosten", cmnS: "Süden", cmnSW: "Südwesten", cmnW: "Westen", cmnNW: "Nordwesten",
-    cmuN: "Norden ist oben auf der Karte.", cmuE: "Osten ist rechts.", cmuS: "Süden ist unten auf der Karte.", cmuW: "Westen ist links.",
-    cmuNE: "Nordosten ist oben rechts.", cmuSE: "Südosten ist unten rechts.", cmuSW: "Südwesten ist unten links.", cmuNW: "Nordwesten ist oben links.",
+    cmuN: "Norden ist oben.", cmuE: "Osten ist rechts.", cmuS: "Süden ist unten.", cmuW: "Westen ist links.",
+    cmuNE: "Nordosten: oben rechts.", cmuSE: "Südosten: unten rechts.", cmuSW: "Südwesten: unten links.", cmuNW: "Nordwesten: oben links.",
     cmDir: "{b} liegt {d} {a}.", cmDirSay: "In welcher Richtung liegt {b} {a}?",
     cmGridQ: "In welchem Feld ist {p}?", cmGridDone: "{p} ist im Feld {s}: Spalte {c}, Zeile {r}.",
     cmTapQ: "Tippe auf das Feld {s}.", cmTapRight: "{s}: Spalte {c}, Zeile {r}.", cmTapWrong: "Du hast {y} getippt. Feld {s} ist Spalte {c}, Zeile {r}.",
@@ -645,7 +648,7 @@ function rebuildFrom(note, level) {
       case "t": return tapped === q.sq ? t("cmTapRight", Object.assign({ s: squareName(q.sq) }, colRow(q.sq))) : t("cmTapWrong", Object.assign({ y: squareName(tapped), s: squareName(q.sq) }, colRow(q.sq)));
       case "w": return t("cmWalkDone", { s: squareName(q.town.pos[q.a]), n1: num(q.n1), d1: dName(q.d1 * 2), m: squareName(q.mid), n2: num(q.n2), d2: dName(q.d2 * 2), e: squareName(q.target) });
       case "s": return cap1(t("cmScaleDone", { k: sqs(q.k), x: Loopy.sign("mul"), n: num(q.k), m: num(q.k * 100) }));
-      default: return cap1(t("cmBendDone", { h: sqs(q.h), v: sqs(q.v), k: sqs(q.k), x: Loopy.sign("mul"), n: num(q.k), m: num(q.k * 100) }));
+      default: return cap1(t("cmBendDone", { h: num(q.h), v: num(q.v), k: sqs(q.k), x: Loopy.sign("mul"), n: num(q.k), m: num(q.k * 100) }));
     }
   }
   function finish(ok, given, tapped) {
