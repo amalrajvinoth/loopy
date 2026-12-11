@@ -377,6 +377,10 @@ Each game has a top bar with the back button on the left, and the star counter, 
 - On short landscape screens (under 560px tall) the box is wider. Each step splits in two columns (the `.report-step` rules). The sign-in card keeps the old two-column rule. Step 1 has the dropdown and note on the left, the picture and buttons on the right. Step 2 has the line, the tick and the email on the left. The "or", Google, the result line and the buttons are on the right. The preview is 64px. Each step fits a 360 × 640 phone without scrolling, in English and German. That holds with the longest result line and the mail link too.
 - **Dropdown (`select.report-select`):** loopy's first `<select>`. It is the phone's own picker, drawn like the `.kid-field` text box: 2px `line` border, radius 12px, `bg` fill, `ink` text at 1.1rem. It is at least 44px high. The browser draws the caret and follows the theme's `color-scheme`, High contrast too, and no colour is written out. Focus is the 3px `c2` ring, 2px out, as everywhere. The open list takes its colours from the theme's `color-scheme`. Its label is the muted bold line above it (a `.kid-field` label), so screen readers read it. Use one only for a fixed list of four or more. Two or three choices stay buttons.
 
+### Contact email
+
+A page never writes a full contact address. It shows "hello [at] loopykids.de" (also on screen in German), so simple address harvesters find nothing. The link is `<a href="#..." data-mail="hello">`, with `data-subject` when the mail needs one, and a `data-t-aria` label that says "hello at loopykids.de". `loopy.js` makes the real mailto only when someone taps it. It looks like any other link on the page: `c1`, 44px tall on the privacy note, a `links` card on Help. `security.txt` keeps the plain address, because machines read it.
+
 ### Sign-in card (loopykids.de)
 
 On loopykids.de only, a dialog asks a grown-up to sign in (issue #415). It is the children's box card (3px `c1` border, radius 24px) with the class `gate`, over the dimmed game.
