@@ -245,7 +245,11 @@
         return (r === "world" ? 2 : 0) + (m === "cap" ? 1 : 0);
       },
       names: { en: ["Flags of Europe", "Europe with capitals", "Flags of the world", "World with capitals"],
-        de: ["Flaggen Europas", "Europa mit Hauptstädten", "Flaggen der Welt", "Welt mit Hauptstädten"] } }
+        de: ["Flaggen Europas", "Europa mit Hauptstädten", "Flaggen der Welt", "Welt mit Hauptstädten"] } },
+    "compass-map": { keys: ["cm.level.a{age}"], of: 4,
+      base: function (a) { return a <= 7 ? 0 : a === 8 ? 1 : a <= 10 ? 2 : 3; },
+      at: function (v, a) { return index(val(v, "cm.level.a{age}", a), [1, 2, 3, 4], this.base(a)); },
+      names: { en: ["North, south, east, west", "Grid squares", "Steps and north-east", "A simple scale"], de: ["Norden, Süden, Osten, Westen", "Gitterfelder", "Schritte und Nordosten", "Ein einfacher Maßstab"] } }
   };
   Loopy.levelsTable = T;
   // The level a child is on in one game, for the age given (or the age picker's), read from Loopy.store:
