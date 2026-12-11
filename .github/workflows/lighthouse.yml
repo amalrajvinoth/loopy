@@ -1,4 +1,4 @@
-# Once a month, Lighthouse scores the live site the way a phone on slow data sees it: the home page, one
+# Once a month, Lighthouse scores the live site (loopykids.de, served by Cloudflare Pages) the way a phone on slow data sees it: the home page, one
 # game and the guide. Each page is scored three times and the median counts, after one throw-away run that
 # warms up Chrome: a first run on a fresh runner can lose 20 points for no fault of the page (the home page
 # scored 79 on 2 Dec while every pull request run scored 100). The run goes red when a median is under 90,
@@ -29,7 +29,7 @@ jobs:
         run: npm ci --prefix tools/lighthouse --ignore-scripts --no-audit --no-fund
       - name: Score the home page, a game and the guide on a phone (a warm-up run, then three runs each)
         env:
-          SITE: https://amalrajvinoth.github.io/loopy
+          SITE: https://loopykids.de
         run: |
           mkdir -p "$RUNNER_TEMP/reports" "$RUNNER_TEMP/warmup"
           lh=tools/lighthouse/node_modules/.bin/lighthouse
