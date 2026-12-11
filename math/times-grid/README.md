@@ -2,7 +2,7 @@
 
 The times table grid from school: the tables on the edges, the answers inside. The child fills the empty boxes one at a time. Some boxes on the edge are empty too. Then the child works out which table a number belongs to. At one level a hard sum is split into two easy ones. In German the game is called "Einmaleins-Tabelle".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/times-grid/)
+[Play it](https://loopykids.de/math/times-grid/)
 
 ## How to play
 

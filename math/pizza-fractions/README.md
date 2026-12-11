@@ -4,7 +4,7 @@ See a pizza or a bar cut into equal pieces, and find the fraction.
 Then compare two fractions, and add halves and quarters.
 The picture shows why, so fractions make sense.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/pizza-fractions/)
+[Play it](https://loopykids.de/math/pizza-fractions/)
 
 ## How to play
 

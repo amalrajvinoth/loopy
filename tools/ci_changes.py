@@ -11,7 +11,7 @@ The plan:
     a11y, play, retry, pictures   "all" (every page), "none" (skip the job), or a JSON list of the pages to test,
                                   such as ["math/plus-minus/"]. The tests read it from PAGES.
     extras                        a JSON list of the other browser tests to run:
-                                  offline, sync, levels, switch, hello, taskbar, tabs, gate, little.
+                                  offline, sync, levels, switch, hello, taskbar, tabs, gate, little, move.
     taskbar                       like a11y: "all", "none" or the pages (games, "" for the Little home) it opens.
     groups                        the parts the browser-tests job runs side by side: a JSON list of
                                   {"name", "tests"} (GROUPS), only the parts with a test to run.
@@ -36,7 +36,7 @@ import json, pathlib, posixpath, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ALL = "all"
 JOBS = ("a11y", "play", "retry", "pictures")
-EXTRAS = ("offline", "sync", "levels", "switch", "hello", "taskbar", "tabs", "gate", "little")
+EXTRAS = ("offline", "sync", "levels", "switch", "hello", "taskbar", "tabs", "gate", "little", "move")
 # The extras that test only the pages a change touches (PAGES), like the JOBS: a change to one game opens that game only.
 SCOPED_EXTRAS = ("taskbar",)
 # The Try again test and the extras run in these parts, side by side, one CI job each. The long tests get a part
@@ -46,7 +46,7 @@ GROUPS = [
     ("taskbar", ["taskbar"]),
     ("sign-in card", ["gate"]),
     ("family sync", ["sync"]),
-    ("little, levels, tabs", ["little", "levels", "tabs"]),
+    ("little, levels, tabs, move", ["little", "levels", "tabs", "move"]),
     ("try again, offline, switch, hello", ["retry", "offline", "switch", "hello"]),
 ]
 
@@ -75,8 +75,10 @@ RULES = [
     # A test, or the pictures the picture test compares with: that test on every page it covers.
     (re.compile(r"^tools/e2e/pictures(/.*|\.mjs)$"), {"pictures": ALL}),
     (re.compile(r"^tools/e2e/(play|retry)\.mjs$"), lambda m: {m.group(1): ALL}),
-    (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little)\.mjs$"), lambda m: {m.group(1): True}),
+    (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little|move)\.mjs$"), lambda m: {m.group(1): True}),
     (re.compile(r"^tools/a11y/check\.mjs$"), {"a11y": ALL}),
+    # The github.io copy that leads to loopykids.de (issue #481): the move test builds it with these.
+    (re.compile(r"^tools/github_io(\.py|/.*)$"), {"move": True}),
     (re.compile(r"^tools/lighthouse/"), {"lighthouse": True}),
     # Run by the fast job only, or on the owner's Mac: lints, the build and policy scripts (a change in what they
     # write shows up in the files they write), review, the check list, the sync report scripts, the Ralph loop.

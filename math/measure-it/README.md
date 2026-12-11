@@ -2,7 +2,7 @@
 
 Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare lengths, weights and amounts. Change units: cm and m, g and kg, ml and l, minutes and hours. The drawing is on the card, the child reads it and picks the answer, or types it on the number pad. One line says why. In German the game is called "Messen".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/measure-it/)
+[Play it](https://loopykids.de/math/measure-it/)
 
 ## How to play
 

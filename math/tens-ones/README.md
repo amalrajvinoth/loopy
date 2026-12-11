@@ -2,7 +2,7 @@
 
 The place value picture from school: a line is a ten, a dot is a one. The child reads the picture into the table (T, O and the number), draws a number with lines and dots, and sees with giants and dwarfs which digit changes in 68 − 5 and 68 − 50. At the top level a square is a hundred. In German the game is called "Zehner und Einer".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/tens-ones/)
+[Play it](https://loopykids.de/math/tens-ones/)
 
 ## How to play
 

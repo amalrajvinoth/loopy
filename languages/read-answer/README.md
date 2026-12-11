@@ -2,7 +2,7 @@
 
 Read a short text, then answer one question about it. Two to four sentences, three answers to pick from. First the answer is right there in the text. Later the questions ask why and how, and for a title or an ending that fits. In German the game is called "Lesen und Antworten" and plays with German texts.
 
-[Play it](https://amalrajvinoth.github.io/loopy/languages/read-answer/)
+[Play it](https://loopykids.de/languages/read-answer/)
 
 ## How to play
 
