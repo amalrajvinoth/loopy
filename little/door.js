@@ -1,6 +1,6 @@
 // loopy little, the front door (little/ and little/de/): the address a grown-up puts on a child's tablet.
 // Both pages share this file. It reads what is on the device and shows one of two things:
-//   - a NEW device (one child with no name, 0 stars, no saved Little choice): three big buttons, Age 3, 4 and 5. A tap says
+//   - a NEW device (one child with no name, 0 stars, no saved Little choice, no age a grown-up has set): three big buttons, Age 3, 4 and 5. A tap says
 //     the choice aloud, saves the age and Little mode "on" for this child, and opens the Little home;
 //   - any other device: changes nothing and shows one line with an "Open loopy" link.
 // A child who is already in Little mode never sees this page: loopy.js sends every page that is not a Little game to the Little home.
@@ -27,7 +27,7 @@
   function isNew() {
     try {
       var list = Loopy.kids.list();
-      return list.length === 1 && !Loopy.kids.current().name && Loopy.rewards.get().stars === 0 && Loopy.store.get(Loopy.little.KEY) === null;
+      return list.length === 1 && !Loopy.kids.current().name && Loopy.rewards.get().stars === 0 && Loopy.store.get(Loopy.little.KEY) === null && Loopy.store.get("loopy.ageOffset") === null;
     } catch (e) { return false; }
   }
 
@@ -62,6 +62,14 @@
     known.hidden = true;
     fresh.hidden = false;
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
-  else build();
+  // The buttons wait for the IndexedDB copy (it may hold a family the page cannot see yet), as the welcome sheet does.
+  var started = false;
+  function go() { if (started) return; started = true; build(); }
+  function ready() {
+    if (!Loopy.keep || Loopy.keep.done) { go(); return; }
+    var wait = setTimeout(go, 2500);
+    window.addEventListener("loopy:kept", function () { clearTimeout(wait); go(); }, { once: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
 })();

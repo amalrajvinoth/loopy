@@ -137,7 +137,7 @@ def minified():
 SKIP_DIRS = {".git", ".github", ".claude", ".ralph", ".claude-plugin", ".well-known", "docs", "plugins", "src", "sync", "tools", "node_modules", "guide-src"}
 SAVE = {".html", ".js", ".css", ".woff2", ".png", ".svg", ".webmanifest"}
 # Served, but not worth saving on every phone: only link previews (WhatsApp, search) ask for them.
-NOT_OFFLINE = {"og-card.png"}
+NOT_OFFLINE = {"og-card.png", "little/icon-192.png", "little/icon-512.png", "little/icon-maskable-512.png", "little/apple-touch-icon.png"}  # the app icons: only a grown-up who installs the app needs them
 
 
 def offline_files():
