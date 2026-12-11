@@ -14,6 +14,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 - **Kleinen-Modus für 3 bis 5 Jahre.** Große Bildknöpfe, eine Stimme und zwei neue Spiele: **Zähl mit** und **Farben**. Siehe [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 - **Wo liegt das?** Ein Fingertipp auf ein kleines Land zählt jetzt.
 - **Schnellere Seiten.** Jedes Spiel sendet etwa ein Fünftel weniger.
+- **E-Mails mit [at].** Auf der Hilfe und im Datenschutz, damit einfache Spam-Roboter sie nicht finden. Ein Tipp öffnet trotzdem deine Mail-App.
 
 ## 10. Dezember 2026
 

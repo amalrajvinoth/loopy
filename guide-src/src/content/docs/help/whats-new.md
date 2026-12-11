@@ -14,6 +14,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 - **Little mode for ages 3 to 5.** Big picture buttons, a voice, and two new games: **Count Along** and **Colours**. See [Little mode](/loopy/guide/settings/home-settings/#little-mode).
 - **Where Is It?** A finger tap on a small country now counts.
 - **Faster pages.** Every game sends about a fifth less.
+- **Emails written with [at].** On Help and the privacy note, so simple spam robots miss them. A tap still opens your mail app.
 
 ## 10 December 2026
 
