@@ -143,9 +143,19 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: `src/loopy.js` (`gate()`, the `GATE` and `GATE_HOST` switch) or `src/loopy-sync.js` (`gate()`, `startSignin`, `returned`) changed; a card taller than the screen at a size; or the switch line no longer reads `var GATE = "soft", GATE_HOST = "loopykids.de";` (the test stops and says so).
 - Fix: fix the page, never the test. A child must never be stuck on the soft card (Not now and Esc always close it). Then `python3 tools/build.py` and `node tools/e2e/gate.mjs`. (7 Dec 2026, issue #415)
 
+## Move test fails
+- Looks like: `node tools/e2e/move.mjs` fails, or CI "The github.io copy opens the same page on loopykids.de". It names the step: nothing saved, the question, Load, the next visit, Not now, an old #load= link.
+- Cause: `tools/github_io/move.js` (the small page on github.io), the `?to=` part of `fromLink`/`ask` in `index.html`, or the stars code (`src/loopy-backup.js`) changed.
+- Fix: fix the page, never the test. Stars are never left behind, and Not now still opens the page. Then `python3 tools/build.py` and `node tools/e2e/move.mjs`. (11 Dec 2026, issue #481)
+
+## github.io copy check fails
+- Looks like: `python3 tools/github_io.py --self-test` fails, or the Pages run step "The github.io copy only leads to loopykids.de" is red.
+- Cause: `tools/github_io.py` or its two files changed, or the site folder has no `index.html`/`sw.js` (the build step before it failed).
+- Fix: fix the script; the self-test says which promise broke. `move.js` must not contain `</`. (11 Dec 2026, issue #481)
+
 ## Live site check fails after a deploy
-- Looks like: CI "Pages" run, job "Live site check": "the live site still serves an older version, or a page does not answer".
-- Cause: Pages took longer than ten minutes (rare), the deploy job failed before it, or the guide folder is missing from the site.
+- Looks like: CI "Pages" run, job "Live site check": "loopykids.de still serves an older version or a page does not answer, or github.io is not the copy that leads there".
+- Cause: Pages or Cloudflare took longer than ten minutes (rare), the deploy job or the Cloudflare step failed before it, or the guide folder is missing from the site. The check reads loopykids.de and github.io (issue #481).
 - Fix: open the Pages run; if the deploy job is green, run the workflow again (Actions → Pages → Run workflow) and the check passes once the new version is out. If it is red on the second run, compare `sw.js` on the live site with `sw.js` on `main`. (25 Oct 2026)
 
 ## Cloudflare Pages step is red in the Pages run

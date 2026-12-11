@@ -21,7 +21,7 @@ class Picks(unittest.TestCase):
             self.assertEqual(pages(p[job]), ["math/plus-minus/"], job)
         # Sync and switch open Plus and Minus, the taskbar test every game; the offline test reads the built sw.js.
         # The sign-in card test opens it too. Levels does not.
-        self.assertEqual(json.loads(p["extras"]), ["offline", "sync", "switch", "taskbar", "tabs", "gate"])
+        self.assertEqual(json.loads(p["extras"]), ["offline", "sync", "switch", "taskbar", "tabs", "gate", "move"])
         self.assertTrue(p["lighthouse"])
 
     def test_a_game_off_the_picture_list_has_no_picture_test(self):
@@ -43,7 +43,7 @@ class Picks(unittest.TestCase):
         p = plan("index.html")
         self.assertEqual(pages(p["a11y"]), [""])
         self.assertEqual(p["play"], "none")
-        self.assertEqual(len(json.loads(p["extras"])), 9)   # every extra test starts on the home page, the taskbar test too (the Little home)
+        self.assertEqual(len(json.loads(p["extras"])), len(c.EXTRAS))   # every extra test starts on the home page, the taskbar test too (the Little home)
         self.assertEqual(json.loads(plan("help/index.html")["extras"]), ["hello"])
 
     def test_the_little_front_door_is_not_a_subject(self):
@@ -58,7 +58,7 @@ class Picks(unittest.TestCase):
                      "tools/a11y/package-lock.json", ".github/workflows/checks.yml", "tools/ci_changes.py", "something-new.txt"):
             p = plan(path)
             self.assertEqual([p[j] for j in ("a11y", "play", "retry", "pictures")], ["all"] * 4, path)
-            self.assertEqual(len(json.loads(p["extras"])), 9, path)
+            self.assertEqual(len(json.loads(p["extras"])), len(c.EXTRAS), path)
 
     def test_a_deleted_page_tests_everything(self):
         self.assertEqual(plan("math/no-such-game/index.html", status="D")["play"], "all")
@@ -70,6 +70,8 @@ class Picks(unittest.TestCase):
         self.assertEqual(json.loads(plan("tools/e2e/taskbar.mjs")["extras"]), ["taskbar"])
         self.assertEqual(json.loads(plan("tools/e2e/tabs.mjs")["extras"]), ["tabs"])
         self.assertEqual(json.loads(plan("tools/e2e/gate.mjs")["extras"]), ["gate"])
+        for path in ("tools/e2e/move.mjs", "tools/github_io.py", "tools/github_io/move.js", "tools/github_io/sw.js"):
+            self.assertEqual(json.loads(plan(path)["extras"]), ["move"], path)
         self.assertEqual(json.loads(plan("tools/e2e/little.mjs")["extras"]), ["little"])
         self.assertEqual(plan("tools/e2e/pictures/home-en-390x844.png")["pictures"], "all")
 

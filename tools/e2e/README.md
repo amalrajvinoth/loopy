@@ -158,6 +158,18 @@ In Little mode (a child of 4) 10 answers bring no card and write no `loopy.gate`
 
 Known limit: when a grown-up signs in and loopy asks the kept-family-code question, the tab stays on the home page and the child taps the game again.
 
+## Move test
+
+`move.mjs` checks the old address, which only leads to loopykids.de (issue #481):
+
+```sh
+python3 tools/build.py && node tools/e2e/move.mjs     # ENGINE=webkit for Safari's engine
+```
+
+It copies the built site, turns the copy into the github.io copy with `tools/github_io.py`, and serves it as `https://amalrajvinoth.github.io/loopy/`. The site itself is `https://loopykids.de/`. Nothing goes out.
+
+It checks that with nothing saved every page opens the same page on loopykids.de (games, German, the guide, an unknown path), with the query. With stars saved, loopykids.de asks once, **Load** brings the stars and then the same game opens, and the next visit opens the game with no question and adds nothing twice. **Not now** opens the page, loads nothing and asks again next time. The old address keeps the stars and drops only the Google sign-in. An old `#load=` link goes on as it is. No page error, blocked script or outside request.
+
 ## Switch test
 
 `switch.mjs` checks that switching the child in the middle of a game keeps every child's own stars, answer log and "last game":
@@ -198,7 +210,7 @@ Window B opens first. Window A earns 3 stars, then window B earns 2. Both window
 node tools/e2e/levels.mjs
 ```
 
-It checks: one more right answer moves the game up a level when 18 of the last 20 are right, the card says so, and **Back a step** goes back. 10 right in a row move it up, after any badge cards. A level reached at age 8 is still there at age 9, and the grown-ups' levels list agrees. An old record without an age carries nothing. A younger age picked by hand starts at its own level. The Last 5 pill shows five dots while 20 answers are kept. The Sprint goes up after a clean round. Today's 10 asks at the level the child reached in each game, and says so above the problem. CI runs it in the "little, levels, tabs" part of the browser tests.
+It checks: one more right answer moves the game up a level when 18 of the last 20 are right, the card says so, and **Back a step** goes back. 10 right in a row move it up, after any badge cards. A level reached at age 8 is still there at age 9, and the grown-ups' levels list agrees. An old record without an age carries nothing. A younger age picked by hand starts at its own level. The Last 5 pill shows five dots while 20 answers are kept. The Sprint goes up after a clean round. Today's 10 asks at the level the child reached in each game, and says so above the problem. CI runs it in the "little, levels, tabs, move" part of the browser tests.
 
 ## Slow phone report
 

@@ -12,10 +12,12 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 - **loopy little.** Öffne **loopykids.de/little/de/** auf dem Tablet deines Kindes. Ein neues Tablet zeigt **Alter 3**, **Alter 4** und **Alter 5** und öffnet dann den Start für die Kleinen. Siehe [Ein Tablet für die Kleinen](/loopy/guide/de/setup/little-tablet/).
 - **Mehr für die Kleinen.** Zwei neue Spiele, **Formen finden** und **Buchstaben**. Ein Erwachsener kann die **Pausenzeit** einstellen. Der Kleinen-Modus bleibt mit 5 an, bis ein Erwachsener ihn ausschaltet.
+- **Eine Adresse: loopykids.de.** Die alte Adresse öffnet jetzt dieselbe Seite auf loopykids.de und nimmt deine Sterne mit. Tippe einmal auf **Laden**.
 - **Eine einfachere Anleitung.** Kürzere Seiten, dieselben Symbole wie in den Spielen, und Wiesen-Farben im hellen Modus.
 - **Kleinen-Modus für 3 bis 5 Jahre.** Große Bildknöpfe, eine Stimme und zwei neue Spiele: **Zähl mit** und **Farben**. Siehe [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 - **Wo liegt das?** Ein Fingertipp auf ein kleines Land zählt jetzt.
 - **Schnellere Seiten.** Jedes Spiel sendet etwa ein Fünftel weniger.
+- **E-Mails mit [at].** Auf der Hilfe und im Datenschutz, damit einfache Spam-Roboter sie nicht finden. Ein Tipp öffnet trotzdem deine Mail-App.
 
 ## 10. Dezember 2026
 

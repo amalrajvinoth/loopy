@@ -13,7 +13,7 @@
 // into an SVG and drawn on a canvas, 1000 px on the long side at most). Some browsers cannot make it; then the box says to
 // take a screenshot with the device instead.
 (function () {
-  var MAIL = "hello@loopykids.de", MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+  var MAIL = ["hello", "loopykids.de"].join("@"), MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
   var NOTE = 500, SHOWN = 400, BIG = 400000, LONG = 1000, WAIT = 30000, KEEP = 600000, DRAFT = "loopy.report";
   // The six kinds: the id the server knows, the fixed English name (the mail is read in English), the label's string key.
   var KINDS = [["question", "The question is wrong", "rpQuestion"], ["answer", "The answer seems wrong", "rpAnswer"],

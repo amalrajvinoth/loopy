@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-d+LI/d32sc6ItLyn9sf2Wgsi0YBdoqVaMfZ3k1jcbGs='; style-src 'self' 'sha256-CIT5yemcMQr81BA88JuYpiJcfhepwMMYGgejgtPqzi8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JjbHt5huue8cRjT08TLPJsyvH00LgnjqgnvOHQqrRRs='; style-src 'self' 'sha256-CIT5yemcMQr81BA88JuYpiJcfhepwMMYGgejgtPqzi8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -959,20 +959,33 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     r.readAsText(f);
   });
+  // From the old address (issue #481): amalrajvinoth.github.io/loopy sends every visit here as ?to=<the page it was on>#load=<its stars code>.
+  // After the stars question that page opens. A code this browser already took from the old address opens the page with no question,
+  // so an old bookmark or home screen app does not ask every time ("loopy.movedIn", per child: the length and a short hash of that code).
+  const MOVED_IN = "loopy.movedIn";
+  let movedTo = "";
+  try { movedTo = new URLSearchParams(location.search).get("to") || ""; } catch (e) {}
+  if (!/^(?:[a-z0-9-]{1,40}\/){1,4}$/.test(movedTo)) movedTo = "";
+  const onward = () => { if (movedTo) location.replace(Loopy.root + movedTo); };
+  const mark = code => { let h = 2166136261; for (let i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619); return code.length + ":" + (h >>> 0).toString(16); };
   // A link from another device (loopy/#load=LOOPY2-...): ask first, then load. A bad or too-long link does nothing.
   function fromLink() {
     let code = location.hash.startsWith("#load=") ? location.hash.slice(6) : "";
-    if (!code) return;
-    history.replaceState(null, "", location.pathname + location.search);
-    try { code = decodeURIComponent(code); } catch (e) { return; }
-    if (code.length > Loopy.backup.MAX_CODE || typeof HTMLDialogElement !== "function") return;
-    ask(code);
+    if (!code) { onward(); return; }
+    history.replaceState(null, "", location.pathname + (movedTo ? "" : location.search));
+    try { code = decodeURIComponent(code); } catch (e) { onward(); return; }
+    if (code.length > Loopy.backup.MAX_CODE || typeof HTMLDialogElement !== "function") { onward(); return; }
+    if (movedTo) {
+      if (Loopy.store.get(MOVED_IN) === mark(code)) { onward(); return; }
+    }
+    ask(code, "", !!movedTo);
   }
   // "Load Mia's stars here?" for a code from a link or a backup file. bad: the message when the code is no good.
-  function ask(code, bad) {
+  // moved: the code came from the old address; whatever the answer, the page it was on opens next.
+  function ask(code, bad, moved) {
     if (code.length > Loopy.backup.MAX_CODE) { if (bad) msg.textContent = t(bad); return; }
     Loopy.backup.peek(code).then(names => {
-      if (!names) { if (bad) msg.textContent = t(bad); return; }
+      if (!names) { if (bad) msg.textContent = t(bad); if (moved) onward(); return; }
       const named = names.filter(Boolean);
       const list = typeof Intl.ListFormat === "function" ? new Intl.ListFormat(Loopy.lang, { type: "conjunction" }).format(named) : named.join(", ");
       const dlg = document.createElement("dialog"), form = document.createElement("form"), h = document.createElement("h2"), p = document.createElement("p");
@@ -986,12 +999,18 @@ document.addEventListener("DOMContentLoaded", () => {
       foot.className = "kid-foot";
       no.type = "button"; no.className = "kid-btn quiet"; no.textContent = t("askNo");
       ok.type = "submit"; ok.className = "kid-btn"; ok.textContent = t("askLoad");
+      let loading = false;
       no.addEventListener("click", () => dlg.close());
       form.addEventListener("submit", e => {
         e.preventDefault();
         ok.disabled = true;
-        Loopy.backup.importCode(code).then(done => { if (done) location.reload(); else dlg.close(); });
+        loading = true;
+        Loopy.backup.importCode(code).then(done => {
+          if (done && moved) Loopy.store.set(MOVED_IN, mark(code));
+          if (done && moved) onward(); else if (done) location.reload(); else { loading = false; dlg.close(); }
+        });
       });
+      if (moved) dlg.addEventListener("close", () => { if (!loading) onward(); });
       foot.append(no, ok);
       form.append(h, p, foot);
       dlg.appendChild(form);

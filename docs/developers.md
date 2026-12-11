@@ -122,13 +122,17 @@ Search and share tags: `tools/seo.py` (run by `build.py`) writes the canonical a
 
 ## Two addresses
 
-The site lives at `amalrajvinoth.github.io/loopy` (GitHub Pages) and also lives at its own address, `loopykids.de`, served by Cloudflare Pages from the very same files. Both stay up for a while. A child's stars are saved per address, so a browser that saved them on the old one does not see them on the new one.
+loopy lives at its own address, `loopykids.de`, served by Cloudflare Pages. The old address, `amalrajvinoth.github.io/loopy` (GitHub Pages), only leads there (issue #481). A child's stars are saved per address, so the old address takes them along.
 
-- `.github/workflows/pages.yml` deploys to GitHub Pages on every push to `main`. It also deploys to Cloudflare Pages once the repo has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and a `CF_PAGES_PROJECT` repository variable with the Pages project name. The secrets are the Family sync ones, with **Cloudflare Pages: Edit** added to the token. The custom address is attached to that project in the Cloudflare dashboard.
-- On `loopykids.de` the guide is at `/guide/`, not `/loopy/guide/`. The guide is built once, for `/loopy/guide/`. The Cloudflare step makes its own copy, lets `tools/guide_root.py` move the guide's paths to the root and checks every link, and adds the headers file `tools/cloudflare/_headers` (`frame-ancestors`, `nosniff`, Referrer-Policy, Permissions-Policy, HSTS). GitHub Pages gets neither. `python3 tools/guide_root_test.py` tests the script.
-- `sync/wrangler.toml` lists both addresses in `ORIGINS`, so Family sync answers both.
-- The home page has a "loopy has a new home" card with **Take my stars along**. It opens the new address with this device's stars code, so nothing is left behind. `NEW_HOME` in `index.html` names the new address (`https://loopykids.de/`); set it to `""` to turn the card off. It shows on every other address, never on the new one.
-- When the Family sync counts show nobody left on the old address, GitHub gets the custom domain too and the old links redirect.
+- `.github/workflows/pages.yml` builds the site once. The whole site goes to Cloudflare Pages (it needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and a `CF_PAGES_PROJECT` repository variable; the token is the Family sync one with **Cloudflare Pages: Edit** added). The custom address is attached to that project in the Cloudflare dashboard.
+- GitHub Pages then gets the copy that `tools/github_io.py` makes. Every page there is one small page (`tools/github_io/move.js`, inline). It opens the same page on loopykids.de. When the browser saved loopy things on the old address, it first loads `loopy.js` there, makes the stars code and opens `loopykids.de/?to=<page>#load=<code>`. The home page asks "Load Mia's stars here?" once, then opens `<page>`. **Not now** opens it too, and the next visit asks again. A code already loaded from the old address (`loopy.movedIn`) opens the page with no question. Nothing is deleted on the old address, except the Google sign-in (`loopy.account`).
+- `sw.js` on the old address is `tools/github_io/sw.js`. It throws the old offline copy away and reloads open tabs, so an old visitor gets the small page too. It answers no requests.
+- If the Cloudflare step fails or does not run, github.io keeps the whole site for that run, so nobody is sent to an old version.
+- The live site check opens both addresses: loopykids.de must serve this version's `sw.js` and the guide, github.io its own `sw.js` and the small home page.
+- On `loopykids.de` the guide is at `/guide/`, not `/loopy/guide/`. The guide is built once, for `/loopy/guide/`. The Cloudflare step makes its own copy, lets `tools/guide_root.py` move the guide's paths to the root and checks every link, and adds the headers file `tools/cloudflare/_headers` (`frame-ancestors`, `nosniff`, Referrer-Policy, Permissions-Policy, HSTS). `python3 tools/guide_root_test.py` tests the script.
+- `sync/wrangler.toml` still lists both addresses in `ORIGINS`, for pages an old offline copy still shows. Drop github.io from it once nobody syncs from there (the Monday usage report).
+- The home page still has the "loopy has a new home" card (`NEW_HOME` in `index.html`). It shows on any address but loopykids.de, such as a preview.
+- Tests: `python3 tools/github_io.py --self-test` and `node tools/e2e/move.mjs`.
 
 ## Build the small files
 

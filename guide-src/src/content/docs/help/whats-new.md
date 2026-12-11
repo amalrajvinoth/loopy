@@ -12,10 +12,12 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 - **loopy little.** Open **loopykids.de/little/** on a child's tablet. A new tablet shows **Age 3**, **Age 4** and **Age 5**, then opens the Little home. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
 - **More for the little ones.** Two new games, **Find the Shape** and **Letters**. A grown-up can set **Break time**. Little mode now stays on at 5 until a grown-up turns it off.
+- **One address: loopykids.de.** The old address now opens the same page on loopykids.de and takes your stars along. Tap **Load** once.
 - **A simpler guide.** Shorter pages, the same icons as the games, and Meadow colors in light mode.
 - **Little mode for ages 3 to 5.** Big picture buttons, a voice, and two new games: **Count Along** and **Colours**. See [Little mode](/loopy/guide/settings/home-settings/#little-mode).
 - **Where Is It?** A finger tap on a small country now counts.
 - **Faster pages.** Every game sends about a fifth less.
+- **Emails written with [at].** On Help and the privacy note, so simple spam robots miss them. A tap still opens your mail app.
 
 ## 10 December 2026
 
