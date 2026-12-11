@@ -2,7 +2,7 @@
 
 Practice times tables and sharing (division).
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/times-share/)
+[Play it](https://loopykids.de/math/times-share/)
 
 ## How to play
 

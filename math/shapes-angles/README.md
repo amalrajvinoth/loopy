@@ -2,7 +2,7 @@
 
 A geometry game with drawings, for ages 7 to 14. The child sees a shape, two lines, a grid or an angle. One question goes with it. The child picks the answer. After each answer, one line says why. In German the game is called "Formen und Winkel".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/shapes-angles/)
+[Play it](https://loopykids.de/math/shapes-angles/)
 
 ## How to play
 

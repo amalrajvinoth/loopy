@@ -3,7 +3,7 @@
 Multiply big numbers with the box method, also called the grid or area method. The German name is "Malkreuz".
 Split the numbers into tens and ones, fill one box for each pair, then add the boxes up. For ages 7 to 12.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/box-multiply/)
+[Play it](https://loopykids.de/math/box-multiply/)
 
 ## How to play
 

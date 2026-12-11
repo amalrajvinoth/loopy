@@ -3,7 +3,7 @@
 Count coins and notes to find how much money there is. Then work out the change when you pay with 5 or 10.
 It is real-life maths: the kind kids use in a shop.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/coins-change/)
+[Play it](https://loopykids.de/math/coins-change/)
 
 ## How to play
 
