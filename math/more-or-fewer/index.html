@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+7Zu8PCN2BJj7p/qsZN+363kwOqmL8MbJ88DkW0Btv0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-1ZxsvxyHoGlZw3gZiASIyJBaOIRg9uRkFkVBvVbgj+o='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BiUly86s9GDLm9kT9kuptNsk/U7OfmbW96Kkyc/0ZW0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-1ZxsvxyHoGlZw3gZiASIyJBaOIRg9uRkFkVBvVbgj+o='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -29,6 +29,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"More or Fewer","url":"https://loopykids.de/math/more-or-fewer/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
 <style>
 /* More or Fewer: "Tap the group with more." The card holds the question; the two groups are the two big answers, so the pictures get most of the screen.
@@ -149,8 +150,12 @@ Loopy.addStrings({
   const sp = ui.speaker(askEl, () => text(current));
   const dots = ui.dots($("dots"), ROUND);
   askEl.append(signEl, qEl);
-  // The first-time hint bubble sets and clears this event; while it shows, the card keeps an empty band for it.
-  window.addEventListener("loopy-fit", () => $("card").classList.toggle("mf-hinted", !!document.querySelector(".loopy-hint")));
+  // The first-time hint needs an empty band at the card's bottom. It is there from the first paint and goes at the
+  // first tap or key (when the bubble goes too), never by itself, so the groups never jump while a child looks.
+  if (Loopy.hint && Loopy.hint.fresh()) {
+    $("card").classList.add("mf-hinted");
+    ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, () => $("card").classList.remove("mf-hinted"), { capture: true, once: true }));
+  }
 
   let current = null, recent = [], answered = false, missed = false, timer = 0, focusBack = false;
   let done = 0, rights = 0, misses = 0, streak = 0, stepped = false;
