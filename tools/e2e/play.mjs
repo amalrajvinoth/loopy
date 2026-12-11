@@ -46,7 +46,7 @@ for (const subject of fs.readdirSync(ROOT).sort()) {
 
 // PAGES (from tools/ci_changes.py) keeps only the games a change touches.
 GAMES.splice(0, GAMES.length, ...picked(GAMES));
-// SHARD=1/2 checks only the first half of the games (every other one), SHARD=2/2 the rest. CI runs both at once.
+// SHARD=1/3 checks every third game, SHARD=2/3 and 3/3 the rest. CI runs the parts at once on a full run.
 const [SHARD, SHARDS] = (process.env.SHARD || "1/1").split("/").map(Number);
 if (!(SHARDS >= 1 && SHARD >= 1 && SHARD <= SHARDS)) throw new Error(`SHARD must look like 1/2, not ${process.env.SHARD}`);
 const mine = (_, i) => i % SHARDS === SHARD - 1;

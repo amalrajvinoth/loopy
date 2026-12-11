@@ -33,6 +33,8 @@ jobs:
       retry: ${{ steps.which.outputs.retry }}
       pictures: ${{ steps.which.outputs.pictures }}
       extras: ${{ steps.which.outputs.extras }}
+      taskbar: ${{ steps.which.outputs.taskbar }}
+      groups: ${{ steps.which.outputs.groups }}
       lighthouse: ${{ steps.which.outputs.lighthouse }}
       guide: ${{ steps.which.outputs.guide }}
     steps:
@@ -163,14 +165,14 @@ jobs:
           PAGES: ${{ needs.changes.outputs.a11y }}
 
   play:
-    name: play test (part ${{ matrix.part }} of ${{ needs.changes.outputs.play == 'all' && 2 || 1 }}, ${{ matrix.engine }})
+    name: play test (part ${{ matrix.part }} of ${{ needs.changes.outputs.play == 'all' && 3 || 1 }}, ${{ matrix.engine }})
     needs: changes
     if: needs.changes.outputs.play != 'none'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(needs.changes.outputs.play == 'all' && '[1, 2]' || '[1]') }}
+        part: ${{ fromJSON(needs.changes.outputs.play == 'all' && '[1, 2, 3]' || '[1]') }}
         engine: [chromium, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,21 +194,21 @@ jobs:
         run: node tools/e2e/play.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
-          SHARD: ${{ matrix.part }}/${{ needs.changes.outputs.play == 'all' && 2 || 1 }}
+          SHARD: ${{ matrix.part }}/${{ needs.changes.outputs.play == 'all' && 3 || 1 }}
           ENGINE: ${{ matrix.engine }}
           PAGES: ${{ needs.changes.outputs.play }}
 
   # Every game at the eight sizes of DESIGN.md "Screens", in English and German: nothing scrolls and nothing is cut off.
-  # It runs when the play test does, on the same pages, in four parts that run at once (Chromium; the sizes are CSS, not the engine).
+  # It runs when the play test does, on the same pages, in three parts that run at once (Chromium; the sizes are CSS, not the engine).
   fit:
-    name: fit test (part ${{ matrix.part }} of ${{ needs.changes.outputs.play == 'all' && 4 || 1 }})
+    name: fit test (part ${{ matrix.part }} of ${{ needs.changes.outputs.play == 'all' && 3 || 1 }})
     needs: changes
     if: needs.changes.outputs.play != 'none'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(needs.changes.outputs.play == 'all' && '[1, 2, 3, 4]' || '[1]') }}
+        part: ${{ fromJSON(needs.changes.outputs.play == 'all' && '[1, 2, 3]' || '[1]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -224,15 +226,20 @@ jobs:
         run: node tools/e2e/fit.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
-          SHARD: ${{ matrix.part }}/${{ needs.changes.outputs.play == 'all' && 4 || 1 }}
+          SHARD: ${{ matrix.part }}/${{ needs.changes.outputs.play == 'all' && 3 || 1 }}
           PAGES: ${{ needs.changes.outputs.play }}
 
-  # Try again on the games the change touches, then the other browser tests whose pages or files it touches.
-  retry:
-    name: Try again test
+  # Try again on the games the change touches, and the other browser tests whose pages or files it touches.
+  # They run in parts side by side (tools/ci_changes.py GROUPS), so the long ones no longer wait for each other.
+  browser:
+    name: "browser tests: ${{ matrix.group.name }}"
     needs: changes
-    if: needs.changes.outputs.retry != 'none' || needs.changes.outputs.extras != '[]'
+    if: needs.changes.outputs.groups != '[]'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.changes.outputs.groups) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -247,53 +254,54 @@ jobs:
           cp tools/a11y/package.json tools/a11y/package-lock.json "$RUNNER_TEMP/a11y/"
           npm ci --prefix "$RUNNER_TEMP/a11y" --ignore-scripts --no-audit --no-fund
       - name: A mistake comes back in every game until it is fixed
-        if: needs.changes.outputs.retry != 'none'
+        if: contains(matrix.group.tests, 'retry')
         run: node tools/e2e/retry.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
           PAGES: ${{ needs.changes.outputs.retry }}
       - name: After an update, phones save the new pages, never an old one
-        if: contains(fromJSON(needs.changes.outputs.extras), 'offline')
+        if: contains(matrix.group.tests, 'offline')
         run: node tools/e2e/offline.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: Family sync keeps two devices in step, and sends nothing when it is off
-        if: contains(fromJSON(needs.changes.outputs.extras), 'sync')
+        if: contains(matrix.group.tests, 'sync')
         run: node tools/e2e/sync.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Levels follow the child: up by itself when ready, kept over the birthday"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'levels')
+        if: contains(matrix.group.tests, 'levels')
         run: node tools/e2e/levels.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Switching the child mid-game: each child keeps their own stars, log and last game"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'switch')
+        if: contains(matrix.group.tests, 'switch')
         run: node tools/e2e/switch.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Two windows on one child: stars earned in one are never written over by the other"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'tabs')
+        if: contains(matrix.group.tests, 'tabs')
         run: node tools/e2e/tabs.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "The first visit: the welcome sheet once, the family code row until a code is set"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'hello')
+        if: contains(matrix.group.tests, 'hello')
         run: node tools/e2e/hello.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Little mode: the picture home for ages 3 and 4, the grown-up gate, the two Little games at the eight sizes"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'little')
+        if: contains(matrix.group.tests, 'little')
         run: node tools/e2e/little.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Home screen app: nothing under the phone's or tablet's bar at the bottom"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'taskbar')
+        if: contains(matrix.group.tests, 'taskbar')
         run: node tools/e2e/taskbar.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
+          PAGES: ${{ needs.changes.outputs.taskbar }}
       - name: "On loopykids.de a card asks a grown-up to sign in: Not now always works, and nothing breaks anywhere else"
-        if: contains(fromJSON(needs.changes.outputs.extras), 'gate')
+        if: contains(matrix.group.tests, 'gate')
         run: node tools/e2e/gate.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
@@ -424,7 +432,7 @@ jobs:
   # A job that was skipped because the change does not need it counts as passed.
   all:
     name: All checks
-    needs: [changes, checks, accessibility, play, fit, retry, pictures, lighthouse, guide]
+    needs: [changes, checks, accessibility, play, fit, browser, pictures, lighthouse, guide]
     if: always()
     runs-on: ubuntu-latest
     steps:
