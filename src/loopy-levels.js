@@ -211,7 +211,7 @@
     "life-cycles": { keys: ["lc.level.a{age}"], of: 4,
       base: function (a) { return a <= 7 ? 0 : a === 8 ? 1 : a <= 10 ? 2 : 3; },
       at: function (v, a) { return index(val(v, "lc.level.a{age}", a), [1, 2, 3, 4], this.base(a)); },
-      names: { en: ["3 steps", "4 steps", "5 steps", "Two mixed"], de: ["3 Schritte", "4 Schritte", "5 Schritte", "Zwei gemischt"] } },
+      names: { en: ["3 steps", "4 steps", "5 steps", "Two things"], de: ["3 Schritte", "4 Schritte", "5 Schritte", "Zwei Dinge"] } },
     "count-along": { keys: ["ca.lv.a{age}"], of: 3,
       base: function (a) { return a <= 3 ? 0 : a === 4 ? 1 : 2; },
       at: function (v, a) { return index(val(v, "ca.lv.a{age}", a), [3, 5, 10], this.base(a)); },

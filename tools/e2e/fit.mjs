@@ -11,6 +11,7 @@
 //   fresh              the page does not scroll, and nothing a child reads or taps is cut off by the screen's edge or
 //                      by the card or box that holds it
 //   after a wrong      the same, with the explanation showing (the longest text in a game)
+//   after the last step  Life Cycles only: the chains done, the why-lines showing (at level 4, two chains in four rounds)
 //   Settings open      nothing goes past the left or right edge (the page may scroll down here, by design)
 import http from "node:http";
 import fs from "node:fs";
@@ -151,6 +152,19 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       }
       if (made) { await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong")); }
       else if (!NO_WRONG.includes(game)) found.push("after a wrong answer: no wrong answer could be given, so the explanation was not measured (add the game to NO_WRONG only if it truly has no way to give one)");
+      // Steps tapped in order (Life Cycles): finish the chain, and at the top level (two things) a few more, so the why-lines show.
+      if (await page.locator("[data-order]").count()) {
+        const gearO = page.locator("#settings-toggle");
+        const top = page.locator('#level-seg [data-level="4"]');
+        if (await top.count() && await gearO.count() && await gearO.isVisible()) { await gearO.click(); await top.click(); await gearO.click(); }
+        for (let round = 0; round < 4; round++) {
+          for (let i = 0; i < 12 && await page.locator('[data-order="on"]').count(); i++) await page.locator('#words [data-correct="true"]:enabled').first().click();
+          await page.waitForTimeout(300);
+          report("after the last step", await page.evaluate(measure, "wrong"));
+          const nx = page.locator("#next");
+          if (await nx.isEnabled()) await nx.click();
+        }
+      }
       const gear = page.locator("#settings-toggle");
       if (await gear.count() && await gear.isVisible()) {
         await gear.click(); await page.waitForTimeout(300);

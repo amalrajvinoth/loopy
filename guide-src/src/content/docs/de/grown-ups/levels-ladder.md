@@ -56,7 +56,7 @@ Von der ersten bis zur letzten Stufe. Die 10 von heute hat keine Stufen.
 | Lesen und Antworten | 4 | Zwei Sätze → Drei Sätze → Warum und wie → Ein Titel oder ein Ende |
 | Blitzwissen | 3 | Einsteiger → Entdecker → Profi |
 | Sortieren | 4 | Tiere und Lebewesen → Materialien und Stoffe → Essen, Weltall und Sinne → Alles gemischt, mit kniffligen |
-| Kreisläufe | 4 | 3 Schritte → 4 Schritte → 5 Schritte → Zwei gemischt |
+| Kreisläufe | 4 | 3 Schritte → 4 Schritte → 5 Schritte → Zwei Dinge |
 | Wo liegt das? | 5 | Kontinente und Ozeane → Länder Europas → Hauptstädte Europas → Länder der Welt → Hauptstädte der Welt |
 | Flaggen und Hauptstädte | 4 | Flaggen Europas → Europa mit Hauptstädten → Flaggen der Welt → Welt mit Hauptstädten |
 

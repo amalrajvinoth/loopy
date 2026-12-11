@@ -12,7 +12,7 @@ A game about order. The child sees the steps of one thing mixed up, like egg, ca
 
 A chain counts as one answer. One wrong tap makes it a wrong answer, but the child still finishes it and reads why.
 
-A cycle always starts at the same place, like the egg. The line at the end says it goes round again.
+A cycle has no real start, so the game says where to begin, like "Start with: Egg". The line at the end says it goes round again.
 
 ## Age levels
 
@@ -27,7 +27,7 @@ The level shows next to the score. After 10 right in a row, or 18 of the last 20
 
 ## Things to put in order
 
-60 chains, 20 with 3 steps, 20 with 4 and 20 with 5. Each step has a picture and a word in English and German, and each chain has one line of why:
+60 chains, 20 with 3 steps, 20 with 4 and 20 with 5. Each step has a word in English and German. At levels 1 and 2 it has a picture too. Each chain has one line of why:
 
 - **Animals:** a hen, a frog, a butterfly, a sea turtle, a person, and food chains.
 - **Plants:** a bean, a sunflower, an apple tree, a coconut palm, and a flower and a bee.
@@ -60,7 +60,7 @@ The keyboard works too: 1 to 9 tap a step, Enter goes on.
 Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or save it as a PDF.
 
 - Page 1 has 20 chains at the same level as the game. The steps are mixed up, each with an empty box. The child writes 1, 2, 3 ... in the boxes.
-- Page 2 has the answers, with the right number next to each step, for example "Frog: Egg 1, Tadpole 2, Froglet 3, Frog 4".
+- Page 2 has the answers: the number of each step in the order printed, for example "Frog: 2 4 1 3". No chain is on the sheet twice, until the level runs out of new ones.
 
 ## Example help text
 
@@ -71,6 +71,9 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 ## For grown-ups
 
 - The pictures are emoji, so nothing is loaded from other websites. They look a little different on each device.
-- To add a chain, add an entry at the end of `LC_CHAINS` in `data.js`, next to the game page: a short `id` (letters only), a topic (`animal`, `plant`, `earth`, `food` or `made`), one picture for each step, and for English and German the name, the steps and one line of why. A chain has 3, 4 or 5 steps. In a cycle, the first step is fixed and the line says it goes round again. Run `python3 tools/build.py` after a change. The `id` is saved with Try again mistakes, so never rename one.
+- To add a chain, add an entry at the end of `LC_CHAINS` in `data.js`, next to the game page.
+- It needs a short `id` (letters only) and a topic: `animal`, `plant`, `earth`, `food` or `made`. It needs one picture for each step. For English and German it needs the name, the steps and one line of why.
+- A chain has 3, 4 or 5 steps. In a cycle add `"cycle":1`: the game then names the first step, and the line says it goes round again.
+- Run `python3 tools/build.py` after a change. The `id` is saved with Try again mistakes, so never rename one.
 - At level 4 two chains in one round share no step word and no picture, so a tile can only belong to one of them.
 - The progress page groups missed answers by topic, like "Animals" or "Food", with a tip for each.
