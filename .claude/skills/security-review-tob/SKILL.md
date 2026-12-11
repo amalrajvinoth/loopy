@@ -3,7 +3,7 @@ name: security-review-tob
 description: Security review by Trail of Bits methods. Risky APIs and configs (sharp edges) and a security pass over a diff. Use for "security review", "is this safe", or before a sync change.
 ---
 
-Source: [trailofbits/skills](https://github.com/trailofbits/skills), CC BY-SA 4.0. Two skills copied word for word; this folder stays under CC BY-SA 4.0. Left out: semgrep and CodeQL (they clone rule sets and need installs) and insecure-defaults (it needs their workflow runner). The `UPSTREAM.md` files are copied word for word (except where noted) so nothing is fetched at run time; the licence is in this folder. Only this file is loopy's own.
+Source: [trailofbits/skills](https://github.com/trailofbits/skills), CC BY-SA 4.0. Two of its skills; this folder stays under CC BY-SA 4.0. Left out: semgrep and CodeQL (they clone rule sets and need installs), insecure-defaults (it needs their workflow runner), and the sharp-edges guides for languages loopy does not use (C, Go, Rust, Swift, Java, Kotlin, C#, PHP, Python, Ruby), the all-languages page and the case studies. `UPSTREAM.md` is the original text, with only the trims named here; the licence is in this folder.
 
 | Ask | Read |
 | --- | --- |
@@ -15,7 +15,4 @@ In loopy:
 - Any `sync/` change is Critical (CLAUDE.md): the owner says yes before each step that deploys.
 - The report goes in the reply or the PR, not in a file in the repo. The sharp-edges agent it names was not copied; do the work yourself.
 
-## In loopy
-- loopy's rules win where this skill differs: AGENTS.md, then DESIGN.md for the look.
-- No outside requests, no `style=`, no `on*=`. Colours come from `var(--...)`, sizes from the size-class variables, phone bars from `--safe-top` and `--safe-bottom`.
-- Run nothing from this skill that installs, downloads or writes files in the repo. Use loopy's own checks (`python3 tools/check.py`) and the browser tools in `.mcp.json`.
+loopy's rules win: AGENTS.md, then DESIGN.md. Run nothing from here that installs, downloads or writes in the repo; use `python3 tools/check.py` and the browser tools in `.mcp.json`.

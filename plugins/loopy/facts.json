@@ -178,13 +178,10 @@
     "accessibility-agents",
     "break-ui",
     "frontend-design",
-    "hreflang-seo",
-    "karpathy-guidelines",
     "learn-taste",
     "loopy-review",
     "mobile-native",
     "security-review-tob",
-    "web-design-guidelines",
     "web-quality",
     "webapp-testing"
   ],
@@ -223,5 +220,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "c726ef3"
+  "learned_at": "9ac3f39"
 }

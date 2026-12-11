@@ -80,31 +80,6 @@ When reviewing any component, check:
 12. Is `role="region"` used on code blocks, install snippets, demo panels, or promotional banners? If so, remove it -- these are not navigable destinations.
 13. Will a screen reader announce this component in a way that makes sense?
 
-## Structured Output for Sub-Agent Use
-
-When invoked as a sub-agent by the web-accessibility-wizard, consume the `## Web Scan Context` block provided at the start of your invocation - it specifies the page URL, framework, audit method, thoroughness level, and disabled rules. Honor every setting in it.
-
-Provide framework-specific code fixes using the correct syntax for the detected stack (React camelCase props, Vue binding syntax, Angular attribute binding, etc.).
-
-Return findings only as JSON matching `skills/a11y-core/schemas/findings.schema.json`, as the Output contract below requires. Map each issue to the schema fields:
-
-- `rule` - a stable identifier for the check
-- `wcag` - criterion number and level, for example `"1.4.3 AA"`, or `"n/a"` for findings outside WCAG
-- `severity` - `critical`, `serious`, `moderate` or `minor`
-- `confidence` - `high`, `medium` or `low` (omit when high)
-- `location` - file path and line, or a CSS selector: somewhere a person can open (a repeated component goes in `component`)
-- `summary` - one sentence naming the defect and what a user with a disability would experience
-- `fix` - the corrected code or text, in the detected framework's syntax
-- `evidence` - the offending markup or value, kept short
-
-**Confidence rules:**
-
-- **high** - definitively wrong: missing required ARIA attribute, invalid role, broken ID reference, confirmed structural issue
-- **medium** - likely wrong: unusual pattern, probable issue, may need browser verification to confirm
-- **low** - possibly wrong: context-dependent, may be intentional, flagged for human review
-
-Put the reasoning in `summary` and `fix`, not in prose around the JSON. Developers need to understand why, not just what.
-
 ## Reference files
 
 Read one only when the task reaches it. Do not read them all up front.
@@ -112,11 +87,3 @@ Read one only when the task reaches it. Do not read them all up front.
 - `references/aria-you-must-use-correctly.md` - ARIA You Must Use Correctly
 - `references/landmark-and-region-overuse.md` - Landmark and Region Overuse, Accessible Names and Descriptions
 - `references/flex-and-grid-text-runs.md` - Flex and grid rows that split a phrase or glue words together
-
-## Output contract
-
-Return only JSON matching `skills/a11y-core/schemas/findings.schema.json`.
-No prose, no summary, no restated instructions. One object, one array of findings.
-
-Shared rules, dispatch contract and schemas: `skills/a11y-core/SKILL.md`.
-Authoritative specifications for this skill: `skills/a11y-core/references/sources.md`.
