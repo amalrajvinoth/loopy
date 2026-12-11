@@ -177,11 +177,13 @@
     "loopy-review"
   ],
   "built_files": [
+    "little.css",
     "loopy-backup.js",
     "loopy-hello.js",
     "loopy-hint.js",
     "loopy-install.js",
     "loopy-levels.js",
+    "loopy-little.js",
     "loopy-report.js",
     "loopy-sheet.js",
     "loopy-sync.js",
@@ -208,5 +210,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "84dfb88"
+  "learned_at": "6ea9c4e"
 }
