@@ -10,7 +10,7 @@ A map game. The game names a place and the child taps it on the map: a continent
 4. A short line under the map says what the place is, and its capital.
 5. Tap **Next** to go on. Every right answer earns a star.
 
-Small countries, like Luxembourg, are hard to hit with a finger. A tap just next to a small country counts as a tap on it.
+Small countries, like Luxembourg or Belgium, are hard to hit with a finger. A tap just next to the right country counts as a tap on it, if it is under the fingertip (10 pixels around the tap).
 
 ## Age levels
 
