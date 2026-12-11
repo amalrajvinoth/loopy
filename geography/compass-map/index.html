@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-p8+/Znpp0ht/ec9+4vOEwMUEJ1amqIUEQ2ZjwuUwzFo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cnsWieP0N4w3L0Lhk6z0JM3WbjuARUiCDJvsZTxbkf0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LUrG43iXY9quNinCj4bIi36/2k/0gI8WJUeRvJH1apc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cnsWieP0N4w3L0Lhk6z0JM3WbjuARUiCDJvsZTxbkf0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -409,8 +409,7 @@ const plainName = (p) => lang === "de" ? PLACES[p][4] : PLACES[p][2];
 function problem(town, type, nums, props) {
   return Object.assign({ type, town, nums, note: town.seed + "." + type + "." + nums.join("."), mark: [], tap: false, target: -1, opts: null }, props);
 }
-// Choices { v, text }, exactly one with v === answer.
-const choiceList = (list) => list;
+// Choices are { v, text }, exactly one with v === answer.
 function buildDir(town, a, b, wide) {
   if (!(a >= 0 && a < 12 && b >= 0 && b < 12 && a !== b)) return null;
   const d = dirOf(town, a, b);
@@ -491,7 +490,7 @@ function rebuildFrom(note, level) {
   const m = /^(\d{1,3})\.([dgtwseb])((?:\.\d{1,2}){1,5})$/.exec(note);
   if (!m || LEVEL_OF[m[2]] !== level) return null;
   const nums = m[3].slice(1).split(".").map(Number), town = townFor(+m[1]);
-  let q = null;
+  let q;
   if (m[2] === "d" || m[2] === "e") q = nums.length === 2 && buildDir(town, nums[0], nums[1], m[2] === "e");
   else if (m[2] === "g") q = nums.length === 1 && buildGrid(town, nums[0]);
   else if (m[2] === "t") q = nums.length === 1 && buildTap(town, nums[0]);
@@ -513,7 +512,7 @@ function rebuildFrom(note, level) {
   ["n", "e", "s", "w"].forEach(c => { $("rose-" + c).textContent = t("cmr" + c.toUpperCase()); });
 
   let age = Loopy.getAge();
-  let level, visit = 0;
+  let level;
   // The level is remembered per age: north, south, east and west at 7, grid squares at 8, steps at 9 and 10, the scale from 11.
   const levelForAge = (a) => a <= 7 ? 1 : a === 8 ? 2 : a <= 10 ? 3 : 4;
   function loadForAge() {
@@ -535,7 +534,6 @@ function rebuildFrom(note, level) {
   const num = (n) => Loopy.num(n);
   const sqs = (n) => n === 1 ? t("cmSq1") : t("cmSqN", { n });
   const dName = (i) => t("cmn" + DIRS[i]);
-  const where2 = (p) => nameOf(p, 0, true);
   // The question as text. pic: with the pictures of the places. "___" is the blank of a four-way question.
   function askText(q, pic) {
     const nm = (p, f) => nameOf(p, f, pic);
