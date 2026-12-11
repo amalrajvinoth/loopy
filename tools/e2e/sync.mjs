@@ -503,7 +503,8 @@ async function fails(setup, rx, what) {
   await startAt(E);
   await E.page.locator(".touch-agree input").check();
   await tapGoogle(E);
-  check(what, await until(async () => rx.test(await grownText(E.page))) && await E.page.evaluate(() => localStorage.getItem("loopy.account") === null && localStorage.getItem("loopy.signin") === null), "");
+  // The message can show a moment before the waiting sign-in ("loopy.signin") is cleared, so wait for both.
+  check(what, await until(async () => rx.test(await grownText(E.page)) && await E.page.evaluate(() => localStorage.getItem("loopy.account") === null && localStorage.getItem("loopy.signin") === null)), "");
 }
 await fails(() => { google.cancel = true; }, /cancelled/, "Cancelling at Google says so");
 google.cancel = false;

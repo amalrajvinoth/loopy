@@ -6,21 +6,15 @@ sidebar:
 ---
 Jedes Spiel hat Stufen, von leicht bis schwer. Klettere eine Stufe nach der anderen!
 
-Jede Spielkarte auf [der Seite für Erwachsene](/loopy/guide/de/grown-ups/grown-ups-page/) beginnt mit einer Stufen-Zeile. Sie nutzt die gleichen Wörter wie das Spiel selbst.
-
 ## So liest du sie
 
-Nimm "Stufe 3 von 5 · Alle 5 Min.":
+"Stufe 3 von 5 · Alle 5 Min." heißt:
 
-- **3** ist die Stufe, auf der das Kind gerade ist.
-- **von 5** sagt, wie viele Stufen das Spiel hat.
-- **Alle 5 Min.** ist der Name dieser Stufe.
+- **3**: die Stufe, auf der das Kind ist.
+- **von 5**: wie viele Stufen das Spiel hat.
+- **Alle 5 Min.**: der Name dieser Stufe.
 
-"▲ diese Woche aufgestiegen" oder "▼ diese Woche etwas leichter" steht da, wenn sich die Stufe in den letzten 7 Tagen geändert hat. Verglichen wird mit dem letzten Mal, als die Seite offen war.
-
-Das Alter wählt die Startstufe. Eine Stufe bleibt für jedes Alter und jedes Kind. Die Seite liest die Stufe nur. Sie ändert nie die Einstellungen eines Spiels. Um eine Stufe zu ändern, nimm die ⚙ Einstellungen im Spiel. Mehr unter [Stufen](/loopy/guide/de/playing/levels/).
-
-**Bereit für mehr** nennt die nächste Stufe, zum Beispiel "Probiert die nächste Stufe: Jede Minute." Ein Spiel auf seiner obersten Stufe wird nicht angeboten.
+"▲ diese Woche aufgestiegen" oder "▼ diese Woche etwas leichter" zeigt, wenn sich die Stufe geändert hat. Eine Stufe änderst du in den **Einstellungen** des Spiels. Siehe [Stufen](/loopy/guide/de/playing/levels/).
 
 ## Die Stufen jedes Spiels
 

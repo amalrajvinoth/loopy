@@ -22,7 +22,7 @@ Never share a child's name, photo or school. The box takes the child's name out 
 
 ## Change the code
 
-1. Fork the repo and make a new branch.
+1. Fork the repo and make a new branch named `<issue-number>-<short-title>`, e.g. `461-where-is-it-tap-targets`.
 2. Make your change. Keep it small and focused. To add or fix words, facts or countries, edit the game's `words.js` or `data.js` (Word Match and Word Trail share `languages/words.js`). Each game's README says what goes on a line.
 3. Test it on a phone size and a computer size, in English and German.
    If you edited a page or anything in `src/`, run `python3 tools/build.py` (see the README).

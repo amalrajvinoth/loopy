@@ -6,43 +6,34 @@ sidebar:
 ---
 loopy sind lustige Spiele, mit denen du lernst. Spiel, sammle Sterne und werde jeden Tag besser!
 
-## Lernen. Spielen. Wiederholen.
+## Kurz gesagt
 
-loopy ist eine kostenlose Website mit Lernspielen für Kinder der Klassen 1 bis 10, etwa von 3 bis 16 Jahren. Für 3 bis 5 Jahre gibt es einen Kleinen-Modus. Ein Kind wählt ein Spiel, löst kurze Aufgaben und bekommt für jede richtige Antwort einen Stern. Nach jeder Antwort sagt das Spiel, warum. So wird aus einem Fehler etwas zum Lernen.
+- Kostenlose Lernspiele für Kinder von 3 bis 16 Jahren (Kita bis Klasse 10).
+- Mathe, Sprachen, Naturwissenschaft, Erdkunde und Schach.
+- Ein Stern für jede richtige Antwort. Nach jeder Antwort sagt eine Zeile, warum.
+- **Kleinen-Modus** für 3 bis 5 Jahre: große Bilder und eine Stimme.
+- Deutsch und Englisch.
 
 ## Was es kostet
 
-Nichts. Es gibt keine Werbung, keine Anmeldung zum Spielen und nichts zu kaufen. Auf loopykids.de kann eine Karte einen Erwachsenen bitten, sich anzumelden, und **Jetzt nicht, weiterspielen** geht immer.
+Nichts. Keine Werbung, keine Anmeldung zum Spielen, nichts zu kaufen.
 
-## Was loopy nicht macht
+## Was es nicht tut
 
-- Keine Konten für Kinder. Zum Spielen braucht niemand eine E-Mail oder ein Passwort. Ein Erwachsener kann sich mit Google anmelden, wenn er möchte.
-- Kein Tracking und keine Analyse.
-- Kein fremder Code. Sterne und Einstellungen bleiben im Browser auf deinem Gerät. Nur die freiwillige Anmeldung für Erwachsene geht zu Googles eigener Seite.
+- Keine Konten für Kinder.
+- Kein Tracking und keine Werbung.
+- Kein fremder Code. Die Sterne bleiben auf deinem Gerät.
 
-Mehr dazu unter [Ist es sicher?](/loopy/guide/de/start/is-it-safe/).
-
-## Die Spiele
-
-Es gibt 21 Spiele und dazu **Die 10 von heute**, eine kurze Mischung für jeden Tag:
-
-- **Mathe:** 13 Spiele, von einfachen Aufgaben bis zu Prozent, Diagrammen und ersten Schritten in Algebra.
-- **Sprachen:** 4 Spiele zu Lauten, Wörtern, Rechtschreibung und Sätzen.
-- **Naturwissenschaft:** 2 Spiele. Kurze Quiz zu Weltall, Tieren und Körper, und Dinge in Gruppen sortieren.
-- **Erdkunde:** 2 Spiele mit Karten, Flaggen und Hauptstädten.
-
-Jedes Spiel wird leichter oder schwerer, passend zum Alter des Kindes. Siehe [alle Spiele](/loopy/guide/de/games/).
+Ein Erwachsener kann sich mit Google anmelden, wenn er möchte. Auf loopykids.de fragt vielleicht eine Karte danach; **Jetzt nicht, weiterspielen** geht immer. Siehe [Ist es sicher?](/loopy/guide/de/start/is-it-safe/).
 
 ## Wo es läuft
 
-- Auf dem Handy, dem Tablet oder dem Computer, im Browser.
-- Auf Deutsch und Englisch. Tippe in ⚙ **Einstellungen** auf **DE** oder **EN**.
-- Auch offline, nach einem Besuch mit Internet. Siehe [Geht auch offline](/loopy/guide/de/setup/offline/).
-
-Du kannst loopy auch zum Home-Bildschirm hinzufügen. Dann öffnet es sich wie eine App. Siehe [Zum Home-Bildschirm](/loopy/guide/de/setup/home-screen/).
+- Auf jedem Handy, Tablet oder Computer, im Browser.
+- Nach einem Besuch auch offline. Siehe [Geht auch offline](/loopy/guide/de/setup/offline/).
+- Wie eine App vom Home-Bildschirm. Siehe [Zum Home-Bildschirm](/loopy/guide/de/setup/home-screen/).
 
 ## Wer es macht
 
-loopy hat ein Elternteil für das eigene Kind gemacht. Es ist Open Source, also kann jeder den Code auf [GitHub](https://github.com/amalrajvinoth/loopy) lesen.
+Ein Elternteil hat loopy für das eigene Kind gemacht. Der Code ist offen auf [GitHub](https://github.com/amalrajvinoth/loopy).
 
 Weiter: [Deine ersten Minuten](/loopy/guide/de/start/first-minutes/).
