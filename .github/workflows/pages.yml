@@ -46,8 +46,8 @@ jobs:
           package-manager-cache: false
       - name: Install the minifier (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: Build loopy.js, loopy.css, the parts and sw.js from src/ (not in git)
-        run: python3 tools/build.py
+      - name: Build loopy.js, loopy.css, the parts and sw.js from src/ (not in git), and minify the pages and data files
+        run: python3 tools/build.py --pages
       - name: Remember this version's sw.js, for the live site check
         id: sw
         run: echo "sha=$(sha256sum sw.js | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"

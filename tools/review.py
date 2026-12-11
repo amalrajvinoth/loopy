@@ -293,8 +293,14 @@ def own_scripts(path, data):
     return out
 
 
+def shipped(files):
+    """The files as the deploy sends them: pages and data files minified (tools/build.py --pages)."""
+    texts = {f: d.decode("utf-8") for f, d in files.items() if d is not None and build.shippable(f)}
+    return {**files, **{f: t.encode("utf-8") for f, t in build.ship(texts).items()}} if texts else files
+
+
 def check_size(base):
-    now, before = served(base)
+    now, before = (shipped(f) for f in served(base))
     shared = lambda files: sum(sent(files.get(f), f) or 0 for f in ["loopy.js", "loopy.css"] + FONTS_ON_PAGE)
     own = lambda files, path: sum(sent(files.get(f), f) or 0 for f in own_scripts(path, files.get(path)))
     for path in sorted(set(now) | set(before)):
