@@ -213,7 +213,8 @@ def musts_on_base(base):
 
 
 # The browser tests that test only the pages a change touches, and the key of tools/ci_changes.py that says which.
-SCOPED = {"a11y": "a11y", "play": "play", "pictures": "pictures", "retry": "retry", "a11y-webkit": "a11y", "play-webkit": "play", "fit": "play"}
+SCOPED = {"a11y": "a11y", "play": "play", "pictures": "pictures", "retry": "retry", "a11y-webkit": "a11y", "play-webkit": "play", "fit": "play",
+          "taskbar": "taskbar"}
 
 
 def wanted(check, changed, ci):

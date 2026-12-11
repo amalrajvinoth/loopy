@@ -149,6 +149,10 @@ interface LoopySpeech {
   read(): void;
   /** Says text now with the voice for loopy's language (does nothing when the device has no voice). Call it from a tap. */
   say(text: string): void;
+  /** The voice say() would use for "en" or "de" (never a novelty or robot voice when a real one exists), or null. */
+  voice(lang: string): SpeechSynthesisVoice | null;
+  /** Stops a voice that is talking or waiting; a quiet voice is left alone. */
+  stop(): void;
   /** True when the voice say() would use stays on the device (localService). */
   local(): boolean;
   [member: string]: any;

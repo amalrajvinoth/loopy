@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ybE8gaZqRUaKHKZr0qhXmTD782UtCth72qApcC/ANE0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-vkfmX4eKkPvL7bQxYO/J2Vl/M2aLW2kL47tgeR+YaQQ=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-EYe59Zo80IQOTOMXiRyR4RIxpP+KTtLh+4zA1rJZ0Dg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-M+HBfaCxF8sg5KlhxyszOOmcxjHAlWLl23f0DJ5d1TM='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-vkfmX4eKkPvL7bQxYO/J2Vl/M2aLW2kL47tgeR+YaQQ=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-EYe59Zo80IQOTOMXiRyR4RIxpP+KTtLh+4zA1rJZ0Dg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -663,12 +663,8 @@ function makeProblem(word, say, lang, trans) {
   // Read the word aloud with the browser's own voice, in the language of the words, then its sentence.
   // Nothing is downloaded. If there is no voice for that language, the button hides and the card says so.
   const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  function voiceFor(lang) {
-    const list = speechSynthesis.getVoices().map(v => ({ v, l: String(v.lang).toLowerCase().replace("_", "-") }));
-    const mine = list.filter(x => x.l === lang || x.l.startsWith(lang + "-"));
-    const best = mine.find(x => x.v.default) || mine.find(x => x.v.localService) || mine[0];
-    return best ? best.v : null;
-  }
+  // loopy picks the voice for every page (no funny or robot voices), so a word sounds the same in each game.
+  function voiceFor(lang) { return Loopy.speech.voice(lang); }
   function voiceOk() {
     if (!canSpeak) return false;
     try { const all = speechSynthesis.getVoices(); return !all.length || !!voiceFor(wordsLang); } catch (e) { return false; }
@@ -681,13 +677,14 @@ function makeProblem(word, say, lang, trans) {
     clearTimeout(speakTimer);
     try {
       // Stopping a voice that is not talking makes phones clip or garble the next word, so only stop a live one.
-      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      Loopy.speech.stop();
       const u = new SpeechSynthesisUtterance(current.word + (current.say ? ". " + current.say : ""));
       const v = voiceFor(wordsLang);
       if (v) u.voice = v;
       // The voice and the language must agree, or some Android phones play a distorted word.
       u.lang = v ? v.lang : (wordsLang === "de" ? "de-DE" : "en-US");
       u.rate = 0.9;
+      u.pitch = 1;
       talking = u;
       speakBtn.classList.add("speaking");
       u.onend = u.onerror = () => { if (talking === u) speakBtn.classList.remove("speaking"); };

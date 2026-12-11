@@ -131,6 +131,10 @@ Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under
 
 Mostly yes. The voice is your device's own, so loopy downloads no recordings. Once loopy is saved for offline use, it can speak without internet. Some devices use an online voice, and those need internet. An online voice sends the spoken words to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and it never speaks a child's name with an online voice. The voice starts after the first tap on a page, because a browser does not let a page speak before that. If a device has no voice, the little games show pictures only, and Settings says so.
 
+## The voice sounds odd or broken. What can I do?
+
+loopy uses your device's own voice, so how it sounds depends on the device and the browser. loopy now prefers a normal voice over joke and robot voices when the device has one. If it still sounds wrong, try another browser, or change the voice in your device's speech settings (on a Mac: Accessibility, Spoken Content). In Brave, try turning Shields off for loopykids.de: tap the lion next to the address bar. Then reload the page.
+
 ## Does a little child see the sign-in card?
 
 No. In Little mode there is no sign-in card, no banner, no Today's 10 and no family code row. Those are for grown-ups, and they are behind the lock.
