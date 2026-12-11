@@ -4,7 +4,7 @@
 //   node tools/e2e/little.mjs                     (exit code 1 if anything fails; ENGINE=webkit for Safari's engine)
 //
 //   1. Ages 3 and 4 open the Little home. The normal page (.wrap) never paints before it, and Today's 10, the family row,
-//      Moved up, Carry on and the report flag are not on screen. Count Along and Colors are its tiles.
+//      Moved up, Carry on and the report flag are not on screen. Count Along and Colours are its tiles.
 //   2. Age 5 shows the Little home row in Settings, off. On opens the Little home. Age 6 has no row.
 //   3. The saved choice: "off" gives the normal home at age 3; a junk value means "by age"; "on" is ignored from age 6.
 //   4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view (Settings open, a
@@ -17,7 +17,7 @@
 //   8. A normal page (a game, Progress, the German home) at age 3 goes back to the Little home; in the grown-up view it opens.
 //   9. loopy-little.js only slow (3.5 seconds): the Little home still comes, and the normal home never shows first.
 //  11. The review fixes of the pull request: a locked page ignores an open Settings, the star counter updates, the name is
-//      spoken only by an on-device voice, Colors shows a swatch with no voice, a level saved elsewhere is taken in, a
+//      spoken only by an on-device voice, Colours shows a swatch with no voice, a level saved elsewhere is taken in, a
 //      practise link picks the topic for the visit, ten pictures stay a tap wide, and a normal page follows the grown-up
 //      view's end and a Little mode switch from another window.
 //  10. The lock on a game page opens the grown-up view on the home page. Every tap on a Little page (the child chip, the
@@ -114,7 +114,7 @@ for (const age of [3, 4]) {
   check(!(await shown(w.page, ".wrap")), `age ${age}: the normal page stays hidden`);
   for (const sel of ["#today", "#family-row", "#moved", "#carry", ".report-toggle", "dialog.gate", "dialog.hello"]) check(!(await shown(w.page, sel)), `age ${age}: ${sel} is not on screen`);
   const links = await w.page.locator(".lt-tile").evaluateAll(l => l.map(a => a.getAttribute("href")));
-  check(GAMES.every(g => links.includes(g)), `age ${age}: Count Along and Colors are tiles: ${links.join(", ")}`);
+  check(GAMES.every(g => links.includes(g)), `age ${age}: Count Along and Colours are tiles: ${links.join(", ")}`);
   await w.ctx.close();
 }
 
@@ -363,7 +363,7 @@ console.log("11. Review fixes (PR #458)");
   await w.page.goto(BASE + GAMES[1] + "#practise=harder");
   await w.page.waitForSelector("#choices button");
   await w.page.waitForTimeout(200);
-  check(await fits(w.page) && !(await shown(w.page, "#settings-panel")), "360x640: Colors opened with #practise=harder stays on one screen, Settings hidden");
+  check(await fits(w.page) && !(await shown(w.page, "#settings-panel")), "360x640: Colours opened with #practise=harder stays on one screen, Settings hidden");
   await w.ctx.close();
 }
 {
@@ -388,12 +388,12 @@ for (const [voice, named] of [["online", false], ["local", true]]) {
   await w.ctx.close();
 }
 {
-  // With no voice, Colors shows the color to find as a swatch.
+  // With no voice, Colours shows the color to find as a swatch.
   for (const [voice, swatch] of [["none", true], ["online", false]]) {
     const w = await open({ age: 3, size: [360, 640], voice });
     await w.page.goto(BASE + GAMES[1]);
     await w.page.waitForSelector("#choices button");
-    check((await shown(w.page, ".co-swatch")) === swatch && await fits(w.page), `${voice === "none" ? "no voice" : "a voice"}: Colors ${swatch ? "shows" : "hides"} the swatch and fits 360x640`);
+    check((await shown(w.page, ".co-swatch")) === swatch && await fits(w.page), `${voice === "none" ? "no voice" : "a voice"}: Colours ${swatch ? "shows" : "hides"} the swatch and fits 360x640`);
     await w.ctx.close();
   }
 }

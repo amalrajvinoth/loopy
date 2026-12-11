@@ -86,7 +86,7 @@ On an iPhone, iPad or Mac, the loopy on the home screen keeps its own stars, apa
 
 ## Can Loopy read the questions out loud?
 
-Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along and Colors, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
+Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along and Colours, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
 
 ## Can my child practise their own spelling words from school?
 
@@ -113,7 +113,7 @@ In **Spelling Quiz** and **My Words**, yes: grown-ups paste their own list in Se
 
 ## What is Little mode?
 
-Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colors. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
 
 ## How does a grown-up open Settings in Little mode?
 

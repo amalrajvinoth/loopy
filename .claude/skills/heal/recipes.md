@@ -131,7 +131,7 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 
 ## Little mode test fails
 - Looks like: `node tools/e2e/little.mjs` fails, or CI "Little mode: the picture home for ages 3 and 4". It names the check: the Little home, the normal page painting first, the saved choice, the grown-up gate, a size, or the blocked part.
-- Cause: `Loopy.little` in `src/loopy.js`, `src/loopy-little.js` or `src/little.css` changed; a Little game (Count Along, Colors) has a tap under 64px or scrolls at a size; the normal page shows before the Little home is built.
+- Cause: `Loopy.little` in `src/loopy.js`, `src/loopy-little.js` or `src/little.css` changed; a Little game (Count Along, Colours) has a tap under 64px or scrolls at a size; the normal page shows before the Little home is built.
 - Fix: fix the page, never the test. A child who cannot read must never meet the normal page, and taps stay 64px or more (`--tap-little`). Then `python3 tools/build.py` and `node tools/e2e/little.mjs`. (10 Dec 2026, issue #442)
 
 ## Sign-in card test fails

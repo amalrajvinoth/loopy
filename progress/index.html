@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jI/8zd6a4GgUtTpnxdD8sZOCnCMp0+HrY+Wh/QtXWIE='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MdfKk7sxScoK27i6SBMWnE4ye8mFvKuKm5je6EXT+GI='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -298,7 +298,7 @@ Loopy.addStrings({
     prSheet: "Print a practice sheet", prSheetMaking: "Making the sheet…", prSheetGo: "Print the sheet", prSheetReady: "The sheet is ready. Tap Print the sheet.", prSheetFail: "The sheet could not be made. Open a game and print its worksheet from Settings instead.",
     prSheetTitle: "Practice sheet", prSheetTitleKid: "Practice sheet for {name}", prSheetHow: "20 problems of the kinds missed most. Answers on the last page.",
     prStars: "{n} stars", prStar: "1 star", prDays: "{n} days in a row", prDay: "1 day in a row", prBadge: "{name}", prBest: "Best streak: {n}", prGameBest: "Best streak: {n} in a row", prPlay: "Play →",
-    gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colors",
+    gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colours",
     tipNone: "Not played this week. A few minutes a day helps.", tipAll: "All right this week. Try a harder level in Settings.",
     tipLast: "Mostly right. Keep going.",
     "tip-add": "Practise adding.", "tip-add-rg": "Practise adding with carrying, like 38 + 25.",
@@ -827,7 +827,7 @@ Loopy.addStrings({
       return { ...e, by, game: gameOf(by.find(g => !MIXES.includes(g)) || OWNER[e.k.split("-")[0]]) };
     });
   }
-  // Count Along and Colors have no worksheet, so their misses never go on a practice sheet.
+  // Count Along and Colours have no worksheet, so their misses never go on a practice sheet.
   const NO_SHEET = ["count-along", "colours"];
   const sheetSpots = () => weakSpots().filter(e => !NO_SHEET.includes(e.game.id));
   function next() {

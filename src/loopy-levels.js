@@ -215,7 +215,7 @@
     "colours": { keys: ["co.lv.a{age}"], of: 3,
       base: function (a) { return a <= 3 ? 0 : a === 4 ? 1 : 2; },
       at: function (v, a) { return index(val(v, "co.lv.a{age}", a), [4, 6, 8], this.base(a)); },
-      names: { en: ["4 colors", "6 colors", "8 colors"], de: ["4 Farben", "6 Farben", "8 Farben"] } },
+      names: { en: ["4 colours", "6 colours", "8 colours"], de: ["4 Farben", "6 Farben", "8 Farben"] } },
     "where-is-it": { keys: ["wi.map.a{age}", "wi.find.a{age}"], of: 5,
       base: function (a) { return a <= 8 ? 0 : a <= 10 ? 1 : a === 11 ? 2 : a === 12 ? 3 : 4; },
       at: function (v, a) {

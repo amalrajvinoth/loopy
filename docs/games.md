@@ -37,7 +37,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [My Words](../languages/my-words/) | Hear a word and type it, like a spelling test. Grown-ups type in the week's words or import a CSV file. Each word can have a sentence and a meaning. In English or German |
 | [Word Forms](../languages/word-forms/) | One word, change its form: plurals, past tense, comparing, opposites and a or an. In German der, die, das. The wrong answers are the mistakes children really make |
 | [Read and Answer](../languages/read-answer/) | A short text of two to four sentences and one question with three answers. First the answer is in the text, then why and how, then a title or an ending that fits. 60 texts per language |
-| [Colors](../languages/colours/) | For ages 3 to 5, in Little mode: hear a color and tap the picture in that color. 4 colors, then 6, then 8. In German: Farben |
+| [Colours](../languages/colours/) | For ages 3 to 5, in Little mode: hear a colour and tap the picture in that colour. 4 colours, then 6, then 8. In German: Farben |
 | [Quick Facts](../science/quick-facts/) | Short science quizzes about space, animals and the body, with one line of why after each answer |
 | [Sort It](../science/sort-it/) | See a thing and pick its group: mammal or bird, solid or liquid, fruit or vegetable, planet or star, with one line of why |
 | [Where Is It?](../geography/where-is-it/) | Continents, oceans, countries and capitals on a map, Europe first, then the world |

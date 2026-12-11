@@ -103,7 +103,7 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 .lt-dots i.on { background: var(--c5); border-color: var(--c5); }
 .lt-soft { opacity: 0.35; transform: rotate(-3deg); }
 
-/* ---- a Little game page (Count Along, Colors): the card with the question and the picture, big answers below ---- */
+/* ---- a Little game page (Count Along, Colours): the card with the question and the picture, big answers below ---- */
 .lt-page {
   margin: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
   padding: var(--page-pad-top) max(16px, env(safe-area-inset-right, 0px)) var(--page-pad-bottom) max(16px, env(safe-area-inset-left, 0px));

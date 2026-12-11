@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gWCM056KF0krcV+i6Hol4DQ5H3d5oEFnDvgsu2undxk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-5cGWvFzr5aWtB4i1AycNGua39WFKdpd4Ue8F8c+ZZUY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-StNhCFdcwu8WbQA38dlbNX0R094peKqlaM2PeNYpWB0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-mYoC1tVUO8LK9SH/mmKbPPrJlBW97Jq01qz9Q0k91sA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,24 +14,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="coName" data-sfx=" · loopy">Colors · loopy</title>
-<meta name="description" content="Colors on loopy: hear the color, then tap the picture that has it. Big friendly pictures and a voice for ages 3 to 5. Free, English and German.">
+<title data-t="coName" data-sfx=" · loopy">Colours · loopy</title>
+<meta name="description" content="Colours on loopy: hear the colour, then tap the picture that has it. Big friendly pictures and a voice for ages 3 to 5. Free, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/colours/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Colors · loopy">
+<meta property="og:title" content="Colours · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/colours/">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Colors","url":"https://loopykids.de/languages/colours/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Colours","url":"https://loopykids.de/languages/colours/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
 <style>
-/* Colors: "Tap the red one", four big tiles, each a picture in one fixed colour with an ink outline. The look of the page is in little.css. */
+/* Colours: "Tap the red one", four big tiles, each a picture in one fixed colour with an ink outline. The look of the page is in little.css. */
 :root {
   --co-red: #e5373d; --co-yellow: #f6c90e; --co-blue: #2f7cf6; --co-green: #2fb344;
   --co-orange: #fb8c1a; --co-purple: #8e4dd6; --co-pink: #ff7eb6; --co-brown: #8b5a2b;
@@ -64,11 +64,11 @@
       <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
     </div>
   </header>
-  <section class="loopy-sr" aria-labelledby="title"><h1 id="title" data-t="coName">Colors</h1></section>
+  <section class="loopy-sr" aria-labelledby="title"><h1 id="title" data-t="coName">Colours</h1></section>
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
-      <p class="seg-label" id="level-label" data-t="coLevel">Colors</p>
+      <p class="seg-label" id="level-label" data-t="coLevel">Colours</p>
       <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
         <button type="button" data-level="4"></button>
         <button type="button" data-level="6"></button>
@@ -91,7 +91,7 @@
 <script>
 Loopy.addStrings({
   en: {
-    coName: "Colors", coLevel: "Colors", coL1: "4 colors", coL2: "6 colors", coL3: "8 colors",
+    coName: "Colours", coLevel: "Colours", coL1: "4 colours", coL2: "6 colours", coL3: "8 colours",
     coKbd: "Keyboard works too: 1 to 4 picks a tile.", coAnswers: "Answers", coAsk: "Tap the {c} one",
     co_red: "red", co_yellow: "yellow", co_blue: "blue", co_green: "green", co_orange: "orange", co_purple: "purple", co_pink: "pink", co_brown: "brown"
   },
@@ -102,8 +102,8 @@ Loopy.addStrings({
   }
 });
 
-// Two pictures for every color, drawn in one fixed color with an ink outline (class o: painted, l: a line, d: an ink dot),
-// so a tile shows on every theme and its shape helps a child who sees colors differently.
+// Two pictures for every colour, drawn in one fixed colour with an ink outline (class o: painted, l: a line, d: an ink dot),
+// so a tile shows on every theme and its shape helps a child who sees colours differently.
 const OBJECTS = {
   red: [
     '<path class="o" d="M50 30C38 20 14 26 14 52c0 24 16 40 28 40 5 0 6-3 8-3s3 3 8 3c12 0 28-16 28-40 0-26-24-32-36-22z"/><path class="l" d="M50 30c0-8 2-14 8-18"/>',
@@ -138,7 +138,7 @@ const OBJECTS = {
     '<circle class="o" cx="22" cy="26" r="14"/><circle class="o" cx="78" cy="26" r="14"/><circle class="o" cx="50" cy="54" r="36"/><circle class="d" cx="37" cy="46" r="4"/><circle class="d" cx="63" cy="46" r="4"/><ellipse class="d" cx="50" cy="62" rx="7" ry="5"/>'
   ]
 };
-// The colors in the order they are added: 4 at the first level, 6 at the second, all 8 at the third.
+// The colours in the order they are added: 4 at the first level, 6 at the second, all 8 at the third.
 const COLORS = Object.keys(OBJECTS);
 const LEVELS = [4, 6, 8];
 const SVG = "http://www.w3.org/2000/svg";
@@ -149,7 +149,7 @@ const SVG = "http://www.w3.org/2000/svg";
   const qEl = $("question"), choicesEl = $("choices"), askEl = $("ask");
   const levelBtns = [...document.querySelectorAll("#level-seg button")];
   const t = Loopy.t, ui = Loopy.little.ui;
-  // Age 3 starts with 4 colors, age 4 with 6, age 5 and up with all 8.
+  // Age 3 starts with 4 colours, age 4 with 6, age 5 and up with all 8.
   const levelForAge = (a) => (a <= 3 ? 0 : a === 4 ? 1 : 2);
   const randInt = (n) => Math.floor(Math.random() * n);
   const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
@@ -162,7 +162,7 @@ const SVG = "http://www.w3.org/2000/svg";
     level = LEVELS.includes(v) ? v : LEVELS[levelForAge(age)];
   }
   loadForAge();
-  // Practise (#practise=co-brown, or harder): this visit has that color, or one more step, and the saved level stays as it was.
+  // Practise (#practise=co-brown, or harder): this visit has that colour, or one more step, and the saved level stays as it was.
   let focus = "";
   {
     const h = Loopy.log.hint || "", m = /^co-([a-z]+)$/.exec(h), i = m ? COLORS.indexOf(m[1]) : -1;
@@ -170,7 +170,7 @@ const SVG = "http://www.w3.org/2000/svg";
     else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
   }
   const sp = ui.speaker(askEl, () => text(current));
-  // A device with no voice shows the color to find as a round swatch too, for a child who cannot read the words.
+  // A device with no voice shows the colour to find as a round swatch too, for a child who cannot read the words.
   const swatch = document.createElement("span");
   swatch.setAttribute("aria-hidden", "true");
   askEl.insertBefore(swatch, sp.btn);
@@ -184,7 +184,7 @@ const SVG = "http://www.w3.org/2000/svg";
   const word = (c) => t("co_" + c);
   const text = (q) => (q ? t("coAsk", { c: word(q.color) }) : "");
   const note = (q) => q.color + ":" + q.look;
-  // The color to find (and which of its two pictures), and tiles for it and three other colors of this level.
+  // The colour to find (and which of its two pictures), and tiles for it and three other colours of this level.
   function make() {
     const c = focus && COLORS.indexOf(focus) < level && randInt(2) === 0 ? focus : COLORS[randInt(level)];
     return build(c, 1 + randInt(2));
@@ -194,7 +194,7 @@ const SVG = "http://www.w3.org/2000/svg";
     const tiles = shuffle([{ color, look }, ...others.map((c) => ({ color: c, look: 1 + randInt(2) }))]);
     return { color, look, tiles, key: "co:" + color + ":" + look };
   }
-  // Try again: the note is "red:1". A color this level does not use, or a picture that is not there, waits.
+  // Try again: the note is "red:1". A colour this level does not use, or a picture that is not there, waits.
   function rebuild(r) {
     const m = /^([a-z]{3,6}):([12])$/.exec(r);
     if (!m || COLORS.indexOf(m[1]) < 0 || COLORS.indexOf(m[1]) >= level) return null;
