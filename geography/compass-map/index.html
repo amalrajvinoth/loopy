@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m+AZJ1AL11GkU0MfQ9Y8vjGcxqG4GHHEhTb7wTkr0Yw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-ls7LIOz3VFq1dVGRQbFsSLPmyaLthep9S7/2t5p2Z/A='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZVGK5fY7CSB1gWuvHhhYfMHocjrB5FpJyjL6xDESXIc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-ls7LIOz3VFq1dVGRQbFsSLPmyaLthep9S7/2t5p2Z/A='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -471,10 +471,16 @@ function allOf(town, type) {
 // What a level asks: [type, chance] pairs.
 const LEVEL_TYPES = { 1: [["d", 1]], 2: [["g", 0.5], ["t", 0.5]], 3: [["w", 0.5], ["e", 0.5]], 4: [["s", 0.4], ["b", 0.6]] };
 const LEVEL_OF = { d: 1, g: 2, t: 2, w: 3, e: 3, s: 4, b: 4 };
+// Opened to practise one kind (#practise=cm-walk): only its question types, for this visit. "" is the normal mixture.
+const KIND_TYPES = { dir: "d", dir8: "e", grid: "gt", walk: "w", scale: "sb" };
+let onlyKind = "";
+const kindOk = (type) => !onlyKind || KIND_TYPES[onlyKind].includes(type);
 function typeFor(level) {
-  let x = Math.random();
-  for (const [type, chance] of LEVEL_TYPES[level]) { if ((x -= chance) < 0) return type; }
-  return LEVEL_TYPES[level][0][0];
+  // A level that has none of the kind (the child picked another level) goes back to the normal mixture.
+  const all = LEVEL_TYPES[level], some = all.filter(([type]) => kindOk(type)), list = some.length ? some : all;
+  let x = Math.random() * list.reduce((n, e) => n + e[1], 0);
+  for (const [type, chance] of list) { if ((x -= chance) < 0) return type; }
+  return list[0][0];
 }
 // avoid: keys asked lately.
 function makeProblem(level, town, avoid, type) {
@@ -484,7 +490,7 @@ function makeProblem(level, town, avoid, type) {
 // Try again: the note "412.d.3.7" rebuilds the problem in its own town. A kind the level does not ask now waits.
 function rebuildFrom(note, level) {
   const m = /^(\d{1,3})\.([dgtwseb])((?:\.\d{1,2}){1,5})$/.exec(note);
-  if (!m || LEVEL_OF[m[2]] !== level) return null;
+  if (!m || LEVEL_OF[m[2]] !== level || (LEVEL_TYPES[level].some(([type]) => kindOk(type)) && !kindOk(m[2]))) return null;
   const nums = m[3].slice(1).split(".").map(Number), town = townFor(+m[1]);
   let q;
   if (m[2] === "d" || m[2] === "e") q = nums.length === 2 && buildDir(town, nums[0], nums[1], m[2] === "e");
@@ -515,6 +521,7 @@ function rebuildFrom(note, level) {
     level = store.get("cm.level.a" + age, levelForAge(age), [1, 2, 3, 4]);
     // Opened from the grown-ups' page to practise one kind (#practise=cm-walk): that level for this visit, not saved.
     const m = /^cm-(dir8|dir|grid|walk|scale)$/.exec(Loopy.log.hint || "");
+    onlyKind = m ? m[1] : "";
     if (m) { level = { dir8: 3, dir: 1, grid: 2, walk: 3, scale: 4 }[m[1]]; Loopy.log.hint = ""; }
   }
   loadForAge();
@@ -656,6 +663,8 @@ function rebuildFrom(note, level) {
     feedbackEl.appendChild(document.createTextNode(" " + whyText(current, tapped)));
     render();
     nextBtn.focus({ preventScroll: true });
+    // The question's voice stops before the verdict's sound (a quiet voice is left alone).
+    Loopy.speech.stop();
     // The stars come last: a level change can start the next round, which must find a finished one.
     if (ok) Loopy.rewards.correct("compass-map", streak, current.kind);
     else Loopy.rewards.wrong("compass-map", { q: askText(current, false), a: answerText(current), y: given, k: current.kind, r: current.note });
@@ -762,13 +771,18 @@ function rebuildFrom(note, level) {
     level: () => [t("ageLabel", { n: age }), t("cmLevel") + ": " + t("cmL" + level)].join(" · "),
     how: () => t("cmHow"),
     layout: "clock",
-    // One town for the whole sheet; no question twice.
+    // One town for the sheet; no question twice. More than 12 (the grown-ups' practice sheet) comes as batches of 12,
+    // each with its own town, and its first question carries that map.
     make: (n) => {
-      const town = townFor(randInt(1000)), list = [], keys = [];
-      // A "what is in square C2?" question is asked only of a square that has a place.
-      for (let tries = 0; list.length < Math.min(n, 12) && tries < 99; tries++) { const q = makeProblem(level, town, keys); keys.push(q.key); if (q.type !== "t" || town.at[q.sq] >= 0) list.push(q); }
-      list[0].first = town;
-      return list;
+      const out = [];
+      for (let left = n; left > 0; left -= 12) {
+        const town = townFor(randInt(1000)), list = [], keys = [];
+        // A "what is in square C2?" question is asked only of a square that has a place.
+        for (let tries = 0; list.length < Math.min(left, 12) && tries < 99; tries++) { const q = makeProblem(level, town, keys); keys.push(q.key); if (q.type !== "t" || town.at[q.sq] >= 0) list.push(q); }
+        list[0].first = town;
+        out.push(...list);
+      }
+      return out;
     },
     cell: (p) => {
       const box = part("div", "ws-cm");
