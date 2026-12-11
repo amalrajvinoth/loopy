@@ -21,14 +21,14 @@
       littleHi: "Hi {name}! What shall we play?", littleHi0: "Hi! What shall we play?", littleHear: "Hear it again",
       littleDots: "{n} of {m}", littleTry: "Try again!", littleWell: "Well done!", littleNoVoice: "This device has no voice, so the little games show pictures only.",
       ltbTitle: "Time for a break!", ltbStar1: "You earned 1 star.", ltbStarN: "You earned {n} stars.", ltbStar0: "Thank you for playing!",
-      ltbAsk: "A grown-up can unlock more play.", ltbRow: "Break time", ltbOff: "Off", ltbMin: "{n} min",
+      ltbAsk: "A grown-up can unlock more play.", ltbMore: "{n} more minutes", ltbRow: "Break time", ltbOff: "Off", ltbMin: "{n} min",
       ltbNote: "After this much play, loopy asks for a break. A break ends when a grown-up opens the lock and taps Back to Little home." },
     de: { littleHome: "Start für die Kleinen", littleBack: "Zurück zum Kleinen-Start", grownUps: "Für Erwachsene",
       gateHold: "Kreis 3 Sekunden gedrückt halten, um die Einstellungen zu öffnen.",
       littleHi: "Hallo {name}! Was spielen wir?", littleHi0: "Hallo! Was spielen wir?", littleHear: "Nochmal anhören",
       littleDots: "{n} von {m}", littleTry: "Versuch es nochmal!", littleWell: "Super gemacht!", littleNoVoice: "Dieses Gerät hat keine Stimme, darum zeigen die Spiele für die Kleinen nur Bilder.",
       ltbTitle: "Zeit für eine Pause!", ltbStar1: "Du hast 1 Stern verdient.", ltbStarN: "Du hast {n} Sterne verdient.", ltbStar0: "Danke fürs Spielen!",
-      ltbAsk: "Ein Erwachsener kann das Spielen wieder freigeben.", ltbRow: "Pausenzeit", ltbOff: "Aus", ltbMin: "{n} Min.",
+      ltbAsk: "Ein Erwachsener kann das Spielen wieder freigeben.", ltbMore: "{n} Minuten mehr", ltbRow: "Pausenzeit", ltbOff: "Aus", ltbMin: "{n} Min.",
       ltbNote: "Nach so viel Spielzeit bittet loopy um eine Pause. Sie endet, wenn ein Erwachsener das Schloss öffnet und auf Zurück zum Kleinen-Start tippt." }
   });
 
@@ -94,7 +94,8 @@
       b.addEventListener("click", function () { tapped = true; b.classList.remove("lt-idle"); speak(textFn()); });
       host.appendChild(b);
       watchVoice(function () { b.hidden = noVoice(); });
-      return { btn: b, read: function () { auto(textFn()); }, say: auto };
+      // willRead(): true when the next auto read will really speak (a first tap, sound on, a voice, no break), so a game can hold back what the voice says.
+      return { btn: b, read: function () { auto(textFn()); }, say: auto, willRead: function () { return tapped && Loopy.sound.isOn() && !noVoice() && !L.rest.onBreak(); } };
     },
     // n round dots; set(k) fills the first k (the questions done).
     dots: function (host, n) {
@@ -254,7 +255,10 @@
     put(r);
   }
   function reset() { var r = { d: day(), s: 0, a: starsNow() }; base = r.a; pend = 0; put(r); check(); }
-  L.rest = { limit: limit, used: used, onBreak: onBreak, reset: reset };
+  // More time: the break ends and the child may play EXTRA more minutes, then the break comes back. Only after the gate (L.gate).
+  var EXTRA = 5;
+  function more() { var r = record(); r.s = Math.max(0, limit() * 60 - EXTRA * 60); pend = 0; put(r); check(); }
+  L.rest = { limit: limit, used: used, onBreak: onBreak, reset: reset, more: more };
 
   function showBreak() {
     if ((bdlg && bdlg.open) || document.querySelector("dialog[open]")) return; // another sheet is open: wait
@@ -270,7 +274,10 @@
     L.ui.speaker(act, function () { return t("ltbTitle") + " " + line; });
     key.classList.add("lt-break-lock");
     act.appendChild(key);
-    form.append(pic, h, el("p", "lt-break-stars", line), el("p", "kid-note", t("ltbAsk")), act);
+    var extra = /** @type {HTMLButtonElement} */ (el("button", "kid-btn quiet lt-break-more", t("ltbMore", { n: Loopy.num(EXTRA) })));
+    extra.type = "button";
+    extra.addEventListener("click", function () { L.gate(more); });
+    form.append(pic, h, el("p", "lt-break-stars", line), el("p", "kid-note", t("ltbAsk")), act, extra);
     d.appendChild(form);
     d.addEventListener("cancel", function (e) { e.preventDefault(); });
     d.addEventListener("keydown", function (e) { if (e.key === "Escape") e.preventDefault(); e.stopPropagation(); });

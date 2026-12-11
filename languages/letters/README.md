@@ -9,7 +9,7 @@ A letter game for ages 3 to 5, made for a child who cannot read yet. It is part 
 3. A right answer fills a star dot, then the next question comes by itself. There is no Next button and no Skip.
 4. A wrong answer fades softly. It never turns red. The voice says "Not quite. Try again!" and the child can tap again.
 
-The voice says a letter by its name, the way it sounds: "ay" for A and "zed" for Z in English, "Be" and "Tse" in German. A letter with no picture that every phone has (X, and Q in German) shows the big letter alone. On a device with no voice the card still shows the big letter, so a child can find the same letter.
+With a voice about to read the question, the letter waits behind a "?" for about 2.5 seconds, so the child listens first. A tap on the speaker or on an answer shows it at once, and a screen reader always has it. With no voice, or the sound off, the letter is always there. The voice says a letter by its name, the way it sounds: "ay" for A and "zed" for Z in English, "Be" and "Tse" in German. A letter with no picture that every phone has (X, and Q in German) shows the big letter alone. On a device with no voice the card still shows the big letter, so a child can find the same letter.
 
 A round is 5 questions. A star comes only for a right answer on the first try. A missed letter comes back later in the game (the Try again row is on the normal home page, in the grown-up view).
 

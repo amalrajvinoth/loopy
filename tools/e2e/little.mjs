@@ -608,6 +608,36 @@ console.log("13. Find the Shape and Letters (#443)");
     }
   }
   {
+    // Letters: with a voice about to read the question, the letter waits behind a "?" and shows a moment later, and never
+    // hides with no voice. A screen reader keeps the letter all the time.
+    for (const voice of ["online", "none"]) {
+      const w = await open({ age: 4, voice });
+      const p = w.page;
+      await p.evaluate(() => localStorage.setItem("loopy.sound", "on")); // the test window starts with the sound off
+      await p.goto(BASE + GAMES[3]);
+      await p.waitForSelector("#choices button");
+      check(await p.locator(".lb-l .loopy-sr").count() === 0, `Letters, voice ${voice}: before the first tap the letter shows`);
+      await p.locator('#choices button[data-correct="true"]').click();
+      if (voice === "none") {
+        await p.waitForTimeout(1800);
+        check(await p.locator(".lb-l .loopy-sr").count() === 0, "Letters with no voice: the letter never hides");
+      } else {
+        await p.locator(".lb-l .loopy-sr").first().waitFor({ state: "attached" });
+        const got = await p.evaluate(() => ({ q: document.querySelector("#question").textContent, shown: document.querySelector(".lb-l [aria-hidden]").textContent, sr: document.querySelector(".lb-l .loopy-sr").textContent }));
+        check(got.shown === "?" && /^[A-Z]$/.test(got.sr) && got.q.includes(got.sr) && await fits(p), `Letters with a voice: "?" on the card, the letter for a screen reader (${JSON.stringify(got)}), it fits`);
+        await p.waitForFunction(() => !document.querySelector(".lb-l .loopy-sr, #question .loopy-sr"), null, { timeout: 6000 });
+        check(await p.evaluate(() => /^[A-Z]$/.test(document.querySelector(".lb-l").textContent)), "a moment later the letter shows");
+        // A tap on a letter shows it at once.
+        await p.waitForFunction(() => document.querySelector("#choices button:not([aria-disabled=true])"));
+        await p.locator('#choices button[data-correct="true"]').click();
+        await p.locator(".lb-l .loopy-sr").first().waitFor({ state: "attached" });
+        await p.locator("#ask .lt-say").click();
+        check(await p.locator(".lb-l .loopy-sr").count() === 0, "tapping the speaker shows the letter at once");
+      }
+      await w.ctx.close();
+    }
+  }
+  {
     // Small letters at age 5; the levels and the practise links; every level saved in the stars code and back.
     const w = await open({ age: 5 });
     await w.page.goto(BASE + GAMES[3]);
@@ -681,7 +711,7 @@ console.log("14. Break time (#443)");
     await clock.runFor(2500);
     check((await up(p)) === 1, "one second from the limit, with play, the break screen shows");
     const got = await p.evaluate(() => { const d = document.querySelector(".lt-break"); return { h: d.querySelector("h2").textContent, stars: d.querySelector(".lt-break-stars").textContent, say: !!d.querySelector(".lt-say"), lock: !!d.querySelector(".lt-break-lock"), btns: d.querySelectorAll("button").length }; });
-    check(got.h === "Time for a break!" && got.say && got.lock && got.btns === 2, `it says "Time for a break!" with a speaker and a lock and nothing else to tap (${JSON.stringify(got)})`);
+    check(got.h === "Time for a break!" && got.say && got.lock && got.btns === 3, `it says "Time for a break!" with a speaker, a lock and a "5 more minutes" button (it waits for the gate) (${JSON.stringify(got)})`);
     check(got.stars === "You earned 2 stars.", `it counts the stars since the stretch began, with the plural (${got.stars})`);
     check((await p.evaluate(() => window.__said || [])).some(x => /Time for a break/.test(x)), "the break words are spoken");
     // Nothing behind it works: taps, keys 1 to 4, Escape.
@@ -803,6 +833,36 @@ console.log("14. Break time (#443)");
     await clock.runFor(1500);
     check((await up(p)) === 0 && await p.evaluate(() => Loopy.little.rest.used() === 0 && !Loopy.little.rest.onBreak()), "gate, then Back to Little home: the break is cleared");
     check(stars === await p.evaluate(() => Loopy.rewards.get().stars + "|" + Loopy.store.get("ca.lv.a3")), "stars and levels are the same before and after the break");
+    await w.ctx.close();
+  }
+  // 5 more minutes: only after the gate; the break ends, five minutes of play are left, nothing else changes.
+  {
+    const w = await start(1);
+    const p = w.page, clock = w.ctx.clock;
+    await tap(p);
+    await clock.runFor(1500);
+    await p.locator(".lt-break[open]").waitFor({ state: "visible" });
+    check((await up(p)) === 1, "5 more minutes: the break shows first");
+    const stars = await p.evaluate(() => Loopy.rewards.get().stars);
+    await p.locator(".lt-break-more").click();
+    const ring = p.locator(".lt-gate .lt-ring");
+    await ring.waitFor({ state: "visible" });
+    await p.waitForTimeout(100);
+    check((await up(p)) === 1, "the button alone does not end the break (the gate comes first)");
+    const at = await ring.boundingBox();
+    await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await p.mouse.down();
+    await clock.runFor(1500);
+    await p.mouse.up();
+    check((await up(p)) === 1, "letting go early ends nothing");
+    await p.locator(".lt-gate .kid-btn").click().catch(() => {});
+    await p.locator(".lt-break-more").click();
+    const at2 = await p.locator(".lt-gate .lt-ring").boundingBox();
+    await p.mouse.move(at2.x + at2.width / 2, at2.y + at2.height / 2); await p.mouse.down();
+    await clock.runFor(3200);
+    await p.mouse.up();
+    await clock.runFor(500);
+    const got = await p.evaluate(() => ({ s: JSON.parse(Loopy.store.get("loopy.breakUse")).s, on: Loopy.little.rest.onBreak(), stars: Loopy.rewards.get().stars }));
+    check((await up(p)) === 0 && !got.on && got.s === 300 && got.stars === stars, `after the gate: the break ends, 5 minutes are left (${JSON.stringify(got)}), stars the same`);
     await w.ctx.close();
   }
   // Back with no break on does not reset the day's count.
