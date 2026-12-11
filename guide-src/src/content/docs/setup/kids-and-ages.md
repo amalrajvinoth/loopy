@@ -45,4 +45,4 @@ Removing a child deletes their stars on this device. The last child cannot be re
 
 The age picks where each game starts: easier for younger children, harder for older ones. Change it any time with **−** and **+** in ⚙ **Settings**, on the home page or in a game. Each game keeps its own level for each age. See [Levels](/loopy/guide/playing/levels/).
 
-The age goes from 3 to **16+**. Ages 3 and 4 turn on [Little mode](/loopy/guide/settings/home-settings/#little-mode), made for children who cannot read yet. **16+** is for everyone 16 and older: the games have no harder level above it. The age goes up by one by itself once a year, at the start of August, so you rarely need to change it.
+The age goes from 3 to **16+**. Ages 3 and 4 turn on [Little mode](/loopy/guide/settings/home-settings/#little-mode), made for children who cannot read yet ([A tablet for a little one](/loopy/guide/setup/little-tablet/) shows how to set it up). **16+** is for everyone 16 and older: the games have no harder level above it. The age goes up by one by itself once a year, at the start of August, so you rarely need to change it.

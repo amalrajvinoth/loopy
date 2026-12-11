@@ -7,7 +7,7 @@
 
 # loopy
 
-**Learn. Play. Repeat.** Free learning games for kids in grades 1 to 10 (ages 3 to 16). Ages 3 to 5 get Little mode: a picture home and games with a voice, for a child who cannot read yet.
+**Learn. Play. Repeat.** Free learning games for kids in grades 1 to 10 (ages 3 to 16). Ages 3 to 5 get Little mode: a picture home and games with a voice, for a child who cannot read yet. Put [loopykids.de/little/](https://loopykids.de/little/) on a child's tablet: a new device asks Age 3, 4 or 5 and opens the Little home.
 
 ## Play
 

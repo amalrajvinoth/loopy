@@ -30,6 +30,7 @@ BRAND = " · loopy"
 CARD = "og-card.png"
 NOINDEX = {"progress/"}
 HOME_LIKE = ("", "de/")  # the English home page and its German twin: the same page in two languages
+PAIRS = {"": "de/", "little/": "little/de/"}  # each English page and its German twin: hreflang en, de and x-default, in the pages and the sitemap
 GUIDE = ROOT / "guide-src" / "src" / "content" / "docs"
 SKIP = {".git", ".github", ".claude", ".claude-plugin", ".ralph", ".well-known", "docs", "plugins", "src", "sync", "tools",
         "node_modules", "guide-src", "fonts", "icons", "lighthouse-out", "pictures-out", "design-plans", "design-system", ".taste-skill"}
@@ -59,6 +60,14 @@ def ages():
     found = {path: (int(a), int(b)) for _, path, a, b in GAME.findall(home)}
     found[TODAY[0]] = TODAY[1]
     return found
+
+
+def alternates(path):
+    """[(hreflang, url path)] for a page that has an English and a German twin (the home page, little/), else []."""
+    for en, de in PAIRS.items():
+        if path in (en, de):
+            return [("en", en), ("de", de), ("x-default", en)]
+    return []
 
 
 def esc(text):
@@ -115,7 +124,7 @@ def seo_block(path, src, age):
         data = None
     lines = [OPEN, f'<link rel="canonical" href="{url}">'] + [
         f'<link rel="alternate" hreflang="{lang}" href="{SITE}{target}">'
-        for lang, target in (("en", ""), ("de", "de/"), ("x-default", "")) if path in HOME_LIKE] + ['<meta property="og:site_name" content="loopy">',
+        for lang, target in alternates(path)] + ['<meta property="og:site_name" content="loopy">',
              '<meta property="og:type" content="website">', f'<meta property="og:title" content="{esc(title)}">',
              f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{SITE}{CARD}">', '<meta property="og:image:width" content="1200">',
              '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">']
@@ -208,7 +217,7 @@ def sitemap(found):
     for p, f in found.items():
         if p in NOINDEX or 'http-equiv="refresh"' in source(p, f):
             continue
-        rows += entry(p, [("en", ""), ("de", "de/"), ("x-default", "")] if p in HOME_LIKE else [])
+        rows += entry(p, alternates(p))
     slugs = guide_pages()
     for url in slugs:
         rows += entry(url, guide_alternates(url, slugs))

@@ -10,6 +10,7 @@ The big changes, newest first. Small fixes are not listed. See [the full list on
 
 ## 11 December 2026
 
+- **loopy little.** Open **loopykids.de/little/** on a child's tablet. A new tablet shows three big buttons, **Age 3**, **Age 4** and **Age 5**, and opens the Little home. Add it to the home screen as **loopy little**. A tablet that is already set up is never changed. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
 - **More for the little ones.** Little mode now has two more games: **Find the Shape** (tap the circle, the star, the heart, then match a shadow) and **Letters** (see a picture like a bear and tap the B). Little mode also stays on when a child turns 5, until a grown-up turns it off. See [Find the Shape](/loopy/guide/games/math/find-shapes/) and [Letters](/loopy/guide/games/languages/letters/). A grown-up can also set a **Break time** of 10, 15 or 20 minutes in the grown-up view: then a calm "Time for a break!" screen waits for the lock.
 - **Little mode for ages 3 to 5.** A child who cannot read yet gets a home page of big picture buttons and a voice that says what to do. There are two new games: **Count Along** and **Colours**. A wrong answer fades softly and never turns red. Little mode is on by itself at ages 3 and 4 and stays on at age 5 until a grown-up turns it off. A grown-up opens Settings by pressing and holding the lock for 3 seconds. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
 

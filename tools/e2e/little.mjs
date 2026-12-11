@@ -29,6 +29,10 @@
 //      "off" is never changed; a child of 5 with no choice is not pinned.
 // 14. Break time (#443): the dialog at the limit, nothing behind it works, it survives a reload and a new tab, only active play
 //      counts, a new day starts fresh, the gate and Back clear it, the stars code, junk values and two windows.
+// 15. The front door (#443): /little/ and /little/de/. A named child, a child with "off" and a child of 6: localStorage the same
+//      before and after the visit. A new device: three age buttons, nothing spoken before a tap, then only the age and
+//      "on" are saved and the Little home opens. A Little child lands on the Little home. The eight sizes, EN + DE, taps 64px or
+//      more. sitemap.xml lists both pages with the hreflang pair.
 //   A test that starts with an empty browser sets loopy.hello, or the welcome sheet is in the way.
 import http from "node:http";
 import fs from "node:fs";
@@ -862,6 +866,158 @@ console.log("14. Break time (#443)");
     });
     check(!junk.length, "junk values read as off, and a junk record as a fresh day" + (junk.length ? ": " + junk.join(", ") : ""));
     await w.ctx.close();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("15. The front door, /little/ and /little/de/ (#443)");
+{
+  // Everything in this window's storage, as one text (sorted), to compare before and after a visit.
+  const snap = p => p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+  // A window with nothing from loopy but the test's own flags, and what it spoke kept in window.__said. __ls0 is the storage when the page's first script ran.
+  async function fresh({ lang = "en", size = [390, 844], voice = "online" } = {}) {
+    const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, reducedMotion: "reduce", serviceWorkers: "block" });
+    ctx.setDefaultTimeout(6000);
+    await ctx.addInitScript(([l, v]) => {
+      try {
+        speechSynthesis.getVoices = () => (v === "none" ? [] : [{ lang: "en-US", name: "test", localService: v === "local" }]);
+        window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+        speechSynthesis.speak = (u) => { if (u.text.trim()) (window.__said = window.__said || []).push(u.text); };
+      } catch (e) { /* no speech here */ }
+      try {
+        if (!localStorage.getItem("loopy.e2e")) {
+          localStorage.setItem("loopy.e2e", "1"); localStorage.setItem("loopy.hello", JSON.stringify({ w: 1 }));
+          localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.sound", "off"); localStorage.setItem("loopy.readAloud", "off");
+        }
+        if (!sessionStorage.getItem("ls0")) sessionStorage.setItem("ls0", JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+      } catch (e) { /* the browser's own error page has no storage */ }
+    }, [lang, voice]);
+    const page = await ctx.newPage();
+    page.on("pageerror", e => errors.push(e.message + " @ " + page.url()));
+    page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|ERR_FAILED/.test(m.text())) errors.push(m.text() + " @ " + page.url()); });
+    return { ctx, page };
+  }
+  const keysOf = text => Object.fromEntries(JSON.parse(text));
+  const changed = (a, b) => { const x = keysOf(a), y = keysOf(b); return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => x[k] !== y[k]).sort(); };
+  const door = async (p, where) => { await p.goto(BASE + where); await p.locator(".lt-door h1").waitFor({ state: "visible" }); await p.waitForTimeout(150); };
+
+  // A named child with stars, and a child with "off": the visit changes nothing, in either language page (the German page saves the language, like /de/).
+  for (const [what, setup] of [
+    ["a named child with stars", () => { const k = Loopy.kids.current(); Loopy.kids.edit(k.id, "Mia", Loopy.kids.PICS[2]); Loopy.rewards.correct("count-along", 1, null); Loopy.setAge(8); }],
+    ["a child with Little mode off", () => { Loopy.setAge(4); Loopy.store.set("loopy.little", "off"); }],
+    ["a child of 6 with stars and a saved choice", () => { Loopy.rewards.correct("count-along", 1, null); Loopy.setAge(6); Loopy.store.set("loopy.little", "off"); }]
+  ]) {
+    for (const where of ["little/", "little/de/"]) {
+      const w = await fresh();
+      const p = w.page;
+      await p.goto(BASE + "privacy/");
+      await p.evaluate(setup);
+      await p.waitForTimeout(400);
+      await p.goto(BASE + "privacy/");
+      const before = await snap(p);
+      await door(p, where);
+      const line = await p.evaluate(() => ({ line: document.getElementById("door-known").hidden === false && document.getElementById("door-new").hidden, ages: document.querySelectorAll(".lt-age").length, open: document.querySelector(".lt-open")?.getAttribute("href") }));
+      await p.locator(".lt-open").click();
+      await p.waitForLoadState("load");
+      const after = await snap(p);
+      const diff = changed(before, after).filter(k => !(where.endsWith("de/") && k === "loopy.lang"));
+      check(!diff.length && line.line && line.ages === 0, `${where}, ${what}: one line and the link, localStorage the same before and after${diff.length ? " (changed: " + diff.join(", ") + ")" : ""}`);
+      check(!(await p.evaluate(() => !!document.getElementById("little-home"))), `${where}, ${what}: the link opens the ordinary home`);
+      await w.ctx.close();
+    }
+  }
+
+  // A new device: three buttons, nothing spoken before a tap, then the age and "on" are saved and the Little home opens.
+  for (const [where, lang, said, label] of [["little/", "en", "Age 4", "Age 4"], ["little/de/", "de", "Alter 4", "Alter 4"]]) {
+    const w = await fresh({ lang });
+    const p = w.page;
+    await door(p, where);
+    const shown = await p.evaluate(() => ({ btn: [...document.querySelectorAll(".lt-age")].map(b => b.textContent), h1: document.querySelector("h1").textContent, said: window.__said || [], line: document.getElementById("door-known").hidden, lang: document.documentElement.lang }));
+    check(shown.btn.join() === (lang === "de" ? "Alter 3,Alter 4,Alter 5" : "Age 3,Age 4,Age 5") && shown.line && !shown.said.length, `${where}, a new device: three age buttons (${shown.btn.join(" / ")}), the line is hidden, nothing spoken before a tap`);
+    check(shown.h1 === (lang === "de" ? "Kostenlose Spiele für Kinder von 3 bis 5" : "Free preschool games for ages 3 to 5") && shown.lang === lang, `${where}: the heading and the page language are ${lang}`);
+    const ls0 = await p.evaluate(() => sessionStorage.getItem("ls0"));
+    const loaded = await snap(p);
+    // What every loopy page does on a first visit (the list of children, and the test's own readAloud flag moving to child 1): never the age or the Little choice.
+    check(changed(ls0, loaded).every(k => ["loopy.kids", "loopy.lang", "loopy.readAloud", "loopy.kid.1.loopy.readAloud"].includes(k)), `${where}: just opening it writes nothing of its own, no age and no Little choice (${changed(ls0, loaded).join(", ")})`);
+    await p.locator(".lt-age", { hasText: label }).click();
+    check((await p.evaluate(() => window.__said || [])).join() === said, `${where}: the tap says the choice (${said})`);
+    await little(p).waitFor({ state: "visible", timeout: 8000 });
+    const after = await snap(p);
+    const diff = changed(loaded, after);
+    check(diff.join() === "loopy.kid.1.loopy.ageOffset,loopy.kid.1.loopy.little" && keysOf(after)["loopy.kid.1.loopy.little"] === "on", `${where}: the tap writes only ageOffset and loopy.little (${diff.join(", ")})`);
+    check(await p.evaluate(() => Loopy.getAge() === 4 && Loopy.little.on()) && p.url() === BASE, `${where}: Age 4 opens the Little home`);
+    await w.ctx.close();
+  }
+  for (const age of [3, 5]) {
+    const w = await fresh();
+    await door(w.page, "little/");
+    await w.page.locator(".lt-age", { hasText: "Age " + age }).click();
+    await little(w.page).waitFor({ state: "visible", timeout: 8000 });
+    check(await w.page.evaluate(() => [Loopy.getAge(), Loopy.little.saved(), Loopy.little.on()].join()) === `${age},on,true`, `a new device, Age ${age}: the age and "on" are saved, the Little home opens`);
+    await w.ctx.close();
+  }
+  {
+    // No voice on the device: the tap still works and does not wait.
+    const w = await fresh({ voice: "none" });
+    await door(w.page, "little/");
+    await w.page.locator(".lt-age", { hasText: "Age 5" }).click();
+    await little(w.page).waitFor({ state: "visible", timeout: 8000 });
+    check(true, "a new device with no voice: the tap opens the Little home");
+    await w.ctx.close();
+  }
+
+  // A child already in Little mode lands on the Little home, from either page.
+  for (const where of ["little/", "little/de/"]) {
+    const w = await open({ age: 3 });
+    await w.page.goto(BASE + where);
+    await little(w.page).waitFor({ state: "visible", timeout: 8000 });
+    check(w.page.url() === BASE, `${where}: a child in Little mode lands on the Little home`);
+    await w.ctx.close();
+  }
+
+  // The eight sizes, English and German, both views: nothing is cut off or scrolls, and every tap is 64px or more.
+  for (const [lang, where] of [["en", "little/"], ["de", "little/de/"]]) {
+    for (const size of SIZES) {
+      for (const fresh_ of [true, false]) {
+        const w = await fresh({ lang, size });
+        const p = w.page;
+        if (!fresh_) {
+          await p.goto(BASE + "privacy/");
+          await p.evaluate(() => { Loopy.kids.edit(1, "Mia", Loopy.kids.PICS[2]); });
+          await p.waitForTimeout(150);
+        }
+        await door(p, where);
+        const tag = `${lang} ${size[0]}x${size[1]} ${fresh_ ? "new device" : "known device"}`;
+        const out = await p.evaluate(() => {
+          const bad = [];
+          for (const el of document.querySelectorAll(".lt-door h1, .lt-door p, .lt-age, .lt-open, .lt-door-logo svg")) {
+            if (!el.getClientRects().length) continue;
+            const r = el.getBoundingClientRect();
+            if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) bad.push(el.className || el.tagName);
+            if (el.scrollWidth > el.clientWidth + 1 && el.matches(".lt-age, .lt-open, h1, p")) bad.push("cut " + (el.className || el.tagName));
+          }
+          return bad;
+        });
+        const low = await small(p, ".lt-age, .lt-open");
+        check(await fits(p) && !out.length && !low.length && (await p.locator(fresh_ ? ".lt-age" : ".lt-open").count()) >= 1, `${where} ${tag}: one screen, nothing cut off, taps 64px or more${out.length ? " (" + out.join(", ") + ")" : ""}${low.length ? " (" + low.join(", ") + ")" : ""}`);
+        await w.ctx.close();
+      }
+    }
+  }
+
+  // The search tags and the sitemap: the pair is listed, with the hreflang pair on both.
+  {
+    const map = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    const alt = '<xhtml:link rel="alternate" hreflang="en" href="https://loopykids.de/little/"/><xhtml:link rel="alternate" hreflang="de" href="https://loopykids.de/little/de/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://loopykids.de/little/"/>';
+    check(map.includes("<loc>https://loopykids.de/little/</loc>" + alt) && map.includes("<loc>https://loopykids.de/little/de/</loc>" + alt), "sitemap.xml lists little/ and little/de/, each with the en, de and x-default pair");
+    for (const f of ["little/index.html", "little/de/index.html"]) {
+      const html = fs.readFileSync(path.join(ROOT, f), "utf8");
+      check(/hreflang="en" href="https:\/\/loopykids\.de\/little\/"/.test(html) && /hreflang="de" href="https:\/\/loopykids\.de\/little\/de\/"/.test(html) && /hreflang="x-default"/.test(html), `${f} carries the hreflang pair`);
+    }
+    const man = JSON.parse(fs.readFileSync(path.join(ROOT, "little/manifest.webmanifest"), "utf8"));
+    check(man.name === "loopy little" && man.start_url === "./" && man.scope === "../" && !("id" in man), "the little manifest: name loopy little, start_url ./, scope ../, no id");
+    const pngs = fs.readdirSync(path.join(ROOT, "little")).filter(f => f.endsWith(".png")).reduce((n, f) => n + fs.statSync(path.join(ROOT, "little", f)).size, 0);
+    check(pngs < 35 * 1024, `the little PNG icons are ${pngs} bytes together (under 35 KB)`);
   }
 }
 

@@ -46,6 +46,13 @@ class Picks(unittest.TestCase):
         self.assertEqual(len(json.loads(p["extras"])), 9)   # every extra test starts on the home page, the taskbar test too (the Little home)
         self.assertEqual(json.loads(plan("help/index.html")["extras"]), ["hello"])
 
+    def test_the_little_front_door_is_not_a_subject(self):
+        p = plan("little/door.js")
+        self.assertEqual(pages(p["a11y"]), ["little/", "little/de/"])   # door.js is shared by both pages
+        self.assertEqual(p["play"], "none")   # play and Try again test games, never the front door
+        self.assertEqual(p["retry"], "none")
+        self.assertIn("little", json.loads(p["extras"]))
+
     def test_shared_files_test_everything(self):
         for path in ("src/loopy.js", "loopy.css", "fonts/lexend-latin.woff2", "manifest.webmanifest", "tools/e2e/engine.mjs",
                      "tools/a11y/package-lock.json", ".github/workflows/checks.yml", "tools/ci_changes.py", "something-new.txt"):
