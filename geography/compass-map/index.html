@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZtdeZdRlEzOlTgpPeZ41mKl4/PGskApH9zCWkMf+7aw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UC9H1DHsm7BWoxDbQTUZ3Q1BwJHjuMWjPxZp5LCINzw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="cmName" data-sfx=" · loopy">Compass and Map · loopy</title>
+<meta name="description" content="Compass and Map on loopy: read a small town map with north, south, east and west, squares like B3, steps and a simple scale. Free practice for kids, English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/geography/compass-map/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Compass and Map · loopy">
+<meta property="og:url" content="https://loopykids.de/geography/compass-map/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Compass and Map","url":"https://loopykids.de/geography/compass-map/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Shared look with the other games. */
+:root {
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --ink: #1d2a3f;
+  --muted: #5d6b82;
+  --line: #d5dde9;
+  --accent: #2457c5;
+  --accent-ink: #ffffff;
+  --mark: #e2622b;
+  --good: #1f8a4c;
+  --good-bg: #e3f5ea;
+  --bad: #c23a3a;
+  --bad-bg: #fbe6e6;
+  --chip: #e6ecf6;
+  --key: #ffffff;
+  --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top) var(--page-pad-bottom);
+}
+.wrap { max-width: var(--col); margin: 0 auto; display: flex; flex-direction: column; gap: var(--row-gap); }
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+h1 { margin: 0; font-size: 1.6rem; font-weight: 700; text-wrap: balance; }
+.score { display: flex; flex-wrap: wrap; gap: 8px; font-variant-numeric: tabular-nums; }
+.pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 1rem; white-space: nowrap; }
+.pill span { color: var(--muted); font-weight: 400; margin-right: 4px; }
+
+.seg-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px 4px; }
+.seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; background: var(--chip); padding: 5px; border-radius: 14px; }
+.seg button {
+  font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--muted); line-height: 1.2;
+  background: transparent; border: 0; border-radius: 10px; padding: 8px 4px; min-height: 44px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.foot p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.reset { font: inherit; font-size: 0.95rem; color: var(--muted); background: transparent; border: 2px solid var(--line); border-radius: 14px; padding: 0 16px; min-height: 44px; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+
+@media (max-width: 420px) {
+  h1 { font-size: 1.35rem; }
+  .seg button { font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+<style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
+<style>
+/* Compass and Map: a town map in the card, the question beside or above it, four answers or a tap on a square. */
+.play { display: flex; flex-direction: column; gap: var(--play-gap); -webkit-user-select: none; user-select: none; }
+.problem-card {
+  position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: var(--card-pad);
+  padding-bottom: calc(var(--card-pad) + var(--room-card, 0px));
+  display: flex; flex-direction: column; align-items: center; min-height: 0; overflow: hidden;
+}
+.problem-card.good { border-color: var(--good); box-shadow: 0 0 0 2px var(--good) inset; }
+.problem-card.bad { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad) inset; }
+.side { display: flex; flex-direction: column; gap: var(--play-gap); }
+
+/* The question, with the compass rose beside it. */
+.ask { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.rose { flex: none; width: var(--rose); height: var(--rose); }
+.rose .ring { fill: var(--chip); stroke: var(--line); stroke-width: 3; }
+.rose .north { fill: var(--c2, var(--mark)); }
+.rose .south { fill: var(--muted); }
+.rose text { fill: var(--ink); font-family: var(--font); font-weight: 700; font-size: 17px; text-anchor: middle; dominant-baseline: central; }
+.rose text.n { fill: var(--c2, var(--mark)); }
+.question { margin: 0; font-size: var(--q-font); font-weight: 700; line-height: 1.25; text-wrap: balance; min-width: 0; overflow-wrap: anywhere; }
+.question .read-btn.inline { vertical-align: middle; margin-left: 6px; }
+
+/* The map: a square as big as the card allows, with A to D along the top and 1 to 4 down the left. */
+.scale { margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: center; }
+.mapfit {
+  flex: 1 1 0; min-height: 0; width: 100%; container-type: size;
+  display: grid; place-items: center; padding-bottom: var(--room-map, 0px);
+}
+.mapwrap {
+  --S: min(100cqw, 100cqh); --gut: clamp(16px, calc(var(--S) * 0.075), 34px); --sg: clamp(2px, calc(var(--S) * 0.012), 6px);
+  --cell: calc((var(--S) - var(--gut)) / 4);
+  width: var(--S); height: var(--S);
+  display: grid; grid-template-columns: var(--gut) 1fr; grid-template-rows: var(--gut) 1fr; gap: var(--sg) 0;
+}
+.cols, .rows { display: grid; gap: var(--sg); color: var(--muted); font-weight: 700; font-size: clamp(0.75rem, calc(var(--gut) * 0.62), 1.5rem); }
+.cols { grid-column: 2; grid-row: 1; grid-template-columns: repeat(4, 1fr); }
+.rows { grid-column: 1; grid-row: 2; grid-template-rows: repeat(4, 1fr); }
+.cols span, .rows span { display: grid; place-items: center; }
+.squares { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: var(--sg); min-width: 0; min-height: 0; }
+.sq {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; margin: 0;
+  background: var(--key); border: 2px solid var(--line); border-radius: 14%; color: var(--ink);
+  font: inherit; font-size: calc(var(--cell) * 0.56); line-height: 1;
+}
+.sq .pic { pointer-events: none; }
+button.sq { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button.sq:hover:not(:disabled) { border-color: var(--accent); }
+button.sq:focus-visible { outline: 3px solid var(--mark); outline-offset: -3px; z-index: 1; }
+button.sq:disabled { cursor: default; color: var(--ink); }
+.sq.ask { border-color: var(--accent); background: var(--chip); }
+.sq.right { border-color: var(--good); background: var(--good-bg); box-shadow: 0 0 0 2px var(--good) inset; }
+.sq.wrong { border-color: var(--bad); background: var(--bad-bg); box-shadow: 0 0 0 2px var(--bad) inset; }
+.sq .tag {
+  position: absolute; right: 6%; bottom: 3%; font-size: clamp(0.55rem, calc(var(--cell) * 0.2), 1rem); font-weight: 700; color: var(--muted);
+}
+
+.choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.choices.four { grid-template-columns: repeat(4, 1fr); }
+.choices[hidden] { display: none; }
+.choices button {
+  font: inherit; font-size: max(1.05rem, calc(var(--ans-font) * 0.85)); font-weight: 700; color: var(--ink); line-height: 1.2;
+  background: var(--key); border: 2px solid var(--line); border-radius: 16px; min-height: max(48px, calc(var(--ans-h) * 0.85)); padding: 4px 8px; cursor: pointer;
+  overflow-wrap: anywhere; hyphens: auto;
+  transition: transform .08s ease, border-color .15s ease; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.choices button:hover:not(:disabled) { border-color: var(--accent); }
+.choices button:active:not(:disabled) { transform: scale(0.96); }
+.choices button:disabled { cursor: default; }
+.choices button.right { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+.choices button.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.choices button.faded { opacity: 0.45; }
+
+.feedback { margin: 0; min-height: 2.6em; text-align: center; font-size: 1.05rem; line-height: 1.35; text-wrap: pretty; }
+.feedback strong { font-size: 1.2rem; margin-right: 0.4em; }
+.feedback.good strong { color: var(--good); }
+.feedback.bad strong { color: var(--bad); }
+.next { font: inherit; font-size: 1.25rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 16px; min-height: clamp(48px, 7dvh, 72px); cursor: pointer; width: 100%; touch-action: manipulation; }
+
+:root { --rose: clamp(44px, calc(var(--pic-h) * 0.28), 96px); }
+/* Portrait: the page is exactly one screen tall. The map takes what the question, answers and Next leave. */
+@media (orientation: portrait) {
+  body { height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(#settings-panel:not([hidden])) { height: auto; overflow: visible; }
+  .wrap { flex: 1 1 auto; min-height: 0; width: 100%; }
+  .play { flex: 1 1 auto; min-height: 0; }
+  .problem-card { flex: 1 1 auto; }
+  .side { display: contents; }
+  .ask { order: 0; } .problem-card { order: 1; } .choices { order: 2; } .feedback { order: 3; } .next { order: 4; }
+  .feedback { min-height: 3.9em; }
+}
+/* Landscape: the map on the left, the question and answers on the right. */
+@media (orientation: landscape) and (min-width: 640px) {
+  body { height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(#settings-panel:not([hidden])) { height: auto; overflow: visible; }
+  .wrap { flex: 1 1 auto; min-height: 0; width: 100%; }
+  .play { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--play-gap); }
+  .problem-card { grid-column: 1; grid-row: 1; height: 100%; }
+  .side { grid-column: 2; grid-row: 1; justify-content: center; min-height: 0; }
+  .feedback { min-height: 3.2em; }
+}
+/* Short screens: smaller question and feedback, so the map keeps its squares. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .question { font-size: clamp(1rem, 4.4vw, 1.2rem); }
+  .feedback { font-size: 0.95rem; line-height: 1.3; }
+  .feedback strong { font-size: 1.05rem; }
+}
+@media (max-height: 500px) {
+  .question { font-size: 1rem; }
+  .side { gap: 6px; }
+  .feedback { font-size: 0.9rem; line-height: 1.3; min-height: 2.7em; }
+  .feedback strong { font-size: 1rem; }
+  .choices button { font-size: 1rem; min-height: 44px; }
+  .next { min-height: 44px; }
+}
+
+/* The printed worksheet: one big town map in the first box, then the questions. */
+@media print {
+  .loopy-sheet .sheet-grid.sheet-clock { grid-template-rows: repeat(4, 44mm); }
+  .loopy-sheet .sheet-grid.sheet-clock > li:first-child { grid-column: span 2; grid-row: span 2; }
+  .loopy-sheet .ws-cm { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 100%; padding: 1.5mm 2mm; gap: 1mm; }
+  .loopy-sheet .ws-cmtop { display: flex; align-items: flex-start; gap: 4mm; align-self: center; }
+  .loopy-sheet .ws-cmmap { display: grid; grid-template-columns: 5mm repeat(4, 13mm); grid-template-rows: 5mm repeat(4, 13mm); font-size: 8pt; font-weight: 700; color: #444; }
+  .loopy-sheet .ws-cmmap span { display: grid; place-items: center; }
+  .loopy-sheet .ws-cmmap .sq { border: 0.3mm solid #666; border-radius: 1.5mm; font-size: 8mm; background: #fff; color: #000; }
+  .loopy-sheet .ws-rose { width: 20mm; height: 20mm; }
+  .loopy-sheet .ws-rose .ring { fill: #fff; stroke: #444; stroke-width: 3; }
+  .loopy-sheet .ws-rose .north { fill: #000; }
+  .loopy-sheet .ws-rose .south { fill: #999; }
+  .loopy-sheet .ws-rose text { fill: #000; font-size: 17px; font-weight: 700; font-family: Lexend, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+  .loopy-sheet .ws-cmq { margin: 0; font-size: 9.5pt; font-weight: 600; line-height: 1.2; text-align: left; }
+  .loopy-sheet .ws-cmo { display: flex; flex-wrap: wrap; gap: 0.5mm 3mm; font-size: 9pt; color: #333; }
+  .loopy-sheet .ws-cmo span::before { content: "○\00a0"; }
+  .loopy-sheet .ws-cmw { display: inline-block; min-width: 20mm; border-bottom: 0.3mm solid #000; margin-left: 1mm; }
+  .loopy-sheet .sheet-grid li:not(:first-child) .ws-cm { align-items: flex-start; padding: 1mm 1.5mm 1mm 7mm; }
+  .loopy-sheet .sheet-grid li:not(:first-child) .ws-cmq { font-size: 8.5pt; }
+  .loopy-sheet .sheet-grid li:not(:first-child) .ws-cmo { font-size: 8pt; }
+  .loopy-sheet .sheet-key { font-size: 13pt; }
+  /* On the grown-ups' practice sheet every box is small, so the map is too. */
+  .loopy-sheet .sheet-mixed .ws-cmmap { grid-template-columns: 3.5mm repeat(4, 8.5mm); grid-template-rows: 3.5mm repeat(4, 8.5mm); font-size: 6pt; }
+  .loopy-sheet .sheet-mixed .ws-cmmap .sq { font-size: 5.5mm; }
+  .loopy-sheet .sheet-mixed .ws-rose { width: 12mm; height: 12mm; }
+}
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="game-bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <div class="bar-right">
+      <span id="star-chip"></span>
+      <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    </div>
+  </header>
+  <section class="top" aria-labelledby="title">
+    <h1 id="title" data-t="cmName">Compass and Map</h1>
+    <div class="score" aria-live="polite">
+      <div class="pill pill-score"><span data-t="score">Score</span><b id="score">0 / 0</b></div>
+      <div id="level"></div>
+      <div class="pill pill-streak"><span data-t="streak">Streak</span><b id="streak">0</b></div>
+      <div id="last5" data-game="compass-map"></div>
+    </div>
+  </section>
+  <div class="settings-panel" id="settings-panel" hidden>
+    <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
+    <div>
+      <p class="seg-label" id="level-label" data-t="cmLevel">Level</p>
+      <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
+        <button type="button" data-level="1" data-t="cmL1">North, south, east, west</button>
+        <button type="button" data-level="2" data-t="cmL2">Grid squares</button>
+        <button type="button" data-level="3" data-t="cmL3">Steps and north-east</button>
+        <button type="button" data-level="4" data-t="cmL4">A simple scale</button>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <p data-t="cmKbd">Keyboard works too: 1 to 4 picks an answer, the arrow keys move on the map, Enter goes on.</p>
+      <button type="button" class="reset" id="reset" data-t="resetScore">Reset score</button>
+    </div>
+  </div>
+
+  <main class="play">
+    <div class="problem-card" id="card">
+      <p class="scale" id="scale" hidden></p>
+      <div class="mapfit" id="map">
+        <div class="mapwrap">
+          <div class="cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+          <div class="rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+          <div class="squares" id="squares"></div>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="ask">
+        <svg class="rose" id="rose" viewBox="-50 -50 100 100" role="img" data-t-aria="cmRoseAria" aria-label="Compass rose: north is up, east is right, south is down, west is left">
+          <circle class="ring" r="46"/>
+          <path class="north" d="M0 -34 L7 0 L-7 0 Z"/>
+          <path class="south" d="M0 34 L7 0 L-7 0 Z"/>
+          <text class="n" x="0" y="-41" id="rose-n"></text><text x="42" y="1" id="rose-e"></text><text x="0" y="41" id="rose-s"></text><text x="-42" y="1" id="rose-w"></text>
+        </svg>
+        <p class="question"><span id="question"></span></p>
+      </div>
+      <div class="choices" id="choices"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <button type="button" class="next skip" id="next" data-t="skip">Skip</button>
+    </div>
+  </main>
+</div>
+
+<script>
+Loopy.addStrings({
+  en: {
+    cmName: "Compass and Map", cmLevel: "Level",
+    cmL1: "North, south, east, west", cmL2: "Grid squares", cmL3: "Steps and north-east", cmL4: "A simple scale",
+    cmKbd: "Keyboard works too: 1 to 4 picks an answer, the arrow keys move on the map, Enter goes on.",
+    cmRoseAria: "Compass rose: north is up, east is right, south is down, west is left",
+    cmMapAria: "Town map with 4 columns A to D and 4 rows 1 to 4.", cmMapTap: "Town map. Move with the arrow keys, press Enter to pick a square.",
+    cmrN: "N", cmrE: "E", cmrS: "S", cmrW: "W",
+    cmdN: "north", cmdNE: "north-east", cmdE: "east", cmdSE: "south-east", cmdS: "south", cmdSW: "south-west", cmdW: "west", cmdNW: "north-west",
+    cmnN: "north", cmnNE: "north-east", cmnE: "east", cmnSE: "south-east", cmnS: "south", cmnSW: "south-west", cmnW: "west", cmnNW: "north-west",
+    cmuN: "North is up the map.", cmuE: "East is on the right.", cmuS: "South is down the map.", cmuW: "West is on the left.",
+    cmuNE: "North-east is up and to the right.", cmuSE: "South-east is down and to the right.", cmuSW: "South-west is down and to the left.", cmuNW: "North-west is up and to the left.",
+    cmDir: "{b} is {d} of {a}.", cmDirSay: "Which way is {b} from {a}?",
+    cmGridQ: "Which square is {p} in?", cmGridDone: "{p} is in {s}: column {c}, row {r}.",
+    cmTapQ: "Tap square {s}.", cmTapRight: "{s}: column {c}, row {r}.", cmTapWrong: "You tapped {y}. Square {s} is column {c}, row {r}.",
+    cmWalkQ: "Go {n1} {s1} {d1} from {a}, then {n2} {s2} {d2}. Where are you?",
+    cmWalkDone: "From {s}: {n1} {d1} to {m}, {n2} {d2} to {e}. You are in {e}.",
+    cmSq1: "1 square", cmSqN: "{n} squares", cmSqOne: "square", cmSqMany: "squares",
+    cmScale: "Scale: 1 cm = 100 m. One square is 1 cm.", cmScaleQ: "How far is it from {a} to {b}?",
+    cmBendQ: "Walk from {a} to {b}: first along the row, then along the column. How far?",
+    cmScaleDone: "{k}: {n} {x} 100 m = {m} m.", cmBendDone: "{h} along the row + {v} along the column = {k}. {n} {x} 100 m = {m} m.",
+    cmRead: "{q} Is it {list}?", cmReadTap: "{q}",
+    cmHow: "Look at the map. Answer each question.", cmSheetTap: "Which square?", cmSheetWhat: "What is in square {s}?",
+    cmOr: "or"
+  },
+  de: {
+    cmName: "Kompass und Karte", cmLevel: "Stufe",
+    cmL1: "Norden, Süden, Osten, Westen", cmL2: "Gitterfelder", cmL3: "Schritte und Nordosten", cmL4: "Ein einfacher Maßstab",
+    cmKbd: "Die Tastatur geht auch: 1 bis 4 wählt eine Antwort, die Pfeiltasten bewegen sich auf der Karte, Enter geht weiter.",
+    cmRoseAria: "Kompassrose: Norden ist oben, Osten rechts, Süden unten, Westen links",
+    cmMapAria: "Stadtplan mit 4 Spalten A bis D und 4 Zeilen 1 bis 4.", cmMapTap: "Stadtplan. Mit den Pfeiltasten bewegen, mit Enter ein Feld wählen.",
+    cmrN: "N", cmrE: "O", cmrS: "S", cmrW: "W",
+    cmdN: "nördlich", cmdNE: "nordöstlich", cmdE: "östlich", cmdSE: "südöstlich", cmdS: "südlich", cmdSW: "südwestlich", cmdW: "westlich", cmdNW: "nordwestlich",
+    cmnN: "Norden", cmnNE: "Nordosten", cmnE: "Osten", cmnSE: "Südosten", cmnS: "Süden", cmnSW: "Südwesten", cmnW: "Westen", cmnNW: "Nordwesten",
+    cmuN: "Norden ist oben auf der Karte.", cmuE: "Osten ist rechts.", cmuS: "Süden ist unten auf der Karte.", cmuW: "Westen ist links.",
+    cmuNE: "Nordosten ist oben rechts.", cmuSE: "Südosten ist unten rechts.", cmuSW: "Südwesten ist unten links.", cmuNW: "Nordwesten ist oben links.",
+    cmDir: "{b} liegt {d} {a}.", cmDirSay: "In welcher Richtung liegt {b} {a}?",
+    cmGridQ: "In welchem Feld ist {p}?", cmGridDone: "{p} ist im Feld {s}: Spalte {c}, Zeile {r}.",
+    cmTapQ: "Tippe auf das Feld {s}.", cmTapRight: "{s}: Spalte {c}, Zeile {r}.", cmTapWrong: "Du hast {y} getippt. Feld {s} ist Spalte {c}, Zeile {r}.",
+    cmWalkQ: "Gehe {a} {n1} {s1} nach {d1}, dann {n2} {s2} nach {d2}. Wo bist du?",
+    cmWalkDone: "Von {s}: {n1} nach {d1} bis {m}, {n2} nach {d2} bis {e}. Du bist in {e}.",
+    cmSq1: "1 Feld", cmSqN: "{n} Felder", cmSqOne: "Feld", cmSqMany: "Felder",
+    cmScale: "Maßstab: 1 cm = 100 m. Ein Feld ist 1 cm.", cmScaleQ: "Wie weit ist es {a} bis {b}?",
+    cmBendQ: "Du gehst {a} {b}: erst an der Zeile, dann an der Spalte entlang. Wie weit?",
+    cmScaleDone: "{k}: {n} {x} 100 m = {m} m.", cmBendDone: "{h} an der Zeile + {v} an der Spalte = {k}. {n} {x} 100 m = {m} m.",
+    cmRead: "{q} Ist es {list}?", cmReadTap: "{q}",
+    cmHow: "Sieh dir die Karte an. Beantworte jede Frage.", cmSheetTap: "Welches Feld?", cmSheetWhat: "Was ist im Feld {s}?",
+    cmOr: "oder"
+  }
+});
+
+// The twelve places of the town. [id, picture, English name, German gender (m, f or n), German noun].
+const PLACES = [
+  ["house", "🏠", "house", "n", "Haus"], ["school", "🏫", "school", "f", "Schule"], ["hospital", "🏥", "hospital", "n", "Krankenhaus"],
+  ["shop", "🏪", "shop", "m", "Laden"], ["tree", "🌳", "tree", "m", "Baum"], ["church", "⛪", "church", "f", "Kirche"],
+  ["post", "🏤", "post office", "f", "Post"], ["bank", "🏦", "bank", "f", "Bank"], ["castle", "🏰", "castle", "f", "Burg"],
+  ["fire", "🚒", "fire station", "f", "Feuerwache"], ["station", "🚉", "train station", "m", "Bahnhof"], ["fair", "🎡", "funfair", "m", "Jahrmarkt"]
+];
+const COLS = "ABCD";
+// The eight ways, clockwise from north: [across, down] on the map (row 1 is the top, so north is down -1).
+const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const V = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+const randInt = (n) => Math.floor(Math.random() * n);
+const pick = (arr) => arr[randInt(arr.length)];
+const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// A square is 0 to 15, row by row: the column is sq % 4, the row sq / 4. Its name is A1 to D4.
+const colOf = (sq) => sq % 4, rowOf = (sq) => Math.floor(sq / 4);
+const squareName = (sq) => COLS[colOf(sq)] + (rowOf(sq) + 1);
+const inside = (c, r) => c >= 0 && c < 4 && r >= 0 && r < 4;
+
+// A town from a seed (0 to 999): the same seed gives the same town. 12 of the 16 squares get a place.
+function townFor(seed) {
+  let a = (seed * 2654435761 + 40503) >>> 0;
+  const rand = () => { a = (a + 0x6D2B79F5) >>> 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const sq = [...Array(16).keys()];
+  for (let i = 15; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [sq[i], sq[j]] = [sq[j], sq[i]]; }
+  const pos = sq.slice(0, 12), at = Array(16).fill(-1);
+  pos.forEach((s, p) => { at[s] = p; });
+  return { seed, pos, at };
+}
+const where = (town, p) => [colOf(town.pos[p]), rowOf(town.pos[p])];
+
+// The way from place a to place b, as an index into DIRS, or -1 when it is not along a row, a column or a diagonal.
+function dirOf(town, a, b) {
+  const [ac, ar] = where(town, a), [bc, br] = where(town, b), dx = bc - ac, dy = br - ar;
+  if ((!dx && !dy) || (dx && dy && Math.abs(dx) !== Math.abs(dy))) return -1;
+  return V.findIndex(v => v[0] === Math.sign(dx) && v[1] === Math.sign(dy));
+}
+
+// Names. English: "the school". German: nominative "die Schule", "von" form "von der Schule", "zu" form "zur Schule".
+const lang = Loopy.lang === "de" ? "de" : "en";
+const ART = { m: ["der", "vom", "zum"], f: ["die", "von der", "zur"], n: ["das", "vom", "zum"] };
+// form: 0 plain ("the school"), 1 "von", 2 "zu". pic: add the picture after it.
+function nameOf(p, form, pic) {
+  const pl = PLACES[p];
+  const s = lang === "de" ? ART[pl[3]][form] + " " + pl[4] : "the " + pl[2];
+  return pic ? s + " " + pl[1] : s;
+}
+const plainName = (p) => lang === "de" ? PLACES[p][4] : PLACES[p][2];
+
+// The problems. Each is { type, kind, key, note, town, mark, tap, target, opts, ... }. type: d four ways, e eight ways, g square of a place (choice),
+// t tap a square, w walk, s distance along a line, b distance with a corner. The note is "seed.type.numbers", for Try again.
+function problem(town, type, nums, props) {
+  return Object.assign({ type, town, nums, note: town.seed + "." + type + "." + nums.join("."), mark: [], tap: false, target: -1, opts: null }, props);
+}
+// Choices { v, text }, exactly one with v === answer.
+const choiceList = (list) => list;
+function buildDir(town, a, b, wide) {
+  if (!(a >= 0 && a < 12 && b >= 0 && b < 12 && a !== b)) return null;
+  const d = dirOf(town, a, b);
+  if (d < 0 || (!wide && d % 2)) return null;
+  const ways = wide ? shuffle([0, 1, 2, 3, 4, 5, 6, 7].filter(x => x !== d)).slice(0, 3).concat(d).sort((x, y) => x - y) : [0, 2, 4, 6];
+  return problem(town, wide ? "e" : "d", [a, b], {
+    kind: "cm-dir", key: (wide ? "dir8:" : "dir:") + PLACES[a][0] + ":" + PLACES[b][0], a, b, d, answer: d,
+    mark: [town.pos[a], town.pos[b]], opts: ways.map(w => ({ v: w, text: Loopy.t("cmd" + DIRS[w]) }))
+  });
+}
+function buildGrid(town, p) {
+  if (!(p >= 0 && p < 12)) return null;
+  const sq = town.pos[p], c = colOf(sq), r = rowOf(sq);
+  const near = shuffle([...Array(16).keys()].filter(s => s !== sq && (colOf(s) === c || rowOf(s) === r)));
+  const far = shuffle([...Array(16).keys()].filter(s => s !== sq && !near.includes(s)));
+  const sqs = near.concat(far).slice(0, 3).concat(sq).sort((x, y) => squareName(x) < squareName(y) ? -1 : 1);
+  return problem(town, "g", [p], {
+    kind: "cm-grid", key: "sq:" + PLACES[p][0], p, answer: sq, mark: [sq], opts: sqs.map(s => ({ v: s, text: squareName(s) }))
+  });
+}
+function buildTap(town, sq) {
+  if (!(sq >= 0 && sq < 16)) return null;
+  return problem(town, "t", [sq], { kind: "cm-grid", key: "tap:" + squareName(sq), sq, answer: sq, tap: true, target: sq });
+}
+// Walk from place a: n1 squares the first way (d1 is 0 to 3: north, east, south, west), then n2 squares the other way. Both stops stay on the map.
+function buildWalk(town, a, d1, n1, d2, n2) {
+  if (![a, d1, n1, d2, n2].every(Number.isInteger) || a < 0 || a > 11 || d1 < 0 || d1 > 3 || d2 < 0 || d2 > 3 || n1 < 1 || n1 > 3 || n2 < 1 || n2 > 2 || d1 % 2 === d2 % 2) return null;
+  const [c, r] = where(town, a), v1 = V[d1 * 2], v2 = V[d2 * 2];
+  const mc = c + v1[0] * n1, mr = r + v1[1] * n1, ec = mc + v2[0] * n2, er = mr + v2[1] * n2;
+  if (!inside(mc, mr) || !inside(ec, er)) return null;
+  const end = er * 4 + ec;
+  return problem(town, "w", [a, d1, n1, d2, n2], {
+    kind: "cm-walk", key: "walk:" + PLACES[a][0] + ":" + "NESW"[d1] + n1 + "NESW"[d2] + n2, a, d1, n1, d2, n2, mid: mr * 4 + mc, answer: end,
+    tap: true, target: end, mark: [town.pos[a]]
+  });
+}
+// Distance between place a and place b: along a row or column (straight) or with a corner (bend), one square is 100 m.
+function buildScale(town, a, b, bend) {
+  if (!(a >= 0 && a < 12 && b >= 0 && b < 12 && a !== b)) return null;
+  const [ac, ar] = where(town, a), [bc, br] = where(town, b), h = Math.abs(bc - ac), v = Math.abs(br - ar);
+  if (bend ? !(h && v) : (h && v)) return null;
+  const k = h + v;
+  const odd = shuffle(bend ? [h, v, k - 1, k + 1, k + 2, k - 2] : [k - 1, k + 1, k + 2, k - 2]).filter((x, i, all) => x >= 1 && x !== k && all.indexOf(x) === i);
+  // A bend: forgetting a corner leg is the likeliest slip, so those two come first.
+  const slips = bend ? [h, v].filter(x => x !== k) : [];
+  const wrong = slips.concat(odd.filter(x => !slips.includes(x))).slice(0, 3);
+  return problem(town, bend ? "b" : "s", [a, b], {
+    kind: "cm-scale", key: (bend ? "bend:" : "line:") + PLACES[a][0] + ":" + PLACES[b][0], a, b, h, v, k, answer: k,
+    mark: [town.pos[a], town.pos[b]], opts: wrong.concat(k).sort((x, y) => x - y).map(x => ({ v: x, text: Loopy.num(x * 100) + " m" }))
+  });
+}
+const places = [...Array(12).keys()];
+// Every problem of a kind in a town.
+function allOf(town, type) {
+  const out = [];
+  if (type === "d" || type === "e") places.forEach(a => places.forEach(b => { const q = buildDir(town, a, b, type === "e"); if (q) out.push(q); }));
+  else if (type === "g") places.forEach(p => out.push(buildGrid(town, p)));
+  else if (type === "t") for (let s = 0; s < 16; s++) out.push(buildTap(town, s));
+  else if (type === "w") places.forEach(a => { for (let d1 = 0; d1 < 4; d1++) for (let n1 = 1; n1 <= 3; n1++) for (let d2 = 0; d2 < 4; d2++) for (let n2 = 1; n2 <= 2; n2++) { const q = buildWalk(town, a, d1, n1, d2, n2); if (q) out.push(q); } });
+  else places.forEach(a => places.forEach(b => { const q = buildScale(town, a, b, type === "b"); if (q) out.push(q); }));
+  return out;
+}
+// What a level asks: [type, chance] pairs.
+const LEVEL_TYPES = { 1: [["d", 1]], 2: [["g", 0.5], ["t", 0.5]], 3: [["w", 0.5], ["e", 0.5]], 4: [["s", 0.4], ["b", 0.6]] };
+const LEVEL_OF = { d: 1, g: 2, t: 2, w: 3, e: 3, s: 4, b: 4 };
+function typeFor(level) {
+  let x = Math.random();
+  for (const [type, chance] of LEVEL_TYPES[level]) { if ((x -= chance) < 0) return type; }
+  return LEVEL_TYPES[level][0][0];
+}
+// avoid: keys asked lately. A walk keeps fewer than the others: it has the most variants.
+function makeProblem(level, town, avoid, type) {
+  const all = allOf(town, type || typeFor(level)), fresh = all.filter(q => !(avoid || []).includes(q.key));
+  return pick(fresh.length ? fresh : all);
+}
+// Try again: the note "412.d.3.7" rebuilds the problem in its own town. A kind the level does not ask now waits.
+function rebuildFrom(note, level) {
+  const m = /^(\d{1,3})\.([dgtwseb])((?:\.\d{1,2}){1,5})$/.exec(note);
+  if (!m || LEVEL_OF[m[2]] !== level) return null;
+  const nums = m[3].slice(1).split(".").map(Number), town = townFor(+m[1]);
+  let q = null;
+  if (m[2] === "d" || m[2] === "e") q = nums.length === 2 && buildDir(town, nums[0], nums[1], m[2] === "e");
+  else if (m[2] === "g") q = nums.length === 1 && buildGrid(town, nums[0]);
+  else if (m[2] === "t") q = nums.length === 1 && buildTap(town, nums[0]);
+  else if (m[2] === "w") q = nums.length === 5 && buildWalk(town, ...nums);
+  else q = nums.length === 2 && buildScale(town, nums[0], nums[1], m[2] === "b");
+  return q || null;
+}
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const card = $("card"), scaleEl = $("scale"), mapEl = $("map"), squaresEl = $("squares"), questionEl = $("question"), choicesEl = $("choices"), feedbackEl = $("feedback"), nextBtn = $("next");
+  const levelBtns = [...document.querySelectorAll("#level-seg button")];
+  const t = Loopy.t;
+  const store = {
+    // ok: the values this setting may have; anything else falls back to the default.
+    get(k, d, ok) { try { const v = JSON.parse(Loopy.store.get(k)); return ok.includes(v) ? v : d; } catch (e) { return d; } },
+    set(k, v) { Loopy.store.set(k, JSON.stringify(v)); }
+  };
+  ["n", "e", "s", "w"].forEach(c => { $("rose-" + c).textContent = t("cmr" + c.toUpperCase()); });
+
+  let age = Loopy.getAge();
+  let level, visit = 0;
+  // The level is remembered per age: north, south, east and west at 7, grid squares at 8, steps at 9 and 10, the scale from 11.
+  const levelForAge = (a) => a <= 7 ? 1 : a === 8 ? 2 : a <= 10 ? 3 : 4;
+  function loadForAge() {
+    level = store.get("cm.level.a" + age, levelForAge(age), [1, 2, 3, 4]);
+    // Opened from the grown-ups' page to practise one kind (#practise=cm-walk): that level for this visit, not saved.
+    const m = /^cm-(dir|grid|walk|scale)$/.exec(Loopy.log.hint || "");
+    if (m) { level = { dir: 1, grid: 2, walk: 3, scale: 4 }[m[1]]; Loopy.log.hint = ""; }
+  }
+  loadForAge();
+  Loopy.levels.init({ names: ["cmL1", "cmL2", "cmL3", "cmL4"],
+    get: () => level - 1, base: () => levelForAge(age) - 1,
+    set: (i) => { level = i + 1; store.set("cm.level.a" + age, level); recent = []; newRound(); } });
+  let right = 0, tried = 0, streak = 0;
+  let current = null, answered = false, recent = [], seed = randInt(1000), asked = 0, focusAt = 0;
+
+  // A new town every 5 questions. A question brought back by Try again keeps its own town.
+  function townNow() { if (asked % 5 === 0) seed = randInt(1000); asked++; return townFor(seed); }
+
+  const num = (n) => Loopy.num(n);
+  const sqs = (n) => n === 1 ? t("cmSq1") : t("cmSqN", { n });
+  const dName = (i) => t("cmn" + DIRS[i]);
+  const where2 = (p) => nameOf(p, 0, true);
+  // The question as text. pic: with the pictures of the places. "___" is the blank of a four-way question.
+  function askText(q, pic) {
+    const nm = (p, f) => nameOf(p, f, pic);
+    switch (q.type) {
+      case "d": case "e": return cap1(t("cmDir", { b: nm(q.b, 0), a: nm(q.a, 1), d: "___" }));
+      case "g": return t("cmGridQ", { p: nm(q.p, 0) });
+      case "t": return t("cmTapQ", { s: squareName(q.sq) });
+      case "w": return t("cmWalkQ", { a: nm(q.a, 1), n1: num(q.n1), s1: t(q.n1 === 1 ? "cmSqOne" : "cmSqMany"), d1: dName(q.d1 * 2), n2: num(q.n2), s2: t(q.n2 === 1 ? "cmSqOne" : "cmSqMany"), d2: dName(q.d2 * 2) });
+      case "s": return t("cmScaleQ", { a: nm(q.a, 1), b: nm(q.b, 2) });
+      default: return t("cmBendQ", { a: nm(q.a, 1), b: nm(q.b, 2) });
+    }
+  }
+  // What is read aloud: the question without the blank or pictures, and the choices.
+  const squareSay = (sq) => COLS[colOf(sq)] + " " + (rowOf(sq) + 1);
+  function sayText(q) {
+    if (q.type === "d" || q.type === "e") return t("cmDirSay", { b: nameOf(q.b, 0), a: nameOf(q.a, 1) });
+    if (q.type === "t") return t("cmTapQ", { s: squareSay(q.sq) });
+    const base = (q.type === "s" || q.type === "b" ? t("cmScale") + " " : "") + askText(q, false);
+    return base.replace(/\b([A-D])([1-4])\b/g, "$1 $2");
+  }
+  const sayChoices = (q) => q.opts.map(o => q.type === "g" ? o.text.replace(/^([A-D])([1-4])$/, "$1 $2") : o.text);
+
+  function render() {
+    Loopy.levels.render();
+    $("score").textContent = right + " / " + tried;
+    $("streak").textContent = streak;
+    levelBtns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+    Loopy.nextButton(nextBtn, answered);
+  }
+
+  // Draw the town. A tap question has 16 squares that are buttons (arrow keys move, Enter picks); a choice question shows them as a picture.
+  function drawMap(q) {
+    const tap = q.tap;
+    scaleEl.hidden = !(q.type === "s" || q.type === "b");
+    scaleEl.textContent = t("cmScale");
+    mapEl.classList.toggle("still", !tap);
+    mapEl.setAttribute("role", tap ? "group" : "img");
+    mapEl.setAttribute("aria-label", tap ? t("cmMapTap") : t("cmMapAria") + " " + q.town.pos.map((s, p) => squareName(s) + " " + plainName(p)).join(", ") + ".");
+    squaresEl.textContent = "";
+    focusAt = tap ? (q.type === "w" ? q.town.pos[q.a] : 0) : -1;
+    for (let sq = 0; sq < 16; sq++) {
+      const p = q.town.at[sq], n = document.createElement(tap ? "button" : "div");
+      n.className = "sq" + (q.mark.includes(sq) ? " ask" : "");
+      n.dataset.sq = sq;
+      if (p >= 0) { const pic = document.createElement("span"); pic.className = "pic"; pic.setAttribute("aria-hidden", "true"); pic.textContent = PLACES[p][1]; n.appendChild(pic); }
+      if (tap) {
+        n.type = "button";
+        n.setAttribute("aria-label", squareName(sq) + (p >= 0 ? ", " + plainName(p) : ""));
+        n.dataset.correct = String(sq === q.target);
+        n.tabIndex = sq === focusAt ? 0 : -1;
+        n.addEventListener("click", () => answerTap(sq));
+      }
+      squaresEl.appendChild(n);
+    }
+  }
+  // Roving focus on the map: one Tab stop, the arrow keys move.
+  squaresEl.addEventListener("keydown", (e) => {
+    const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const n = e.target.closest && e.target.closest("button.sq");
+    if (!k || !n || answered) return;
+    const sq = +n.dataset.sq, c = colOf(sq) + k[0], r = rowOf(sq) + k[1];
+    e.preventDefault();
+    if (!inside(c, r)) return;
+    focusSquare(r * 4 + c);
+  });
+  function focusSquare(sq) {
+    focusAt = sq;
+    [...squaresEl.children].forEach(n => { n.tabIndex = +n.dataset.sq === sq ? 0 : -1; });
+    squaresEl.children[sq].focus({ preventScroll: true });
+  }
+
+  function drawChoices(q) {
+    choicesEl.textContent = "";
+    choicesEl.hidden = !q.opts;
+    if (!q.opts) return;
+    choicesEl.classList.toggle("four", q.type === "g" || q.type === "s" || q.type === "b");
+    q.opts.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "choice-" + i; b.textContent = o.text;
+      b.dataset.correct = String(o.v === q.answer);
+      b.addEventListener("click", () => answerChoice(b, o));
+      choicesEl.appendChild(b);
+    });
+  }
+
+  // Try again: a missed question comes back later (Loopy.retry), in its own town.
+  function rebuild(r) {
+    return rebuildFrom(r, level);
+  }
+  function newRound() {
+    const keep = 10;
+    current = Loopy.retry.fresh("compass-map", recent, () => makeProblem(level, townNow(), recent), rebuild, keep);
+    answered = false;
+    questionEl.textContent = askText(current, true);
+    drawMap(current);
+    drawChoices(current);
+    card.classList.remove("good", "bad");
+    feedbackEl.className = "feedback";
+    feedbackEl.textContent = "";
+    render();
+    Loopy.speech.read();
+  }
+
+  const colRow = (sq) => ({ c: COLS[colOf(sq)], r: rowOf(sq) + 1 });
+  // The line of why after an answer.
+  function whyText(q, tapped) {
+    switch (q.type) {
+      case "d": case "e": return cap1(t("cmDir", { b: nameOf(q.b, 0), a: nameOf(q.a, 1), d: t("cmd" + DIRS[q.d]) })) + " " + t("cmu" + DIRS[q.d]);
+      case "g": return cap1(t("cmGridDone", Object.assign({ p: nameOf(q.p, 0), s: squareName(q.answer) }, colRow(q.answer))));
+      case "t": return tapped === q.sq ? t("cmTapRight", Object.assign({ s: squareName(q.sq) }, colRow(q.sq))) : t("cmTapWrong", Object.assign({ y: squareName(tapped), s: squareName(q.sq) }, colRow(q.sq)));
+      case "w": return t("cmWalkDone", { s: squareName(q.town.pos[q.a]), n1: num(q.n1), d1: dName(q.d1 * 2), m: squareName(q.mid), n2: num(q.n2), d2: dName(q.d2 * 2), e: squareName(q.target) });
+      case "s": return cap1(t("cmScaleDone", { k: sqs(q.k), x: Loopy.sign("mul"), n: num(q.k), m: num(q.k * 100) }));
+      default: return cap1(t("cmBendDone", { h: sqs(q.h), v: sqs(q.v), k: sqs(q.k), x: Loopy.sign("mul"), n: num(q.k), m: num(q.k * 100) }));
+    }
+  }
+  function finish(ok, given, tapped) {
+    answered = true; tried++;
+    if (ok) { right++; streak++; } else { streak = 0; }
+    card.classList.remove("good", "bad");
+    card.classList.add(ok ? "good" : "bad");
+    feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+    feedbackEl.innerHTML = "<strong></strong>";
+    feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
+    feedbackEl.appendChild(document.createTextNode(whyText(current, tapped)));
+    render();
+    nextBtn.focus({ preventScroll: true });
+    // The stars come last: a level change can start the next round, which must find a finished one.
+    if (ok) Loopy.rewards.correct("compass-map", streak, current.kind);
+    else Loopy.rewards.wrong("compass-map", { q: askText(current, false), a: answerText(current), y: given, k: current.kind, r: current.note });
+  }
+  function answerText(q) {
+    return q.opts ? q.opts.find(o => o.v === q.answer).text : squareName(q.answer);
+  }
+  function answerChoice(btn, o) {
+    if (answered) return;
+    const q = current, ok = o.v === q.answer;
+    [...choicesEl.children].forEach(b => {
+      b.disabled = true;
+      if (b.dataset.correct === "true") b.classList.add("right");
+      else if (b === btn) b.classList.add("wrong");
+      else b.classList.add("faded");
+    });
+    // A question about a square shows that square on the map.
+    if (q.type === "g") squaresEl.children[q.answer].classList.add("right");
+    finish(ok, o.text);
+  }
+  function answerTap(sq) {
+    if (answered) return;
+    const q = current, ok = sq === q.target;
+    [...squaresEl.children].forEach(n => { n.disabled = true; n.removeAttribute("tabindex"); });
+    squaresEl.children[q.target].classList.add("right");
+    if (!ok) squaresEl.children[sq].classList.add("wrong");
+    finish(ok, squareName(sq), sq);
+  }
+
+  // After Next with the keyboard, focus goes to the first thing to tap, so a keyboard child can go on.
+  nextBtn.addEventListener("click", () => {
+    const keys = nextBtn.matches(":focus-visible");
+    newRound();
+    if (keys) (current.tap ? squaresEl.children[focusAt] : choicesEl.querySelector("button:enabled")).focus({ preventScroll: true });
+  });
+  levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("cm.level.a" + age, level); recent = []; newRound(); }));
+  window.addEventListener("loopy:age", (e) => { age = e.detail; recent = []; loadForAge(); newRound(); });
+  $("reset").addEventListener("click", () => { right = 0; tried = 0; streak = 0; Loopy.recent.clear("compass-map"); newRound(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".loopy-cheer.big")) return;
+    if (e.key === "Enter" && answered && e.target.tagName !== "BUTTON") { newRound(); e.preventDefault(); return; }
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 4 && !answered && current.opts) { const b = choicesEl.children[n - 1]; if (b) b.click(); }
+  });
+  // The first-time hint needs a free band: inside the map's bottom edge for a tap question, under the map for a choice.
+  window.addEventListener("loopy-fit", () => {
+    const on = !!document.querySelector(".loopy-hint") ? "56px" : "0px", tap = !mapEl.classList.contains("still");
+    mapEl.style.setProperty("--room-map", tap ? on : "0px");
+    card.style.setProperty("--room-card", tap ? "0px" : on);
+  });
+
+  // Read aloud: "Which way is the school from the house? Is it north, east, south or west?"
+  Loopy.speech.question({ host: document.querySelector(".question"), inline: true, text: () => {
+    if (!current) return "";
+    const q = sayText(current);
+    if (!current.opts) return q;
+    const o = sayChoices(current);
+    return t("cmRead", { q, list: o.slice(0, -1).join(", ") + " " + t("cmOr") + " " + o[o.length - 1] });
+  } });
+
+  // Print worksheet: one town map, then 12 questions about it. The first box holds the map and question 1.
+  const part = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const NSVG = "http://www.w3.org/2000/svg";
+  function roseSvg(cls) {
+    const s = document.createElementNS(NSVG, "svg");
+    s.setAttribute("viewBox", "-50 -50 100 100"); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true");
+    const add = (tag, attrs, text) => { const n = document.createElementNS(NSVG, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text) n.textContent = text; s.appendChild(n); };
+    add("circle", { class: "ring", r: 46 });
+    add("path", { class: "north", d: "M0 -34 L7 0 L-7 0 Z" });
+    add("path", { class: "south", d: "M0 34 L7 0 L-7 0 Z" });
+    [["cmrN", 0, -41], ["cmrE", 42, 1], ["cmrS", 0, 41], ["cmrW", -42, 1]].forEach(([k, x, y]) => add("text", { x, y }, t(k)));
+    return s;
+  }
+  function sheetMap(town) {
+    const box = part("div", "ws-cmtop"), map = part("div", "ws-cmmap");
+    map.appendChild(part("span"));
+    [...COLS].forEach(c => map.appendChild(part("span", "", c)));
+    for (let r = 0; r < 4; r++) {
+      map.appendChild(part("span", "", String(r + 1)));
+      for (let c = 0; c < 4; c++) { const p = town.at[r * 4 + c], n = part("span", "sq"); if (p >= 0) n.textContent = PLACES[p][1]; map.appendChild(n); }
+    }
+    box.appendChild(map);
+    box.appendChild(roseSvg("ws-rose"));
+    return box;
+  }
+  // On paper a tap question becomes a line to write on: the square, or what is in it.
+  function sheetQuestion(p) {
+    if (p.type === "t") return t("cmSheetWhat", { s: squareName(p.sq) });
+    if (p.type === "g") return t("cmGridQ", { p: nameOf(p.p, 0, true) });
+    return askText(p, true);
+  }
+  Loopy.worksheet({
+    title: () => t("cmName"),
+    level: () => [t("ageLabel", { n: age }), t("cmLevel") + ": " + t("cmL" + level)].join(" · "),
+    how: () => t("cmHow"),
+    layout: "clock",
+    // One town for the whole sheet; no question twice.
+    make: (n) => {
+      const town = townFor(randInt(1000)), list = [], keys = [];
+      while (list.length < Math.min(n, 12)) { const q = makeProblem(level, town, keys); keys.push(q.key); list.push(q); }
+      list[0].first = town;
+      return list;
+    },
+    cell: (p) => {
+      const box = part("div", "ws-cm");
+      if (p.first) box.appendChild(sheetMap(p.first));
+      if (p.first && (p.type === "s" || p.type === "b")) box.appendChild(part("p", "ws-cmq", t("cmScale")));
+      box.appendChild(part("p", "ws-cmq", sheetQuestion(p)));
+      if ((p.type === "d" || p.type === "e" || p.type === "s" || p.type === "b") && p.opts) {
+        const o = part("div", "ws-cmo");
+        p.opts.forEach(x => o.appendChild(part("span", "", x.text)));
+        box.appendChild(o);
+      } else {
+        const w = part("p", "ws-cmq", "");
+        w.appendChild(part("span", "ws-cmw"));
+        box.appendChild(w);
+      }
+      return box;
+    },
+    answer: (p) => p.type === "t" ? (p.town.at[p.sq] >= 0 ? plainName(p.town.at[p.sq]) : "–") : answerText(p)
+  });
+
+  newRound();
+})();
+</script>
+</body>
+</html>
