@@ -14,7 +14,7 @@ const LETTERS = {
     A: ["A", "🍎", "Apfel"], B: ["Be", "🐻", "Bär"], C: ["Tse", "🤡", "Clown"], D: ["De", "🐬", "Delfin"], E: ["E", "🐘", "Elefant"],
     F: ["Ef", "🐟", "Fisch"], G: ["Ge", "🦒", "Giraffe"], H: ["Ha", "🐶", "Hund"], I: ["I", "🦔", "Igel"], J: ["Jott", "🧥", "Jacke"],
     K: ["Ka", "🐱", "Katze"], L: ["El", "🦁", "Löwe"], M: ["Em", "🌙", "Mond"], N: ["En", "👃", "Nase"], O: ["O", "🍊", "Orange"],
-    P: ["Pe", "🐴", "Pferd"], Q: ["Ku", "", ""], R: ["Er", "🚀", "Rakete"], S: ["Es", "🐑", "Schaf"], T: ["Te", "🐯", "Tiger"],
+    P: ["Pe", "🐴", "Pferd"], Q: ["Ku", "", ""], R: ["Err", "🚀", "Rakete"], S: ["Es", "🐑", "Schaf"], T: ["Te", "🐯", "Tiger"],
     U: ["U", "⏰", "Uhr"], V: ["Fau", "🐦", "Vogel"], W: ["We", "🐳", "Wal"], X: ["Iks", "", ""], Y: ["Ypsilon", "🧘", "Yoga"], Z: ["Zett", "🦓", "Zebra"]
   }
 };

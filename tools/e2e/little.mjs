@@ -1,4 +1,4 @@
-// End-to-end test for Little mode (issue #442): the picture home, the grown-up gate and the two Little games. See tools/e2e/README.md.
+// End-to-end test for Little mode (issue #442): the picture home, the grown-up gate and the Little games. See tools/e2e/README.md.
 //
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/little.mjs                     (exit code 1 if anything fails; ENGINE=webkit for Safari's engine)
@@ -574,7 +574,7 @@ console.log("13. Find the Shape and Letters (#443)");
     check((await w.page.textContent("#question")) === "Welche Form passt zum Schatten?" && await fits(w.page), "Find the Shape shows the German shadow question and fits 360x640");
     await w.ctx.close();
   }
-  // Letters: the voice says A as "ay"; German says "Wo ist das A?"; the card shows the picture word; X shows no picture word.
+  // Letters: the voice says A as "ay"; German says "Welcher Buchstabe ist A?"; the card shows the picture word; X shows no picture word.
   {
     const w = await open({ age: 4 });
     await w.page.addInitScript(() => { Math.random = () => 0; });
@@ -592,7 +592,7 @@ console.log("13. Find the Shape and Letters (#443)");
     await w.page.addInitScript(() => { Math.random = () => 0; });
     await w.page.goto(BASE + GAMES[3]);
     await w.page.waitForSelector("#choices button");
-    check((await w.page.textContent("#question")) === "Wo ist das A?" && (await w.page.textContent(".lb-word")).replace(/\s+/g, " ").trim() === "A wie Apfel", "Buchstaben: Wo ist das A? and A wie Apfel");
+    check((await w.page.textContent("#question")) === "Welcher Buchstabe ist A?" && (await w.page.textContent(".lb-word")).replace(/\s+/g, " ").trim() === "A wie Apfel", "Buchstaben: Welcher Buchstabe ist A? and A wie Apfel");
     await w.ctx.close();
   }
   {
@@ -904,6 +904,7 @@ console.log("15. The front door, /little/ and /little/de/ (#443)");
   // A named child with stars, and a child with "off": the visit changes nothing, in either language page (the German page saves the language, like /de/).
   for (const [what, setup] of [
     ["a named child with stars", () => { const k = Loopy.kids.current(); Loopy.kids.edit(k.id, "Mia", Loopy.kids.PICS[2]); Loopy.rewards.correct("count-along", 1, null); Loopy.setAge(8); }],
+    ["a grown-up-set age only (no name, no stars)", () => { Loopy.setAge(9); }],
     ["a child with Little mode off", () => { Loopy.setAge(4); Loopy.store.set("loopy.little", "off"); }],
     ["a child of 6 with stars and a saved choice", () => { Loopy.rewards.correct("count-along", 1, null); Loopy.setAge(6); Loopy.store.set("loopy.little", "off"); }]
   ]) {

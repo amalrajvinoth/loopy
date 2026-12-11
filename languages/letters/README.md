@@ -1,6 +1,6 @@
 # Letters
 
-A letter game for ages 3 to 5, made for a child who cannot read yet. It is part of Little mode. The card shows a picture and a word, like "B like Bear", and a big speaker button asks "Which one is B?". The child taps the right letter. In German the game is called "Buchstaben" ("B wie Bär").
+A letter game for ages 3 to 5, made for a child who cannot read yet. It is part of Little mode. The card shows a picture and a word, like "B like Bear", and a big speaker button asks "Which letter is B?". The child taps the right letter. In German the game is called "Buchstaben" ("B wie Bär").
 
 ## How to play
 

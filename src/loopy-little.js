@@ -22,14 +22,14 @@
       littleDots: "{n} of {m}", littleTry: "Try again!", littleWell: "Well done!", littleNoVoice: "This device has no voice, so the little games show pictures only.",
       ltbTitle: "Time for a break!", ltbStar1: "You earned 1 star.", ltbStarN: "You earned {n} stars.", ltbStar0: "Thank you for playing!",
       ltbAsk: "A grown-up can unlock more play.", ltbRow: "Break time", ltbOff: "Off", ltbMin: "{n} min",
-      ltbNote: "After this much play, loopy asks for a break. A grown-up unlocks it with the lock." },
+      ltbNote: "After this much play, loopy asks for a break. A break ends when a grown-up opens the lock and taps Back to Little home." },
     de: { littleHome: "Start für die Kleinen", littleBack: "Zurück zum Kleinen-Start", grownUps: "Für Erwachsene",
       gateHold: "Kreis 3 Sekunden gedrückt halten, um die Einstellungen zu öffnen.",
       littleHi: "Hallo {name}! Was spielen wir?", littleHi0: "Hallo! Was spielen wir?", littleHear: "Nochmal anhören",
       littleDots: "{n} von {m}", littleTry: "Versuch es nochmal!", littleWell: "Super gemacht!", littleNoVoice: "Dieses Gerät hat keine Stimme, darum zeigen die Spiele für die Kleinen nur Bilder.",
       ltbTitle: "Zeit für eine Pause!", ltbStar1: "Du hast 1 Stern verdient.", ltbStarN: "Du hast {n} Sterne verdient.", ltbStar0: "Danke fürs Spielen!",
       ltbAsk: "Ein Erwachsener kann das Spielen wieder freigeben.", ltbRow: "Pausenzeit", ltbOff: "Aus", ltbMin: "{n} Min.",
-      ltbNote: "Nach so viel Spielzeit bittet loopy um eine Pause. Ein Erwachsener schaltet sie mit dem Schloss frei." }
+      ltbNote: "Nach so viel Spielzeit bittet loopy um eine Pause. Sie endet, wenn ein Erwachsener das Schloss öffnet und auf Zurück zum Kleinen-Start tippt." }
   });
 
   var HOLD = 3000, RING = 377; // 3 seconds; the ring's length (2 * pi * 60)
@@ -75,7 +75,7 @@
   function speak(text) { if (text && !noVoice()) Loopy.speech.say(text); }
   // The reading that follows by itself waits for a tone that is playing (an answer's ding), never over it.
   // On a break nothing is read by itself (the break screen reads its own words: force).
-  function auto(text, force) { if (tapped && Loopy.sound.isOn() && (force || !L.rest.onBreak())) Loopy.sound.quiet(function () { speak(text); }); }
+  function auto(text, force) { if (tapped && Loopy.sound.isOn() && (force || !L.rest.onBreak())) Loopy.sound.quiet(function () { if (force || !L.rest.onBreak()) speak(text); }); } // checked again: the break may start while the sound is quietening
   // Shows or hides what only makes sense with a voice, now and when the browser has loaded its voices.
   function watchVoice(fn) {
     fn();

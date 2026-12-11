@@ -86,10 +86,12 @@ for (const s of SCREENS) {
     if (game === LITTLE_HOME) {
       // The Little home (Little mode, issue #442): a child of 4 with Little mode on, the way the home screen app opens it.
       await page.goto(BASE + "privacy/", { waitUntil: "load" });
-      // The change makes this page start afresh (Little mode flips its look). Wait for that reload, or it cuts the next goto short.
-      const reloaded = page.waitForEvent("load", { timeout: 5000 }).catch(() => {});
-      await page.evaluate(() => { Loopy.setAge(4); Loopy.store.set("loopy.little", "on"); });
-      await reloaded;
+      // Written straight into storage, not through Loopy.setAge: that makes the page reload, which raced with the next goto.
+      await page.evaluate(() => {
+        const pre = "loopy.kid." + Loopy.kids.current().id + ".";
+        localStorage.setItem(pre + "loopy.ageOffset", String(4 - Loopy.defaultAge()));
+        localStorage.setItem(pre + "loopy.little", "on");
+      });
       await page.goto(BASE, { waitUntil: "load" });
       await page.waitForSelector("#little-home");
     } else await page.goto(BASE + game, { waitUntil: "load" });
