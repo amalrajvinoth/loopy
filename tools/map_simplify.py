@@ -42,15 +42,24 @@ def chain_s(ch):
     canon=list(key) if key<=rk else list(rk)
     r=dp(canon); cache[tuple(canon)]=r
     return r if list(key)==canon else list(reversed(r))
-def ring_s(pts):
-    n=len(pts)
-    if n<=4: return pts
-    o=[frozenset(owners[p]) for p in pts]
+def local_junc(pts):
+    n=len(pts); o=[frozenset(owners[p]) for p in pts]
     junc=[i for i in range(n) if o[i]!=o[i-1] or o[i]!=o[(i+1)%n]]
     if not junc:
         # whole ring has one owner set: split at the lexicographically smallest point and its farthest point
         s=min(range(n),key=lambda i:pts[i]); f=max(range(n),key=lambda i:(pts[i][0]-pts[s][0])**2+(pts[i][1]-pts[s][1])**2)
-        junc=sorted({s,f})
+        junc=[s,f]
+    return {pts[i] for i in junc}
+# Junctions are global: a point that is a junction for one ring is one for every ring that has it,
+# so both sides of a shared border are cut at the same points and simplify to the same chain.
+JUNC=set()
+for _,rings in entries:
+    for pts,_ in rings:
+        if len(pts)>4: JUNC|=local_junc(pts)
+def ring_s(pts):
+    n=len(pts)
+    if n<=4: return pts
+    junc=[i for i in range(n) if pts[i] in JUNC]
     out=[]
     for k,j in enumerate(junc):
         e=junc[(k+1)%len(junc)]
