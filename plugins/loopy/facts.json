@@ -175,7 +175,18 @@
     "tools/site_security.py"
   ],
   "repo_skills": [
-    "loopy-review"
+    "accessibility-agents",
+    "break-ui",
+    "frontend-design",
+    "hreflang-seo",
+    "karpathy-guidelines",
+    "learn-taste",
+    "loopy-review",
+    "mobile-native",
+    "security-review-tob",
+    "web-design-guidelines",
+    "web-quality",
+    "webapp-testing"
   ],
   "built_files": [
     "little.css",
