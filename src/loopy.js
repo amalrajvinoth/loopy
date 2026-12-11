@@ -19,7 +19,7 @@ document.documentElement.classList.add("loopy-building");
   } catch (e) {}
   // A link with #lang=de or #lang=en (the invite text has one for each) opens in that language and keeps it,
   // like a tap on the language pill. The hint comes off the address.
-  var named = /^#lang=(en|de)$/.exec(location.hash);
+  var named = /\/de\/$/.test(location.pathname) ? ["", "de"] : /^#lang=(en|de)$/.exec(location.hash);  // the German home page, /de/, is always German
   if (named) {
     lang = named[1];
     try { localStorage.setItem(KEY, lang); } catch (e) {}
@@ -77,7 +77,7 @@ document.documentElement.classList.add("loopy-building");
   Loopy.whole = function (n, max) { return typeof n === "number" && isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : 0; };
   // Every game id, oldest first. Stars, the progress log, the last answers and backups keep only these.
   // A new game goes in here, the progress page list and the home page GAMES list.
-  Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles"];
+  Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours"];
   Loopy.setLang = function (l) {
     if (LANGS.indexOf(l) === -1 || l === lang) return;
     try { localStorage.setItem(KEY, l); } catch (e) {}
@@ -86,9 +86,9 @@ document.documentElement.classList.add("loopy-building");
 
   Loopy.addStrings({
     en: {
-      theme: "Color theme", black: "Black", sunny: "Sunny", ocean: "Ocean", candy: "Candy", forest: "Forest", clean: "Clean", contrast: "High contrast",
+      theme: "Color theme", black: "Black", sunny: "Sunny", ocean: "Ocean", candy: "Candy", forest: "Forest", meadow: "Meadow", contrast: "High contrast",
       easyRead: "Easier to read", easyOn: "On", easyOff: "Off",
-      ageGroup: "Age", ageLabel: "Age {n}", younger: "Younger", older: "Older",
+      ageGroup: "Age", ageLabel: "Age {n}", ageTop: "Age {n}+", younger: "Younger", older: "Older",
       soundOn: "Sound on", soundOff: "Sound off", settings: "Settings", language: "Language",
       starsEarned: "Stars earned",
       b10: "First Steps", b25: "Rising Star", b50: "Super Learner", b100: "Brain Builder", b150: "Star Collector", b200: "Bright Spark", b250: "Champion",
@@ -108,9 +108,9 @@ document.documentElement.classList.add("loopy-building");
       skip: "Skip", setGame: "This game", setShared: "Age, look and sound"
     },
     de: {
-      theme: "Farbthema", black: "Schwarz", sunny: "Sonnig", ocean: "Ozean", candy: "Bonbon", forest: "Wald", clean: "Klar", contrast: "Hoher Kontrast",
+      theme: "Farbthema", black: "Schwarz", sunny: "Sonnig", ocean: "Ozean", candy: "Bonbon", forest: "Wald", meadow: "Wiese", contrast: "Hoher Kontrast",
       easyRead: "Leichter lesen", easyOn: "An", easyOff: "Aus",
-      ageGroup: "Alter", ageLabel: "Alter {n}", younger: "Jünger", older: "Älter",
+      ageGroup: "Alter", ageLabel: "Alter {n}", ageTop: "Alter {n}+", younger: "Jünger", older: "Älter",
       soundOn: "Ton an", soundOff: "Ton aus", settings: "Einstellungen", language: "Sprache",
       starsEarned: "Gesammelte Sterne",
       b10: "Erste Schritte", b25: "Aufsteiger", b50: "Super-Lerner", b100: "Denk-Profi", b150: "Sternesammler", b200: "Helles Köpfchen", b250: "Champion",
@@ -133,6 +133,8 @@ document.documentElement.classList.add("loopy-building");
 
   function apply() {
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = Loopy.t(el.getAttribute("data-t")); });
+    // A page title keeps its brand suffix (tools/seo.py writes data-sfx) after the translation above.
+    var tt = document.querySelector("title[data-sfx]"); if (tt) tt.textContent += tt.getAttribute("data-sfx");
     document.querySelectorAll("[data-t-aria]").forEach(function (el) { el.setAttribute("aria-label", Loopy.t(el.getAttribute("data-t-aria"))); });
     document.querySelectorAll("[data-t-placeholder]").forEach(function (el) { el.setAttribute("placeholder", Loopy.t(el.getAttribute("data-t-placeholder"))); });
     var box = document.getElementById("lang-picker");
@@ -175,7 +177,7 @@ document.documentElement.classList.add("loopy-building");
 
   Loopy.addStrings({
     en: {
-      kidsGroup: "Who is playing?", kidN: "Player {n}", kidAdd: "Add a child", kidEditAria: "Change name or picture",
+      kidsGroup: "Who is playing?", kidN: "Player {n}", kidAdd: "Add a child", kidEditAria: "Change name, picture or age",
       kidSwitch: "Who is playing? Now: {name}", kidPlaying: "{name} is playing",
       kidNew: "New child", kidEdit: "Change {name}", kidName: "Name", kidNameHint: "Name or nickname", kidPic: "Picture",
       kidSave: "Save", kidCancel: "Cancel", kidRemove: "Remove",
@@ -184,7 +186,7 @@ document.documentElement.classList.add("loopy-building");
       kidsMany: "Each child has their own stars, levels and place in the games.", kidChange: "Change {name}"
     },
     de: {
-      kidsGroup: "Wer spielt?", kidN: "Kind {n}", kidAdd: "Kind hinzufügen", kidEditAria: "Name oder Bild ändern",
+      kidsGroup: "Wer spielt?", kidN: "Kind {n}", kidAdd: "Kind hinzufügen", kidEditAria: "Name, Bild oder Alter ändern",
       kidSwitch: "Wer spielt? Gerade: {name}", kidPlaying: "{name} spielt",
       kidNew: "Neues Kind", kidEdit: "{name} ändern", kidName: "Name", kidNameHint: "Name oder Spitzname", kidPic: "Bild",
       kidSave: "Speichern", kidCancel: "Abbrechen", kidRemove: "Entfernen",
@@ -298,12 +300,23 @@ document.documentElement.classList.add("loopy-building");
       }
       use(id);
     },
-    edit: function (id, name, pic) {
+    // A child's age, whoever is playing: their saved years above or below the default age (see the age picker).
+    ageOf: function (id) {
+      var d = Loopy.defaultAge ? Loopy.defaultAge() : 8, off = 0;
+      try { off = parseInt(localStorage.getItem(pre(id) + "loopy.ageOffset"), 10) || 0; } catch (e) {}
+      return Math.max(3, Math.min(16, d + off));
+    },
+    edit: function (id, name, pic, age) {
       var k = find(id);
       if (!k) return;
       k.name = cleanName(name);
       if (PICS.indexOf(pic) !== -1) k.pic = pic;
       save();
+      // The age is saved only when it changed, as years from the default age, only under this child's own key.
+      if (typeof age === "number" && Loopy.defaultAge && Math.round(age) !== Loopy.kids.ageOf(id)) {
+        try { localStorage.setItem(pre(id) + "loopy.ageOffset", String(Math.round(age) - Loopy.defaultAge())); } catch (e) {}
+        kept();
+      }
     },
     // Removes the child and everything saved for them. The last child can't be removed.
     remove: function (id) {
@@ -329,91 +342,9 @@ document.documentElement.classList.add("loopy-building");
     return b;
   }
 
-  // The add and change box: a name, a picture, and the age for a new child.
-  function open(kid) {
-    var dlg = el("dialog", "kid-dialog"), pic = kid ? kid.pic : PICS[data.list.length % PICS.length];
-    var age = Loopy.defaultAge ? Loopy.defaultAge() : 8, armed = null;
-    dlg.setAttribute("aria-labelledby", "kid-dialog-title");
-    var form = el("form");
-    form.method = "dialog";
-    var h = el("h2", "", kid ? Loopy.t("kidEdit", { name: Loopy.kids.label(kid) }) : Loopy.t("kidNew"));
-    h.id = "kid-dialog-title";
-    form.appendChild(h);
-
-    var label = el("label", "kid-field");
-    label.appendChild(el("span", "", Loopy.t("kidName")));
-    var input = el("input");
-    input.type = "text"; input.maxLength = 24; input.autocomplete = "off";
-    input.placeholder = Loopy.t("kidNameHint");
-    input.value = kid ? kid.name : "";
-    label.appendChild(input);
-    form.appendChild(label);
-
-    var pics = el("div", "kid-pics");
-    pics.setAttribute("role", "group");
-    pics.setAttribute("aria-label", Loopy.t("kidPic"));
-    form.appendChild(el("span", "kid-label", Loopy.t("kidPic")));
-    PICS.forEach(function (p) {
-      var b = el("button", "", p);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(p === pic));
-      b.addEventListener("click", function () {
-        pic = p;
-        pics.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      });
-      pics.appendChild(b);
-    });
-    form.appendChild(pics);
-
-    if (!kid) {
-      // The same − Age 8 + stepper as the age picker.
-      var row = el("div", "age-picker");
-      row.setAttribute("role", "group");
-      row.setAttribute("aria-label", Loopy.t("ageGroup"));
-      var down = round("", Loopy.t("younger"), "−"), up = round("", Loopy.t("older"), "+"), show = el("span");
-      down.className = up.className = "";
-      show.setAttribute("aria-live", "polite");
-      var sync = function () { show.textContent = Loopy.t("ageLabel", { n: age }); down.disabled = age <= 5; up.disabled = age >= 16; };
-      down.addEventListener("click", function () { age = Math.max(5, age - 1); sync(); });
-      up.addEventListener("click", function () { age = Math.min(16, age + 1); sync(); });
-      row.appendChild(down); row.appendChild(show); row.appendChild(up);
-      sync();
-      form.appendChild(el("span", "kid-label", Loopy.t("ageGroup")));
-      form.appendChild(row);
-    }
-
-    var foot = el("div", "kid-foot");
-    var ok = el("button", "kid-btn", Loopy.t("kidSave"));
-    ok.type = "submit";
-    var no = el("button", "kid-btn quiet", Loopy.t("kidCancel"));
-    no.type = "button";
-    no.addEventListener("click", function () { dlg.close(); });
-    if (kid && data.list.length > 1) {
-      var rm = el("button", "kid-btn danger", Loopy.t("kidRemove"));
-      rm.type = "button";
-      // Two taps, so a child's stars are not lost by mistake.
-      rm.addEventListener("click", function () {
-        if (armed) { clearTimeout(armed); Loopy.kids.remove(kid.id); return; }
-        rm.textContent = Loopy.t("kidSure", { name: Loopy.kids.label(kid) });
-        rm.classList.add("sure");
-        armed = setTimeout(function () { armed = null; rm.textContent = Loopy.t("kidRemove"); rm.classList.remove("sure"); }, 4000);
-      });
-      foot.appendChild(rm);
-    }
-    foot.appendChild(no);
-    foot.appendChild(ok);
-    form.appendChild(foot);
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (kid) { Loopy.kids.edit(kid.id, input.value, pic); dlg.close(); location.reload(); }
-      else Loopy.kids.add(input.value, pic, age);
-    });
-    dlg.appendChild(form);
-    dlg.addEventListener("close", function () { dlg.remove(); });
-    document.body.appendChild(dlg);
-    dlg.showModal();
-    if (!kid) input.focus();
-  }
+  // The add and change box and the "Who is playing?" sheet live in loopy-kids.js: they load at the first tap,
+  // so every page starts with less code.
+  function open(kid) { Loopy.load("kids").then(function () { Loopy.kidsUi.open(kid ? kid.id : null); }, function () {}); }
 
   function build() {
     var box = document.getElementById("kid-picker");
@@ -446,57 +377,7 @@ document.documentElement.classList.add("loopy-building");
     }
   }
 
-  // The "Who is playing?" sheet: one row per child, the child playing marked, then "Change name or
-  // picture" and "Add a child". The child chip opens it on phones (home) and on every game page, so a
-  // brother or sister can take over without going to the home page first. Tapping a child switches.
-  function switcher() {
-    var dlg = el("dialog", "kid-dialog kid-switch");
-    dlg.setAttribute("aria-labelledby", "kid-switch-title");
-    var form = el("form");
-    form.method = "dialog";
-    var h = el("h2", "", Loopy.t("kidsGroup"));
-    h.id = "kid-switch-title";
-    form.appendChild(h);
-    var list = el("div", "kid-list");
-    list.setAttribute("role", "group");
-    list.setAttribute("aria-label", Loopy.t("kidsGroup"));
-    data.list.forEach(function (k) {
-      var on = k.id === data.on, b = el("button", "kid-row");
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(on));
-      b.setAttribute("aria-label", on ? Loopy.t("kidPlaying", { name: Loopy.kids.label(k) }) : Loopy.kids.label(k));
-      b.appendChild(el("span", "kid-pic", k.pic)).setAttribute("aria-hidden", "true");
-      b.appendChild(el("span", "kid-row-name", Loopy.kids.label(k))).setAttribute("aria-hidden", "true");
-      if (on) b.appendChild(el("span", "kid-row-on", "✓")).setAttribute("aria-hidden", "true");
-      b.addEventListener("click", function () { if (on) dlg.close(); else use(k.id); });
-      list.appendChild(b);
-    });
-    form.appendChild(list);
-    var foot = el("div", "kid-foot kid-switch-foot");
-    var change = el("button", "kid-btn quiet", "✎ " + Loopy.t("kidEditAria"));
-    change.type = "button";
-    change.addEventListener("click", function () { dlg.close(); open(find(data.on)); });
-    foot.appendChild(change);
-    if (data.list.length < MAX) {
-      var add = el("button", "kid-btn quiet", "+ " + Loopy.t("kidAdd"));
-      add.type = "button";
-      add.addEventListener("click", function () { dlg.close(); open(null); });
-      foot.appendChild(add);
-    }
-    var no = el("button", "kid-btn quiet", Loopy.t("kidCancel"));
-    no.type = "button";
-    no.addEventListener("click", function () { dlg.close(); });
-    foot.appendChild(no);
-    form.appendChild(foot);
-    dlg.appendChild(form);
-    // A tap on the dark part outside the sheet closes it, like Esc.
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", function () { dlg.remove(); });
-    document.body.appendChild(dlg);
-    dlg.showModal();
-    var now = list.querySelector('[aria-pressed="true"]');
-    if (now) /** @type {HTMLElement} */ (now).focus();
-  }
+  function switcher() { Loopy.load("kids").then(function () { Loopy.kidsUi.switcher(); }, function () {}); }
 
   // The "Kids" part of Settings: one row per child with ✎, then "Add a child".
   function settings() {
@@ -537,21 +418,23 @@ document.documentElement.classList.add("loopy-building");
     var gear = document.getElementById("settings-toggle");
     if (!gear) return;
     var k = find(data.on), can = typeof HTMLDialogElement === "function", many = data.list.length > 1;
-    var b = el(can ? "button" : "span", "kid-chip");
+    // In Little mode a single child's chip opens nothing (changing the name is for grown-ups).
+    var live = can && (many || !document.documentElement.hasAttribute("data-little"));
+    var b = el(live ? "button" : "span", "kid-chip");
     b.appendChild(el("span", "kid-pic", k.pic)).setAttribute("aria-hidden", "true");
     if (k.name) b.appendChild(el("span", "kid-chip-name", k.name));
     else b.classList.add("pic-only");
     if (many) {
       b.classList.add("many");
-      b.innerHTML += '<svg class="kid-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      b.innerHTML += '<svg class="kid-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     }
-    if (can) {
+    if (live) {
       /** @type {HTMLButtonElement} */ (b).type = "button";
       var name = Loopy.kids.label(k);
       b.setAttribute("aria-label", many ? Loopy.t("kidSwitch", { name: name }) : k.name ? Loopy.t("kidChange", { name: k.name }) : Loopy.t("kidEditAria"));
       b.setAttribute("aria-haspopup", "dialog");
       b.addEventListener("click", function () { if (many) switcher(); else open(find(data.on)); });
-    } else if (!k.name) b.hidden = true;
+    } else if (!k.name && !can) b.hidden = true;
     if (!gear.closest(".bar-right")) {
       // Home: the star counter (when the page has one before ⚙), the chip and ⚙ Settings side by side
       // under the tagline, in the order of the game bar. On phones this is the one top row.
@@ -720,7 +603,8 @@ document.documentElement.classList.add("loopy-building");
 (function () {
   Loopy.syncHost = "loopy-sync.loopy-1e2.workers.dev";
   var on = false;
-  try { on = !!Loopy.syncHost && /"i":"[0-9a-f]{32}"/.test(localStorage.getItem("loopy.sync") || ""); } catch (e) {}
+  // Also the way back from the sign-in card (#signin=back): loopy-sync.js says thank you.
+  try { on = !!Loopy.syncHost && /"i":"[0-9a-f]{32}"|^#signin=back/.test(location.hash + (localStorage.getItem("loopy.sync") || "")); } catch (e) {}
   if (!on) return;
   var go = function () {
     var load = function () { Loopy.load("sync").catch(function () {}); };
@@ -737,14 +621,22 @@ document.documentElement.classList.add("loopy-building");
     { id: "ocean",  name: "ocean",  bg: "#06263a", dot: "#4cc9f0" },
     { id: "candy",  name: "candy",  bg: "#fff0f6", dot: "#c2257a" },
     { id: "forest", name: "forest", bg: "#0f1f17", dot: "#8ce99a" },
-    { id: "clean",  name: "clean",  bg: "#f4f6f9", dot: "#2f55d4" },
+    { id: "meadow", name: "meadow", bg: "#f6f9f7", dot: "#13744f" },
     { id: "contrast", name: "contrast", bg: "#000000", dot: "#ffffff" }
   ];
   var KEY = "loopy.theme";
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
+  // Clean (2026-11) became Meadow, the other calm light look: a saved "clean" moves over once.
+  if (saved === "clean") { saved = "meadow"; try { localStorage.setItem(KEY, saved); } catch (e) {} }
   if (!THEMES.some(function (t) { return t.id === saved; })) saved = "black";
-  document.documentElement.setAttribute("data-theme", saved);
+  // The theme on <html>, and the phone's bar above the page (theme-color) in the theme's background.
+  function paint(id) {
+    document.documentElement.setAttribute("data-theme", id);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    THEMES.forEach(function (t) { if (meta && t.id === id) meta.setAttribute("content", t.bg); });
+  }
+  paint(saved);
 
   function build() {
     var box = document.getElementById("theme-picker");
@@ -761,7 +653,7 @@ document.documentElement.classList.add("loopy-building");
       b.style.setProperty("--sw-bg", t.bg);
       b.style.setProperty("--sw-dot", t.dot);
       b.addEventListener("click", function () {
-        document.documentElement.setAttribute("data-theme", t.id);
+        paint(t.id);
         try { localStorage.setItem(KEY, t.id); } catch (e) {}
         sync();
       });
@@ -789,7 +681,7 @@ document.documentElement.classList.add("loopy-building");
   try { on = localStorage.getItem(KEY) === "easy"; } catch (e) {}
   var root = document.documentElement;
   if (on) root.setAttribute("data-font", "easy");
-  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8 5l5 14M4.8 14h6.4"/><circle cx="17.5" cy="15.5" r="3.5"/><path d="M21 12v7"/></svg>';
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 16 2.5-7.3a1 1 1 0 1 1.9 0L22 16"/><path d="M15.7 14h5.6"/><path d="m2 16 4-9.7a.5.5 0 0 1 .9 0L11 16"/><path d="M3.3 13h6.4"/></svg>';
   function sync(b, state) {
     b.setAttribute("aria-pressed", String(on));
     state.textContent = Loopy.t(on ? "easyOn" : "easyOff");
@@ -825,7 +717,7 @@ document.documentElement.classList.add("loopy-building");
 // The default age comes from a birth month of August 2018 and goes up by itself each year.
 (function () {
   var BIRTH_YEAR = 2018, BIRTH_MONTH = 8;
-  var MIN = 5, MAX = 16, KEY = "loopy.ageOffset";
+  var MIN = 3, MAX = 16, KEY = "loopy.ageOffset";
   var clamp = function (n) { return Math.max(MIN, Math.min(MAX, n)); };
 
   function defaultAge() {
@@ -841,6 +733,8 @@ document.documentElement.classList.add("loopy-building");
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
   Loopy.defaultAge = defaultAge;
   Loopy.getAge = function () { return age; };
+  // "Age 8", and "Age 16+" at the top step: 16 stands for 16 and older, the games have no harder level above it.
+  Loopy.ageText = function (n) { return Loopy.t(n >= MAX ? "ageTop" : "ageLabel", { n: n }); };
   Loopy.setAge = function (n) {
     n = clamp(n);
     if (n === age) return;
@@ -871,7 +765,7 @@ document.documentElement.classList.add("loopy-building");
   function sync() {
     var l = document.getElementById("age-label");
     if (!l) return;
-    l.textContent = Loopy.t("ageLabel", { n: age });
+    l.textContent = Loopy.ageText(age);
     /** @type {HTMLButtonElement} */ (document.getElementById("age-down")).disabled = age <= MIN;
     /** @type {HTMLButtonElement} */ (document.getElementById("age-up")).disabled = age >= MAX;
   }
@@ -879,9 +773,71 @@ document.documentElement.classList.add("loopy-building");
   else build();
 })();
 
+// Little mode: a picture home and games for a child who cannot read yet (ages 3 to 5). On from age 3 and 4 by
+// itself, offered at 5 (Settings, "Little home"), never from 6. Saved per child as "on" or "off"; anything else
+// means by age, and an "on" kept from a younger age is ignored at 6 and up. <html data-little> is "home" on the
+// home page (the normal page stays hidden until the Little home is built, src/loopy-little.js) and "on" on other
+// pages. It is gone while a grown-up has the grown-up view open (sessionStorage "loopy.grownup", ten minutes).
+(function () {
+  var KEY = "loopy.little", html = document.documentElement, me = /** @type {HTMLScriptElement} */ (document.currentScript);
+  var home = !!me && !!me.src && new URL(".", me.src).pathname === location.pathname.replace(/index\.html$/, "");
+  function saved() { var v = Loopy.store.get(KEY); return v === "on" || v === "off" ? v : null; }
+  function on() { var a = Loopy.getAge(), v = saved(); return a <= 5 && (v === "on" || (v === null && a <= 4)); }
+  // The grown-up view lasts ten minutes from the stamp (a stamp from the future does not count).
+  function left() { try { var d = Date.now() - (+sessionStorage.getItem("loopy.grownup") || 0); return d >= 0 && d < 6e5 ? 6e5 - d : 0; } catch (e) { return 0; } }
+  function grown() { return left() > 0; }
+  // Only the home and the Little games are for a child in Little mode; any other page goes back to the Little home.
+  var LITTLE_PAGE = /\/(?:count-along|colours)\/(?:index\.html)?$/;
+  function target() { return on() && !grown() ? (home ? "home" : "on") : ""; }
+  function mark() {
+    var m = target();
+    if (m) html.setAttribute("data-little", m); else html.removeAttribute("data-little");
+    return m;
+  }
+  // Something changed (the age, the choice here or in another window). The home page starts afresh when its look
+  // flips, but not under an open sheet (the welcome sheet reloads when it closes).
+  function change() {
+    if (target() === (html.getAttribute("data-little") || "")) { arm(); return; }
+    // The look flips (a normal page becomes a Little page or the other way round): the page starts afresh, so the
+    // redirect, the lock and the Little home all follow. Not under an open sheet: that waits until it is closed.
+    var again = function () { if (document.querySelector("dialog[open]")) setTimeout(again, 1e3); else location.reload(); };
+    if (home) { if (!document.querySelector("dialog[open]")) location.reload(); } else again();
+  }
+  // The ten minutes of the grown-up view end on every page that honours them: the stamp goes and the page starts again
+  // (the Little home takes over), unless a sheet is open (then it waits).
+  var armed = false;
+  function arm() {
+    if (armed || !on() || !grown()) return;
+    armed = true;
+    var over = function () {
+      var more = left();
+      if (more > 0) { setTimeout(over, Math.min(more, 3e4) + 20); return; }
+      if (document.querySelector("dialog[open]")) { setTimeout(over, 5e3); return; }
+      try { sessionStorage.removeItem("loopy.grownup"); } catch (e) {}
+      if (home) location.reload(); else location.replace(Loopy.root);
+    };
+    setTimeout(over, left() + 20);
+  }
+  Loopy.little = { KEY: KEY, on: on, saved: saved, grown: grown, left: left, isHome: home, set: function (v) { Loopy.store.set(KEY, v === "on" ? "on" : "off"); change(); } };
+  window.addEventListener("loopy:age", change);
+  Loopy.store.watch(KEY, change);
+  // A Little child gets no install banner (a grown-up's step); the home page also keeps the event for Settings.
+  window.addEventListener("beforeinstallprompt", function (e) { if (html.hasAttribute("data-little")) e.preventDefault(); });
+  var m0 = mark();
+  arm();
+  if (m0 === "on" && !LITTLE_PAGE.test(location.pathname)) {
+    // A normal page (a game, Progress, Help, the German home) is for grown-ups: Little mode goes to the Little home.
+    location.replace(Loopy.root);
+  } else if (m0 === "home") {
+    // Never a blank page for a failed load: then the normal home shows. A part that is only slow is waited for,
+    // so a Little child never gets the normal home with its Settings for a moment.
+    Loopy.load("little").catch(function () { if (!document.getElementById("little-home")) { html.removeAttribute("data-little"); window.dispatchEvent(new Event("loopy:little")); } });
+  }
+})();
+
 // Loopy sounds: short tones made in the browser (no files). The mute choice is remembered.
 (function () {
-  var KEY = "loopy.sound", on = true, ac = null, idle = 0;
+  var KEY = "loopy.sound", on = true, ac = null, idle = 0, until = 0;
   try { on = localStorage.getItem(KEY) !== "off"; } catch (e) {}
   // The sound chip sleeps a second after the last tone. On iPhones a voice read while it is awake
   // sounds muffled and broken, and sleeping saves battery. play() wakes it again.
@@ -897,8 +853,9 @@ document.documentElement.classList.add("loopy-building");
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === "suspended") ac.resume();
-      var t0 = ac.currentTime + 0.01;
+      var t0 = ac.currentTime + 0.01, end = 0;
       TUNES[kind].forEach(function (n) {
+        end = Math.max(end, n[1] + n[2] + 0.05);
         var o = ac.createOscillator(), g = ac.createGain();
         o.type = kind === "wrong" ? "sine" : "triangle";
         o.frequency.value = n[0];
@@ -908,15 +865,23 @@ document.documentElement.classList.add("loopy-building");
         o.connect(g).connect(ac.destination);
         o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.05);
       });
+      until = Date.now() + Math.round((end + 0.01) * 1000);
       rest();
     } catch (e) {}
   }
-  var ON_ICON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
-  var OFF_ICON = '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+  // Runs fn when no tone is playing: after the tone that was just played has ended and the sound chip has gone to sleep
+  // (a voice read over a tone, or while the chip is awake, sounds broken on iPhones). At once when nothing is playing.
+  function quiet(fn) {
+    var wait = until - Date.now();
+    if (wait <= 0) { fn(); return; }
+    setTimeout(function () { try { if (ac && ac.state === "running") ac.suspend(); } catch (e) {} fn(); }, wait + 30);
+  }
+  var ON_ICON = '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/>';
+  var OFF_ICON = '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>';
   function sync() {
     var b = document.getElementById("sound-toggle");
     if (!b) return;
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">' + (on ? ON_ICON : OFF_ICON) + "</svg>";
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (on ? ON_ICON : OFF_ICON) + "</svg>";
     b.setAttribute("aria-pressed", String(on));
     b.setAttribute("aria-label", Loopy.t(on ? "soundOn" : "soundOff"));
     b.title = Loopy.t(on ? "soundOn" : "soundOff");
@@ -935,7 +900,7 @@ document.documentElement.classList.add("loopy-building");
     sync();
   }
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
-  Loopy.sound = { play: play, isOn: function () { return on; } };
+  Loopy.sound = { play: play, quiet: quiet, isOn: function () { return on; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();
@@ -955,7 +920,7 @@ document.documentElement.classList.add("loopy-building");
   var can = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
   var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null;
   var v = Loopy.store.get(KEY); if (v === "on" || v === "off") choice = v;
-  var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg>';
 
   Loopy.addStrings({
     en: { readAloud: "Read aloud", readOn: "On", readOff: "Off", readQuestion: "Read the question aloud", whatIs: "What is {q}?", orWord: "or" },
@@ -969,6 +934,9 @@ document.documentElement.classList.add("loopy-building");
   function voiceFor(lang) {
     var list = voices().map(function (v) { return { v: v, l: String(v.lang).toLowerCase().replace("_", "-") }; });
     var mine = list.filter(function (x) { return x.l === lang || x.l.indexOf(lang + "-") === 0; });
+    // A child in Little mode gets a voice that stays on the device when there is one: an online voice sends the words away.
+    var local = mine.filter(function (x) { return x.v.localService; });
+    if (local.length && Loopy.little && Loopy.little.on()) mine = local;
     var pick = mine.filter(function (x) { return x.v.default; })[0] || mine.filter(function (x) { return x.v.localService; })[0] || mine[0];
     return pick ? pick.v : null;
   }
@@ -1046,6 +1014,11 @@ document.documentElement.classList.add("loopy-building");
   }
 
   Loopy.speech = {
+    // Reads text now with the voice for the page's language (Little mode's speaker buttons; they are a tap, so the browser allows it).
+    say: say,
+    // True when the voice that say() would use stays on the device (localService). An online voice sends the spoken words
+    // to the browser's maker, so a child's name is never spoken with one.
+    local: function () { var v = hasVoice() ? voiceFor(opts && opts.lang ? opts.lang() : Loopy.lang) : null; return !!(v && v.localService); },
     question: function (o) {
       opts = o;
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
@@ -1078,7 +1051,12 @@ document.documentElement.classList.add("loopy-building");
 // More badges: for the best streak (10, 20, 50 in a row, in any game), for how many different games
 // were played (5, 10, all), and "Brave" for 10 in a row on a level above the age's start level.
 // Progress is kept in this browser's localStorage (no account, nothing sent anywhere) as
-// { stars, best: { game: best streak }, played: [game, ...], brave: true }.
+// { stars, best: { game: best streak }, played: [game, ...], brave: true, b, c }.
+// Stars per device (since Dec 2026): c is { device id: stars earned on that device }, b the stars from before,
+// and stars is always b + every c. Joining two copies (Family sync, a stars code, another tab) takes the bigger
+// b and, device by device, the bigger count, so stars earned on two devices at the same time add up, and the
+// same copy read twice adds nothing. A copy without c (saved before, or by a device not updated yet) only
+// lifts the total to its own number, as the bigger number won before.
 (function () {
   var KEY = "loopy.rewards";
   // Star badges: [stars, color number]. The name is the string "b" + stars.
@@ -1091,17 +1069,28 @@ document.documentElement.classList.add("loopy-building");
   var EXTRA = [["streak", 10, "s10", 4], ["streak", 20, "s20", 2], ["streak", 50, "s50", 1], ["games", 5, "e5", 3], ["games", 10, "e10", 5], ["games", 15, "eAll", 2], ["brave", 1, "brave", 1]]
     .map(function (b) { return { kind: b[0], n: b[1], key: b[2], color: "--c" + b[3] }; });
   var STREAKS = [5, 10, 15, 20, 30, 50];
-  var STAR_PATH = "M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z";
+  var STAR_PATH = "M11.5 2.3a.5.5 0 0 1 .9 0l2.3 4.7a2.1 2.1 0 0 0 1.6 1.2l5.2.8a.5.5 0 0 1 .3.9l-3.7 3.6a2.1 2.1 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2.1 2.1 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.6l.9-5.1a2.1 2.1 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.8a2.1 2.1 0 0 0 1.6-1.2z";
 
-  var data = { stars: 0, best: {}, played: [], brave: false }, upOwed = false;
+  var data = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {} }, upOwed = false;
   var cheeredBest = {}; // one "new best" cheer per run
   var owed = []; // badges earned on the same answer as another card, cheered on the next right answer
   var last = null; // the last answer on this page, for "Report a problem"
   var MAX_STARS = 1000000, GAMES = window.Loopy.GAMES;
   var num = function (n) { return window.Loopy.whole(n, MAX_STARS); };
+  // This device's id for c, made at its first star and kept for the whole device in "loopy.device".
+  var MAX_DEV = 64, DEV = /^[0-9a-z]{6,12}$/, device = null;
+  function me() {
+    try { device = device || localStorage.getItem("loopy.device"); } catch (e) {}
+    if (!DEV.test(device)) {
+      device = (Math.random().toString(36) + "000000").slice(2, 12);
+      try { localStorage.setItem("loopy.device", device); } catch (e) {}
+    }
+    return device;
+  }
+  var perDevice = function (c) { return !!c && typeof c === "object" && !Array.isArray(c); };
   // Only known games and sane numbers are kept, whatever the stored text says.
   function clean(raw) {
-    var out = { stars: 0, best: {}, played: [], brave: false };
+    var out = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {} };
     if (!raw || typeof raw !== "object") return out;
     out.stars = num(raw.stars);
     var b = raw.best && typeof raw.best === "object" ? raw.best : {};
@@ -1109,18 +1098,37 @@ document.documentElement.classList.add("loopy-building");
     var p = Array.isArray(raw.played) ? raw.played : [];
     GAMES.forEach(function (g) { if (g !== "daily-mix" && p.indexOf(g) !== -1) out.played.push(g); });
     out.brave = raw.brave === true;
+    // At most MAX_DEV devices: this one and the biggest counts. The stars of any left out stay in the total, as b grows to keep it.
+    var c = perDevice(raw.c) ? raw.c : null, sum = 0;
+    Object.keys(c || {}).filter(function (k) { return DEV.test(k) && num(c[k]); })
+      .sort(function (x, y) { return (y === device ? 1 : 0) - (x === device ? 1 : 0) || num(c[y]) - num(c[x]); }).slice(0, MAX_DEV)
+      .forEach(function (k) { out.c[k] = num(c[k]); sum += out.c[k]; });
+    // Saved before stars per device (no c): every star so far is the base. stars never drops below what was saved.
+    out.b = Math.max(c ? num(raw.b) : 0, out.stars - sum);
+    out.stars = Math.min(out.b + sum, MAX_STARS);
     return out;
+  }
+  // Two copies of a child's rewards made one (see the top). mine is what this device has, got the other copy.
+  // A copy without c only lifts the total to its own stars (clean grows b for that).
+  function join(mine, got) {
+    var out = clean(mine), g = clean(got);
+    if (got && perDevice(got.c)) {
+      out.b = Math.max(out.b, g.b);
+      Object.keys(g.c).forEach(function (k) { out.c[k] = Math.max(out.c[k] || 0, g.c[k]); });
+    }
+    // The whole total before clean, so a count left out past MAX_DEV still stays in it.
+    out.stars = Object.keys(out.c).reduce(function (n, k) { return n + out.c[k]; }, out.b);
+    out.stars = Math.max(out.stars, g.stars);
+    GAMES.forEach(function (k) { if (g.best[k] > (out.best[k] || 0)) out.best[k] = g.best[k]; });
+    out.played = out.played.concat(g.played);
+    out.brave = out.brave || g.brave;
+    return clean(out);
   }
   try { data = clean(JSON.parse(window.Loopy.store.get(KEY))); } catch (e) {}
   function save() { window.Loopy.store.set(KEY, JSON.stringify(data)); }
   // Another window earned stars: take its numbers in, and keep the higher one of anything both know.
   function take(text) {
-    var got = clean(JSON.parse(text)), mine = data;
-    got.stars = Math.max(got.stars, mine.stars);
-    GAMES.forEach(function (g) { if (mine.best[g] > (got.best[g] || 0)) got.best[g] = mine.best[g]; });
-    mine.played.forEach(function (g) { if (got.played.indexOf(g) === -1) got.played.push(g); });
-    got.brave = got.brave || mine.brave;
-    data = got;
+    data = join(data, JSON.parse(text));
     updateChips();
   }
   window.Loopy.store.watch(KEY, take);
@@ -1167,6 +1175,8 @@ document.documentElement.classList.add("loopy-building");
   // actions: buttons for a big card, e.g. [{ label: "Make it harder", fn: ... }]. A big card always has one.
   // calm: no confetti, for a card that is not a cheer (the "a bit easier" offer).
   function celebrate(title, text, big, actions, calm) {
+    // Little mode: never a card with a button that covers the game, only a calm toast that fades by itself.
+    if (document.documentElement.hasAttribute("data-little")) big = false;
     var old = document.querySelector(".loopy-cheer");
     if (old) old.remove();
     var el = document.createElement("div");
@@ -1205,6 +1215,7 @@ document.documentElement.classList.add("loopy-building");
   // tap hints that fill the line between problems are not read out every time.
   var said = null;
   function announce(right) {
+    gate(1);   // every answer, right or wrong, comes through here: count it for the sign-in card
     if (!said) {
       said = document.createElement("div");
       said.className = "loopy-sr";
@@ -1282,11 +1293,26 @@ document.documentElement.classList.add("loopy-building");
     setTimeout(function () { el.remove(); bump(chip); }, 750);
   }
 
+  // The sign-in card on loopykids.de (issue #415). GATE: "off", "soft" (Not now keeps playing) or "hard" (no way past it). GATE_HOST:
+  // where it runs (that one name, not www). "loopy.gate" = { n: answers, next: ask at this many } is for the device (not per child, never synced) and is written
+  // straight back, so two tabs need no watch. The card is in loopy-sync.js, which loads only when it is due; its gate() checks the
+  // sign-in, whether the page is busy and whether the card is up, and does nothing if so (the next answer tries again).
+  var GATE = "soft", GATE_HOST = "loopykids.de";
+  // Without count nothing is counted: a hard game page that opens with a card due asks at once, so a reload does not get past it.
+  function gate(count, g) {   // count: 1 for an answer, nothing for a hard game page opening; g: the saved numbers
+    if (GATE === "off" || location.hostname !== GATE_HOST || window.top !== window || Loopy.little.on()) return;
+    try { g = JSON.parse(localStorage.getItem("loopy.gate")); } catch (e) {}
+    g = { n: Loopy.whole(g && g.n, 1e9) + (count ? 1 : 0), next: Loopy.whole(g && g.next, 1e9) || 5 };
+    try { if (count) localStorage.setItem("loopy.gate", JSON.stringify(g)); } catch (e) { return; }
+    // After the answer's feedback has shown.
+    if (g.n >= g.next) setTimeout(function () { Loopy.load("sync").then(function () { Loopy.sync.gate(/** @type {"soft" | "hard"} */ (GATE)); }, function () {}); }, 1500);
+  }
+
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
   Loopy.rewards = {
     BADGES: BADGES, STAR_PATH: STAR_PATH,
     get: function () { return data; },
-    clean: clean, // used by Loopy.backup
+    clean: clean, join: join, // used by Loopy.backup and Family sync
     // The last answer on this page: { ok: true } or { ok: false, d: { q, a, y, k } }, or null before the first one.
     last: function () { return last; },
     badgeFor: badgeFor, nextBadge: nextBadge, confetti: confetti, celebrate: celebrate,
@@ -1320,7 +1346,10 @@ document.documentElement.classList.add("loopy-building");
       // Read what is saved first: another window may have saved a star whose message has not arrived yet.
       try { var now = window.Loopy.store.get(KEY); if (now) take(now); } catch (e) { /* keep this window's numbers */ }
       var before = badgeFor(data.stars), had = EXTRA.map(hasExtra);
+      var id = me();
+      data.c[id] = (data.c[id] || 0) + 1;
       data.stars++;
+      data = clean(data);
       if (streak <= 1) cheeredBest[game] = false;
       var newBest = streak > (data.best[game] || 0);
       if (newBest) { data.best[game] = streak; showBest(game); }
@@ -1343,6 +1372,9 @@ document.documentElement.classList.add("loopy-building");
       } else if (ready || (harder && upOwed)) {
         upOwed = false;
         Loopy.levels.up(streak % 10 === 0 || !ripe ? Loopy.t("inARow", { n: streak }) : Loopy.t("lastOf", { r: ripe, n: Loopy.recent.KEEP }));
+      } else if (document.documentElement.hasAttribute("data-little")) {
+        // No "5 in a row!" in Little mode: a child who cannot read gets the star and the tune.
+        Loopy.sound.play("right");
       } else if (STREAKS.indexOf(streak) !== -1) {
         Loopy.sound.play("cheer");
         celebrate(Loopy.t("inARow", { n: streak }), Loopy.t(newBest ? "bestYet" : "amazing"), false);
@@ -1360,6 +1392,8 @@ document.documentElement.classList.add("loopy-building");
   // two: a link in the top row (<a class="star-chip" href="#stars">, next to the child chip) that jumps
   // to the My stars shelf, and the one on the shelf. Every chip shows the same number.
   function build() {
+    // A reload does not get past a hard card: any game page (its folder is in Loopy.GAMES, so Today's 10 and the class test too) asks at once.
+    if (GATE === "hard" && RegExp("/(" + Loopy.GAMES.join("|") + ")/").test(location.pathname)) gate();
     var many = Loopy.kids.list().length > 1, k = many ? Loopy.kids.current() : null;
     document.querySelectorAll("#star-chip, .star-chip").forEach(function (chip) {
       chip.classList.add("star-chip");
@@ -1466,7 +1500,8 @@ document.documentElement.classList.add("loopy-building");
     if (!h) return false;
     h.apply();
     Loopy.sound.play("badge");
-    Loopy.rewards.celebrate(Loopy.t("levelUpNow"), why + " " + h.label, true, [{ label: Loopy.t("yay") }, { label: Loopy.t("backStep"), fn: h.undo }]);
+    // quiet (Little mode): a toast with no buttons.
+    Loopy.rewards.celebrate(Loopy.t("levelUpNow"), why + " " + h.label, !L.quiet, L.quiet ? undefined : [{ label: Loopy.t("yay") }, { label: Loopy.t("backStep"), fn: h.undo }]);
     return true;
   }
   function easier() {
@@ -1497,7 +1532,7 @@ document.documentElement.classList.add("loopy-building");
     get: function () { return L ? { at: at(), of: L.names.length, base: L.base ? clamp(L.base()) : 0, name: name(at()) } : null; },
     // rewards.wrong calls this: offers an easier level once a visit, after 3 wrong in the last 5.
     stuck: function (game) {
-      if (!L || asked || at() < 1 || !Loopy.recent) return;
+      if (!L || L.quiet || asked || at() < 1 || !Loopy.recent) return;
       var r = Loopy.recent.get(game).slice(-5);
       if (r.length < 5 || r.filter(function (v) { return v === 0; }).length < 3) return;
       asked = true;
@@ -1580,7 +1615,7 @@ document.documentElement.classList.add("loopy-building");
   var KEY = "loopy.log", DAYS = 30, MAX_WRONG = 300, MAX_N = 100000, LEN = 40, NOTE = 80;
   var GAMES = window.Loopy.GAMES;
   // What kind of problem it was, so the page can say what to practise. See Loopy.log.kind.
-  var KIND = /^(?:(?:add|sub)(?:-rg)?|(?:mul|div)-(?:big|\d{1,2})|cl-(?:0|30|15|5|1|24)|ss-(?:start|end)|mk-(?:10|20|100|1000)|bs-(?:cmp|ord|rnd|dec|neg)|pz-(?:name|cmp|add)|cc-(?:small|count|ch10|ch)|wm-(?:animals|food|home|school)|si-[3-7]|qf-(?:space|animals|body)|wi-(?:cont|eu|euc|wd|wdc)|eb-(?:box|add|mul|two|both)|fc-(?:flag|cap)|pr-(?:frac|any|disc|ratio)|sb-(?:3|5|6|8)|so-(?:animal|living|matter|food|space|material|sense)|gd-(?:read|total|diff|mean|median|cmp)|bm-(?:small|one|three|two|big|dec)|st-(?:add|sub)|sq-(?:mine|loopy)|sh-(?:name|lines|area|angle|tri)|wd-[3-6]|wt-[357]|mw-(?:mine|loopy)|cd-(?:week|grid|count|month)|np-(?:step|back|double|grow|mix)|wf-(?:plural|past|comp|opp|art)|ra-(?:find|why|think)|tg-(?:fill|factor|split)|to-(?:read|num|draw|gd)|em-(?:count|yn|diff)|wy-(?:name|pick|why|true|fill)|mi-(?:read|cmp|conv|time|neg)|cp-(?:pieces|mate|win|defend|sac|open))$/;
+  var KIND = /^(?:(?:add|sub)(?:-rg)?|(?:mul|div)-(?:big|\d{1,2})|cl-(?:0|30|15|5|1|24)|ss-(?:start|end)|mk-(?:10|20|100|1000)|bs-(?:cmp|ord|rnd|dec|neg)|pz-(?:name|cmp|add)|cc-(?:small|count|ch10|ch)|wm-(?:animals|food|home|school)|si-[3-7]|qf-(?:space|animals|body)|wi-(?:cont|eu|euc|wd|wdc)|eb-(?:box|add|mul|two|both)|fc-(?:flag|cap)|pr-(?:frac|any|disc|ratio)|sb-(?:3|5|6|8)|so-(?:animal|living|matter|food|space|material|sense)|gd-(?:read|total|diff|mean|median|cmp)|bm-(?:small|one|three|two|big|dec)|st-(?:add|sub)|sq-(?:mine|loopy)|sh-(?:name|lines|area|angle|tri)|wd-[3-6]|wt-[357]|mw-(?:mine|loopy)|cd-(?:week|grid|count|month)|np-(?:step|back|double|grow|mix)|wf-(?:plural|past|comp|opp|art)|ra-(?:find|why|think)|tg-(?:fill|factor|split)|to-(?:read|num|draw|gd)|em-(?:count|yn|diff)|wy-(?:name|pick|why|true|fill)|mi-(?:read|cmp|conv|time|neg)|cp-(?:pieces|mate|win|defend|sac|open)|ca-(?:3|5|10)|co-(?:red|yellow|blue|green|orange|purple|pink|brown))$/;
   var DAY = /^\d{4}-\d{2}-\d{2}$/;
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
   var whole = function (n) { return Loopy.whole(n, MAX_N); };
@@ -1744,7 +1779,7 @@ document.documentElement.classList.add("loopy-building");
         }
         if (!q) first = false;
       }
-      if (!q) return Loopy.fresh(recent, make, keep);
+      if (!q) { handed = null; return Loopy.fresh(recent, make, keep); }
       handed = { g: game, r: note };
       q.again = true;
       recent.push(q.key);
@@ -1781,8 +1816,8 @@ document.documentElement.classList.add("loopy-building");
 // Kept in this browser's localStorage as { "plus-minus": [1, 1, 0, 1, 1], ... }.
 (function () {
   var KEY = "loopy.recent", N = 5, KEEP = 20, GAMES = window.Loopy.GAMES;
-  var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
-  var CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+  var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
   // Only known games and lists of up to twenty 0s and 1s are kept, whatever the stored text says.
   function clean(raw) {
@@ -1855,7 +1890,7 @@ window.Loopy.fresh = function (recent, make, keep) {
 // Back button:<a class="home-link" href="../../">&larr; loopy</a> becomes a big button
 // with a back arrow and the loopy bunny logo.
 (function () {
-  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
   var LOGO = '<svg class="back-logo" viewBox="-30 -1180 2773 1460" aria-hidden="true"><g><path fill="currentColor" transform="translate(0 0) scale(1 -1)" d="M239 -11Q143 -11 97.5 40.5Q52 92 52 196V624Q52 668 75 691Q98 714 140 714Q183 714 206.5 691Q230 668 230 624V202Q230 165 244.5 148Q259 131 282 131Q289 131 296.5 132.5Q304 134 313 135Q330 135 338.5 122Q347 109 347 69Q347 34 333 16.5Q319 -1 290 -6Q282 -7 267 -9Q252 -11 239 -11Z"/></g><g><ellipse cx="695" cy="-766" rx="110" ry="300" fill="#fff" stroke="currentColor" stroke-width="35" transform="rotate(-12 695 -512)"/><ellipse cx="695" cy="-766" rx="52" ry="220" fill="#3ddc84" transform="rotate(-12 695 -512)"/><ellipse cx="1204" cy="-766" rx="110" ry="300" fill="#fff" stroke="currentColor" stroke-width="35" transform="rotate(12 1204 -512)"/><ellipse cx="1204" cy="-766" rx="52" ry="220" fill="#3ddc84" transform="rotate(12 1204 -512)"/><clipPath id="lbk0"><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z"/></clipPath><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z" fill="#fff"/><g clip-path="url(#lbk0)"><circle cx="648" cy="-275" r="106" fill="#1d2a3f"/><circle cx="685" cy="-313" r="34" fill="#fff"/></g><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z" fill="none" stroke="currentColor" stroke-width="46" stroke-linejoin="round"/><clipPath id="lbk1"><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z"/></clipPath><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z" fill="#fff"/><g clip-path="url(#lbk1)"><circle cx="1250" cy="-275" r="106" fill="#1d2a3f"/><circle cx="1287" cy="-313" r="34" fill="#fff"/></g><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z" fill="none" stroke="currentColor" stroke-width="46" stroke-linejoin="round"/><path d="M811,-45 Q880,41 950,-11 Q1019,41 1088,-45" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><rect x="876" y="-6" width="72" height="116" rx="21" fill="#fff" stroke="currentColor" stroke-width="21"/><rect x="952" y="-6" width="72" height="116" rx="21" fill="#fff" stroke="currentColor" stroke-width="21"/></g><g><path fill="currentColor" transform="translate(1552 0) scale(1 -1)" d="M140 -189Q98 -189 75 -166Q52 -143 52 -99V412Q52 455 74.5 478Q97 501 139 501Q182 501 204.5 478Q227 455 227 412V354L216 403Q230 448 274.5 475.5Q319 503 376 503Q440 503 488.5 472Q537 441 564 384Q591 327 591 246Q591 167 564 109Q537 51 488.5 20Q440 -11 376 -11Q321 -11 277 15Q233 41 218 83H230V-99Q230 -143 206.5 -166Q183 -189 140 -189ZM320 120Q347 120 367.5 133.5Q388 147 400 174.5Q412 202 412 246Q412 313 386 342.5Q360 372 320 372Q293 372 272 359Q251 346 239 318.5Q227 291 227 246Q227 180 253 150Q279 120 320 120Z"/></g><g><path fill="currentColor" transform="translate(2172 0) scale(1 -1)" d="M195 -189Q164 -189 145 -173Q126 -157 121.5 -131Q117 -105 130 -76L197 69V-3L26 388Q13 418 17.5 444Q22 470 44 485.5Q66 501 104 501Q136 501 155.5 486.5Q175 472 191 430L291 170H257L363 431Q379 472 399.5 486.5Q420 501 455 501Q485 501 503 485.5Q521 470 525 444Q529 418 516 388L289 -122Q271 -162 249.5 -175.5Q228 -189 195 -189Z"/></g></svg>';
   function build() {
     document.querySelectorAll("a.home-link").forEach(function (a) {
@@ -1930,14 +1965,14 @@ window.Loopy.fresh = function (recent, make, keep) {
     var a = document.createElement("a");
     a.className = "set-guide"; a.id = "set-guide";
     a.href = Loopy.root + "guide/" + (Loopy.lang === "de" ? "de/" : "") + "games/" + (rel === "mix/daily-mix/" ? "todays-10/" : rel);
-    a.innerHTML = '<span class="set-guide-ic" aria-hidden="true">📖</span><span><b></b><small data-t="howToText"></small></span><span class="set-guide-go" aria-hidden="true">→</span>';
+    a.innerHTML = '<span class="set-guide-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20 19A2 2 0 0 0 22 17V5a2 2 0 0 0-2-2L16 3A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span><span><b></b><small data-t="howToText"></small></span><span class="set-guide-go" aria-hidden="true">→</span>';
     a.querySelector("small").textContent = Loopy.t("howToText");
     // The title can change while playing ("Make 100" becomes "Make 1,000"), so the name is read when Settings opens.
     /** @type {any} */ (a).refresh = function () { a.querySelector("b").textContent = Loopy.t("howTo", { game: h1.textContent.trim() }); };
     /** @type {any} */ (a).refresh();
     return a;
   }
-  var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.7 4.1a2.3 2.3 0 0 1 4.7 0 2.3 2.3 0 0 0 3.3 1.9 2.3 2.3 0 0 1 2.3 4 2.3 2.3 0 0 0 0 3.8 2.3 2.3 0 0 1-2.3 4 2.3 2.3 0 0 0-3.3 1.9 2.3 2.3 0 0 1-4.7 0 2.3 2.3 0 0 0-3.3-1.9 2.3 2.3 0 0 1-2.3-4 2.3 2.3 0 0 0 0-3.8A2.3 2.3 0 0 1 6.3 6.1a2.3 2.3 0 0 0 3.3-1.9"/><circle cx="12" cy="12" r="3"/></svg>';
   function build() {
     var btn = document.getElementById("settings-toggle"), panel = document.getElementById("settings-panel");
     if (!btn || !panel) return;
@@ -1972,20 +2007,19 @@ window.Loopy.fresh = function (recent, make, keep) {
   else build();
 })();
 
-// Report a problem: a small flag button in a game's top bar, and the same in Settings. It opens a box with three choices
-// (the question is wrong, the answer seems wrong, something looks wrong), an optional note and a
-// picture of the screen. "Open GitHub" opens loopy's issue form in a new tab with the details filled
-// in; nothing is sent by itself. The picture is made in the browser when the flag is tapped (the page
-// is copied into an SVG and drawn on a canvas), so it can be saved and added to the issue by hand.
-// Some browsers cannot make it; then the box says to take a screenshot with the device instead.
+// Report a problem: a small flag button in a game's top bar, and the same in Settings. It opens a box in two steps: what
+// is wrong (a list of six), a note and a picture of the screen, then who is sending. "Send" mails it to loopy's owner
+// through the family sync server (sync/report.js); nothing leaves before Send is tapped. The picture is made in the
+// browser when the flag is tapped (the page is copied into an SVG and drawn on a canvas). Some browsers cannot make
+// it; then the box says to take a screenshot with the device instead.
 (function () {
-  var FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>';
+  var FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2q2 0 3.1-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.5"/></svg>';
   Loopy.addStrings({
-    en: { report: "Report a problem", rpWhat: "A wrong question or answer, or something that looks wrong." },
-    de: { report: "Problem melden", rpWhat: "Eine falsche Aufgabe oder Lösung, oder etwas sieht falsch aus." }
+    en: { report: "Report a problem", rpWhat: "Problem or idea." },
+    de: { report: "Problem melden", rpWhat: "Problem oder Idee." }
   });
   var el = Loopy.el;
-  // The box, the picture and the GitHub link are in loopy-report.js, loaded the first time the flag is tapped.
+  // The box, the picture and Send are in loopy-report.js, loaded the first time the flag is tapped.
   function open(btn) { Loopy.load("report").then(function () { Loopy.report.open(btn); }, function () {}); }
 
   // The flag sits before ⚙ Settings when the top bar has room. If not, the Settings button shows
@@ -2198,7 +2232,7 @@ Loopy.nextButton = function (btn, answered) {
 //   total()   the score box total when the sheet has points (Class Test: 20 or 25), else the number of problems
 //   quiet     true: no Print worksheet button in Settings (the grown-ups' page prints its own sheet)
 (function () {
-  var PRINTER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
+  var PRINTER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
   Loopy.addStrings({
     en: { printSheet: "Print worksheet", printNote: "20 problems at this level. Answers on page 2.", printApp: "No print menu? Open loopy in Safari to print. The home screen app cannot print on iPhone." },
     de: { printSheet: "Arbeitsblatt drucken", printNote: "20 Aufgaben auf dieser Stufe. Lösungen auf Seite 2.", printApp: "Kein Druckmenü? Öffne loopy in Safari zum Drucken. Die App auf dem Home-Bildschirm kann auf dem iPhone nicht drucken." }
@@ -2304,7 +2338,12 @@ Loopy.nextButton = function (btn, answered) {
 
 // Show the page. This listener is added last, so it runs after every part above is built.
 (function () {
-  var show = function () { document.documentElement.classList.remove("loopy-building"); };
+  var show = function () {
+    var h = document.documentElement, go = function () { h.classList.remove("loopy-building"); };
+    // The Little home shows when it is built (or when it gave up: loopy:little, see Loopy.little).
+    if (h.getAttribute("data-little") !== "home" || document.getElementById("little-home")) go();
+    else window.addEventListener("loopy:little", go, { once: true });
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
   else show();
 })();

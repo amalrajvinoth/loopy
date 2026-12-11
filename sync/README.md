@@ -9,7 +9,7 @@ The plan and the options it was picked from: [docs/plans/remote-sync/](../docs/p
 - **Off by default.** A device sends nothing until a grown-up taps **Turn on** or **Join with a code** in ⚙ Settings on the home page. With sync off and no sign-in waiting, `loopy-sync.js` is never loaded, so the site is exactly as fast as before.
 - **One family code.** Turn on makes a 16-letter family code, such as `7K2M-QX9D-4HPT-W3RA`. Another device joins by typing it or by scanning its QR code.
 - **Locked before it leaves.** The device makes three things from the code (PBKDF2-SHA256, 200,000 rounds): the family's id, a write key, and the key that locks the data (AES-GCM). It sends only the locked copy. The server never sees the code and cannot read the copy, unless a signed-in grown-up ticks **Keep our family code with my account** (see below, off by default).
-- **The pages never wait.** Stars are saved in the browser first, as always. The home page reads the family copy after it has loaded, adds what is new (the same merge as a stars code: the bigger number wins, nothing is taken away) and sends this device's copy back. It reloads once if the copy brought something new. A game page sends its new stars 20 seconds after a change, at most every 2 minutes, and when the game is left.
+- **The pages never wait.** Stars are saved in the browser first, as always. The home page reads the family copy after it has loaded, adds what is new (the same merge as a stars code: nothing is taken away, and stars are counted per device, so stars earned on two devices at the same time add up; see `join` in `src/loopy.js`) and sends this device's copy back. It reloads once if the copy brought something new. A game page sends its new stars 20 seconds after a change, at most every 2 minutes, and when the game is left.
 - **A device left open catches up.** After 5 minutes with no tap, click or key, any page reads the family copy and reloads once if something new came. While nobody touches it, it checks again every 15 minutes, for up to an hour. It never does this while loopy is hidden, while a box is open, or while Settings is in use (a tap or key in the last 5 minutes, or a focused field with text in it). Settings left open and untouched does not hold a page back: a sign-in opens it by itself, and a grown-up may walk away from it. A sign-in on a device that syncs reads the copy at once. That is at most 4 reads an idle hour, and a read with nothing new is a few bytes.
 - **Old copies go.** A family copy not saved for 400 days is deleted every night.
 - **Counts, no names.** The same nightly job writes one row into a `stats` table: the day, how many families there are, how many saved in the last 7 and 30 days, and the size of all copies together. `GET /stats` answers the last 90 rows. No ids, no names, no emails.
@@ -91,6 +91,27 @@ Changing `MAIL_KEY` makes every old unsubscribe link fail, so keep it. So does r
 
 **Limits.** A grown-up who is on both lists (typed and signed in) gets the note once, because the signed-in copy is skipped while the typed email is on the list. If that person removes the typed email in the short time between the two lists of one send (the typed list goes first), the signed-in copy is sent and they get the note twice. Nothing is stored per person to prevent it, on purpose: a log of who got which mail would be one more list of emails. If the Worker stops in the middle of a call, the lease runs out after 60 seconds. The next call then sends the same page again with the same Idempotency-Key, so no page is skipped. Resend keeps a key for 24 hours, so a call that is repeated after more than a day could mail that page twice. The key is made from the note, the list and the place in it, so carry on with the same `max` after a stop, or Resend refuses the page (502) until the day is over. SQLite can reuse the row number of the newest row after it was deleted, so a person who signs up in that moment can miss one send. A person on both lists (typed and signed in) gets the typed list's mail only, once, with the typed list's footer. A stop after part of a split page keeps the part that went out. The Workers logs are off (the link has the email): keep them off.
 
+## Report a problem by mail (issue #410)
+
+A grown-up can send the owner a note about a problem, with a screen picture (on by default; the grown-up can untick it). It uses the same mail service (Resend) and the same secrets as the news, and is off (`503`) until `GROWNUPS`, `RESEND_API_KEY`, `MAIL_KEY` (32 characters or more), `REPORT_TO` and a sender are set. `REPORT_TO`, `REPORT_FROM` and `REPORT_BITS` are vars in `wrangler.toml`. `REPORT_TO` is the owner's inbox. It is the only address a report is mailed to; an address in the request is never used. `REPORT_FROM` is the sender, on a domain Resend has checked (empty means `MAIL_FROM`). The table `report_day` is made by `reports.sql`, which the deploy job runs before it deploys. A Google sign-in started from the box (`/auth/google/start` with `w=report`) keeps a row in `signin_report` for 10 minutes, and a NEW account that sign-in makes is put on the `quiet` list from the start, so a reporter does not get the news; an existing account is not changed.
+
+**A small sum first.** `GET /report/puzzle` gives `c`, a challenge signed with `MAIL_KEY` (no new secret, nothing stored), and `d`, the number of zero bits (`REPORT_BITS`, 10 to 20, default 15). The page finds `n` so that the first `d` bits of SHA-256 of `c:n` are zero and sends both. A puzzle works once, for 10 minutes, also over midnight. This makes a script pay a little for each report; it is not a lock.
+
+**Caps** (counted in `report_day`, one row per day and key, deleted by the nightly job): 5 reports a day for one email or account, 30 typed emails a day in all, 40 in all. The free mail plan allows 100 mails a day, and news needs room. A refusal because of a cap changes no other count. When Resend says no (`502`), the sender, typed and total counts are given back. The refund is tried twice. A refund that still fails keeps the count until the nightly clean-up. When Resend says its own quota is used, the counts are given back and a separate row `<day>|closed` shuts the day. Refunds never touch it. A signed-in report stores the account id in the counter row. A typed-email report stores only an HMAC of the email under `MAIL_KEY`, never the address. Both rows hold the day and counts, and the nightly job removes them. The address limit is `LIMIT_REPORT`, 6 a minute per address: one report is two requests.
+
+**Who can call it.** `ORIGINS` only stops a browser on another site. A script can fake the header. The puzzle and the caps are what slow a script. It is on as soon as it deploys if `RESEND_API_KEY` and `MAIL_KEY` are set, because `REPORT_TO` is in `wrangler.toml`.
+
+**What is kept.** Resend keeps a copy of each mail (note, picture, reply address) for a short time. Loopy's database keeps only counts and an HMAC. The mail stays in the owner's inbox until the owner deletes it.
+
+**Set it up.** Do these before the merge.
+1. `info@loopykids.de` must receive mail. Send it a test.
+2. Turn off any auto-reply, vacation reply or forwarding rule on that inbox. It would answer the `Reply-To`, so it would mail any address a stranger typed.
+3. `REPORT_FROM` must be on the domain Resend has checked.
+4. Set `GROWNUPS`, `RESEND_API_KEY` and `MAIL_KEY` (32 characters or more). `REPORT_TO` is already in `wrangler.toml`.
+5. Check the Resend field names with the first real report.
+
+**The mail.** One plain-text mail to `REPORT_TO`, `reply_to` the grown-up's email, subject `[loopy problem] <game folder or home>: <English name of the kind>`. The first line says `Google-checked` for a signed-in grown-up, or `email not checked: do not mail it automatically` for a typed one: anyone can type any address, so a typed one is only a reply address. A fixed `Note:` line comes before the note, so a fake `From:` line typed inside it is plainly part of the note. The picture is attached as `loopy-<game>.png`. The request fields were written from Resend's API reference as remembered (`reply_to`, and `attachments` with `filename` and base64 `content`): check them against the live API with the first real report. Nothing in `report.js` logs, and the Worker's logs stay off.
+
 ## See how many families use it
 
 Four ways, all counts only on GitHub. Nobody can see who: the server has no names, no family codes and no IP addresses.
@@ -129,6 +150,8 @@ Four ways, all counts only on GitHub. Nobody can see who: the server has no name
 | `POST /auth/delete` with `{s}` | `200`. Deletes the account, its identities, sessions and kept family code, and the `grownups` row with the same email. `401` bad session |
 | `POST /g/send` with the owner's key | One note to the list: dry, test or send. See **Send news to the list** |
 | `GET` and `POST /g/bye?m=&t=&l=` | The unsubscribe page and its button. See **Send news to the list** |
+| `GET /report/puzzle` | `200 {c, d}`: a signed puzzle and its size. `403 {why: "origin"}`, `405`, `429` (the address limit, no body, or `{why: "day"}` when the day is full), `503 {why: "off" or "db"}`. See **Report a problem by mail** |
+| `POST /report` with `{c, n, k, g, t, l, s or m, p?}` | `200 {ok: true}`: one mail to the owner. `400 {why: "shape" or "email"}`, `401 {why: "session"}`, `403 {why: "origin" or "puzzle"}`, `405`, `409 {why: "used"}`, `413 {why: "big"}`, `429` (no body, or `{why: "you" or "day"}`), `502 {why: "mail"}`, `503 {why: "off" or "db"}`. Every answer is `{why}` or `{ok}`, never an address |
 | `POST /g?del=1` with `{m, k}` | Deletes that email. `200` deleted. `404` no row with this email and this key: unknown, or saved first from another device (the same answer for both, on purpose) |
 
 Requests are plain `GET` and `POST` with `text/plain`, so the browser sends them without an extra check first (no CORS preflight). Only the pages in `ORIGINS` (`wrangler.toml`) may read the answers. A copy is at most 70 KB. The server keeps a hash of the write key, never the key.
@@ -140,10 +163,12 @@ Requests are plain `GET` and `POST` with `text/plain`, so the browser sends them
 | `worker.js` | The server |
 | `schema.sql` | The tables `families` and `stats` in `loopy-sync` |
 | `grownups.sql` | The table `grownups` in `loopy-grownups` (EU) |
-| `accounts.sql` | The tables `accounts`, `identities`, `sessions`, `signin_state` and `kept` in `loopy-grownups` (EU): Sign in with Google and the kept family code. Only `IF NOT EXISTS`, so the deploy job runs it every time |
+| `accounts.sql` | The tables `accounts`, `identities`, `sessions`, `signin_state`, `signin_report` and `kept` in `loopy-grownups` (EU): Sign in with Google and the kept family code. Only `IF NOT EXISTS`, so the deploy job runs it every time |
 | `auth.js` | Sign in with Google: the routes under `/auth/`, the list of providers and the nightly clean-up |
 | `news.sql` | The tables `news` (one row per note sent) and `quiet` (accounts that want no more notes) in `loopy-grownups`. Only `IF NOT EXISTS`, run on every deploy |
 | `news.js` | Sending a note and the unsubscribe page: `/g/send` and `/g/bye` |
+| `reports.sql` | The table `report_day` (the counts of Report a problem) in `loopy-grownups`. Only `IF NOT EXISTS`, run on every deploy |
+| `report.js` | Report a problem by mail: `/report/puzzle` and `/report` |
 | `grownups-link.sql` | Adds the `f` column (the linked family id) to a `grownups` table made before it existed; the deploy job runs it once when the column is missing |
 | `wrangler.toml` | Cloudflare settings. `DATABASE_ID` and `GROWNUPS_ID` are filled in by the deploy job |
 | `package.json`, `package-lock.json` | wrangler, the deploy tool, pinned to one exact version with every package it needs. The deploy job and the Monday usage job install it with `npm ci --prefix sync --ignore-scripts`; Dependabot proposes updates after a 7-day wait, and a major version waits for a person |
@@ -180,6 +205,7 @@ node_modules/.bin/wrangler d1 execute loopy-sync --local --file schema.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --file grownups.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --file accounts.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --file news.sql
+node_modules/.bin/wrangler d1 execute loopy-grownups --local --file reports.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --command "SELECT f FROM grownups LIMIT 0" > /dev/null 2>&1 \
   || node_modules/.bin/wrangler d1 execute loopy-grownups --local --file grownups-link.sql   # a local table from before the f column
 node_modules/.bin/wrangler dev --local

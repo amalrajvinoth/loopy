@@ -69,16 +69,18 @@ jobs:
         run: node tools/sync-usage.test.mjs
       - name: The guide moves to the root of loopykids.de and keeps every link (tools/guide_root.py)
         run: python3 tools/guide_root_test.py
-      - name: The small public repo for a private source gets the site and no source (tools/front_door.py)
-        run: python3 tools/front_door_test.py
       - name: CI picks the right browser tests and pages for a change (tools/ci_changes.py)
         run: python3 tools/ci_changes_test.py
       - name: Every chess puzzle plays through with the game's own rules (tools/chess/build.mjs)
         run: node tools/chess/build.mjs --check
       - name: Install the minifier and the type checker (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: loopy.js and loopy.css match their sources in src/
+      - name: Every source in src/ builds, and the page policies and search tags are up to date
         run: python3 tools/build.py --check
+      - name: Build loopy.js, loopy.css, the parts and sw.js (not in git; the size budget and the type check read them)
+        run: python3 tools/build.py
+      - name: The small public repo for a private source gets the site and no source (tools/front_door.py)
+        run: python3 tools/front_door_test.py
       - name: The shared script and its parts type-check against src/loopy.d.ts
         run: node tools/build/node_modules/typescript/bin/tsc -p tools/build
       - name: Install Stylelint (exact versions from the lock file)
@@ -142,6 +144,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -172,6 +178,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -203,6 +213,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -225,6 +239,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -266,9 +284,19 @@ jobs:
         run: node tools/e2e/hello.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
+      - name: "Little mode: the picture home for ages 3 and 4, the grown-up gate, the two Little games at the eight sizes"
+        if: contains(fromJSON(needs.changes.outputs.extras), 'little')
+        run: node tools/e2e/little.mjs
+        env:
+          A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Home screen app: nothing under the phone's or tablet's bar at the bottom"
         if: contains(fromJSON(needs.changes.outputs.extras), 'taskbar')
         run: node tools/e2e/taskbar.mjs
+        env:
+          A11Y_DEPS: ${{ runner.temp }}/a11y
+      - name: "On loopykids.de a card asks a grown-up to sign in: Not now always works, and nothing breaks anywhere else"
+        if: contains(fromJSON(needs.changes.outputs.extras), 'gate')
+        run: node tools/e2e/gate.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
 
@@ -283,6 +311,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -316,7 +348,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           package-manager-cache: false
@@ -363,7 +399,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           # Keep installs exact from the lock files, with no shared npm cache.

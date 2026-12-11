@@ -1,6 +1,6 @@
 ---
 title: Was ist loopy?
-description: loopy sind kostenlose Lernspiele für Kinder der Klassen 1 bis 10, von 5 bis 16 Jahren.
+description: loopy sind kostenlose Lernspiele für Kinder der Klassen 1 bis 10, von 3 bis 16 Jahren.
 sidebar:
   order: 1
 ---
@@ -8,11 +8,11 @@ loopy sind lustige Spiele, mit denen du lernst. Spiel, sammle Sterne und werde j
 
 ## Lernen. Spielen. Wiederholen.
 
-loopy ist eine kostenlose Website mit Lernspielen für Kinder der Klassen 1 bis 10, etwa von 5 bis 16 Jahren. Ein Kind wählt ein Spiel, löst kurze Aufgaben und bekommt für jede richtige Antwort einen Stern. Nach jeder Antwort sagt das Spiel, warum. So wird aus einem Fehler etwas zum Lernen.
+loopy ist eine kostenlose Website mit Lernspielen für Kinder der Klassen 1 bis 10, etwa von 3 bis 16 Jahren. Für 3 bis 5 Jahre gibt es einen Kleinen-Modus. Ein Kind wählt ein Spiel, löst kurze Aufgaben und bekommt für jede richtige Antwort einen Stern. Nach jeder Antwort sagt das Spiel, warum. So wird aus einem Fehler etwas zum Lernen.
 
 ## Was es kostet
 
-Nichts. Es gibt keine Werbung, keine Anmeldung zum Spielen und nichts zu kaufen.
+Nichts. Es gibt keine Werbung, keine Anmeldung zum Spielen und nichts zu kaufen. Auf loopykids.de kann eine Karte einen Erwachsenen bitten, sich anzumelden, und **Jetzt nicht, weiterspielen** geht immer.
 
 ## Was loopy nicht macht
 

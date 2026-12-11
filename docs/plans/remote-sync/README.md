@@ -1,5 +1,7 @@
 # Remote store for loopy, with no loss of speed: options
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/remote-sync).
+
 Written 22 Oct 2026. Nothing has been changed in the repo.
 
 ## The goal
@@ -23,11 +25,11 @@ Every option below follows the same five rules. They are what "no change in spee
 4. **Few, tiny requests.** One read when the home page opens, which costs almost nothing when nothing changed (an "ETag" lets the server answer "same as before" in a few bytes). One write when the child leaves a page, and only if something changed. The data is 0.4 to 6 KB.
 5. **No surprises mid-game.** New stars from the other device are merged in the background and show on the next page, never by reloading the page the child is playing on.
 
-![How a page opens with sync on](speed.png)
+![How a page opens with sync on](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/remote-sync/speed.png)
 
 ## The options
 
-![The options side by side](options.png)
+![The options side by side](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/remote-sync/options.png)
 
 ### Option 1: Family sync on a free Cloudflare Worker with D1 ⭐ recommended
 

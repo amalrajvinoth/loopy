@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IbBYX87yGM2bF3BR06uxWDZhUU4ss5Gj+4lXD9CsVDU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-UjK3s5W2JvtlomQae4Q+bIrA9A643UNSl/BaSzDgfzw=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-9v6HTfDj6p/Frysj1xiSsRmBulvmFbYfpxSVj+27OY0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IbBYX87yGM2bF3BR06uxWDZhUU4ss5Gj+4lXD9CsVDU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-UjK3s5W2JvtlomQae4Q+bIrA9A643UNSl/BaSzDgfzw=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-TNVH1SY6Dkj4f4gEiEWHkl9yjXSM+7uQHtvRL1+mPZg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,8 +14,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="ssName">Sound Spell</title>
+<title data-t="ssName" data-sfx=" · loopy">Sound Spell · loopy</title>
 <meta name="description" content="Sound Spell on loopy: see a picture, hear the word and pick the sound it starts or ends with. Free practice with English and German words.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/languages/sound-spell/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sound Spell · loopy">
+<meta property="og:url" content="https://loopykids.de/languages/sound-spell/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sound Spell","url":"https://loopykids.de/languages/sound-spell/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":8},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Layout: a picture card with the word and a missing sound, answer buttons below. Shared look with the maths games. */
@@ -191,7 +203,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .problem-card.bad .blank { color: var(--bad); border-color: var(--bad); }
 .speak { font: inherit; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px;
   border: 2px solid var(--line); background: var(--key); color: var(--ink); cursor: pointer; font-weight: 600; font-size: 0.95rem; }
-.speak svg { width: 22px; height: 22px; fill: currentColor; }
+.speak svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .speak:hover { border-color: var(--accent); }
 .speak[hidden] { display: none; }
 .prompt { margin: 0; color: var(--muted); font-size: 1rem; text-align: center; }
@@ -275,7 +287,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
     <div class="problem-card" id="card">
       <div class="pic" id="pic" aria-hidden="true"></div>
       <div class="word" id="word" role="group" aria-live="polite"></div>
-      <button type="button" class="speak" id="speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span data-t="ssHear">Hear the word</span></button>
+      <button type="button" class="speak" id="speak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg><span data-t="ssHear">Hear the word</span></button>
       <p class="feedback" id="feedback"><span class="hint" id="prompt"></span></p>
     </div>
     <div class="side">

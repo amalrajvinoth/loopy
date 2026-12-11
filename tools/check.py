@@ -59,8 +59,8 @@ def paths(pattern):
 
 # name, command, what it proves, when it runs, what it needs, why a red one matters, its heal recipe
 CHECKS = [
-    ("build", f"{PY} tools/build.py --check", "loopy.js, loopy.css, sw.js and the page policies match src/", ALWAYS, BUILD,
-     "Run python3 tools/build.py and commit the result. Never edit the built files.", "Built files out of date"),
+    ("build", f"{PY} tools/build.py --check && {PY} tools/build.py", "every source in src/ builds, the page policies and the search and share tags (tools/seo.py) match the pages; then loopy.js, loopy.css, the parts and sw.js are built (not in git) for the tests", ALWAYS, BUILD,
+     "Run python3 tools/build.py and commit the pages it changed. The built files are not in git: never add them. Never edit the <!-- seo --> block. A title must be 10 to 60 characters, a description 60 to 200.", "Built files out of date"),
     ("types", "node tools/build/node_modules/typescript/bin/tsc -p tools/build", "src/ type-checks against src/loopy.d.ts",
      paths(r"^(src/|tools/build/)"), BUILD,
      "A new Loopy member or a changed signature goes in src/loopy.d.ts too.", "Type check fails"),
@@ -115,6 +115,10 @@ CHECKS = [
      paths(r"^(tools/front_door(_test)?\.py | \.github/workflows/pages\.yml)$"), [],
      "tools/front_door.py makes the public repo that stays when the source is private. A name missing from its left-out list puts source in public.",
      "Front door check fails"),
+    ("site-security", f"{PY} tools/site_security.py --self-test", "the live-site scan of loopykids.de judges made-up answers right",
+     paths(r"^(tools/site_security\.py | \.github/workflows/site-security\.yml | tools/cloudflare/.* | sync/wrangler\.toml | \.well-known/.*)$"), [],
+     "tools/site_security.py holds the rules the weekly Site security job applies. A wrong rule hides a real gap or cries wolf.",
+     "Site security job is red"),
     ("ci-changes", f"{PY} tools/ci_changes_test.py", "CI picks the right browser tests and pages for a change",
      paths(r"^(tools/ci_changes(_test)?\.py | tools/e2e/.* | tools/a11y/check\.mjs | \.github/workflows/checks\.yml)$"), [],
      "A wrong pick skips a test a change needs. Fix the rule in tools/ci_changes.py, never the test.",
@@ -141,11 +145,16 @@ CHECKS = [
     ("hello", "node tools/e2e/hello.mjs", "the first visit: the welcome sheet once, the family code row until a code is set",
      SITE, BROWSER,
      "A test that starts with an empty browser must set loopy.hello.", "First visit test fails"),
+    ("little", "node tools/e2e/little.mjs", "Little mode: the picture home for ages 3 and 4, the grown-up gate, and Count Along and Colours at the eight sizes in English and German",
+     SITE, BROWSER, "A child who cannot read must never meet the normal page, and every tap is 64px or more. A test that starts with an empty browser must set loopy.hello.",
+     "Little mode test fails"),
     ("taskbar", "node tools/e2e/taskbar.mjs", "every game as a home screen app: nothing under a phone's or tablet's bottom bar",
      SITE, BROWSER, "Read var(--safe-bottom) from src/loopy.css, never raw env().", "Taskbar test fails"),
+    ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a card asks a grown-up to sign in (every 5 answers): Not now always works, nothing breaks anywhere else",
+     SITE, BROWSER, "A child is never stuck on the soft card. Never loosen the test; change the switch in src/loopy.js only on purpose.", "Sign-in card test fails"),
     ("offline", "node tools/e2e/offline.mjs", "after an update the offline copy saves the new pages, never an old one",
      SITE, BROWSER, "See the recipe.", "Offline copy keeps an old page"),
-    ("sync", "node tools/e2e/sync.mjs", "Family sync keeps two devices in step and sends nothing when off",
+    ("sync", "node tools/e2e/sync.mjs", "Family sync keeps two devices in step and sends nothing when off; Report a problem sends only when Send is tapped",
      SITE, BROWSER, "See sync/README.md.", "Family sync fails"),
     ("guide", f"npm run build --prefix guide-src && {PY} tools/csp.py --check && {PY} tools/check_external.py && node guide-src/scripts/check.mjs",
      "the guide builds; its policies, links, search and accessibility are right",
@@ -157,7 +166,7 @@ CHECKS = [
      "Look for layout that leans on dvh, :has(), dialogs, speech or audio.", "A browser test is red in WebKit only"),
 ]
 ENV = {"pictures": {"ENGINE": "pinned"}, "a11y-webkit": {"ENGINE": "webkit"}, "play-webkit": {"ENGINE": "webkit"}}
-SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "taskbar", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
+SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
 
 
 # A browser test says this when its browser is not on the machine; the line after "Run:" installs it.

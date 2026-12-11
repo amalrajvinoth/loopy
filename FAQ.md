@@ -8,15 +8,15 @@ Yes. The loopy guide at https://amalrajvinoth.github.io/loopy/guide/ explains ev
 
 ## Is Loopy free?
 
-Yes. Loopy is free. There are no ads, no sign-up to play and nothing to buy.
+Yes. Loopy is free. There are no ads, no sign-up to play and nothing to buy. On loopykids.de a card may ask a grown-up to sign in. It is optional: tap **Not now, keep playing** and your child plays on.
 
 ## Does Loopy collect data about my child?
 
-No. Children never need an account. There are no ads, no tracking and no analytics. Stars and settings are saved only in this browser on this device. Even the fonts are stored on the Loopy site, so while a child plays, your browser talks only to Loopy. The one exception is Family sync, and only if a grown-up turns it on. It sends a copy of the stars. That copy is locked on your device first, so the server can't read it, unless a signed-in grown-up chooses to keep the family code with their account (off by default). A grown-up can also leave their own email under **Grown-ups** in Settings; nothing about the child is in it. A grown-up can also sign in with Google instead; Loopy then keeps the checked email and nothing about the child (and, only if you tick it, the family code, sealed). The server counts how many families use Family sync and how many grown-ups left an email. Those counts are posted on GitHub every Monday. Counts only, never who. See the [privacy note](https://amalrajvinoth.github.io/loopy/privacy/).
+No. Children never need an account. There are no ads, no tracking and no analytics. Stars and settings are saved only in this browser on this device. Even the fonts are stored on the Loopy site, so while a child plays, your browser talks only to Loopy. The exceptions are Family sync, only if a grown-up turns it on, and a report a grown-up sends with the flag, only when they tap **Send**. Family sync sends a copy of the stars. That copy is locked on your device first, so the server can't read it, unless a signed-in grown-up chooses to keep the family code with their account (off by default). A grown-up can also leave their own email under **Grown-ups** in Settings; nothing about the child is in it. A grown-up can also sign in with Google instead; Loopy then keeps the checked email and nothing about the child (and, only if you tick it, the family code, sealed). The server counts how many families use Family sync and how many grown-ups left an email. Those counts are posted on GitHub every Monday. Counts only, never who. See the [privacy note](https://amalrajvinoth.github.io/loopy/privacy/).
 
 ## Which ages is Loopy for?
 
-Kids from about age 5 to 16 (grades 1 to 10). Pick an age on the home page. Games that fit that age are shown first.
+Kids from about age 3 to 16 (preschool to grade 10). Pick an age on the home page. Games that fit that age are shown first. Ages 3 to 5 get Little mode, made for children who cannot read yet.
 
 ## How do I set my child's age?
 
@@ -28,7 +28,7 @@ Every game has levels, from easy to hard. The age picks the starting level, and 
 
 ## Can brothers and sisters share one device?
 
-Yes. A new device starts with one child and shows no names. To add a child, open **Settings** on the home page and tap **Add a child** under Kids. Give them a name (or a nickname), a picture and their age. Each child has their own stars, badges, streaks, age, game levels, settings and last game. With two or more children, "Who is playing?" shows on the home page: tap a child's name to switch. On a phone, tap the child next to ⚙ Settings at the top to open it. The child's stars sit next to them at the top of the home page, like in every game. Tap the stars to jump to My stars. In a game, tap the child's picture next to Settings to switch too. In Settings, tap a child to change the name or picture, or to remove them. Removing a child deletes their stars on this device. When only one child is left, the names hide again. Devices that already had Dio and Dia keep them. The theme, sound and language are the same for everyone.
+Yes. A new device starts with one child and shows no names. To add a child, open **Settings** on the home page and tap **Add a child** under Kids. Give them a name (or a nickname), a picture and their age. Each child has their own stars, badges, streaks, age, game levels, settings and last game. With two or more children, "Who is playing?" shows on the home page: tap a child's name to switch. On a phone, tap the child next to ⚙ Settings at the top to open it. The child's stars sit next to them at the top of the home page, like in every game. Tap the stars to jump to My stars. In a game, tap the child's picture next to Settings to switch too. In Settings, tap a child to change the name, picture or age, or to remove them. Removing a child deletes their stars on this device. When only one child is left, the names hide again. Devices that already had Dio and Dia keep them. The theme, sound and language are the same for everyone.
 
 ## How do I change the language?
 
@@ -44,11 +44,11 @@ Stars are saved in your browser, in two places: a big store (IndexedDB) and a sm
 
 ## How do I move stars to another device?
 
-On the home page, open "Move my stars to another device". The quickest way: point the other device's camera at the QR code. Or tap **Send** to share the link (WhatsApp, AirDrop, mail), or **Copy link** and open it on the other device. Or copy the code, paste it on the other device and tap Load. A link asks "Load Mia's stars here?" before it changes anything. A QR code can only hold so much. With a lot of progress it leaves out the list of wrong answers, and then the answers per day too, and keeps stars, badges, streak, levels and settings (the line under it says what it holds); Send and Copy link always carry everything. With two or more children, pick **Everyone** or one child first. Each child's stars go to the child with the same name on the other device, or a new child is added. On a new device, the first child takes the place of the empty one.
+On the home page, open "Move my stars to another device". The quickest way: point the other device's camera at the QR code. Or tap **Send** to share the link (WhatsApp, AirDrop, mail), or **Copy link** and open it on the other device. Or copy the code, paste it on the other device and tap Load. A link asks "Load Mia's stars here?" before it changes anything. A QR code can only hold so much. With a lot of progress it leaves out the list of wrong answers, and then the answers per day too, and keeps stars, badges, streak, levels and settings (the line under it says what it holds); Send and Copy link always carry everything. With two or more children, pick **Everyone** or one child first. Each child's stars go to the child with the same name on the other device, or a new child is added. On a new device, the first child takes the place of the empty one. Signed in with Google and Family sync on? Then this box is hidden, because your stars already go by themselves to every device that joined your family.
 
 The link holds the stars itself, after the `#`. That part of a link never reaches the website, so nothing is sent anywhere. The QR code is drawn on your device too.
 
-To keep a backup, tap **Save backup**. loopy makes a small file (`loopy-stars-2026-10-19.json`) that lands in Downloads or in Files on an iPhone. Keep it in iCloud Drive or Google Drive and it survives a lost phone or cleared browser data. **Open backup** loads it on any device, and asks first.
+To keep a backup, tap **Save backup**. loopy makes a small file (`loopy-stars-2026-10-19.json`) that lands in Downloads or in Files on an iPhone. Keep it in iCloud Drive or Google Drive and it survives a lost phone or cleared browser data. **Open backup** loads it on any device, and asks first. Signed in with Family sync on, the box with these buttons is hidden: tap **Sign out** in ⚙ **Settings**, **For grown-ups**, to show it. Family sync stays on.
 
 The code carries stars, badges, best scores, the day streak, the answers on the grown-ups' page, the Last 5 dots, the age, the game levels and settings, and the last game played (so "Carry on" works on the other device). Loading a code only adds. It never takes stars or answers away, and loading the same code twice counts nothing twice. Codes from before still work: they move stars and best scores.
 
@@ -58,9 +58,9 @@ Yes. loopy now also lives at loopykids.de. Stars are saved per address, so the n
 
 ## Can the stars stay the same on all our devices?
 
-Yes, with Family sync. As long as no family code is set, the home page shows a row under **My stars**: tap **Turn on** there. The very first visit offers it too, as **Make a family code**. (It is also in ⚙ Settings under **For grown-ups**.) loopy shows a family code and a QR code. On the other device, scan the QR code, open the link from **Share the link**, or tap **Join with a code** and type it. From then on, new stars go to every family device by themselves. Nothing is taken away: for each child the bigger number wins.
+Yes, with Family sync. As long as no family code is set, the home page shows a row under **My stars**: tap **Turn on** there. The very first visit offers it too, as **Make a family code**, and then offers Sign in with Google as an optional step. (It is also in ⚙ Settings under **For grown-ups**.) loopy shows a family code and a QR code. On the other device, scan the QR code, open the link from **Share the link**, or tap **Join with a code** and type it. From then on, new stars go to every family device by themselves. Nothing is taken away, and stars add up: if two devices play at the same time, the child keeps the stars from both.
 
-It carries what a stars code carries: every child's name, stars, badges, streaks, answers, age, levels and game choices. The color theme, sound, language and your email stay on each device. The family code is 16 letters and numbers; see it again in Settings on any device where sync is on. Everything is locked on your device before it is sent, with a key made from the family code. The server only keeps the locked copy and can't read it, unless a signed-in grown-up ticks **Keep our family code with my account** (off by default). Then a new device joins with one tap after signing in, but the server can open the family copy, with the children's names and stars. Untick it to delete the code from the server at once. **Sign out** keeps the code, so your other devices still work; **Delete my account** and **Turn off everywhere** remove it. Signing in is optional; Family sync needs no account. **Turn off** stops it on one device; **Turn off everywhere** deletes the family copy. The stars on each device stay.
+It carries what a stars code carries: every child's name, stars, badges, streaks, answers, age, levels and game choices. The color theme, sound, language and your email stay on each device. The family code is 16 letters and numbers; see it again in Settings on any device where sync is on. Everything is locked on your device before it is sent, with a key made from the family code. The server only keeps the locked copy and can't read it, unless a signed-in grown-up ticks **Keep our family code with my account** (off by default). Then a new device joins with one tap after signing in, but the server can open the family copy, with the children's names and stars. Untick it to delete the code from the server at once. **Sign out** keeps the code, so your other devices still work; **Delete my account** and **Turn off everywhere** remove it. Signing in is optional; Family sync needs no account. **Turn off** stops it on one device; **Turn off everywhere** deletes the family copy. The stars on each device stay. Every child has a hidden id, so loopy knows who is who even when a name is missing, spelled differently or changed. A new name on one device reaches the others. If two children turn out to be one, loopy joins them. If it is not sure, it asks once: **Same child?** Joining adds the stars up (two children who earned stars on the same device keep the bigger number, so none is counted twice), and **Undo join** in Settings, Kids works until the child has saved something new, for up to 7 days. Under **Sync now**, "Family 7K2M" shows the first 4 letters of the family code. If two devices show different letters, they are in different families. A grown-up who just signed in can tap **Join my account's family** to bring that device into the account's family.
 
 ## Is there a page for a teacher or a parents' meeting?
 
@@ -74,6 +74,10 @@ Yes. On the home page, open ⚙ Settings, open **For grown-ups** and find **Grow
 
 Yes, but only if you want to, and only grown-ups. On the home page, open ⚙ Settings, open **For grown-ups**, tick the box and tap **Sign in with Google**. You go to Google's own page and come back. Loopy's pages never load anything from Google. Loopy keeps your email, your language, when you first and last signed in and Google's number for you, on its own server in the EU. Nothing about your child, and, only if you tick it, your family code, sealed. Playing never needs it, and Family sync works the same with or without it, unless you tick the keep box. Tap **Sign out** to leave on this device, or tap **Delete my account** twice to delete it all at once. Some apps that open links inside themselves, such as Instagram, are not allowed by Google. If you see a Google error, open Loopy in your normal browser. Sign-in also needs your browser to tell loopy that you came from loopy's own page, so an add-on that hides where you come from blocks it; switch it off for loopy, or type your email instead. If you see "This email already has a loopy account with another Google account", sign in with the Google account you used first, or type your email instead. The [privacy note](https://amalrajvinoth.github.io/loopy/privacy/) has the details.
 
+## Why does loopy ask for a grown-up?
+
+On loopykids.de, after about 5 questions, a card may ask a grown-up to sign in with Google. It comes back after every 5 more questions. Signing in is optional. Tap **Not now, keep playing**, or close the card, and your child plays on. Loopy stays free, and the stars stay on this device. Once a grown-up has signed in, the card does not come back, unless they sign out or 90 days pass. To count the questions, Loopy keeps one number on this device. It is never sent and never part of a stars code. Other addresses, like the old one, never ask. The [privacy note](https://amalrajvinoth.github.io/loopy/privacy/) has the details.
+
 ## Can I use Loopy like an app?
 
 Yes. On the home page, open ⚙ **Settings**, open **For grown-ups** and tap **Add loopy to the home screen** (on a computer: **Install loopy on this computer**). Where the browser has its own install box (Chrome, Edge, Samsung Internet), it opens. Otherwise loopy shows the steps for your device: iPhone, iPad, Android, a Mac with Safari, or a computer. It then opens full screen.
@@ -82,7 +86,7 @@ On an iPhone, iPad or Mac, the loopy on the home screen keeps its own stars, apa
 
 ## Can Loopy read the questions out loud?
 
-Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. Open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
+Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along and Colours, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
 
 ## Can my child practise their own spelling words from school?
 
@@ -107,9 +111,25 @@ Level 1 (Meet the pieces) and "check, mate or stalemate?" are made by the game i
 
 In **Spelling Quiz** and **My Words**, yes: grown-ups paste their own list in Settings, or import a CSV file into My Words. In the other games the words, facts and countries are part of loopy. On GitHub, each of those games has a file called `words.js` or `data.js` next to it. Word Match and Word Trail share one word bank. A grown-up who knows a little code can add a word there and send it in. The game's README says what goes on a line.
 
+## What is Little mode?
+
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
+
+## How does a grown-up open Settings in Little mode?
+
+Tap the lock at the top, then press and hold the ring for 3 seconds. A small child who only taps does not get in. Then you see the normal home page with Settings open, for 10 minutes. Tap **Back to Little home** to close it sooner. This is also where you turn Little mode off.
+
+## Does the voice work offline?
+
+Mostly yes. The voice is your device's own, so loopy downloads no recordings. Once loopy is saved for offline use, it can speak without internet. Some devices use an online voice, and those need internet. An online voice sends the spoken words to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and it never speaks a child's name with an online voice. The voice starts after the first tap on a page, because a browser does not let a page speak before that. If a device has no voice, the little games show pictures only, and Settings says so.
+
+## Does a little child see the sign-in card?
+
+No. In Little mode there is no sign-in card, no banner, no Today's 10 and no family code row. Those are for grown-ups, and they are behind the lock.
+
 ## Can Loopy be easier to see or read?
 
-Yes. Open **Settings**. The round colors change the look. **Clean** is a calm, light one. The last color, **High contrast**, uses black, white and bright colors with clear white edges. **Easier to read** switches every text to Atkinson Hyperlegible, a font with letters that are easy to tell apart, like b and d or I, l and 1. Both are remembered on this device and work on every page.
+Yes. Open **Settings**. The round colors change the look. **Meadow** is a calm, light one. The last color, **High contrast**, uses black, white and bright colors with clear white edges. **Easier to read** switches every text to Atkinson Hyperlegible, a font with letters that are easy to tell apart, like b and d or I, l and 1. Both are remembered on this device and work on every page.
 
 ## Can I change how the game buttons look?
 
@@ -125,7 +145,7 @@ Loopy was made by a parent for their own child. It is open source, so anyone can
 
 ## A question or answer in a game is wrong. How do I tell you?
 
-Tap the small flag at the top of the game (or Report a problem in Settings). Pick what is wrong: the question, the answer, or something that looks wrong. Loopy makes a picture of the screen; tap Save picture. Then tap Open GitHub. It opens a form with the details filled in: the game, what was on the screen, the last answer, the age, language, theme, screen size and browser. Add the picture and send it. Nothing is sent until you send the form on GitHub. The child's name is never in it. GitHub is public and for ages 13 and up, so a grown-up should send it.
+Tap the small flag at the top of the game (or **Report a problem** in **Settings**). Pick what is wrong from the list of six. Add a note if you like. Loopy makes a picture of the screen, and you can leave it out. Tap **Next**. Then a grown-up ticks the box, signs in with Google or types an email, and taps **Send**. It goes by email to info@loopykids.de. The mail has the game, what was on the screen, the last answer, the age, language, theme, screen size and browser. The owner answers by hand. Nothing is sent until you tap Send. The child's name is never in it. No GitHub account is needed. If it does not send, the box says so and shows **Copy text** and a mail link.
 
 ## What does "Practise next" on the grown-ups' page do?
 
@@ -147,10 +167,14 @@ Yes. In Word Detective any letters count as a try, so a child can try sounds wit
 
 Yes. On the grown-ups' page, tap **Share this week**. You get a card with the week's numbers, what went well and what to practise. **Share picture** sends it as a picture with your phone's share sheet. A browser that cannot share pictures saves it instead. **Print** prints it. To print straight away, tap **Print** next to **Share this week**. Under Practise next, **Print a practice sheet** prints 20 problems of the kinds your child missed most, with answers on page 2. The picture and the sheet are made on your device. Nothing is sent anywhere unless you share the picture.
 
+## How do I share loopy with another family?
+
+Send the link https://loopykids.de. In WhatsApp, iMessage and Signal it shows the loopy picture and a short line. Add #lang=de to the link (https://loopykids.de/#lang=de) and loopy opens in German, or #lang=en for English. The German home page is https://loopykids.de/de/. The link carries nothing about your child.
+
 ## How do I send feedback or report a problem?
 
-See [Helping with Loopy](CONTRIBUTING.md). You need a free GitHub account (ages 13 and up). Everything on GitHub is public, so never share a child's personal details.
+Tap the flag in a game, or write to info@loopykids.de. You do not need a GitHub account. See [Helping with Loopy](CONTRIBUTING.md). Never share a child's personal details.
 
 ## I found a security problem. What do I do?
 
-Please do not post it in public. Follow the steps in [SECURITY.md](SECURITY.md).
+Please do not post it in public. Write a plain email to info@loopykids.de. No GitHub and no sign-in needed. See [SECURITY.md](SECURITY.md).
