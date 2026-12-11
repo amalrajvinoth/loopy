@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZVGK5fY7CSB1gWuvHhhYfMHocjrB5FpJyjL6xDESXIc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-ls7LIOz3VFq1dVGRQbFsSLPmyaLthep9S7/2t5p2Z/A='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xWveh9botDY13WdCRECpTnLaZMkBt7Fj85tzBBKG2JI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-ls7LIOz3VFq1dVGRQbFsSLPmyaLthep9S7/2t5p2Z/A='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -771,11 +771,11 @@ function rebuildFrom(note, level) {
     level: () => [t("ageLabel", { n: age }), t("cmLevel") + ": " + t("cmL" + level)].join(" · "),
     how: () => t("cmHow"),
     layout: "clock",
-    // One town for the sheet; no question twice. More than 12 (the grown-ups' practice sheet) comes as batches of 12,
-    // each with its own town, and its first question carries that map.
+    // One town for the sheet; no question twice. The game's own sheet has 12 questions. The grown-ups' page asks from
+    // a hidden frame for up to 20: those come as batches of 12 at most, each with its own town and map on its first question.
     make: (n) => {
       const out = [];
-      for (let left = n; left > 0; left -= 12) {
+      for (let left = window.parent !== window ? n : Math.min(n, 12); left > 0; left -= 12) {
         const town = townFor(randInt(1000)), list = [], keys = [];
         // A "what is in square C2?" question is asked only of a square that has a place.
         for (let tries = 0; list.length < Math.min(left, 12) && tries < 99; tries++) { const q = makeProblem(level, town, keys); keys.push(q.key); if (q.type !== "t" || town.at[q.sq] >= 0) list.push(q); }
