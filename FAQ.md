@@ -125,7 +125,7 @@ Mostly yes. The voice is your device's own, so loopy downloads no recordings. On
 
 ## The voice sounds odd or broken. What can I do?
 
-loopy uses your device's own voice, so how it sounds depends on the device and the browser. loopy now skips joke and robot voices and picks a normal one. If it still sounds wrong, try another browser, or change the voice in your device's speech settings (on a Mac: Accessibility, Spoken Content). In Brave, try turning Shields off for loopykids.de: tap the lion next to the address bar. Then reload the page.
+loopy uses your device's own voice, so how it sounds depends on the device and the browser. loopy now prefers a normal voice over joke and robot voices when the device has one. If it still sounds wrong, try another browser, or change the voice in your device's speech settings (on a Mac: Accessibility, Spoken Content). In Brave, try turning Shields off for loopykids.de: tap the lion next to the address bar. Then reload the page.
 
 ## Does a little child see the sign-in card?
 

@@ -62,7 +62,7 @@ Ja, in den meisten Spielen. Schalte **Vorlesen** in den **Einstellungen** des Sp
 
 ## Die Stimme klingt komisch oder verzerrt. Was kann ich tun?
 
-loopy nutzt die Stimme deines Geräts. Wie sie klingt, hängt also vom Gerät und vom Browser ab. loopy überspringt jetzt Spaß- und Roboterstimmen und nimmt eine normale. Klingt es trotzdem falsch, probiere einen anderen Browser oder ändere die Stimme in den Spracheinstellungen deines Geräts (am Mac: Bedienungshilfen, Gesprochene Inhalte). Im Brave-Browser kannst du die Shields für loopykids.de ausschalten: Tippe auf den Löwen neben der Adressleiste. Lade die Seite danach neu.
+loopy nutzt die Stimme deines Geräts. Wie sie klingt, hängt also vom Gerät und vom Browser ab. loopy nimmt jetzt lieber eine normale Stimme als Spaß- und Roboterstimmen, wenn das Gerät eine hat. Klingt es trotzdem falsch, probiere einen anderen Browser oder ändere die Stimme in den Spracheinstellungen deines Geräts (am Mac: Bedienungshilfen, Gesprochene Inhalte). Im Brave-Browser kannst du die Shields für loopykids.de ausschalten: Tippe auf den Löwen neben der Adressleiste. Lade die Seite danach neu.
 
 ## Wie öffnet ein Erwachsener im Kleinen-Modus die Einstellungen?
 

@@ -918,7 +918,7 @@ document.documentElement.classList.add("loopy-building");
   var Loopy = window.Loopy;
   var KEY = "loopy.readAloud", OLDEST_ON = 7;
   var can = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null;
+  var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null, readSeq = 0;
   var v = Loopy.store.get(KEY); if (v === "on" || v === "off") choice = v;
   var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg>';
 
@@ -940,12 +940,13 @@ document.documentElement.classList.add("loopy-building");
   function voiceFor(lang) {
     var list = voices().map(function (v) { return { v: v, l: String(v.lang).toLowerCase().replace("_", "-") }; });
     var mine = list.filter(function (x) { return x.l === lang || x.l.indexOf(lang + "-") === 0; });
+    // A child in Little mode gets a voice that stays on the device when there is one: an online voice sends the words away.
+    // This comes first, so a joke voice that stays on the device still wins over an online voice.
+    var local = mine.filter(function (x) { return x.v.localService; });
+    if (local.length && Loopy.little && Loopy.little.on()) mine = local;
     var plain = mine.filter(function (x) { return !NOVELTY.test(x.v.name) && !/espeak/i.test(x.v.name); });
     if (!plain.length) plain = mine.filter(function (x) { return !NOVELTY.test(x.v.name); });
     if (plain.length) mine = plain;
-    // A child in Little mode gets a voice that stays on the device when there is one: an online voice sends the words away.
-    var local = mine.filter(function (x) { return x.v.localService; });
-    if (local.length && Loopy.little && Loopy.little.on()) mine = local;
     var pick = mine.filter(function (x) { return x.v.default; })[0] || mine.filter(function (x) { return NICE.test(x.v.name); })[0] ||
       mine.filter(function (x) { return x.v.localService; })[0] || mine[0];
     return pick ? pick.v : null;
@@ -1022,6 +1023,7 @@ document.documentElement.classList.add("loopy-building");
       choice = isOn() ? "off" : "on";
       Loopy.store.set(KEY, choice);
       sync();
+      readSeq++;
       if (isOn()) say(opts.text()); else stop();
     });
     // Some browsers load their voices a moment after the page.
@@ -1063,10 +1065,12 @@ document.documentElement.classList.add("loopy-building");
     // Reads the new question by itself when Read aloud and the sound are on.
     read: function () {
       if (!opts || !btn) return;
+      var seq = ++readSeq;
       if (!isOn() || !Loopy.sound.isOn() || !tapped) { stop(); return; }
       // After the answer's tone, never over it: a voice over a tone, or over the sound chip while it is awake, sounds broken.
+      // A newer question or a switch to Off while it waits cancels this reading.
       var text = opts.text();
-      Loopy.sound.quiet(function () { say(text); });
+      Loopy.sound.quiet(function () { if (seq === readSeq && isOn() && Loopy.sound.isOn()) say(text); });
     }
   };
 })();
