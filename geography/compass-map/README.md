@@ -18,7 +18,7 @@ A geography game on a small town map. The map has 12 places on a grid of 4 by 4 
 | 7 | North, south, east, west | Where is one place from another, in the same row or column: "The school is ___ of the house." |
 | 8 | Grid squares | "Which square is the tree in?" with 4 squares like B2 to pick from, or "Tap square C3" on the map |
 | 9 to 10 | Steps and north-east | "Go 2 squares east from the hospital, then 1 square north. Where are you?" Tap the square. Also directions like north-east |
-| 11 to 12 | A simple scale | "Scale: 1 cm = 100 m. One square is 1 cm." How far is it from the house to the shop, along a row or column, or with a corner, from 100 m to 600 m |
+| 11 to 12 | A simple scale | "Scale: one square = 100 m" How far is it from the house to the shop, along a row or column, or with a corner, from 100 m to 600 m |
 
 The level shows next to the score. After 10 right in a row, or 18 of the last 20 right, the game goes up a level by itself. After 3 wrong in the last 5 it offers an easier one, once a visit. A level picked by hand in Settings is kept for that age.
 
@@ -69,4 +69,4 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 - There is no data file. The 12 places are the `PLACES` list in the page. Each has its English name, and its German noun and gender. That is how the game can say "vom Haus" and "von der Schule".
 - A town comes from a number from 0 to 999. The same number gives the same town. A missed question is saved as a short note like "412.d.3.7": the town, the kind of question and the places. Try again rebuilds the question from it.
 - In a question with 4 answers the map is only a picture. In a "Tap square" or "walk" question the 16 squares are buttons. Tab goes to the map, the arrow keys move.
-- The progress page groups missed answers into four kinds: directions, grid squares, steps on the map and the map scale. Each has a tip.
+- The progress page groups missed answers into four kinds: directions (four ways and eight ways), grid squares, steps on the map and the map scale. Each has a tip.

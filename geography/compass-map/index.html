@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n5GxOhBrawxFcEbqcb6k627pU24xoMANe4lFD1YCm/g='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-twiW7CIMnaWaAeRX9QgcR2bQBksq05nqFZ3gBShklig='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m+AZJ1AL11GkU0MfQ9Y8vjGcxqG4GHHEhTb7wTkr0Yw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-ls7LIOz3VFq1dVGRQbFsSLPmyaLthep9S7/2t5p2Z/A='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -114,7 +114,7 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 .scale { margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); text-align: center; }
 .mapfit {
   flex: 1 1 0; min-height: 0; width: 100%; container-type: size;
-  display: grid; place-items: center; padding-bottom: var(--room-map, 0px);
+  display: grid; place-items: center; padding-bottom: var(--room-map, 0px); margin: calc(-1 * var(--pull-top, 0px)) 0 calc(-1 * var(--pull, 0px));
 }
 .mapwrap {
   --S: min(100cqw, 100cqh); --gut: clamp(16px, calc(var(--S) * 0.075), 34px); --sg: clamp(2px, calc(var(--S) * 0.012), 6px);
@@ -137,7 +137,7 @@ button.sq { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-c
 button.sq:hover:not(:disabled) { border-color: var(--accent); }
 button.sq:focus-visible { outline: 3px solid var(--mark); outline-offset: -3px; z-index: 1; }
 button.sq:disabled { cursor: default; color: var(--ink); }
-.sq.ask { border-color: var(--accent); background: var(--chip); }
+.sq.mark { border-color: var(--accent); background: var(--chip); }
 .sq.right { border-color: var(--good); background: var(--good-bg); box-shadow: 0 0 0 2px var(--good) inset; }
 .sq.wrong { border-color: var(--bad); background: var(--bad-bg); box-shadow: 0 0 0 2px var(--bad) inset; }
 .sq .tag {
@@ -187,6 +187,8 @@ button.sq:disabled { cursor: default; color: var(--ink); }
   .problem-card { grid-column: 1; grid-row: 1; height: 100%; }
   .side { grid-column: 2; grid-row: 1; justify-content: center; min-height: 0; }
   .feedback { min-height: 3.2em; }
+  /* The German hint then fits on one line, so the band over the map stays slim. */
+  body > .loopy-hint { max-width: min(90vw, 440px); }
 }
 /* Short screens: smaller question and feedback, so the map keeps its squares. */
 @media (max-height: 760px) and (orientation: portrait) {
@@ -228,7 +230,6 @@ button.sq:disabled { cursor: default; color: var(--ink); }
   .loopy-sheet .sheet-grid li:not(:first-child) .ws-cm { align-items: flex-start; padding: 1mm 1.5mm 1mm 7mm; }
   .loopy-sheet .sheet-grid li:not(:first-child) .ws-cmq { font-size: 8.5pt; }
   .loopy-sheet .sheet-grid li:not(:first-child) .ws-cmo { font-size: 8pt; }
-  .loopy-sheet .sheet-key { font-size: 13pt; }
   /* On the grown-ups' practice sheet every box is small, so the map is too. */
   .loopy-sheet .sheet-mixed .ws-cmmap { grid-template-columns: 3.5mm repeat(4, 8.5mm); grid-template-rows: 3.5mm repeat(4, 8.5mm); font-size: 6pt; }
   .loopy-sheet .sheet-mixed .ws-cmmap .sq { font-size: 5.5mm; }
@@ -321,7 +322,7 @@ Loopy.addStrings({
     cmWalkQ: "Go {n1} {s1} {d1} from {a}, then {n2} {s2} {d2}. Where are you?",
     cmWalkDone: "From {s}: {n1} {d1} to {m}, {n2} {d2} to {e}. You are in {e}.",
     cmSq1: "1 square", cmSqN: "{n} squares", cmSqOne: "square", cmSqMany: "squares",
-    cmScale: "Scale: 1 cm = 100 m. One square is 1 cm.", cmScaleQ: "How far is it from {a} to {b}?",
+    cmScale: "Scale: one square = 100 m", cmScaleQ: "How far is it from {a} to {b}?",
     cmBendQ: "Walk from {a} to {b}: first along the row, then along the column. How far?",
     cmScaleDone: "{k}: {n} {x} 100 m = {m} m.", cmBendDone: "{h} along the row + {v} along the column = {k}. {n} {x} 100 m = {m} m.",
     cmRead: "{q} Is it {list}?", cmReadTap: "{q}",
@@ -339,13 +340,13 @@ Loopy.addStrings({
     cmnN: "Norden", cmnNE: "Nordosten", cmnE: "Osten", cmnSE: "Südosten", cmnS: "Süden", cmnSW: "Südwesten", cmnW: "Westen", cmnNW: "Nordwesten",
     cmuN: "Norden ist oben.", cmuE: "Osten ist rechts.", cmuS: "Süden ist unten.", cmuW: "Westen ist links.",
     cmuNE: "Nordosten: oben rechts.", cmuSE: "Südosten: unten rechts.", cmuSW: "Südwesten: unten links.", cmuNW: "Nordwesten: oben links.",
-    cmDir: "{b} liegt {d} {a}.", cmDirSay: "In welcher Richtung liegt {b} {a}?",
+    cmDir: "{b} liegt {d} {a}.", cmDirSay: "In welcher Richtung liegt {b} {a} aus?",
     cmGridQ: "In welchem Feld ist {p}?", cmGridDone: "{p} ist im Feld {s}: Spalte {c}, Zeile {r}.",
-    cmTapQ: "Tippe auf das Feld {s}.", cmTapRight: "{s}: Spalte {c}, Zeile {r}.", cmTapWrong: "Du hast {y} getippt. Feld {s} ist Spalte {c}, Zeile {r}.",
+    cmTapQ: "Tippe auf das Feld {s}.", cmTapRight: "{s}: Spalte {c}, Zeile {r}.", cmTapWrong: "Du hast auf {y} getippt. Feld {s} ist Spalte {c}, Zeile {r}.",
     cmWalkQ: "Gehe {a} {n1} {s1} nach {d1}, dann {n2} {s2} nach {d2}. Wo bist du?",
-    cmWalkDone: "Von {s}: {n1} nach {d1} bis {m}, {n2} nach {d2} bis {e}. Du bist in {e}.",
+    cmWalkDone: "Von {s}: {n1} nach {d1} bis {m}, {n2} nach {d2} bis {e}. Du bist im Feld {e}.",
     cmSq1: "1 Feld", cmSqN: "{n} Felder", cmSqOne: "Feld", cmSqMany: "Felder",
-    cmScale: "Maßstab: 1 cm = 100 m. Ein Feld ist 1 cm.", cmScaleQ: "Wie weit ist es {a} bis {b}?",
+    cmScale: "Maßstab: ein Feld = 100 m", cmScaleQ: "Wie weit ist es {a} bis {b}?",
     cmBendQ: "Du gehst {a} {b}: erst an der Zeile, dann an der Spalte entlang. Wie weit?",
     cmScaleDone: "{k}: {n} {x} 100 m = {m} m.", cmBendDone: "{h} an der Zeile + {v} an der Spalte = {k}. {n} {x} 100 m = {m} m.",
     cmRead: "{q} Ist es {list}?", cmReadTap: "{q}",
@@ -359,7 +360,7 @@ const PLACES = [
   ["house", "🏠", "house", "n", "Haus"], ["school", "🏫", "school", "f", "Schule"], ["hospital", "🏥", "hospital", "n", "Krankenhaus"],
   ["shop", "🏪", "shop", "m", "Laden"], ["tree", "🌳", "tree", "m", "Baum"], ["church", "⛪", "church", "f", "Kirche"],
   ["post", "🏤", "post office", "f", "Post"], ["bank", "🏦", "bank", "f", "Bank"], ["castle", "🏰", "castle", "f", "Burg"],
-  ["fire", "🚒", "fire station", "f", "Feuerwache"], ["station", "🚉", "train station", "m", "Bahnhof"], ["fair", "🎡", "funfair", "m", "Jahrmarkt"]
+  ["fire", "🚒", "fire brigade", "f", "Feuerwehr"], ["station", "🚉", "train station", "m", "Bahnhof"], ["fair", "🎡", "funfair", "m", "Jahrmarkt"]
 ];
 const COLS = "ABCD";
 // The eight ways, clockwise from north: [across, down] on the map (row 1 is the top, so north is down -1).
@@ -417,7 +418,7 @@ function buildDir(town, a, b, wide) {
   if (d < 0 || (!wide && d % 2)) return null;
   const ways = wide ? shuffle([0, 1, 2, 3, 4, 5, 6, 7].filter(x => x !== d)).slice(0, 3).concat(d).sort((x, y) => x - y) : [0, 2, 4, 6];
   return problem(town, wide ? "e" : "d", [a, b], {
-    kind: "cm-dir", key: (wide ? "dir8:" : "dir:") + PLACES[a][0] + ":" + PLACES[b][0], a, b, d, answer: d,
+    kind: wide ? "cm-dir8" : "cm-dir", key: (wide ? "dir8:" : "dir:") + PLACES[a][0] + ":" + PLACES[b][0], a, b, d, answer: d,
     mark: [town.pos[a], town.pos[b]], opts: ways.map(w => ({ v: w, text: Loopy.t("cmd" + DIRS[w]) }))
   });
 }
@@ -481,7 +482,7 @@ function typeFor(level) {
   for (const [type, chance] of LEVEL_TYPES[level]) { if ((x -= chance) < 0) return type; }
   return LEVEL_TYPES[level][0][0];
 }
-// avoid: keys asked lately. A walk keeps fewer than the others: it has the most variants.
+// avoid: keys asked lately.
 function makeProblem(level, town, avoid, type) {
   const all = allOf(town, type || typeFor(level)), fresh = all.filter(q => !(avoid || []).includes(q.key));
   return pick(fresh.length ? fresh : all);
@@ -519,8 +520,8 @@ function rebuildFrom(note, level) {
   function loadForAge() {
     level = store.get("cm.level.a" + age, levelForAge(age), [1, 2, 3, 4]);
     // Opened from the grown-ups' page to practise one kind (#practise=cm-walk): that level for this visit, not saved.
-    const m = /^cm-(dir|grid|walk|scale)$/.exec(Loopy.log.hint || "");
-    if (m) { level = { dir: 1, grid: 2, walk: 3, scale: 4 }[m[1]]; Loopy.log.hint = ""; }
+    const m = /^cm-(dir8|dir|grid|walk|scale)$/.exec(Loopy.log.hint || "");
+    if (m) { level = { dir8: 3, dir: 1, grid: 2, walk: 3, scale: 4 }[m[1]]; Loopy.log.hint = ""; }
   }
   loadForAge();
   Loopy.levels.init({ names: ["cmL1", "cmL2", "cmL3", "cmL4"],
@@ -577,7 +578,7 @@ function rebuildFrom(note, level) {
     focusAt = tap ? (q.type === "w" ? q.town.pos[q.a] : 0) : -1;
     for (let sq = 0; sq < 16; sq++) {
       const p = q.town.at[sq], n = document.createElement(tap ? "button" : "div");
-      n.className = "sq" + (q.mark.includes(sq) ? " ask" : "");
+      n.className = "sq" + (q.mark.includes(sq) ? " mark" : "");
       n.dataset.sq = sq;
       if (p >= 0) { const pic = document.createElement("span"); pic.className = "pic"; pic.setAttribute("aria-hidden", "true"); pic.textContent = PLACES[p][1]; n.appendChild(pic); }
       if (tap) {
@@ -707,11 +708,18 @@ function rebuildFrom(note, level) {
   });
   // The first-time hint needs a free band: inside the map's bottom edge for a tap question, under the map for a choice.
   // The band is as tall as the bubble (two lines in German on a narrow phone), found once the bubble has its words.
+  // On a screen on its side a choice question needs none (the hint sits under the answers), and a tap question's band
+  // reaches into the card's own empty padding, so the squares stay 44px and more.
+  const side = matchMedia("(orientation: landscape) and (min-width: 640px)");
   function hintRoom() {
     const bubble = document.querySelector(".loopy-hint"), tap = !mapEl.classList.contains("still");
-    const room = bubble ? Math.max(56, bubble.offsetHeight + 18) + "px" : "0px";
-    mapEl.style.setProperty("--room-map", tap ? room : "0px");
-    card.style.setProperty("--room-card", tap ? "0px" : room);
+    const pad = side.matches ? parseFloat(getComputedStyle(card).paddingTop) || 0 : 0;
+    const room = bubble ? (side.matches ? bubble.offsetHeight + 14 : Math.max(56, bubble.offsetHeight + 18)) : 0;
+    // A bubble of two lines (German) takes the top padding too.
+    mapEl.style.setProperty("--pull", bubble && tap ? pad + "px" : "0px");
+    mapEl.style.setProperty("--pull-top", bubble && tap && bubble.offsetHeight > 40 ? pad + "px" : "0px");
+    mapEl.style.setProperty("--room-map", tap ? room + "px" : "0px");
+    card.style.setProperty("--room-card", tap || side.matches ? "0px" : room + "px");
   }
   window.addEventListener("loopy-fit", () => { hintRoom(); if (document.querySelector(".loopy-hint")) { setTimeout(hintRoom, 40); setTimeout(hintRoom, 300); } });
 
@@ -763,7 +771,8 @@ function rebuildFrom(note, level) {
     // One town for the whole sheet; no question twice.
     make: (n) => {
       const town = townFor(randInt(1000)), list = [], keys = [];
-      while (list.length < Math.min(n, 12)) { const q = makeProblem(level, town, keys); keys.push(q.key); list.push(q); }
+      // A "what is in square C2?" question is asked only of a square that has a place.
+      for (let tries = 0; list.length < Math.min(n, 12) && tries < 99; tries++) { const q = makeProblem(level, town, keys); keys.push(q.key); if (q.type !== "t" || town.at[q.sq] >= 0) list.push(q); }
       list[0].first = town;
       return list;
     },
