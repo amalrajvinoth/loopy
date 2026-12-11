@@ -46,11 +46,21 @@ for (const subject of fs.readdirSync(ROOT).sort()) {
 
 // PAGES (from tools/ci_changes.py) keeps only the games a change touches.
 GAMES.splice(0, GAMES.length, ...picked(GAMES));
-// SHARD=1/3 checks every third game, SHARD=2/3 and 3/3 the rest. CI runs the parts at once on a full run.
+// SHARD=1/3 plays about a third of the games, SHARD=2/3 and 3/3 the rest. CI runs the parts at once on a full run.
+// The parts are cut by how long each game takes, not by count: Chess Puzzles and the two Little games take 2 to 3
+// minutes each in WebKit, most games 15 to 20 seconds. The longest game goes first into the part with the least so far.
+// Seconds per game in WebKit (CI, 2026-12-11); a game not listed counts 18. A slow new game belongs here.
+const COST = { "brain/chess-puzzles/": 200, "languages/colours/": 140, "math/count-along/": 140, "languages/word-detective/": 65,
+  "math/box-multiply/": 65, "languages/my-words/": 40, "languages/sentence-builder/": 40, "languages/word-trail/": 40,
+  "geography/flags-capitals/": 30, "languages/spell-it/": 30 };
 const [SHARD, SHARDS] = (process.env.SHARD || "1/1").split("/").map(Number);
 if (!(SHARDS >= 1 && SHARD >= 1 && SHARD <= SHARDS)) throw new Error(`SHARD must look like 1/2, not ${process.env.SHARD}`);
-const mine = (_, i) => i % SHARDS === SHARD - 1;
-GAMES.splice(0, GAMES.length, ...GAMES.filter(mine));
+const load = Array(SHARDS).fill(0), part = {};
+for (const g of [...GAMES].sort((a, b) => (COST[b] || 18) - (COST[a] || 18) || a.localeCompare(b))) {
+  const i = load.indexOf(Math.min(...load));
+  part[g] = i; load[i] += COST[g] || 18;
+}
+GAMES.splice(0, GAMES.length, ...GAMES.filter(g => part[g] === SHARD - 1));
 
 // The site at /loopy/, the way GitHub Pages serves it.
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",

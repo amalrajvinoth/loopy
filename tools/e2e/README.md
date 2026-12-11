@@ -37,7 +37,7 @@ It checks:
 3. **Stars.** The star counter goes up by exactly the number of right answers.
 4. **No repeats.** A question never comes back within the next 10 questions. When a game has fewer than 11 questions at that level (Make 10 to 10, halves and quarters in Pizza Fractions), the questions go round: every one of them comes before any comes back, and never the same one twice in a row. In Today's 10, all ten questions are different.
 
-`SHARD=1/3` plays every third game, starting with the first, `SHARD=2/3` and `SHARD=3/3` the rest. CI runs the three parts at once on a full run to save time.
+`SHARD=1/3` plays about a third of the games, `SHARD=2/3` and `SHARD=3/3` the rest. The parts are cut by how long each game takes (`COST` in `play.mjs`: Chess Puzzles and the two Little games take 2 to 3 minutes each in WebKit), so they end at about the same time. CI runs the three parts at once on a full run.
 
 `PAGES='["math/plus-minus/"]'` plays only the games listed. On a pull request CI sets it from `tools/ci_changes.py`: a change to one game plays that game only, and a change to a shared file (`src/`, `loopy.js`, `loopy.css`, fonts) plays every game. The Try again test, the picture test and the taskbar test read `PAGES` the same way.
 
