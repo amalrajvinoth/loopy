@@ -52,8 +52,8 @@ What each game teaches: [docs/games.md](docs/games.md).
 ## For developers
 
 - Plain HTML, CSS and JavaScript. No framework.
+- Run `python3 tools/build.py` once first: it builds `loopy.js`, `loopy.css` and `sw.js` from `src/` (they are not in git). Again after every edit in `src/`
 - Run it: `python3 -m http.server 8000`, then open http://localhost:8000
-- Edit `src/`, then run `python3 tools/build.py`
 - Check before a pull request: `python3 tools/check.py`
 - Read [DESIGN.md](DESIGN.md) before you change a page
 - Files, adding a game, checks and builds: [docs/developers.md](docs/developers.md)

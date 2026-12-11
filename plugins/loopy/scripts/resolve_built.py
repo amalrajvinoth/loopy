@@ -3,7 +3,8 @@
 
     python3 plugins/loopy/scripts/resolve_built.py
 
-- loopy.js, loopy.css, sw.js: take either side; tools/build.py makes them again from src/.
+- loopy.js, loopy.css, sw.js: not in git any more (.gitignore), so a branch from before that takes main's
+  deletion and keeps its copy on disk; tools/build.py makes them again from src/.
 - A page whose only conflicting lines are its security policy line: take either side; tools/csp.py
   (run by build.py) writes the right policy again.
 - Anything else stays a conflict for a person (or Claude) to resolve.
@@ -48,10 +49,16 @@ def main():
     if not (ROOT / "tools/build.py").is_file():
         return
     unmerged = [f for f in git("diff", "--name-only", "--diff-filter=U").splitlines() if f]
-    fixed, left = [], []
+    fixed, left, dropped = [], [], []
     for f in unmerged:
         if f in BUILT:
-            git("checkout", "--ours", "--", f)
+            # Since 11 Dec 2026 the built files are not in git (.gitignore). A branch from before that
+            # conflicts as "deleted in main": take the deletion, keep the file on disk, build it again below.
+            if subprocess.run(["git", "check-ignore", "-q", "--no-index", f], cwd=ROOT).returncode == 0:
+                git("rm", "-q", "--cached", "--", f)
+                dropped.append(f)
+            else:
+                git("checkout", "--ours", "--", f)
             fixed.append(f)
         elif f.endswith(".html"):
             merged = only_policy((ROOT / f).read_text(encoding="utf-8"))
@@ -78,7 +85,8 @@ def main():
             if build.returncode != 0:
                 notes.append("loopy: tools/build.py failed after the merge:\n" + (build.stdout + build.stderr).strip()[-1500:])
             else:
-                changed = [f for f in git("diff", "--name-only").splitlines() if (f in BUILT or f.endswith(".html")) and f not in left] + fixed
+                changed = [f for f in git("diff", "--name-only").splitlines() if (f in BUILT or f.endswith(".html")) and f not in left]
+                changed += [f for f in fixed if f not in dropped]    # an ignored file cannot be added: it would stop the whole add
                 if changed:
                     git("add", "--", *sorted(set(changed)))
                 notes.append("loopy: rebuilt loopy.js, loopy.css, sw.js and the page policies from the merged src/ "

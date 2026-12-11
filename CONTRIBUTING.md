@@ -29,6 +29,14 @@ Never share a child's name, photo or school. The box takes the child's name out 
    Then, for every change, run `python3 tools/check.py`. It runs the checks your change needs.
 4. Open a pull request and say what you changed and why.
 
+### Built files
+
+- Edit the sources only: `src/`, the pages, the word lists and `tools/`.
+- `loopy.js`, `loopy.css`, the `loopy-*.js` parts, `print.css` and `sw.js` are built from `src/` by `python3 tools/build.py`. They are not in git (`.gitignore`). The checks and the Pages deploy build them, so two pull requests never conflict over them.
+- Run `python3 tools/build.py` to preview the site on your computer, and again after you merge `main` in.
+- Commit what the build changes in the pages (their security policy and search tags). Never add a built file. If one shows in your diff, your `.gitignore` is out of date.
+- Keep your branch up to date by merging `main` in. A conflict in a source file is a real one: keep both sides' behaviour.
+
 A pull request is public on GitHub, so keep personal details out of it too.
 
 If you use Claude Code, the repo's plugins load by themselves and run these checks for you. See [plugins/README.md](plugins/README.md).
