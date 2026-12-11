@@ -10,15 +10,13 @@ Wenn du ein Sicherheitsproblem in loopy findest, melde es bitte privat. **Poste 
 
 ## Per E-Mail melden
 
-1. Schreib eine E-Mail an **`info@loopykids.de`**. Du brauchst kein GitHub-Konto, und du musst dich nirgends anmelden.
+1. Schreib eine E-Mail an die Adresse unter **Sicherheitsproblem melden** auf loopys [Hilfe-Seite](/loopy/help/#fb-title). Sie steht auch in [`security.txt`](/loopy/.well-known/security.txt). Du brauchst kein GitHub-Konto, und du musst dich nirgends anmelden.
 2. Schreib, was das Problem ist.
 3. Schreib, wo es ist: welche Seite oder Datei.
 4. Schreib Schritt für Schritt, wie man es sieht.
 5. Schick sie ab.
 
 Nur der Besitzer liest dieses Postfach. Eine Antwort soll innerhalb von 7 Tagen kommen. Du erfährst, wenn es behoben ist, und wirst mit Namen bedankt, wenn du willst.
-
-Dieselbe Adresse steht auf der Hilfe-Seite von loopy, unter **Sicherheitsproblem melden**.
 
 ## Was loopy für die Sicherheit tut
 
