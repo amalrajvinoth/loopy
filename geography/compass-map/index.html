@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LUrG43iXY9quNinCj4bIi36/2k/0gI8WJUeRvJH1apc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cnsWieP0N4w3L0Lhk6z0JM3WbjuARUiCDJvsZTxbkf0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n5GxOhBrawxFcEbqcb6k627pU24xoMANe4lFD1YCm/g='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-twiW7CIMnaWaAeRX9QgcR2bQBksq05nqFZ3gBShklig='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -161,7 +161,7 @@ button.sq:disabled { cursor: default; color: var(--ink); }
 .choices button.faded { opacity: 0.45; }
 
 .feedback { margin: 0; min-height: 2.6em; text-align: center; font-size: max(1.05rem, calc(var(--q-font) * 0.62)); line-height: 1.35; text-wrap: pretty; }
-.feedback strong { font-size: max(1.2rem, calc(var(--q-font) * 0.72)); margin-right: 0.4em; }
+.feedback strong { font-size: max(1.2rem, calc(var(--q-font) * 0.72)); }
 .feedback.good strong { color: var(--good); }
 .feedback.bad strong { color: var(--bad); }
 .next { font: inherit; font-size: 1.25rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 16px; min-height: clamp(48px, 7dvh, 72px); cursor: pointer; width: 100%; touch-action: manipulation; }
@@ -194,6 +194,7 @@ button.sq:disabled { cursor: default; color: var(--ink); }
   .choices button { font-size: 1rem; min-height: 44px; }
   .next { min-height: 44px; }
   .play { gap: 6px; }
+  .problem-card { padding: 6px 8px; padding-bottom: calc(6px + var(--room-card, 0px)); }
   .feedback { font-size: 0.9rem; line-height: 1.25; min-height: 2.5em; }
   .feedback strong { font-size: 1rem; }
 }
@@ -624,8 +625,8 @@ function rebuildFrom(note, level) {
     return rebuildFrom(r, level);
   }
   function newRound() {
-    const keep = 10;
-    current = Loopy.retry.fresh("compass-map", recent, () => makeProblem(level, townNow(), recent), rebuild, keep);
+    const town = townNow();
+    current = Loopy.retry.fresh("compass-map", recent, () => makeProblem(level, town, recent), rebuild, 10);
     answered = false;
     questionEl.textContent = askText(current, true);
     drawMap(current);
@@ -657,7 +658,7 @@ function rebuildFrom(note, level) {
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    feedbackEl.appendChild(document.createTextNode(whyText(current, tapped)));
+    feedbackEl.appendChild(document.createTextNode(" " + whyText(current, tapped)));
     render();
     nextBtn.focus({ preventScroll: true });
     // The stars come last: a level change can start the next round, which must find a finished one.
