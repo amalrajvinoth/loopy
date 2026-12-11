@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y9gG3e8DhBLPGbVsrFlMnb5Q4Uk+r6nZZLVf7dHKBYU='; style-src 'self' 'sha256-olYoP2mR0NfLDx+glfNKuSoXykKP4pif/dOBDaMXg2c='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eYzYnYrN7Kg0p7QRg9ijbIg3tRsRFJuR3nXuL1GXrDk='; style-src 'self' 'sha256-olYoP2mR0NfLDx+glfNKuSoXykKP4pif/dOBDaMXg2c='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -84,7 +84,7 @@ th { color: var(--ink); }
 
   <section aria-labelledby="device-title">
     <h2 id="device-title" data-t="deviceTitle">On your device: nothing is sent</h2>
-    <p data-t="deviceText1">Stars, badges, streaks, levels, settings, children's names and the answers on the grown-ups' page are saved in your browser, on your device. They never leave it unless a grown-up uses one of the four things below.</p>
+    <p data-t="deviceText1">Stars, badges, streaks, levels, settings, children's names and the answers on the grown-ups' page are saved in your browser, on your device. They never leave it unless a grown-up uses one of the four things below. Little mode's break timer stays on this device.</p>
     <p data-t="deviceText2">Children never need an account. There are no ads, no tracking and no analytics. loopy's pages load no outside code, and even the fonts are stored on the loopy site. While a child plays, your browser talks only to loopy. The optional sign-in for grown-ups is the one time a browser goes to Google's own page; loopy's pages still load nothing from Google. A child's name is plain text, at most 12 letters, and is never sent anywhere. The little games for ages 3 to 5 collect nothing either: the voice is your device's own. On some browsers that voice is an online one, and then the spoken words go to the browser's maker. In Little mode loopy prefers a voice that stays on the device when there is one, and it never speaks a child's name with an online voice.</p>
   </section>
 
@@ -167,7 +167,7 @@ Loopy.addStrings({
     whoTitle: "Who makes loopy",
     whoText: "loopy is made by one parent in Germany, for their own child and for any child. It is a private project, not a business: free, open source, with no company behind it. To ask anything about your data, write to info@loopykids.de. Please do not write your child's name.",
     deviceTitle: "On your device: nothing is sent",
-    deviceText1: "Stars, badges, streaks, levels, settings, children's names and the answers on the grown-ups' page are saved in your browser, on your device. They never leave it unless a grown-up uses one of the four things below.",
+    deviceText1: "Stars, badges, streaks, levels, settings, children's names and the answers on the grown-ups' page are saved in your browser, on your device. They never leave it unless a grown-up uses one of the four things below. Little mode's break timer stays on this device.",
     deviceText2: "Children never need an account. There are no ads, no tracking and no analytics. loopy's pages load no outside code, and even the fonts are stored on the loopy site. While a child plays, your browser talks only to loopy. The optional sign-in for grown-ups is the one time a browser goes to Google's own page; loopy's pages still load nothing from Google. A child's name is plain text, at most 12 letters, and is never sent anywhere. The little games for ages 3 to 5 collect nothing either: the voice is your device's own. On some browsers that voice is an online one, and then the spoken words go to the browser's maker. In Little mode loopy prefers a voice that stays on the device when there is one, and it never speaks a child's name with an online voice.",
     syncTitle: "Family sync",
     syncText1: "Off until a grown-up taps Turn on in ⚙ Settings on the home page. Then a copy of the stars goes to loopy's sync server, so your other devices can get it.",
@@ -243,7 +243,7 @@ Loopy.addStrings({
     whoTitle: "Wer loopy macht",
     whoText: "loopy macht ein Elternteil in Deutschland, für das eigene Kind und für jedes Kind. Es ist ein privates Projekt und kein Geschäft: kostenlos, Open Source, und keine Firma steht dahinter. Fragen zu deinen Daten schickst du per E-Mail an info@loopykids.de. Schreib bitte nicht den Namen deines Kindes.",
     deviceTitle: "Auf deinem Gerät: nichts wird gesendet",
-    deviceText1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen, die Namen der Kinder und die Antworten auf der Seite für Erwachsene werden in deinem Browser auf deinem Gerät gespeichert. Sie verlassen es nie, außer ein Erwachsener benutzt eines der vier Dinge unten.",
+    deviceText1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen, die Namen der Kinder und die Antworten auf der Seite für Erwachsene werden in deinem Browser auf deinem Gerät gespeichert. Sie verlassen es nie, außer ein Erwachsener benutzt eines der vier Dinge unten. Die Pausenuhr des Kleinen-Modus bleibt auf diesem Gerät.",
     deviceText2: "Kinder brauchen nie ein Konto. Es gibt keine Werbung, kein Tracking und keine Analyse. Die Seiten von loopy laden keinen fremden Code, und sogar die Schriften liegen auf der loopy-Seite. Beim Spielen spricht dein Browser nur mit loopy. Die freiwillige Anmeldung für Erwachsene ist die einzige Stelle, an der ein Browser zu Googles eigener Seite geht; die Seiten von loopy laden trotzdem nichts von Google. Der Name eines Kindes ist reiner Text, höchstens 12 Zeichen, und wird nie gesendet. Auch die Spiele für die Kleinen von 3 bis 5 Jahren sammeln nichts: Die Stimme gehört zu deinem Gerät. In manchen Browsern ist sie eine Online-Stimme, dann gehen die gesprochenen Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt, wenn es eine gibt, und spricht den Namen eines Kindes nie mit einer Online-Stimme.",
     syncTitle: "Familien-Sync",
     syncText1: "Aus, bis ein Erwachsener in ⚙ Einstellungen auf der Startseite auf Einschalten tippt. Dann geht eine Kopie der Sterne an loopys Sync-Server, damit eure anderen Geräte sie holen können.",

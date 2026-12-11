@@ -27,6 +27,8 @@
 // 13. Find the Shape and Letters: the shadow, the picture words, the voice names, levels in the stars code, practise links.
 // 12. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no choice; at 5 it is still the Little home;
 //      "off" is never changed; a child of 5 with no choice is not pinned.
+// 14. Break time (#443): the dialog at the limit, nothing behind it works, it survives a reload and a new tab, only active play
+//      counts, a new day starts fresh, the gate and Back clear it, the stars code, junk values and two windows.
 //   A test that starts with an empty browser sets loopy.hello, or the welcome sheet is in the way.
 import http from "node:http";
 import fs from "node:fs";
@@ -106,6 +108,14 @@ const little = p => p.locator("#little-home");
 const shown = async (p, sel) => (await p.locator(sel).count()) > 0 && await p.locator(sel).first().isVisible();
 const fits = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.scrollHeight <= innerHeight + 1);
 const small = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].filter(b => b.getClientRects().length).map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)).filter(v => v < 63.5), sel);
+
+// Break time: the child's limit (minutes) and today's record in this window's storage (a page of loopy must be open).
+const seedBreak = (p, min, s) => p.evaluate(([m, n]) => {
+  const d = new Date(), z = x => (x < 10 ? "0" : "") + x;
+  Loopy.store.set("loopy.break", m ? String(m) : "off");
+  if (n !== null) Loopy.store.set("loopy.breakUse", JSON.stringify({ d: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, s: n, a: Loopy.rewards.get().stars }));
+}, [min, s]);
+const grownOpen = p => p.evaluate(() => sessionStorage.setItem("loopy.grownup", String(Date.now())));
 
 // ---------------------------------------------------------------------------------------------------------------------
 console.log("1. Ages 3 and 4: the Little home");
@@ -210,6 +220,21 @@ for (const lang of ["en", "de"]) for (const size of SIZES) {
     await w.page.waitForTimeout(150);
     check(await fits(w.page), `${where}: ${g} after a wrong answer does not scroll`);
   }
+  // Break time: the dialog on the Little home and on a game, and the row in the grown-up view.
+  await seedBreak(w.page, 10, 600);
+  for (const url of [BASE, BASE + GAMES[1]]) {
+    await w.page.goto(url);
+    await w.page.locator(".lt-break[open]").waitFor({ state: "visible" });
+    await w.page.waitForTimeout(150);
+    const box = await w.page.evaluate(() => { const d = document.querySelector(".lt-break"), r = d.getBoundingClientRect(); return { in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, still: d.scrollHeight <= d.clientHeight + 1 }; });
+    const low = [...await small(w.page, ".lt-break .lt-say"), ...await small(w.page, ".lt-break .lt-break-lock")];
+    check(box.in && box.still && !low.length, `${where}: the break screen on ${url === BASE ? "the Little home" : GAMES[1]} fits with no scroll, speaker and lock 64px or more${low.length ? " (" + low.join(", ") + ")" : ""}`);
+  }
+  await grownOpen(w.page);
+  await w.page.goto(BASE);
+  await w.page.locator("#lt-rest").waitFor({ state: "visible" });
+  const row = await w.page.evaluate(() => { const r = document.querySelector("#lt-rest"), b = [...r.querySelectorAll(".seg button")]; return { n: b.length, wide: r.scrollWidth <= r.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1, txt: b.map(x => x.textContent).join("|"), tap: Math.min(...b.map(x => x.getBoundingClientRect().height)) }; });
+  check(row.n === 4 && row.wide && row.tap >= 44 && row.txt === (lang === "en" ? "Off|10 min|15 min|20 min" : "Aus|10 Min.|15 Min.|20 Min."), `${where}: the Break time row has 4 choices and fits (${row.txt})`);
   await w.ctx.close();
 }
 
@@ -616,6 +641,227 @@ console.log("13. Find the Shape and Letters (#443)");
       check(!!wrong && kind.test(wrong.k) && note.test(wrong.r || ""), `${g}: a wrong answer is logged with its kind and rebuild note (${JSON.stringify(wrong)})`);
       await w.ctx.close();
     }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("14. Break time (#443)");
+{
+  // A window on a fake clock, a child of 3 who plays Count Along, a 10 minute limit and 1 second to go.
+  const start = async (left = 1, { age = 3, lang = "en", sound = false } = {}) => {
+    const w = await open({ age, lang });
+    await w.ctx.clock.install({ time: new Date(2026, 11, 11, 10, 0, 0) });
+    await w.page.goto(BASE + GAMES[0]);
+    await w.page.waitForSelector("#choices button");
+    await seedBreak(w.page, 10, 600 - left);
+    if (sound) { await w.page.evaluate(() => { localStorage.setItem("loopy.sound", "on"); }); await w.page.reload(); await w.page.waitForSelector("#choices button"); }
+    return w;
+  };
+  const tap = p => p.mouse.click(8, 8);
+  const up = p => p.locator(".lt-break[open]").count();
+
+  // The dialog: after one second of play, with the words, the stars since the stretch began, a speaker and a lock, no Cancel.
+  {
+    const w = await start(1, { sound: true });
+    const p = w.page, clock = w.ctx.clock;
+    await p.evaluate(() => { Loopy.store.set("loopy.rewards", JSON.stringify({ ...JSON.parse(Loopy.store.get("loopy.rewards") || "{}"), stars: 7, b: 7, c: {} })); });
+    await p.reload();
+    await p.waitForSelector("#choices button");
+    await seedBreak(p, 10, 599);
+    await p.evaluate(() => Loopy.store.set("loopy.breakUse", JSON.stringify({ ...JSON.parse(Loopy.store.get("loopy.breakUse")), a: 5 })));
+    await p.reload();
+    await p.waitForSelector("#choices button");
+    await clock.runFor(5000);
+    check((await up(p)) === 0, "no tap, no play: 5 seconds with nothing touched do not bring the break (idle adds nothing)");
+    await tap(p);
+    await clock.runFor(2500);
+    check((await up(p)) === 1, "one second from the limit, with play, the break screen shows");
+    const got = await p.evaluate(() => { const d = document.querySelector(".lt-break"); return { h: d.querySelector("h2").textContent, stars: d.querySelector(".lt-break-stars").textContent, say: !!d.querySelector(".lt-say"), lock: !!d.querySelector(".lt-break-lock"), btns: d.querySelectorAll("button").length }; });
+    check(got.h === "Time for a break!" && got.say && got.lock && got.btns === 2, `it says "Time for a break!" with a speaker and a lock and nothing else to tap (${JSON.stringify(got)})`);
+    check(got.stars === "You earned 2 stars.", `it counts the stars since the stretch began, with the plural (${got.stars})`);
+    check((await p.evaluate(() => window.__said || [])).some(x => /Time for a break/.test(x)), "the break words are spoken");
+    // Nothing behind it works: taps, keys 1 to 4, Escape.
+    const before = await p.evaluate(() => JSON.stringify([Loopy.rewards.get().stars, Loopy.log.get().wrong.length, Loopy.store.get("loopy.rewards"), Loopy.store.get("ca.lv.a3")]));
+    const said0 = await p.evaluate(() => (window.__said || []).length);
+    for (const [x, y] of [[0.2, 0.9], [0.5, 0.9], [0.8, 0.9], [0.5, 0.5], [0.5, 0.3]]) { await p.mouse.click(390 * x, 844 * y); }
+    for (const k of ["1", "2", "3", "4", "Enter", "Space"]) { await p.keyboard.press(k); }
+    await p.keyboard.press("Escape"); await p.keyboard.press("Escape");
+    await clock.runFor(1500);
+    const after = await p.evaluate(() => JSON.stringify([Loopy.rewards.get().stars, Loopy.log.get().wrong.length, Loopy.store.get("loopy.rewards"), Loopy.store.get("ca.lv.a3")]));
+    check(before === after, "taps and the keys 1 to 4 do nothing behind it: stars, mistakes and levels are the same");
+    check((await up(p)) === 1, "Escape does not close it");
+    check((await p.evaluate(() => (window.__said || []).length)) === said0, "nothing is spoken behind it");
+    // Closed from outside (a browser's second Escape does that): it comes back.
+    await p.evaluate(() => document.querySelector(".lt-break").close());
+    await clock.runFor(1500);
+    check((await up(p)) === 1, "closed by force, it reopens");
+    // Reload and a new tab keep the break.
+    await p.reload();
+    await p.locator(".lt-break[open]").waitFor({ state: "visible" });
+    check(true, "a reload keeps the break");
+    const tab = await w.ctx.newPage();
+    await tab.goto(BASE);
+    await tab.locator(".lt-break[open]").waitFor({ state: "visible", timeout: 6000 }).catch(() => {});
+    check((await up(tab)) === 1 && (await tab.locator("#little-home").count()) === 1, "a new tab (the Little home) shows the break too");
+    await tab.close();
+    // The record is today's: yesterday's starts fresh.
+    await p.evaluate(() => Loopy.store.set("loopy.breakUse", JSON.stringify({ d: "2026-12-10", s: 3000, a: 0 })));
+    await p.reload();
+    await p.waitForSelector("#choices button");
+    await clock.runFor(1200);
+    check((await up(p)) === 0 && await p.evaluate(() => Loopy.little.rest.used() === 0 && !Loopy.little.rest.onBreak()), "yesterday's record starts fresh: no break");
+    await w.ctx.close();
+  }
+
+  // Only active play counts; the count is saved about once a minute; hiding the page saves it.
+  {
+    const w = await start(600);
+    const p = w.page, clock = w.ctx.clock;
+    await seedBreak(p, 10, 0);
+    await p.reload();
+    await p.waitForSelector("#choices button");
+    await clock.runFor(3 * 60 * 1000);
+    check(await p.evaluate(() => Loopy.little.rest.used() === 0), "3 idle minutes add nothing");
+    await tap(p);
+    await clock.runFor(3 * 60 * 1000);
+    const u = await p.evaluate(() => Loopy.little.rest.used());
+    check(u >= 118 && u <= 125, `a tap counts as play for 2 minutes, not more (${u} s)`);
+    const saved = await p.evaluate(() => JSON.parse(Loopy.store.get("loopy.breakUse")).s);
+    check(saved >= 60 && saved <= u, `it is saved about once a minute (${saved} s saved)`);
+    await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+    const hid = await p.evaluate(() => JSON.parse(Loopy.store.get("loopy.breakUse")).s);
+    check(hid >= u - 1, `the page hiding saves what is counted (${hid} of ${u} s)`);
+    // A hidden page counts nothing more.
+    await tap(p);
+    await clock.runFor(30000);
+    check((await p.evaluate(() => JSON.parse(Loopy.store.get("loopy.breakUse")).s)) === hid, "a page that is not showing counts nothing");
+    await w.ctx.close();
+  }
+
+  // Two windows add up (read what is stored, add, write back).
+  {
+    const w = await start(600);
+    const a = w.page, clock = w.ctx.clock;
+    await seedBreak(a, 10, 0);
+    await a.reload();
+    await a.waitForSelector("#choices button");
+    const b = await w.ctx.newPage();
+    await b.goto(BASE + GAMES[1]);
+    await b.waitForSelector("#choices button");
+    await tap(a); await tap(b);
+    await clock.runFor(65000);
+    const s = await a.evaluate(() => JSON.parse(Loopy.store.get("loopy.breakUse")).s);
+    check(s >= 110, `two windows playing add up, not overwrite (${s} s after 65 s each)`);
+    await b.close();
+    await w.ctx.close();
+  }
+
+  // Waits for another dialog (the gate), then shows; the gate opens the grown-up view, Back clears the break.
+  {
+    const w = await start(1);
+    const p = w.page, clock = w.ctx.clock;
+    await p.click(".lt-lock");
+    await p.locator(".lt-gate .lt-ring").waitFor({ state: "visible" });
+    await clock.runFor(2500);
+    check((await up(p)) === 0, "with the gate open the break waits");
+    await p.locator(".lt-gate .kid-btn").click();
+    await clock.runFor(1500);
+    check((await up(p)) === 1, "when the gate closes the break shows");
+    const stars = await p.evaluate(() => Loopy.rewards.get().stars + "|" + Loopy.store.get("ca.lv.a3"));
+    await p.locator(".lt-break-lock").click();
+    const ring = p.locator(".lt-gate .lt-ring");
+    await ring.waitFor({ state: "visible" });
+    const at = await ring.boundingBox();
+    await p.mouse.move(at.x + at.width / 2, at.y + at.height / 2); await p.mouse.down();
+    await clock.runFor(3200);
+    await p.mouse.up();
+    await p.locator(".lt-back").waitFor({ state: "visible" });
+    check((await up(p)) === 0 && await p.locator("#lt-rest").isVisible(), "the gate opens the grown-up view: no break screen, the Break time row is there");
+    const pressed = await p.evaluate(() => [...document.querySelectorAll("#lt-rest .seg button")].map(b => b.getAttribute("aria-pressed")).join());
+    check(pressed === "false,true,false,false", `the row shows 10 min chosen (${pressed})`);
+    // Pick 15, then 20: the choice is saved per child.
+    await p.locator("#lt-rest .seg button", { hasText: "15" }).click();
+    check(await p.evaluate(() => Loopy.store.get("loopy.break")) === "15", "choosing 15 min saves loopy.break = 15");
+    await p.locator("#lt-rest .seg button", { hasText: "10" }).click();
+    // Out of time: the break returns when the ten minutes of the grown-up view end.
+    await clock.runFor(10 * 60 * 1000 + 3000);
+    await p.locator(".lt-break[open]").waitFor({ state: "visible", timeout: 6000 }).catch(() => {});
+    check((await up(p)) === 1, "when the grown-up view runs out, the break screen comes back");
+    // Gate again, then Back: the stretch starts over.
+    await p.locator(".lt-break-lock").click();
+    const at2 = await p.locator(".lt-gate .lt-ring").boundingBox();
+    await p.mouse.move(at2.x + at2.width / 2, at2.y + at2.height / 2); await p.mouse.down();
+    await clock.runFor(3200);
+    await p.mouse.up();
+    await p.locator(".lt-back").waitFor({ state: "visible" });
+    await Promise.all([p.waitForEvent("load"), p.locator(".lt-back").click()]);
+    await little(p).waitFor({ state: "visible" });
+    await clock.runFor(1500);
+    check((await up(p)) === 0 && await p.evaluate(() => Loopy.little.rest.used() === 0 && !Loopy.little.rest.onBreak()), "gate, then Back to Little home: the break is cleared");
+    check(stars === await p.evaluate(() => Loopy.rewards.get().stars + "|" + Loopy.store.get("ca.lv.a3")), "stars and levels are the same before and after the break");
+    await w.ctx.close();
+  }
+  // Back with no break on does not reset the day's count.
+  {
+    const w = await start(300);
+    const p = w.page;
+    await grownOpen(p);
+    await p.goto(BASE);
+    await p.locator(".lt-back").waitFor({ state: "visible" });
+    await Promise.all([p.waitForEvent("load"), p.locator(".lt-back").click()]);
+    check(await p.evaluate(() => JSON.parse(Loopy.store.get("loopy.breakUse")).s) === 300, "Back to Little home with no break leaves the day's count alone");
+    await w.ctx.close();
+  }
+
+  // German: the words, spoken too.
+  {
+    const w = await start(1, { lang: "de", sound: true });
+    const p = w.page;
+    await tap(p);
+    await w.ctx.clock.runFor(2500);
+    const got = await p.evaluate(() => ({ h: document.querySelector(".lt-break h2")?.textContent, said: window.__said || [], stars: document.querySelector(".lt-break-stars")?.textContent }));
+    check(got.h === "Zeit für eine Pause!" && got.said.some(x => /Zeit für eine Pause/.test(x)) && /^(Danke fürs Spielen!|Du hast \d+ Sterne? verdient\.)$/.test(got.stars), `German break screen, spoken too (${got.h}, ${got.stars})`);
+    await w.ctx.close();
+  }
+
+  // The stars code carries the choice, never the timer; an old code without it imports unchanged; junk reads as off.
+  {
+    const w = await open({ age: 3 });
+    const p = w.page;
+    await p.goto(BASE + GAMES[0]);
+    await p.waitForSelector("#choices button");
+    const old = await p.evaluate(() => Loopy.backup.exportCode());
+    await seedBreak(p, 15, 123);
+    const code = await p.evaluate(() => Loopy.backup.exportCode());
+    const text = await p.evaluate(async (c) => {
+      const raw = atob(c.replace(/^LOOPY2-Z/, "").replace(/-/g, "+").replace(/_/g, "/"));
+      const b = Uint8Array.from(raw, ch => ch.charCodeAt(0));
+      return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }, code);
+    check(/loopy\.break"/.test(text) && !/breakUse/.test(text), "the stars code holds loopy.break and never breakUse");
+    await p.evaluate(() => { Loopy.store.remove("loopy.break"); Loopy.store.remove("loopy.breakUse"); });
+    await p.evaluate((c) => Loopy.backup.importCode(c, { quiet: true }), code);
+    check(await p.evaluate(() => Loopy.store.get("loopy.break") === "15" && Loopy.store.get("loopy.breakUse") === null), "importing it brings the choice back and no timer");
+    await p.evaluate(() => { Loopy.store.set("loopy.break", "10"); });
+    const before = await p.evaluate(() => [Loopy.rewards.get().stars, Loopy.store.get("ca.lv.a3"), Loopy.little.saved()].join());
+    await p.evaluate((c) => Loopy.backup.importCode(c, { quiet: true }), old);
+    check(await p.evaluate(() => [Loopy.rewards.get().stars, Loopy.store.get("ca.lv.a3"), Loopy.little.saved()].join()) === before, "an old code (made without it) imports with everything else unchanged");
+    // Junk choices and junk records.
+    const junk = await p.evaluate(() => {
+      const bad = [];
+      for (const v of ["junk", "5", "010", "", "10 ", "1e1", "15.0", "-10", "{}", "null", "99"]) { Loopy.store.set("loopy.break", v); if (Loopy.little.rest.limit() !== 0) bad.push("break=" + JSON.stringify(v)); }
+      Loopy.store.set("loopy.break", "10");
+      const d = new Date(), z = x => (x < 10 ? "0" : "") + x, day = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+      for (const v of ["not json", "null", "[]", "5", JSON.stringify({ d: day, s: -5 }), JSON.stringify({ d: day, s: "12" }), JSON.stringify({ d: day, s: 1e9 }), JSON.stringify({ d: day, s: 1e5 }), JSON.stringify({ d: day }), JSON.stringify({ s: 700 }), JSON.stringify({ d: 5, s: 700 })]) {
+        Loopy.store.set("loopy.breakUse", v);
+        if (Loopy.little.rest.used() !== 0 || Loopy.little.rest.onBreak()) bad.push("use=" + v);
+      }
+      Loopy.store.set("loopy.breakUse", JSON.stringify({ d: day, s: 90.9, a: 1.5 }));
+      if (Loopy.little.rest.used() !== 90) bad.push("s=90.9");
+      return bad;
+    });
+    check(!junk.length, "junk values read as off, and a junk record as a fresh day" + (junk.length ? ": " + junk.join(", ") : ""));
+    await w.ctx.close();
   }
 }
 

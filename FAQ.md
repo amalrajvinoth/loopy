@@ -119,6 +119,10 @@ Little mode is a home page and games for a child of 3 to 5 who cannot read yet. 
 
 Tap the lock at the top, then press and hold the ring for 3 seconds. A small child who only taps does not get in. Then you see the normal home page with Settings open, for 10 minutes. Tap **Back to Little home** to close it sooner. This is also where you turn Little mode off.
 
+## Can I set a break time in Little mode?
+
+Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under **Little home**. When a child has played that long today, a calm screen says "Time for a break!" and shows the stars earned. Nothing behind it works until a grown-up opens the lock and taps **Back to Little home**. Only real play counts: loopy must be showing, and the child must have tapped in the last 2 minutes. Each child has their own choice, and the time is kept on this device for each day.
+
 ## Does the voice work offline?
 
 Mostly yes. The voice is your device's own, so loopy downloads no recordings. Once loopy is saved for offline use, it can speak without internet. Some devices use an online voice, and those need internet. An online voice sends the spoken words to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and it never speaks a child's name with an online voice. The voice starts after the first tap on a page, because a browser does not let a page speak before that. If a device has no voice, the little games show pictures only, and Settings says so.
