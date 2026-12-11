@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kaSAHxcWIRAk8zaPV+iP0G6udcaNCgDnU6H6sKLKbQk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-htVjRC/CEJSxLXapo7FXu4CfQMwTF/7cMJZA1dFthKE=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-9R9nfKQhOlbZvwa6Qx0V9PStcpM7wSTh1ke0LZUzU70='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="lcName" data-sfx=" · loopy">Life Cycles · loopy</title>
+<meta name="description" content="Life Cycles on loopy: tap the steps of a life cycle, a food chain or how things are made in the right order. From frogs and apple trees to the water cycle. Free, English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/science/life-cycles/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Life Cycles · loopy">
+<meta property="og:url" content="https://loopykids.de/science/life-cycles/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Life Cycles","url":"https://loopykids.de/science/life-cycles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Layout: a card with one box per step, and the steps mixed up as tiles below. Shared look with the other games. */
+:root {
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --ink: #1d2a3f;
+  --muted: #5d6b82;
+  --line: #d5dde9;
+  --accent: #2457c5;
+  --accent-ink: #ffffff;
+  --mark: #e2622b;
+  --good: #1f8a4c;
+  --good-bg: #e3f5ea;
+  --bad: #c23a3a;
+  --bad-bg: #fbe6e6;
+  --chip: #e6ecf6;
+  --key: #ffffff;
+  --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+h1 { margin: 0; font-size: 1.6rem; font-weight: 700; text-wrap: balance; }
+.score { display: flex; flex-wrap: wrap; gap: 8px; font-variant-numeric: tabular-nums; }
+.pill { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 1rem; white-space: nowrap; }
+.pill span { color: var(--muted); font-weight: 400; margin-right: 4px; }
+
+.settings { display: flex; flex-direction: column; gap: 8px; }
+.seg-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px 4px; }
+.seg-note { margin: 4px 0 0 4px; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--chip); padding: 5px; border-radius: 14px; }
+.seg.two { grid-template-columns: repeat(2, 1fr); }
+.seg button {
+  font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--muted);
+  background: transparent; border: 0; border-radius: 10px; padding: 8px 6px; min-height: 44px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+
+.problem-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+  padding: 20px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.problem-card.good { border-color: var(--good); box-shadow: 0 0 0 2px var(--good) inset; }
+.problem-card.bad { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad) inset; }
+
+.feedback { min-height: 3.1em; text-align: center; font-size: 1.1rem; line-height: 1.45; margin: 0; max-width: 34ch; }
+.feedback strong { display: block; font-size: 1.45rem; }
+.feedback.good strong { color: var(--good); }
+.feedback.bad strong { color: var(--bad); }
+.feedback .hint { color: var(--muted); }
+
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.foot p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.reset { font: inherit; font-size: 0.95rem; color: var(--muted); background: transparent; border: 2px solid var(--line); border-radius: 14px; padding: 0 16px; min-height: 44px; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+
+@media (max-width: 420px) {
+  h1 { font-size: 1.35rem; }
+  .seg button { font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+<style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
+<style>
+/* Phones and tablets: the game fills one screen; settings sit behind a button. */
+body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top) var(--page-pad-bottom); }
+.wrap { gap: var(--row-gap); max-width: var(--col); }
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.bar-right { display: flex; align-items: center; gap: 8px; }
+.top { gap: 8px 12px; }
+.play { display: flex; flex-direction: column; gap: var(--play-gap); -webkit-user-select: none; user-select: none; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .play { display: grid; grid-template-columns: 1fr 1fr; gap: var(--play-gap); align-items: center; }
+}
+
+.problem-card { padding: var(--card-pad) var(--card-pad) calc(var(--card-pad) - 2px); gap: 8px; }
+.feedback { min-height: 2.9em; font-size: 1.05rem; }
+.feedback strong { font-size: 1.3rem; }
+/* Short phones: keep long explanations from pushing the steps off screen. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .feedback { font-size: 0.95rem; line-height: 1.35; }
+  .feedback strong { font-size: 1.15rem; }
+}
+
+/* Portrait: the page is exactly one screen tall; the tiles stay at the bottom
+   and the top part shrinks to fit. With settings open, the page scrolls normally. */
+@media (orientation: portrait) {
+  body { height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(#settings-panel:not([hidden])) { height: auto; overflow: visible; }
+  .wrap { flex: 1 1 auto; min-height: 0; width: 100%; }
+  .play { flex: 1 1 auto; min-height: 0; }
+  .problem-card { flex: 1 1 auto; min-height: 0; justify-content: center; overflow: hidden; }
+  .feedback { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  body { height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  body:has(#settings-panel:not([hidden])) { height: auto; overflow: visible; }
+  .wrap { flex: 1 1 auto; min-height: 0; width: 100%; }
+  .play { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .problem-card { min-height: 0; overflow: hidden; height: 100%; justify-content: center; }
+  .feedback { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+}
+@media (max-height: 500px) {
+  .feedback { font-size: 0.9rem; line-height: 1.3; }
+  .feedback strong { font-size: 1.05rem; }
+}
+
+/* Life Cycles: the steps of one thing. A box for each step on the card, the steps mixed up as tiles below. */
+.name { margin: 0; font-size: clamp(1.15rem, min(5.4vw, 3.8dvh), 2rem); font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
+.rows { display: flex; flex-direction: column; gap: 10px; width: 100%; container-type: inline-size; }
+.row { display: flex; flex-direction: column; gap: 4px; }
+.lab { margin: 0; font-size: clamp(0.85rem, min(3.6vw, 2.6dvh), 1.15rem); font-weight: 700; color: var(--muted); text-align: center; }
+.slots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.slot {
+  flex: 0 0 calc((100% - 12px) / 3); min-height: clamp(44px, 9dvh, 96px); padding: 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 2px dashed var(--line); border-radius: 14px; text-align: center;
+  font-size: clamp(0.8rem, min(3.4vw, 2.5dvh), 1.2rem); font-weight: 700; line-height: 1.15; color: var(--ink);
+  overflow-wrap: anywhere; hyphens: auto;
+}
+.slots.n4 .slot { flex-basis: calc((100% - 6px) / 2); }
+.slot[data-n]:empty::before { content: attr(data-n); color: var(--muted); font-weight: 600; }
+.slot.cur { border-style: solid; border-color: var(--accent); }
+.slot.ok { border-style: solid; border-color: var(--good); background: var(--good-bg); color: var(--good); }
+.slot .spic { font-size: clamp(1.5rem, min(8vw, 5.5dvh), 3rem); line-height: 1.1; }
+/* Wider card (a tablet, a laptop, a phone on its side): all the steps in one row. */
+@container (min-width: 400px) {
+  .slots.n4 .slot { flex-basis: calc((100% - 18px) / 4); }
+  .slots.n5 .slot { flex-basis: calc((100% - 24px) / 5); }
+}
+.side { display: flex; flex-direction: column; gap: 8px; }
+.words { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.words.done { display: none; }
+.words button {
+  font: inherit; font-size: clamp(1rem, 2.6dvh, 1.5rem); font-weight: 700; color: var(--ink); line-height: 1.15;
+  background: var(--key); border: 2px solid var(--line); border-radius: 16px; min-height: clamp(44px, 6.5dvh, 80px); cursor: pointer;
+  flex: 1 0 auto; max-width: 100%; padding: 0 12px; min-width: 56px; overflow-wrap: anywhere; hyphens: auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform .08s ease, border-color .15s ease; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.words button .tpic { font-size: 1.5em; line-height: 1; }
+.words button:hover:not(:disabled) { border-color: var(--accent); }
+.words button:active:not(:disabled) { transform: scale(0.96); }
+.words button.used { visibility: hidden; }
+.words button.no { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); animation: lc-shake .4s ease; }
+@keyframes lc-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+.next { font: inherit; font-size: 1.25rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 16px; min-height: clamp(52px, 7dvh, 72px); cursor: pointer; width: 100%; }
+.seg.four { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.seg button { padding-inline: 4px; line-height: 1.2; }
+@media (min-width: 600px) and (orientation: portrait) {
+  .words button { min-height: clamp(56px, 8dvh, 100px); font-size: clamp(1.2rem, 2.8dvh, 1.8rem); }
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  .side { height: 100%; justify-content: center; }
+  .words button { min-height: clamp(44px, 12dvh, 100px); }
+}
+@media (max-height: 700px) {
+  .slot { min-height: 40px; }
+  .slot .spic { font-size: clamp(1.4rem, 6dvh, 2.4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .words button.no { animation: none; }
+}
+/* The printed worksheet: the steps mixed up, each with an empty box for its number. */
+@media print {
+  .loopy-sheet .ws-lc { display: flex; flex-direction: column; align-items: flex-start; flex: 1 1 auto; gap: 1mm; }
+  .loopy-sheet .ws-lcn { font-size: 10pt; font-weight: 600; line-height: 1.2; }
+  .loopy-sheet .ws-lcs { display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 10pt; line-height: 1.3; color: #333; }
+  .loopy-sheet .ws-lcs span { display: inline-flex; align-items: center; gap: 1.5mm; }
+  .loopy-sheet .ws-lcs i { display: inline-block; width: 6mm; height: 6mm; border: 0.4mm solid #000; border-radius: 1mm; }
+}
+/* Laptops and monitors: the game's own card and tiles grow with the screen (loopy.css --card-zoom, --side-zoom; 1 elsewhere). */
+.problem-card > * { zoom: var(--card-zoom); }
+.words { zoom: var(--side-zoom); }
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="game-bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <div class="bar-right">
+      <span id="star-chip"></span>
+      <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    </div>
+  </header>
+  <section class="top" aria-labelledby="title">
+    <h1 id="title" data-t="lcName">Life Cycles</h1>
+    <div class="score" aria-live="polite">
+      <div class="pill pill-score"><span data-t="score">Score</span><b id="score">0 / 0</b></div>
+      <div id="level"></div>
+      <div class="pill pill-streak"><span data-t="streak">Streak</span><b id="streak">0</b></div>
+      <div id="last5" data-game="life-cycles"></div>
+    </div>
+  </section>
+  <div class="settings-panel" id="settings-panel" hidden>
+    <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
+    <div>
+      <p class="seg-label" id="level-label" data-t="lcLevel">Level</p>
+      <div class="seg four" role="group" aria-labelledby="level-label" id="level-seg">
+        <button type="button" data-level="1" data-t="lcL1">3 steps</button>
+        <button type="button" data-level="2" data-t="lcL2">4 steps</button>
+        <button type="button" data-level="3" data-t="lcL3">5 steps, no pictures</button>
+        <button type="button" data-level="4" data-t="lcL4">Two things mixed</button>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <p data-t="lcKbd">Keyboard works too: 1 to 9 tap a step, Enter goes on.</p>
+      <button type="button" class="reset" id="reset" data-t="resetScore">Reset score</button>
+    </div>
+  </div>
+
+  <main class="play fit">
+    <div class="problem-card" id="card">
+      <p class="name" id="name"></p>
+      <div class="rows" id="rows"></div>
+      <p class="feedback" id="feedback"></p>
+    </div>
+    <div class="side">
+      <div class="words" id="words"></div>
+      <button type="button" class="next skip" id="next" data-t="skip">Skip</button>
+    </div>
+  </main>
+</div>
+
+<script>
+Loopy.addStrings({
+  en: {
+    lcName: "Life Cycles", lcLevel: "Level",
+    lcL1: "3 steps", lcL2: "4 steps", lcL3: "5 steps, no pictures", lcL4: "Two things mixed",
+    lcKbd: "Keyboard works too: 1 to 9 tap a step, Enter goes on.",
+    lcAsk: "Tap the steps in the right order.", lcAsk2: "Two things are mixed up. Tap the steps of each one in order.",
+    lcTry: "Try another step.", lcStep: "Step {n}", lcAnd: "and",
+    lcRead: "Put the steps of {name} in order: {list}.",
+    lcHow: "Write 1, 2, 3 ... in the boxes, so the steps are in the order they happen."
+  },
+  de: {
+    lcName: "Kreisläufe", lcLevel: "Stufe",
+    lcL1: "3 Schritte", lcL2: "4 Schritte", lcL3: "5 Schritte, ohne Bilder", lcL4: "Zwei Dinge gemischt",
+    lcKbd: "Die Tastatur geht auch: 1 bis 9 tippt einen Schritt, Enter geht weiter.",
+    lcAsk: "Tippe die Schritte in der richtigen Reihenfolge an.", lcAsk2: "Zwei Dinge sind gemischt. Tippe die Schritte von jedem der Reihe nach an.",
+    lcTry: "Probiere einen anderen Schritt.", lcStep: "Schritt {n}", lcAnd: "und",
+    lcRead: "Bringe die Schritte von {name} in die richtige Reihenfolge: {list}.",
+    lcHow: "Schreibe 1, 2, 3 ... in die Kästchen, sodass die Schritte in der Reihenfolge stehen, in der sie passieren."
+  }
+});
+
+const randInt = (n) => Math.floor(Math.random() * n);
+const pick = (arr) => arr[randInt(arr.length)];
+const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+const CHAINS = window.LC_CHAINS.map(c => Object.assign({ n: c.pics.length }, c));
+const BY_ID = Object.fromEntries(CHAINS.map(c => [c.id, c]));
+const TOPICS = ["animal", "plant", "earth", "food", "made"];
+// Level 1 to 3: one chain of 3, 4 or 5 steps. Level 4: two chains of 3 or 4 steps, 7 steps at most.
+const stepsFor = (level) => level + 2;
+// Two chains in one round must not share a step word or a picture, or a tile could belong to either.
+const looks = (c) => c.en.steps.concat(c.de.steps, c.pics);
+const apart = (a, b) => a.id !== b.id && !looks(a).some(w => looks(b).includes(w));
+// The chains a level asks about (only: one topic, for a practise visit).
+function poolFor(level, only) {
+  return CHAINS.filter(c => (level === 4 ? c.n <= 4 : c.n === stepsFor(level)) && (!only || c.topic === only));
+}
+// One problem: its chains and the tiles, mixed so a single chain is not already in order.
+function build(chains, level) {
+  const tiles = [];
+  chains.forEach((c, ci) => c.pics.forEach((p, i) => tiles.push({ c: ci, i })));
+  let mix = shuffle(tiles);
+  for (let k = 0; k < 30 && chains.length === 1 && mix.every((tl, j) => tl.i === j); k++) mix = shuffle(tiles);
+  return { chains, tiles: mix, level, key: chains.map(c => c.id).join("+") };
+}
+// avoid: chain ids shown lately; a chain not among them comes first.
+function makeProblem(level, only, avoid) {
+  avoid = avoid || [];
+  const keep = (arr, ok) => { const out = arr.filter(ok); return out.length ? out : arr; };
+  const a = pick(keep(poolFor(level, only), c => !avoid.includes(c.id)));
+  if (level < 4) return build([a], level);
+  // The other thing: a different topic, if there is one, and 3 or 4 steps so that 7 tiles are the most.
+  let others = poolFor(4).filter(b => apart(a, b) && a.n + b.n <= 7);
+  others = keep(keep(others, b => b.topic !== a.topic), b => !avoid.includes(b.id));
+  return build(shuffle([a, pick(others)]), level);
+}
+const recentIds = (recent) => recent.slice(-6).join("+").split("+");
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const card = $("card"), nameEl = $("name"), rowsEl = $("rows"), wordsEl = $("words"), feedbackEl = $("feedback"), nextBtn = $("next");
+  const levelBtns = [...document.querySelectorAll("#level-seg button")];
+  const t = Loopy.t, lang = Loopy.lang === "de" ? "de" : "en";
+  const store = {
+    // ok: the values this setting may have; anything else falls back to the default.
+    get(k, d, ok) { try { const v = JSON.parse(Loopy.store.get(k)); return ok.includes(v) ? v : d; } catch (e) { return d; } },
+    set(k, v) { Loopy.store.set(k, JSON.stringify(v)); }
+  };
+
+  let age = Loopy.getAge();
+  // Opened from the grown-ups' page to practise one kind of chain (#practise=lc-animal): just that kind for this visit.
+  let only = "";
+  { const m = /^lc-([a-z]+)$/.exec(Loopy.log.hint || ""); if (m && TOPICS.includes(m[1])) { only = m[1]; Loopy.log.hint = ""; } }
+  let level;
+  // The level is remembered per age: 3 steps up to age 7, 4 steps at 8, 5 steps at 9 and 10, two things from 11.
+  const levelForAge = (a) => a <= 7 ? 1 : a === 8 ? 2 : a <= 10 ? 3 : 4;
+  function loadForAge() { level = store.get("lc.level.a" + age, levelForAge(age), [1, 2, 3, 4]); }
+  loadForAge();
+  Loopy.levels.init({ names: ["lcL1", "lcL2", "lcL3", "lcL4"],
+    get: () => level - 1, base: () => levelForAge(age) - 1,
+    set: (i) => { level = i + 1; store.set("lc.level.a" + age, level); recent = []; newRound(); } });
+  let right = 0, tried = 0, streak = 0;
+  let current = null, answered = false, slip = false, next = [], slots = [], recent = [], timers = [];
+
+  const txt = (c) => c[lang];
+  const names = () => current.chains.map(c => txt(c).name);
+  const listOf = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " " + t("lcAnd") + " " + a[a.length - 1];
+
+  function render() {
+    Loopy.levels.render();
+    $("score").textContent = right + " / " + tried;
+    $("streak").textContent = streak;
+    levelBtns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+    Loopy.nextButton(nextBtn, answered);
+  }
+  // The tiles with the next step of a chain carry data-correct, so the browser test knows a right tap.
+  function mark() {
+    const open = !answered;
+    card.setAttribute("data-order", open ? "on" : "off");
+    [...wordsEl.children].forEach((b, k) => {
+      const tl = current.tiles[k];
+      b.setAttribute("data-correct", String(open && !b.disabled && tl.i === next[tl.c]));
+    });
+    slots.forEach((row, c) => row.forEach((s, i) => s.classList.toggle("cur", open && i === next[c])));
+  }
+  // Try again: a missed chain comes back later (Loopy.retry). The note is the chain's id ("frog"), or two ("frog+bee")
+  // at level 4; a chain the level set now would not ask waits.
+  const note = (p) => p.key;
+  function rebuild(r) {
+    if (!/^[a-z]{2,16}(\+[a-z]{2,16})?$/.test(r)) return null;
+    const list = r.split("+").map(id => BY_ID[id]);
+    if (list.some(c => !c) || list.length !== (level === 4 ? 2 : 1)) return null;
+    const pool = poolFor(level);
+    if (list.some(c => !pool.includes(c))) return null;
+    if (list.length === 2 && !(apart(list[0], list[1]) && list[0].n + list[1].n <= 7)) return null;
+    return build(list, level);
+  }
+
+  function newRound() {
+    timers.forEach(clearTimeout); timers = [];
+    const keep = Math.max(1, Math.min(10, poolFor(level, only).length - 1));
+    current = Loopy.retry.fresh("life-cycles", recent, () => makeProblem(level, only, recentIds(recent)), rebuild, keep);
+    answered = false; slip = false;
+    next = current.chains.map(() => 0);
+    nameEl.hidden = current.chains.length > 1;
+    nameEl.textContent = names().join("");
+    rowsEl.textContent = "";
+    slots = current.chains.map((c) => {
+      const row = document.createElement("div"); row.className = "row";
+      if (current.chains.length > 1) { const l = document.createElement("p"); l.className = "lab"; l.textContent = txt(c).name; row.appendChild(l); }
+      const ol = document.createElement("ol"); ol.className = "slots n" + c.n;
+      ol.setAttribute("aria-label", txt(c).name);
+      const list = c.pics.map((p, i) => {
+        const s = document.createElement("li"); s.className = "slot"; s.dataset.n = String(i + 1);
+        s.setAttribute("aria-label", t("lcStep", { n: i + 1 }));
+        ol.appendChild(s); return s;
+      });
+      row.appendChild(ol); rowsEl.appendChild(row);
+      return list;
+    });
+    wordsEl.textContent = ""; wordsEl.classList.remove("done");
+    current.tiles.forEach((tl, k) => {
+      const c = current.chains[tl.c], b = document.createElement("button");
+      b.type = "button";
+      if (level < 3) { const p = document.createElement("span"); p.className = "tpic"; p.setAttribute("aria-hidden", "true"); p.textContent = c.pics[tl.i]; b.appendChild(p); }
+      b.appendChild(document.createTextNode(txt(c).steps[tl.i]));
+      b.addEventListener("click", () => tap(k));
+      wordsEl.appendChild(b);
+    });
+    card.classList.remove("good", "bad");
+    feedbackEl.className = "feedback";
+    feedbackEl.innerHTML = '<span class="hint"></span>';
+    feedbackEl.firstChild.textContent = t(current.chains.length > 1 ? "lcAsk2" : "lcAsk");
+    render(); mark();
+    Loopy.speech.read();
+  }
+
+  function tap(k) {
+    if (answered) return;
+    const b = wordsEl.children[k], tl = current.tiles[k];
+    if (!b || b.disabled) return;
+    const c = current.chains[tl.c];
+    if (tl.i !== next[tl.c]) {
+      // Wrong: the tile shakes and stays. The chain counts as one answer, wrong from the first slip.
+      b.classList.remove("no"); void b.offsetWidth; b.classList.add("no");
+      timers.push(setTimeout(() => b.classList.remove("no"), 700));
+      if (!slip) {
+        slip = true; tried++; streak = 0;
+        feedbackEl.className = "feedback bad";
+        feedbackEl.innerHTML = "<strong></strong>";
+        feedbackEl.firstChild.textContent = t("notQuite");
+        feedbackEl.appendChild(document.createTextNode(t("lcTry")));
+        render();
+        // Last: a level change can start a new round (the way finish() does it too).
+        Loopy.rewards.wrong("life-cycles", { q: names().join(" + "), a: txt(c).steps.join(" > "), y: txt(c).steps[tl.i], k: "lc-" + c.topic, r: note(current) });
+      }
+      return;
+    }
+    // Right: the tile moves into its box.
+    const s = slots[tl.c][tl.i];
+    s.textContent = "";
+    if (level < 3) { const p = document.createElement("span"); p.className = "spic"; p.setAttribute("aria-hidden", "true"); p.textContent = c.pics[tl.i]; s.appendChild(p); }
+    s.appendChild(document.createTextNode(txt(c).steps[tl.i]));
+    s.classList.add("ok");
+    s.setAttribute("aria-label", t("lcStep", { n: tl.i + 1 }) + ": " + txt(c).steps[tl.i]);
+    b.disabled = true; b.classList.add("used");
+    next[tl.c]++;
+    if (next.every((n, ci) => n === current.chains[ci].n)) finish(); else mark();
+  }
+  function finish() {
+    answered = true;
+    const ok = !slip, first = current.chains[0];
+    if (ok) { right++; tried++; streak++; }
+    card.classList.remove("good", "bad");
+    card.classList.add(ok ? "good" : "bad");
+    feedbackEl.className = "feedback " + (ok ? "good" : "bad");
+    feedbackEl.innerHTML = "<strong></strong>";
+    feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
+    // One line of why for each chain, so the child sees it goes round again.
+    feedbackEl.appendChild(document.createTextNode(current.chains.map(c => txt(c).why).join(" ")));
+    wordsEl.classList.add("done");
+    render(); mark();
+    nextBtn.focus({ preventScroll: true });
+    // Last: the stars can level the game up, which starts a new round.
+    if (ok) { Loopy.speech.read(); Loopy.rewards.correct("life-cycles", streak, "lc-" + first.topic); }
+  }
+
+  nextBtn.addEventListener("click", newRound);
+  levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("lc.level.a" + age, level); recent = []; newRound(); }));
+  window.addEventListener("loopy:age", (e) => { age = e.detail; recent = []; loadForAge(); newRound(); });
+  $("reset").addEventListener("click", () => { right = 0; tried = 0; streak = 0; Loopy.recent.clear("life-cycles"); newRound(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey || document.querySelector(".loopy-cheer.big")) return;
+    if (e.key === "Enter" && answered && e.target.tagName !== "BUTTON") { newRound(); e.preventDefault(); return; }
+    // 1 to 9: tap the first, second, ... tile.
+    if (/^[1-9]$/.test(e.key) && !answered && +e.key <= current.tiles.length) tap(+e.key - 1);
+  });
+
+  // Read aloud reads the question, and after a right answer the why-line.
+  Loopy.speech.question({ host: card, text: () => !current ? "" : answered ? current.chains.map(c => txt(c).why).join(" ")
+    : t("lcRead", { name: listOf(names()), list: current.tiles.map(tl => txt(current.chains[tl.c]).steps[tl.i]).join(", ") }) });
+
+  // Print worksheet: 20 chains with the steps mixed up, each with an empty box for its number.
+  const part = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  Loopy.worksheet({
+    title: () => t("lcName"),
+    level: () => [t("ageLabel", { n: age }), t("lcLevel") + ": " + t("lcL" + level)].join(" · "),
+    how: () => t("lcHow"),
+    layout: "line",
+    make: (n) => { const list = [], keys = []; while (list.length < n) { const p = makeProblem(level, only, recentIds(keys)); keys.push(p.key); list.push(p); } return list; },
+    cell: (p) => {
+      const box = part("div", "ws-lc");
+      box.appendChild(part("span", "ws-lcn", p.chains.map(c => txt(c).name).join(" + ")));
+      const steps = part("div", "ws-lcs");
+      p.tiles.forEach(tl => {
+        const c = p.chains[tl.c], s = part("span");
+        s.appendChild(part("i"));
+        s.appendChild(document.createTextNode((level < 3 ? c.pics[tl.i] + " " : "") + txt(c).steps[tl.i]));
+        steps.appendChild(s);
+      });
+      box.appendChild(steps);
+      return box;
+    },
+    // The key: each step with the number its box should get.
+    answer: (p) => p.chains.map((c, ci) => txt(c).name + ": " + p.tiles.filter(tl => tl.c === ci).map(tl => txt(c).steps[tl.i] + " " + (tl.i + 1)).join(", ")).join(" | ")
+  });
+
+  newRound();
+})();
+</script>
+</body>
+</html>
