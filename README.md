@@ -45,8 +45,8 @@ What each game teaches: [docs/games.md](docs/games.md).
 
 ## Help and feedback
 
-- **Report a problem:** tap the flag in any game, or email info@loopykids.de
-- **Security:** email info@loopykids.de privately, see [SECURITY.md](SECURITY.md)
+- **Report a problem:** tap the flag in any game, or email hello@loopykids.de
+- **Security:** email security@loopykids.de privately, see [SECURITY.md](SECURITY.md)
 - **Help out:** [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md)
 
 ## For developers

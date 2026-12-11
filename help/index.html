@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RQsciFvwiLgkXDrE1svNRKLi2kTTNwH5c6jOAk7knww='; style-src 'self' 'sha256-gkawO0x0BIUoQR8aOuIE8gnSeW2qoqv0T/rvdcs6NeI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LOVbWik/bkTBmWu8Zt8/umM09iCexzFXwZtSLssRbt8='; style-src 'self' 'sha256-gkawO0x0BIUoQR8aOuIE8gnSeW2qoqv0T/rvdcs6NeI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -97,12 +97,12 @@ details p { padding: 0 0 14px; color: var(--muted); }
     <h2 id="fb-title" data-t="fbTitle">Tell us what you think</h2>
     <p class="muted" data-t="fbIntro">A problem, an idea, a question or a thank you? We read everything. In a game, tap the 🚩 flag.</p>
     <div class="links">
-      <a href="mailto:info@loopykids.de"><b data-t="fbMail">Email loopy</b><span data-t="fbMailText">info@loopykids.de</span></a>
+      <a href="mailto:hello@loopykids.de"><b data-t="fbMail">Email loopy</b><span data-t="fbMailText">hello@loopykids.de</span></a>
       <a id="report-link" href="../guide/help/report-a-problem/"><b data-t="fbHow">How to report a problem</b><span data-t="fbHowText">The 🚩 flag in a game, step by step</span></a>
     </div>
     <p class="note" data-t="fbNote">A grown-up should send it. Please do not write your child's name, photo, school or other personal details. Your email is only used to answer you. See the privacy note.</p>
-    <p class="note" data-t="fbSecurity">Found a security problem? Please write to info@loopykids.de. It is a plain email: no sign-in and no GitHub account.</p>
-    <div class="links"><a href="mailto:info@loopykids.de?subject=loopy%20security%20problem"><b data-t="fbSecLink">Report a security problem</b><span data-t="fbSecText">Only the owner reads it</span></a></div>
+    <p class="note" data-t="fbSecurity">Found a security problem? Please write to security@loopykids.de. It is a plain email: no sign-in and no GitHub account.</p>
+    <div class="links"><a href="mailto:security@loopykids.de?subject=loopy%20security%20problem"><b data-t="fbSecLink">Report a security problem</b><span data-t="fbSecText">Only the owner reads it</span></a></div>
   </section>
 </main>
 <script>
@@ -149,9 +149,9 @@ Loopy.addStrings({
     q35: "Does the voice work offline?", a35: "Mostly yes. The voice is your device's own, so loopy downloads no recordings. Once loopy is saved for offline use, it can speak without internet. Some devices use an online voice, and those need internet. An online voice sends the spoken words to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and it never speaks a child's name with an online voice. The voice starts after the first tap on a page, because a browser does not let a page speak before that. If a device has no voice, the little games show pictures only, and Settings says so.",
     q36: "Does a little child see the sign-in card?", a36: "No. In Little mode there is no sign-in card, no banner, no Today's 10 and no family code row. Those are for grown-ups, and they are behind the lock.",
     fbTitle: "Tell us what you think", fbIntro: "A problem, an idea, a question or a thank you? We read everything. In a game, tap the 🚩 flag.",
-    fbMail: "Email loopy", fbMailText: "info@loopykids.de", fbHow: "How to report a problem", fbHowText: "The 🚩 flag in a game, step by step",
+    fbMail: "Email loopy", fbMailText: "hello@loopykids.de", fbHow: "How to report a problem", fbHowText: "The 🚩 flag in a game, step by step",
     fbNote: "A grown-up should send it. Please do not write your child's name, photo, school or other personal details. Your email is only used to answer you. See the privacy note.",
-    fbSecurity: "Found a security problem? Please write to info@loopykids.de. It is a plain email: no sign-in and no GitHub account.",
+    fbSecurity: "Found a security problem? Please write to security@loopykids.de. It is a plain email: no sign-in and no GitHub account.",
     fbSecLink: "Report a security problem", fbSecText: "Only the owner reads it"
   },
   de: {
@@ -196,9 +196,9 @@ Loopy.addStrings({
     q35: "Funktioniert die Stimme offline?", a35: "Meistens ja. Die Stimme gehört zum Gerät, darum lädt loopy keine Aufnahmen herunter. Ist loopy für offline gespeichert, kann es auch ohne Internet sprechen. Einige Geräte nutzen eine Online-Stimme, die braucht Internet. Eine Online-Stimme schickt die gesprochenen Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt, wenn es eine gibt, und spricht den Namen eines Kindes nie mit einer Online-Stimme. Die Stimme startet nach dem ersten Tippen auf einer Seite, denn vorher darf ein Browser nicht sprechen. Hat ein Gerät keine Stimme, zeigen die Spiele für die Kleinen nur Bilder, und die Einstellungen sagen es.",
     q36: "Sieht ein kleines Kind die Anmelde-Karte?", a36: "Nein. Im Kleinen-Modus gibt es keine Anmelde-Karte, kein Banner, kein „Die 10 von heute“ und keine Zeile für den Familien-Code. Das ist alles für Erwachsene und liegt hinter dem Schloss.",
     fbTitle: "Sag uns deine Meinung", fbIntro: "Ein Problem, eine Idee, eine Frage oder ein Dank? Wir lesen alles. Tippe in einem Spiel auf die 🚩 Fahne.",
-    fbMail: "E-Mail an loopy", fbMailText: "info@loopykids.de", fbHow: "So meldest du ein Problem", fbHowText: "Die 🚩 Fahne im Spiel, Schritt für Schritt",
+    fbMail: "E-Mail an loopy", fbMailText: "hello@loopykids.de", fbHow: "So meldest du ein Problem", fbHowText: "Die 🚩 Fahne im Spiel, Schritt für Schritt",
     fbNote: "Ein Erwachsener sollte es senden. Bitte schreib nicht den Namen, ein Foto, die Schule oder andere persönliche Daten deines Kindes. Deine E-Mail wird nur benutzt, um dir zu antworten. Siehe die Datenschutzerklärung.",
-    fbSecurity: "Ein Sicherheitsproblem gefunden? Bitte schreib an info@loopykids.de. Das ist eine einfache E-Mail: ohne Anmeldung und ohne GitHub-Konto.",
+    fbSecurity: "Ein Sicherheitsproblem gefunden? Bitte schreib an security@loopykids.de. Das ist eine einfache E-Mail: ohne Anmeldung und ohne GitHub-Konto.",
     fbSecLink: "Sicherheitsproblem melden", fbSecText: "Nur der Besitzer liest es"
   }
 });

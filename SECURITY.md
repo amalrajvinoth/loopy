@@ -6,7 +6,7 @@ Thank you for helping keep Loopy and the kids who use it safe.
 
 **Please do not report security problems in public.**
 
-Send a plain email to **info@loopykids.de**. You do not need a GitHub account, and you do not need to sign in anywhere.
+Send a plain email to **security@loopykids.de**. You do not need a GitHub account, and you do not need to sign in anywhere.
 
 Only the owner reads that mailbox. Please tell us:
 
