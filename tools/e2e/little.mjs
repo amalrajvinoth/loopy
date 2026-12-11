@@ -4,7 +4,8 @@
 //   node tools/e2e/little.mjs                     (exit code 1 if anything fails; ENGINE=webkit for Safari's engine)
 //
 //   1. Ages 3 and 4 open the Little home. The normal page (.wrap) never paints before it, and Today's 10, the family row,
-//      Moved up, Carry on and the report flag are not on screen. Count Along and Colours are its tiles.
+//      Moved up, Carry on and the report flag are not on screen. The four Little games (Count Along, Colours, Find the Shape,
+//      Letters) are its tiles.
 //   2. Age 5 shows the Little home row in Settings, off. On opens the Little home. Age 6 has no row.
 //   3. The saved choice: "off" gives the normal home at age 3; a junk value means "by age"; "on" is ignored from age 6.
 //   4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view (Settings open, a
@@ -22,7 +23,8 @@
 //      view's end and a Little mode switch from another window.
 //  10. The lock on a game page opens the grown-up view on the home page. Every tap on a Little page (the child chip, the
 //      way home, the switch rows and Cancel, the gate's Cancel) is --tap-little or more; the lock stays 80% on purpose
-//      (DESIGN.md). A streak never puts a card with a button over a game. Two tiles are in the middle on their side.
+//      (DESIGN.md). A streak never puts a card with a button over a game. Four tiles are 2 by 2 upright and a row of four on their side.
+// 13. Find the Shape and Letters: the shadow, the picture words, the voice names, levels in the stars code, practise links.
 // 12. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no choice; at 5 it is still the Little home;
 //      "off" is never changed; a child of 5 with no choice is not pinned.
 //   A test that starts with an empty browser sets loopy.hello, or the welcome sheet is in the way.
@@ -51,7 +53,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/loopy/`;
 const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [820, 1180], [1180, 820], [1280, 800], [1920, 1080]];
-const GAMES = ["math/count-along/", "languages/colours/"];
+const GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/"];
 
 const browser = await launch();
 const problems = [], errors = [];
@@ -116,7 +118,7 @@ for (const age of [3, 4]) {
   check(!(await shown(w.page, ".wrap")), `age ${age}: the normal page stays hidden`);
   for (const sel of ["#today", "#family-row", "#moved", "#carry", ".report-toggle", "dialog.gate", "dialog.hello"]) check(!(await shown(w.page, sel)), `age ${age}: ${sel} is not on screen`);
   const links = await w.page.locator(".lt-tile").evaluateAll(l => l.map(a => a.getAttribute("href")));
-  check(GAMES.every(g => links.includes(g)), `age ${age}: Count Along and Colours are tiles: ${links.join(", ")}`);
+  check(links.length === 4 && GAMES.every(g => links.includes(g)), `age ${age}: the four Little games are tiles: ${links.join(", ")}`);
   await w.ctx.close();
 }
 
@@ -347,13 +349,15 @@ for (const size of SIZES) {
   }
   await w.ctx.close();
 }
-{
-  // Two tiles on their side are in the middle.
-  const w = await open({ age: 3, size: [844, 390] });
+for (const lang of ["en", "de"]) for (const size of SIZES) {
+  // Four tiles: 2 by 2 upright, all four in a row on their side, never three and one (#443).
+  const w = await open({ age: 3, lang, size });
   await w.page.goto(BASE);
   await little(w.page).waitFor({ state: "visible" });
-  const edges = await w.page.evaluate(() => { const t = [...document.querySelectorAll(".lt-tile")]; const g = document.querySelector(".lt-grid").getBoundingClientRect(); return t.length === 2 ? [t[0].getBoundingClientRect().left - g.left, g.right - t[1].getBoundingClientRect().right] : null; });
-  check(!!edges && Math.abs(edges[0] - edges[1]) < 2, `2 tiles at 844x390 are centered (${edges && edges.map(Math.round).join(" / ")})`);
+  await w.page.waitForTimeout(150);
+  const rows = await w.page.evaluate(() => { const t = [...document.querySelectorAll(".lt-tile")]; return { n: t.length, tops: [...new Set(t.map(a => Math.round(a.getBoundingClientRect().top)))].length, w: innerWidth, h: innerHeight }; });
+  const want = size[0] > size[1] ? 1 : 2;
+  check(rows.n === 4 && rows.tops === want, `${lang} ${size.join("x")}: 4 tiles in ${want === 1 ? "a row" : "2 by 2"} (${rows.n} tiles, ${rows.tops} rows)`);
   await w.ctx.close();
 }
 
@@ -509,6 +513,110 @@ for (const age of [3, 4]) {
   await w.page.waitForSelector(".wrap");
   check(await w.page.evaluate(() => Loopy.little.saved()) === null, "age 5 with no choice: nothing is saved, the normal home");
   await w.ctx.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("13. Find the Shape and Letters (#443)");
+{
+  // Find the Shape: a voice shows no shadow on the first levels; with no voice, or at the last level, the card shows it.
+  for (const [age, voice, shadow] of [[3, "online", false], [3, "none", true], [4, "online", false], [5, "online", true]]) {
+    const w = await open({ age, voice, size: [390, 844] });
+    await w.page.addInitScript(() => { Math.random = () => 0; });
+    await w.page.goto(BASE + GAMES[2]);
+    await w.page.waitForSelector("#choices button");
+    check((await shown(w.page, ".fs-shadow")) === shadow, `Find the Shape, age ${age}, ${voice === "none" ? "no voice" : "a voice"}: the shadow is ${shadow ? "on the card" : "not shown"}`);
+    const n = await w.page.locator("#choices button").count();
+    check(n === (age === 3 ? 3 : 4), `Find the Shape, age ${age}: ${n} shapes to pick from`);
+    check(await fits(w.page), `Find the Shape, age ${age}: no scroll`);
+    await w.ctx.close();
+  }
+  for (const [lang, ask] of [["en", "Where is the circle?"], ["de", "Wo ist der Kreis?"]]) {
+    const w = await open({ age: 3, lang });
+    await w.page.addInitScript(() => { Math.random = () => 0; });
+    await w.page.goto(BASE + GAMES[2]);
+    await w.page.waitForSelector("#choices button");
+    check((await w.page.textContent("#question")) === ask, `Find the Shape asks "${ask}"`);
+    await w.ctx.close();
+  }
+  {
+    const w = await open({ age: 5, lang: "de", size: [360, 640] });
+    await w.page.goto(BASE + GAMES[2]);
+    await w.page.waitForSelector("#choices button");
+    check((await w.page.textContent("#question")) === "Welche Form passt zum Schatten?" && await fits(w.page), "Find the Shape shows the German shadow question and fits 360x640");
+    await w.ctx.close();
+  }
+  // Letters: the voice says A as "ay"; German says "Wo ist das A?"; the card shows the picture word; X shows no picture word.
+  {
+    const w = await open({ age: 4 });
+    await w.page.addInitScript(() => { Math.random = () => 0; });
+    await w.page.goto(BASE + GAMES[3]);
+    await w.page.waitForSelector("#choices button");
+    await w.page.click(".lt-say");
+    const said = await w.page.evaluate(() => window.__said || []);
+    check(said.some(x => /\bay\b/.test(x)), `Letters says A as "ay": ${said.join(" | ")}`);
+    check((await w.page.textContent(".lb-word")).replace(/\s+/g, " ").trim() === "A like Apple", "Letters shows the picture word: A like Apple");
+    check(await fits(w.page), "Letters fits 390x844");
+    await w.ctx.close();
+  }
+  {
+    const w = await open({ age: 4, lang: "de" });
+    await w.page.addInitScript(() => { Math.random = () => 0; });
+    await w.page.goto(BASE + GAMES[3]);
+    await w.page.waitForSelector("#choices button");
+    check((await w.page.textContent("#question")) === "Wo ist das A?" && (await w.page.textContent(".lb-word")).replace(/\s+/g, " ").trim() === "A wie Apfel", "Buchstaben: Wo ist das A? and A wie Apfel");
+    await w.ctx.close();
+  }
+  {
+    // The last letters of the alphabet: X has no picture word in either language, Q has none in German; all of them fit 360x640.
+    for (const [lang, letter, none] of [["en", "X", true], ["de", "X", true], ["de", "Q", true], ["en", "Q", false], ["en", "Z", false]]) {
+      const w = await open({ age: 4, lang, size: [360, 640] });
+      await w.page.addInitScript((l) => { Math.random = () => (l.charCodeAt(0) - 65 + 0.5) / 26; }, letter);
+      await w.page.goto(BASE + GAMES[3]);
+      await w.page.waitForSelector("#choices button");
+      const got = await w.page.evaluate(() => ({ alone: !!document.querySelector(".lb-word.alone"), big: document.querySelector(".lb-l").textContent, pic: !!document.querySelector(".lb-pic") }));
+      check(got.big === letter && got.alone === none && got.pic === !none && await fits(w.page), `${lang} ${letter}: ${none ? "the letter alone" : "the picture word"} and it fits 360x640`);
+      await w.ctx.close();
+    }
+  }
+  {
+    // Small letters at age 5; the levels and the practise links; every level saved in the stars code and back.
+    const w = await open({ age: 5 });
+    await w.page.goto(BASE + GAMES[3]);
+    await w.page.waitForSelector("#choices button");
+    const small = await w.page.evaluate(() => [...document.querySelectorAll("#choices button")].every(b => /^[a-z]$/.test(b.textContent)));
+    check(small, "Letters at age 5 shows small letters");
+    await w.page.click('#level-seg button[data-level="2"]', { force: true }).catch(() => w.page.evaluate(() => document.querySelector('#level-seg button[data-level="2"]').click()));
+    check(await w.page.evaluate(() => Loopy.store.get("lb.lv.a5")) === "2", "a Letters level is saved as lb.lv.a5");
+    await w.page.evaluate(() => Loopy.store.set("fs.lv.a5", "2"));
+    const code = await w.page.evaluate(() => Loopy.backup.exportCode());
+    await w.page.evaluate(() => { Loopy.store.remove("lb.lv.a5"); Loopy.store.remove("fs.lv.a5"); });
+    await w.page.evaluate((c) => Loopy.backup.importCode(c, { quiet: true }), code);
+    const back = await w.page.evaluate(() => [Loopy.store.get("lb.lv.a5"), Loopy.store.get("fs.lv.a5")]);
+    check(back[0] === "2" && back[1] === "2", `the Letters and Find the Shape levels come back from a stars code (${back.join(", ")})`);
+    await w.ctx.close();
+  }
+  {
+    const w = await open({ age: 3 });
+    await w.page.goto(BASE + GAMES[3] + "#practise=lb-low");
+    await w.page.waitForSelector("#choices button");
+    check(await w.page.evaluate(() => document.querySelector('#level-seg button[data-level="3"]').getAttribute("aria-pressed") === "true" && Loopy.store.get("lb.lv.a3") === null), "#practise=lb-low opens small letters for this visit, nothing saved");
+    await w.page.goto(BASE + GAMES[2] + "#practise=fs-heart");
+    await w.page.waitForSelector("#choices button");
+    check(await w.page.evaluate(() => document.querySelector('#level-seg button[data-level="2"]').getAttribute("aria-pressed") === "true" && Loopy.store.get("fs.lv.a3") === null), "#practise=fs-heart opens the 8 shapes level for this visit, nothing saved");
+    await w.ctx.close();
+  }
+  {
+    // A wrong answer logs its own kind and note, so Try again can rebuild it.
+    for (const [g, kind, note] of [[GAMES[2], /^fs-[a-z]+$/, /^[a-z]+:1$/], [GAMES[3], /^lb-easy$/, /^[A-Z]:easy$/]]) {
+      const w = await open({ age: 3 });
+      await w.page.goto(BASE + g);
+      await w.page.waitForSelector("#choices button");
+      await w.page.locator('#choices button[data-correct="false"]').first().click();
+      const wrong = await w.page.evaluate(() => Loopy.log.get().wrong.pop());
+      check(!!wrong && kind.test(wrong.k) && note.test(wrong.r || ""), `${g}: a wrong answer is logged with its kind and rebuild note (${JSON.stringify(wrong)})`);
+      await w.ctx.close();
+    }
+  }
 }
 
 await browser.close();

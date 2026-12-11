@@ -10,6 +10,7 @@ The big changes, newest first. Small fixes are not listed. See [the full list on
 
 ## 11 December 2026
 
+- **More for the little ones.** Little mode now has two more games: **Find the Shape** (tap the circle, the star, the heart, then match a shadow) and **Letters** (see a picture like a bear and tap the B). Little mode also stays on when a child turns 5, until a grown-up turns it off. See [Find the Shape](/loopy/guide/games/math/find-shapes/) and [Letters](/loopy/guide/games/languages/letters/).
 - **Little mode for ages 3 to 5.** A child who cannot read yet gets a home page of big picture buttons and a voice that says what to do. There are two new games: **Count Along** and **Colours**. A wrong answer fades softly and never turns red. Little mode is on by itself at ages 3 and 4 and stays on at age 5 until a grown-up turns it off. A grown-up opens Settings by pressing and holding the lock for 3 seconds. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
 
 ## 10 December 2026

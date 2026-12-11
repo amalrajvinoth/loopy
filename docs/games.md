@@ -27,6 +27,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Class Test](../mix/class-test/) | Two grade 3 papers with points, in the paper's order: the 12-task maths test and Addition to 100 with the six ways to add. Both print |
 | [Measure It](../math/measure-it/) | Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare lengths, weights and amounts. Change units: cm and m, g and kg, ml and l, minutes and hours, and below zero |
 | [Count Along](../math/count-along/) | For ages 3 to 5, in Little mode: count pictures, tap the number and hear the answer. Counts to 3, then 5, then 10. In German: Zähl mit |
+| [Find the Shape](../math/find-shapes/) | For ages 3 to 5, in Little mode: hear a shape and tap it, then match a shadow. 4 shapes, then 8, then shadows. In German: Formen finden |
 | [Sound Spell](../languages/sound-spell/) | Starting and ending sounds of English and German words |
 | [Word Match](../languages/word-match/) | About 270 words for animals, food, home and school, in English or German |
 | [Spell It](../languages/spell-it/) | Hear a word and spell it on a letter pad, from 3 letters up to 8, in English or German |
@@ -38,6 +39,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Word Forms](../languages/word-forms/) | One word, change its form: plurals, past tense, comparing, opposites and a or an. In German der, die, das. The wrong answers are the mistakes children really make |
 | [Read and Answer](../languages/read-answer/) | A short text of two to four sentences and one question with three answers. First the answer is in the text, then why and how, then a title or an ending that fits. 60 texts per language |
 | [Colours](../languages/colours/) | For ages 3 to 5, in Little mode: hear a colour and tap the picture in that colour. 4 colours, then 6, then 8. In German: Farben |
+| [Letters](../languages/letters/) | For ages 3 to 5, in Little mode: see a picture word like B for bear and tap the right letter. 10 easy capitals, then all 26, then small letters. In German: Buchstaben |
 | [Quick Facts](../science/quick-facts/) | Short science quizzes about space, animals and the body, with one line of why after each answer |
 | [Sort It](../science/sort-it/) | See a thing and pick its group: mammal or bird, solid or liquid, fruit or vegetable, planet or star, with one line of why |
 | [Where Is It?](../geography/where-is-it/) | Continents, oceans, countries and capitals on a map, Europe first, then the world |

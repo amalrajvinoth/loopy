@@ -62,11 +62,11 @@ Yes. Open ⚙ Settings on the home page and tap **Add loopy to the home screen**
 
 ## Can loopy read the questions out loud?
 
-Yes, in most games. Turn on **Read aloud** in the game's ⚙ Settings. In Count Along and Colours a big speaker button says the question, with no setting. It is on by itself for ages 5 to 7. See [Settings in a game](/loopy/guide/settings/game-settings/).
+Yes, in most games. Turn on **Read aloud** in the game's ⚙ Settings. In Count Along, Colours, Find the Shape and Letters a big speaker button says the question, with no setting. It is on by itself for ages 5 to 7. See [Settings in a game](/loopy/guide/settings/game-settings/).
 
 ## What is Little mode?
 
-Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4, and it stays on when the child turns 5, until a grown-up turns it off with **Little home** in ⚙ Settings. A child who is 5 or older without it can have it turned on there too. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4, and it stays on when the child turns 5, until a grown-up turns it off with **Little home** in ⚙ Settings. A child who is 5 or older without it can have it turned on there too. From age 6 it is off. The games are Count Along, Colours, Find the Shape and Letters. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
 
 ## How does a grown-up open Settings in Little mode?
 

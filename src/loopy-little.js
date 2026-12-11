@@ -300,7 +300,7 @@
       hi.appendChild(el("p", "", text));
 
       // The tiles: a picture and the name. A tap says the name, then the game opens.
-      var grid = el("nav", "lt-grid" + (games.length > 6 ? " many" : ""));
+      var grid = el("nav", "lt-grid" + (games.length > 6 ? " many" : games.length === 4 ? " four" : ""));
       grid.setAttribute("aria-label", t("littleHome"));
       games.forEach(function (g, i) {
         var a = /** @type {HTMLAnchorElement} */ (el("a", "lt-tile lt-t" + (i % 5 + 1))), name = o.name(g);

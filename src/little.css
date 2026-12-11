@@ -51,7 +51,7 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 @keyframes lt-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .lt-idle { animation: none; } }
 
-/* The tiles: a picture and a name. Two columns upright, three on their side; rows share the height. */
+/* The tiles: a picture and a name. Two columns upright, three on their side; rows share the height. Four tiles: 2 by 2 upright, all four in a row on their side, never three and one. */
 .lt-grid {
   flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
   gap: calc(var(--row-gap) * 1.5); padding-bottom: 8px; align-content: center;
@@ -59,7 +59,7 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 .lt-grid.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (orientation: landscape) {
   .lt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lt-grid.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lt-grid.many, .lt-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Two tiles only: two columns, in the middle, also on their side. */
 .lt-grid:not(:has(.lt-tile:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; }

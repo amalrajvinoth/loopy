@@ -62,11 +62,11 @@ Ja. Öffne auf der Startseite die ⚙ Einstellungen und tippe auf **loopy zum Ho
 
 ## Kann loopy die Fragen vorlesen?
 
-Ja, in den meisten Spielen. Schalte in den ⚙ Einstellungen des Spiels **Vorlesen** ein. Bei Zähl mit und Farben sagt ein großer Lautsprecherknopf die Frage, ganz ohne Einstellung. Für 5 bis 7 Jahre ist es von selbst an. Mehr unter [Einstellungen in einem Spiel](/loopy/guide/de/settings/game-settings/).
+Ja, in den meisten Spielen. Schalte in den ⚙ Einstellungen des Spiels **Vorlesen** ein. Bei Zähl mit, Farben, Formen finden und Buchstaben sagt ein großer Lautsprecherknopf die Frage, ganz ohne Einstellung. Für 5 bis 7 Jahre ist es von selbst an. Mehr unter [Einstellungen in einem Spiel](/loopy/guide/de/settings/game-settings/).
 
 ## Was ist der Kleinen-Modus?
 
-Der Kleinen-Modus ist eine Startseite mit Spielen für Kinder von 3 bis 5 Jahren, die noch nicht lesen können. Er hat große Bildknöpfe und eine Stimme, die sagt, was zu tun ist. Sonst gibt es nichts, wohin ein Kind sich verirren kann. Mit 3 und 4 Jahren ist er von selbst an. Er bleibt an, wenn das Kind 5 wird, bis Erwachsene ihn in ⚙ Einstellungen bei **Start für die Kleinen** ausschalten. Auch ein Kind mit 5 kann ihn dort angeschaltet bekommen. Ab 6 Jahren ist er aus. Die Spiele sind Zähl mit und Farben. Einen Stern gibt es nur für eine richtige Antwort beim ersten Versuch. Eine falsche Antwort wird sanft blass und nie rot. Mehr unter [Einstellungen](/loopy/guide/de/settings/home-settings/#kleinen-modus).
+Der Kleinen-Modus ist eine Startseite mit Spielen für Kinder von 3 bis 5 Jahren, die noch nicht lesen können. Er hat große Bildknöpfe und eine Stimme, die sagt, was zu tun ist. Sonst gibt es nichts, wohin ein Kind sich verirren kann. Mit 3 und 4 Jahren ist er von selbst an. Er bleibt an, wenn das Kind 5 wird, bis Erwachsene ihn in ⚙ Einstellungen bei **Start für die Kleinen** ausschalten. Auch ein Kind mit 5 kann ihn dort angeschaltet bekommen. Ab 6 Jahren ist er aus. Die Spiele sind Zähl mit, Farben, Formen finden und Buchstaben. Einen Stern gibt es nur für eine richtige Antwort beim ersten Versuch. Eine falsche Antwort wird sanft blass und nie rot. Mehr unter [Einstellungen](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 
 ## Wie öffnen Erwachsene die Einstellungen im Kleinen-Modus?
 

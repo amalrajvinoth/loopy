@@ -30,7 +30,7 @@ const ROUNDS = 30, WINDOW = 10;
 // (sessionStorage "loopy.grownup", see open()): 5 questions (Today's 10 plays its ten). The two Little games play 30 at those
 // ages as the child sees them. At the other ages a Little game plays two rounds of 5.
 const RUNS = [{ age: 5, lang: "en" }, { age: 8, lang: "de" }, { age: 16, lang: "en" }, { age: 3, lang: "de" }, { age: 4, lang: "en" }];
-const LITTLE_GAMES = ["math/count-along/", "languages/colours/"];
+const LITTLE_GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/"];
 const roundsFor = (game, run) => game.startsWith("mix/") ? 10 : LITTLE_GAMES.includes(game) ? (run.age <= 4 ? ROUNDS : 10) : run.age <= 4 ? 5 : ROUNDS;
 
 // Every <subject>/<game>/index.html, except old addresses that only forward to a new one.

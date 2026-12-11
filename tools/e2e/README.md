@@ -121,11 +121,11 @@ CI runs it with the Try again test.
 node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 ```
 
-1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. Count Along and Colours are tiles.
+1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. The four Little games (Count Along, Colours, Find the Shape and Letters) are tiles, 2 by 2 upright and a row of four on their side.
 2. Age 5 shows the Little home row in Settings, off, and On opens the Little home. Age 6 has no row.
 3. The saved choice: "off" gives the normal home at age 3, a junk value means "by age", "on" is ignored from age 6.
 4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
-5. The eight sizes, English and German: the Little home, Count Along and Colours do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
+5. The eight sizes, English and German: the Little home and the four Little games do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
 7. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no saved choice, so at 5 the Little home is still there; "off" is never changed; a child of 5 with no choice gets the normal home.
 
