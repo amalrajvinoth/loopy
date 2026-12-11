@@ -4,54 +4,31 @@ description: Put loopy on the home screen or install it on a computer, so it ope
 sidebar:
   order: 2
 ---
-Put loopy on your home screen. Then tap the bunny to play!
+Put loopy on your home screen. Then tap it to play!
 
-loopy can open full screen, like an app, and works offline. loopy shows the right steps for your device.
+loopy then opens full screen, like an app, and works offline.
 
-## Start here
+## The easy way
 
-1. On the home page, tap ⚙ **Settings**.
-2. At the bottom, under **Use like an app**, tap **Add loopy to the home screen**. On a computer it says **Install loopy on this computer**.
-3. In Chrome, Edge and Samsung Internet, the browser's own install box may open. Tap **Install**.
-4. Otherwise loopy shows three steps for your device. They are below too.
+1. On the home page, open **Settings**, then **For grown-ups**.
+2. Tap **Add loopy to the home screen** (on a computer: **Install loopy on this computer**).
+3. Follow the steps loopy shows for your device.
 
-The button hides when loopy already runs from the home screen.
+## By hand
 
-## iPhone and iPad (Safari)
+- **iPhone and iPad (Safari):** tap **Share**, then **Add to Home Screen**, then **Add**.
+- **Android (Chrome):** tap the menu ⋮, then **Add to Home screen** or **Install app**.
+- **Android (Samsung Internet):** tap the menu ≡, then **Add page to**, then **Home screen**.
+- **Mac (Safari):** **File**, then **Add to Dock**.
+- **Computer (Chrome or Edge):** click the install icon at the end of the address bar.
+- **Firefox on a computer:** cannot install sites. Keep a bookmark instead.
 
-1. Tap **Share**. On an iPhone it is at the bottom of Safari (if you only see ···, tap that first). On an iPad it is at the top right, next to the address.
-2. Scroll down and tap **Add to Home Screen**.
-3. Tap **Add**.
+## Apple devices: bring your stars
 
-## Android
+On iPhone, iPad and Mac, the home screen loopy keeps its own stars, apart from Safari. The steps box shows your stars code:
 
-- **Chrome:** tap the menu ⋮ at the top right, then **Add to Home screen** or **Install app**, then **Install** or **Add**.
-- **Samsung Internet:** tap the menu ≡ at the bottom right, then **Add page to**, then **Home screen**, then **Add**.
-- **Firefox:** tap the menu ⋮, then **Add to Home screen** (it may be under **More**), then **Add**.
-
-## Mac with Safari
-
-1. Click **Share** in the Safari toolbar, or **File** in the menu bar.
-2. Click **Add to Dock**.
-3. Click **Add**. loopy now opens from the Dock.
-
-## Computer with Chrome or Edge
-
-1. Click the install icon at the right end of the address bar.
-2. No icon? Open the browser menu ⋮ or ··· and look for **Install** or **Apps**.
-3. Click **Install**. loopy opens in its own window.
-
-## Firefox on a computer
-
-Firefox on a computer cannot add sites as apps. Press **Ctrl+D** (**⌘+D** on a Mac) to keep loopy as a bookmark. Or open loopy in Chrome, Edge or Safari.
-
-## iPhone, iPad and Mac: bring your stars
-
-On Apple devices, the new loopy on the home screen keeps its own stars, apart from Safari. When there are stars to bring, the steps box also shows your stars code.
-
-1. Tap **Copy** next to the code.
+1. Tap **Copy**.
 2. Open loopy from the home screen.
-3. Under **My stars**, open **Move my stars to another device**.
-4. Paste the code and tap **Load**.
+3. Under **My stars**, open **Move my stars to another device**, paste the code and tap **Load**.
 
-See [Move stars](/loopy/guide/stars/move-stars/).
+Or turn on [Family sync](/loopy/guide/stars/family-sync/) on both.
