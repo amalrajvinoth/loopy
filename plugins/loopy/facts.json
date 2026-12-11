@@ -13,6 +13,7 @@
     "checks.yml: Install the minifier and the type checker (exact versions from the lock file)",
     "checks.yml: Every source in src/ builds, and the page policies and search tags are up to date",
     "checks.yml: Build loopy.js, loopy.css, the parts and sw.js (not in git; the size budget and the type check read them)",
+    "checks.yml: The small public repo for a private source gets the site and no source (tools/front_door.py)",
     "checks.yml: The shared script and its parts type-check against src/loopy.d.ts",
     "checks.yml: Install Stylelint (exact versions from the lock file)",
     "checks.yml: The styles use only CSS every browser has had for 30 months (Baseline) and theme colours, and nothing is broken or doubled",
@@ -157,6 +158,8 @@
     "tools/e2e/sync.mjs",
     "tools/e2e/tabs.mjs",
     "tools/e2e/taskbar.mjs",
+    "tools/front_door.py",
+    "tools/front_door_test.py",
     "tools/guide_check.py",
     "tools/guide_root.py",
     "tools/guide_root_test.py",
@@ -211,5 +214,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "af54136"
+  "learned_at": "70e5d014"
 }

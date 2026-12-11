@@ -79,6 +79,8 @@ jobs:
         run: python3 tools/build.py --check
       - name: Build loopy.js, loopy.css, the parts and sw.js (not in git; the size budget and the type check read them)
         run: python3 tools/build.py
+      - name: The small public repo for a private source gets the site and no source (tools/front_door.py)
+        run: python3 tools/front_door_test.py
       - name: The shared script and its parts type-check against src/loopy.d.ts
         run: node tools/build/node_modules/typescript/bin/tsc -p tools/build
       - name: Install Stylelint (exact versions from the lock file)
