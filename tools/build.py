@@ -12,6 +12,12 @@ Run after editing anything in src/:   python3 tools/build.py
 Also rebuild the fonts:               python3 tools/build.py --fonts
 Check without changing anything (used by the GitHub check):   python3 tools/build.py --check
 
+The built files (loopy.js, loopy.css, the loopy-*.js parts, print.css and sw.js) are not in git
+(.gitignore): the checks and the Pages deploy build them from src/, so two pull requests never
+conflict over them. Run the build once to preview the site on your own computer.
+--check makes sure every source still builds, and that what IS in git and written here (the search
+and share tags, each page's security policy) matches; it does not compare the built files.
+
 Needs Node.js and the minifier (esbuild) in tools/build/:   npm ci --prefix tools/build --ignore-scripts
 The --fonts step also needs fonttools and brotli.
 Never edit loopy.js or loopy.css by hand: the next build overwrites them and the check fails.
@@ -154,17 +160,13 @@ def fallback_metrics():
 def main():
     check = "--check" in sys.argv
     stale = 0
+    # Built every time, so a mistake in a source stops --check too. With --check nothing is written.
     for name, text in minified().items():
         path = ROOT / name
-        current = path.read_text(encoding="utf-8") if path.exists() else ""
-        if current == text:
+        if check or (path.read_text(encoding="utf-8") if path.exists() else "") == text:
             continue
-        if check:
-            print(f"{name} does not match src/{name}. Run: python3 tools/build.py")
-            stale += 1
-        else:
-            path.write_text(text, encoding="utf-8")
-            print(f"{name}: {len(text.encode()):,} bytes (source {len((SRC / name).read_bytes()):,})")
+        path.write_text(text, encoding="utf-8")
+        print(f"{name}: {len(text.encode()):,} bytes (source {len((SRC / name).read_bytes()):,})")
     if "--fonts" in sys.argv and not check:
         build_fonts()
     if (SRC / "loopy.css").read_text(encoding="utf-8").count(f"unicode-range: {UNICODES};") != len(FONTS):
@@ -174,16 +176,16 @@ def main():
     seo = subprocess.run([sys.executable, str(ROOT / "tools" / "seo.py")] + (["--check"] if check else []))
     csp = subprocess.run([sys.executable, str(ROOT / "tools" / "csp.py")] + (["--check"] if check else []))
     # Last, because its hash covers the files written above and the pages csp.py just updated.
-    sw, path = service_worker(), ROOT / "sw.js"
-    if (path.read_text(encoding="utf-8") if path.exists() else "") != sw:
-        if check:
-            print("sw.js is out of date (a saved file or src/sw.js changed). Run: python3 tools/build.py")
-            stale += 1
-        else:
+    # With --check, only that src/sw.js builds: sw.js hashes the built files, which --check does not write.
+    if check:
+        minify({"sw.js": (SRC / "sw.js").read_text(encoding="utf-8")})
+    else:
+        sw, path = service_worker(), ROOT / "sw.js"
+        if (path.read_text(encoding="utf-8") if path.exists() else "") != sw:
             path.write_text(sw, encoding="utf-8")
             print(f"sw.js: {len(sw.encode()):,} bytes, saves {len(offline_files())} files for offline use")
     if check and not stale:
-        print("loopy.js, loopy.css and sw.js match their sources in src/.")
+        print("Every source in src/ builds; the page policies and search tags are up to date.")
     sys.exit(1 if stale or csp.returncode or seo.returncode else 0)
 
 

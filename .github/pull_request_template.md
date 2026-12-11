@@ -29,7 +29,7 @@
 
 - [ ] English and German
 - [ ] Phone, phone landscape, tablet portrait and landscape: no scrolling
-- [ ] `python3 tools/build.py --check` and `python3 tools/check_external.py` pass
+- [ ] `python3 tools/build.py --check` and `python3 tools/check_external.py` pass, and no built file (`loopy.js`, `loopy.css`, `loopy-*.js`, `print.css`, `sw.js`) is in the diff
 - [ ] Docs updated in plain English: guide (EN + DE), FAQ and Help, game README, main README, RELEASES.md (or nothing people see changed)
 
 Closes #
