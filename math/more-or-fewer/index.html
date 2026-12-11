@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BiUly86s9GDLm9kT9kuptNsk/U7OfmbW96Kkyc/0ZW0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-erG72kchAZ5kGfChcBBVPtMrjrUHFDvQUqIsW7Zmb20='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="mfName" data-sfx=" · loopy">More or Fewer · loopy</title>
+<meta name="description" content="More or Fewer on loopy: two groups of pictures, tap the one with more or with fewer. Big groups and a voice for ages 3 to 5. Free, English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/math/more-or-fewer/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="More or Fewer · loopy">
+<meta property="og:url" content="https://loopykids.de/math/more-or-fewer/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"More or Fewer","url":"https://loopykids.de/math/more-or-fewer/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
+<style>
+/* More or Fewer: "Tap the group with more." The card holds the question; the two groups are the two big answers, so the pictures get most of the screen.
+   Both groups share one cell size; on level 3 each picture gets a random size. The look of the page is in little.css. */
+.lt-play.mf-play { display: flex; flex-direction: column; }
+.lt-card.mf-card { flex: none; container-type: inline-size; gap: 8px; }
+.lt-ask.mf-ask p { font-size: clamp(1.3rem, 6.6cqw, 2.4rem); }
+.mf-sign { flex: none; display: grid; place-items: center; width: calc(var(--tap-little) * 0.7); height: calc(var(--tap-little) * 0.7); border-radius: 50%; background: var(--c3); color: var(--on-accent); font: 700 2rem / 1 "Fredoka", "Lexend", sans-serif; }
+.lt-ans.mf-ans { flex: 1 1 0; min-height: 0; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: stretch; padding-bottom: 6px; }
+@media (orientation: landscape) { .lt-ans.mf-ans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } }
+.lt-ans.mf-ans button { position: relative; height: 100%; container-type: size; padding: 8px; font-size: 1rem; }
+/* The first-time hint sits in an empty band at the card's bottom edge, so it covers no picture and no group; the band goes with the bubble. */
+.lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 84px); }
+/* A phone on its side: the card is wide, so the bubble takes one line and a smaller band leaves the groups their 64px taps. */
+@media (orientation: landscape) and (max-height: 500px) { .lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 46px); } }
+/* Settings open (grown-up view): the page scrolls, so the groups keep a height of their own instead of sharing what is left. */
+html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card.mf-card { min-height: 0; }
+html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-ans.mf-ans { flex: none; min-height: max(320px, 55dvh); }
+/* How the pictures sit in a group: a wide box takes two rows, a tall one three columns (one class per size of the larger group). */
+.mf-m1 { --wc: 1; --wr: 1; --tc: 1; --tr: 1; } .mf-m2 { --wc: 2; --wr: 1; --tc: 2; --tr: 1; } .mf-m3 { --wc: 3; --wr: 1; --tc: 2; --tr: 2; }
+.mf-m4 { --wc: 2; --wr: 2; --tc: 2; --tr: 2; } .mf-m5 { --wc: 3; --wr: 2; --tc: 3; --tr: 2; } .mf-m6 { --wc: 3; --wr: 2; --tc: 3; --tr: 2; }
+.mf-m7 { --wc: 4; --wr: 2; --tc: 3; --tr: 3; } .mf-m8 { --wc: 4; --wr: 2; --tc: 3; --tr: 3; } .mf-m9 { --wc: 5; --wr: 2; --tc: 3; --tr: 3; } .mf-m10 { --wc: 5; --wr: 2; --tc: 4; --tr: 3; }
+.mf-pics { --cols: var(--wc); --rows: var(--wr); --cell: min(100cqw / var(--cols), 100cqh / var(--rows), 200px); width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell); justify-content: center; align-content: center; }
+@container (aspect-ratio < 1.25) { .mf-pics { --cols: var(--tc); --rows: var(--tr); } }
+.mf-p { display: grid; place-items: center; font-size: calc(var(--cell) * 0.7 * var(--s, 1)); line-height: 1; }
+.mf-s1 { --s: 0.62; } .mf-s2 { --s: 0.76; } .mf-s3 { --s: 0.88; } .mf-s4 { --s: 1; }
+/* After a right answer each group shows how many it has. */
+.mf-n { position: absolute; right: 10px; bottom: 8px; display: none; place-items: center; min-width: 1.7em; height: 1.7em; padding: 0 0.3em; border-radius: 999px; background: var(--c5); color: var(--on-accent); font: 700 clamp(1rem, 6cqmin, 1.8rem) / 1 "Fredoka", "Lexend", sans-serif; }
+.mf-ans .counted .mf-n { display: grid; }
+/* A faded group does not tip: it is big, and a tilt would stick out of the screen. */
+.lt-ans.mf-ans button.lt-soft { transform: none; }
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+<link rel="stylesheet" href="../../little.css">
+<script src="../../loopy-little.js"></script>
+</head>
+<body class="lt-page">
+
+<div class="wrap lt-wrap">
+  <header class="game-bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <div class="bar-right">
+      <span id="star-chip"></span>
+      <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    </div>
+  </header>
+  <section class="loopy-sr" aria-labelledby="title"><h1 id="title" data-t="mfName">More or Fewer</h1></section>
+  <div class="settings-panel" id="settings-panel" hidden>
+    <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
+    <div>
+      <p class="seg-label" id="level-label" data-t="mfLevel">Groups</p>
+      <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
+        <button type="button" data-level="1"></button>
+        <button type="button" data-level="2"></button>
+        <button type="button" data-level="3"></button>
+      </div>
+    </div>
+    <div class="score" aria-live="polite"><div id="level"></div><div id="last5" data-game="more-or-fewer"></div></div>
+    <div class="panel-foot"><p data-t="mfKbd">Keyboard works too: 1 or 2 picks a group.</p></div>
+  </div>
+
+  <main class="lt-play mf-play">
+    <div class="problem-card lt-card mf-card" id="card">
+      <div id="dots"></div>
+      <div class="lt-ask mf-ask" id="ask"><span class="mf-sign" id="sign" aria-hidden="true"></span><p id="question"></p></div>
+    </div>
+    <div class="lt-ans mf-ans" id="choices" role="group" data-t-aria="mfAnswers" aria-label="Answers"></div>
+  </main>
+</div>
+
+<script>
+Loopy.addStrings({
+  en: {
+    mfName: "More or Fewer", mfLevel: "Groups", mfL1: "Up to 5", mfL2: "Up to 8", mfL3: "Up to 10",
+    mfKbd: "Keyboard works too: 1 or 2 picks a group.", mfAnswers: "Groups", mfMore: "Tap the group with more.", mfFewer: "Tap the group with fewer.",
+    mfGroup: "{things}: {n}",
+    mfT_apple: "apples", mfT_star: "stars", mfT_car: "cars", mfT_fish: "fish", mfT_duck: "ducks", mfT_ball: "balls"
+  },
+  de: {
+    mfName: "Mehr oder weniger", mfLevel: "Gruppen", mfL1: "Bis 5", mfL2: "Bis 8", mfL3: "Bis 10",
+    mfKbd: "Die Tastatur geht auch: 1 oder 2 wählt eine Gruppe.", mfAnswers: "Gruppen", mfMore: "Tippe auf die Gruppe mit mehr.", mfFewer: "Tippe auf die Gruppe mit weniger.",
+    mfGroup: "{things}: {n}",
+    mfT_apple: "Äpfel", mfT_star: "Sterne", mfT_car: "Autos", mfT_fish: "Fische", mfT_duck: "Enten", mfT_ball: "Bälle"
+  }
+});
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const GAME = "more-or-fewer", ROUND = 5, NEXT_MS = 1200, DONE_MS = 2400;
+  const qEl = $("question"), choicesEl = $("choices"), askEl = $("ask"), signEl = $("sign");
+  const levelBtns = [...document.querySelectorAll("#level-seg button")];
+  const t = Loopy.t, ui = Loopy.little.ui;
+  // The things in a group (the pictures Count Along uses) and the key of their name.
+  const PICS = { apple: "🍎", star: "⭐", car: "🚗", fish: "🐟", duck: "🦆", ball: "⚽" };
+  const NAMES = Object.keys(PICS);
+  // The levels: groups up to 5 (a clear difference, "more" only), up to 8 (also "fewer"), up to 10 (close counts, mixed picture sizes).
+  // Age 3 starts at the first, age 4 at the second, age 5 and up at the third.
+  const LEVELS = [1, 2, 3];
+  const MAX = [5, 8, 10], GAP = [2, 2, 1];
+  const levelForAge = (a) => (a <= 3 ? 0 : a === 4 ? 1 : 2);
+  const randInt = (n) => Math.floor(Math.random() * n);
+  const pick = (arr) => arr[randInt(arr.length)];
+
+  let age = Loopy.getAge(), level = LEVELS[levelForAge(age)];
+  // The level is remembered per age; a saved value that is not on the list falls back to the age's own.
+  function loadForAge() {
+    let v;
+    try { v = JSON.parse(Loopy.store.get("mf.lv.a" + age)); } catch (e) { v = null; }
+    level = LEVELS.includes(v) ? v : LEVELS[levelForAge(age)];
+  }
+  loadForAge();
+  // Practise (#practise=mf-fewer, or harder): this visit asks for that, or one step more, and the saved level stays as it was.
+  let focus = "";
+  {
+    const h = Loopy.log.hint || "", m = /^mf-(more|fewer)$/.exec(h);
+    if (m) { focus = m[1]; if (focus === "fewer" && level < 2) level = 2; Loopy.log.hint = ""; }
+    else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
+  }
+  const sp = ui.speaker(askEl, () => text(current));
+  const dots = ui.dots($("dots"), ROUND);
+  askEl.append(signEl, qEl);
+  // The first-time hint needs an empty band at the card's bottom. It is there from the first paint and goes at the
+  // first tap or key (when the bubble goes too), never by itself, so the groups never jump while a child looks.
+  if (Loopy.hint && Loopy.hint.fresh()) {
+    $("card").classList.add("mf-hinted");
+    ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, () => $("card").classList.remove("mf-hinted"), { capture: true, once: true }));
+  }
+
+  let current = null, recent = [], answered = false, missed = false, timer = 0, focusBack = false;
+  let done = 0, rights = 0, misses = 0, streak = 0, stepped = false;
+
+  const text = (q) => (q ? t(q.ask === "m" ? "mfMore" : "mfFewer") : "");
+  const note = (q) => [q.ask, q.a, q.b, q.pa, q.pb].join(":");
+  // Every pair of counts this level can ask: [more or fewer, left, right]. A level asks "fewer" from the second one.
+  function combos(lv) {
+    const out = [];
+    for (let a = 1; a <= MAX[lv - 1]; a++) for (let b = 1; b <= MAX[lv - 1]; b++) {
+      const d = Math.abs(a - b);
+      if (lv === 3 ? d < 1 || d > 2 : d < GAP[lv - 1]) continue;
+      out.push([a, b, "m"]);
+      if (lv > 1) out.push([a, b, "f"]);
+    }
+    return out;
+  }
+  const keyOf = (ask, a, b) => "mf:" + ask + ":" + a + ":" + b;
+  // One question: the two counts, which is asked, the two pictures, and (last level) a size for each picture.
+  function build(ask, a, b, pa, pb) {
+    const sizes = (n) => Array.from({ length: n }, () => (level === 3 ? 1 + randInt(4) : 4));
+    return { ask, a, b, pa, pb, sa: sizes(a), sb: sizes(b), key: keyOf(ask, a, b) };
+  }
+  function make() {
+    let list = combos(level);
+    if (focus && list.some((c) => c[2] === (focus === "more" ? "m" : "f")) && randInt(2) === 0) list = list.filter((c) => c[2] === (focus === "more" ? "m" : "f"));
+    const [a, b, ask] = pick(list), first = pick(NAMES), second = pick(NAMES.filter((n) => n !== first));
+    return build(ask, a, b, first, second);
+  }
+  // Try again: the note is "m:3:5:apple:fish". Counts this level does not ask, or a picture not on the list, wait.
+  function rebuild(r) {
+    const m = /^([mf]):(\d{1,2}):(\d{1,2}):([a-z]{3,6}):([a-z]{3,6})$/.exec(r);
+    if (!m || !PICS[m[4]] || !PICS[m[5]] || m[4] === m[5] || !combos(level).some((c) => c[2] === m[1] && c[0] === +m[2] && c[1] === +m[3])) return null;
+    return build(m[1], +m[2], +m[3], m[4], m[5]);
+  }
+  const rightSide = (q) => ((q.ask === "m") === (q.a > q.b) ? 0 : 1);
+
+  // A group: its pictures, in the grid of the larger group.
+  function group(q, side) {
+    const n = side ? q.b : q.a, name = side ? q.pb : q.pa, sizes = side ? q.sb : q.sa;
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "choice-" + side;
+    b.setAttribute("aria-label", t("mfGroup", { things: t("mfT_" + name), n: Loopy.num(n) }));
+    const box = document.createElement("span");
+    box.className = "mf-pics mf-m" + Math.max(q.a, q.b);
+    box.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span");
+      p.className = "mf-p mf-s" + sizes[i]; p.textContent = PICS[name];
+      box.appendChild(p);
+    }
+    const num = document.createElement("span");
+    num.className = "mf-n"; num.setAttribute("aria-hidden", "true"); num.textContent = Loopy.num(n);
+    b.append(box, num);
+    return b;
+  }
+
+  function ask() {
+    clearTimeout(timer);
+    current = Loopy.retry.fresh(GAME, recent, make, rebuild, Math.min(10, combos(level).length - 1));
+    answered = false; missed = false;
+    // A child using the keyboard keeps the focus on the answers from one question to the next.
+    focusBack = focusBack || choicesEl.contains(document.activeElement);
+    choicesEl.classList.remove("lt-off");
+    qEl.textContent = text(current);
+    signEl.textContent = current.ask === "m" ? "+" : "−";
+    choicesEl.textContent = "";
+    [0, 1].forEach((side) => {
+      const b = group(current, side);
+      b.dataset.correct = String(side === rightSide(current));
+      b.addEventListener("click", () => choose(b, side));
+      choicesEl.appendChild(b);
+    });
+    if (focusBack) { choicesEl.firstElementChild.focus({ preventScroll: true }); focusBack = false; }
+    Loopy.levels.render();
+    sp.read();
+  }
+
+  function choose(btn, side) {
+    if (answered || btn.getAttribute("aria-disabled") === "true") return;
+    if (side === rightSide(current)) {
+      answered = true;
+      [...choicesEl.children].forEach((b) => { b.setAttribute("aria-disabled", "true"); b.classList.add("counted"); });
+      btn.classList.add("right");
+      // Only a right answer on the first try earns the star and counts in the log.
+      if (!missed) {
+        streak++; rights++;
+        // A level-up inside correct() starts a new round by itself: no second question.
+        const before = level;
+        Loopy.rewards.correct(GAME, streak, "mf-" + (current.ask === "m" ? "more" : "fewer"));
+        if (level !== before) return;
+        dots.set(rights);
+      }
+      ui.cheer(t("correct"));
+      done++;
+      timer = setTimeout(done >= ROUND ? finish : ask, NEXT_MS);
+    } else {
+      // One wrong answer is logged per question; more taps only fade.
+      if (!missed) {
+        missed = true; misses++; streak = 0;
+        const q = current;
+        Loopy.rewards.wrong(GAME, { q: (q.ask === "m" ? "+ " : "− ") + PICS[q.pa] + "×" + q.a + " " + PICS[q.pb] + "×" + q.b, a: String(rightSide(q) ? q.b : q.a), y: String(side ? q.b : q.a), k: "mf-" + (q.ask === "m" ? "more" : "fewer"), r: note(q) });
+      }
+      ui.soft(btn);
+      sp.say(t("notQuite") + " " + t("littleTry"));
+    }
+  }
+
+  // After 5 questions: a calm cheer, then a new round. 3 first-try misses in a round take one level down, once a visit.
+  function finish() {
+    if (choicesEl.contains(document.activeElement)) focusBack = true;
+    choicesEl.classList.add("lt-off");
+    signEl.textContent = "";
+    qEl.textContent = t("littleWell");
+    ui.cheer(t("littleWell"));
+    timer = setTimeout(() => {
+      const i = LEVELS.indexOf(level);
+      if (misses >= 3 && !stepped && i > 0) { stepped = true; setLevel(LEVELS[i - 1]); } else restart(false);
+    }, DONE_MS);
+  }
+  function restart(fresh) { done = 0; rights = 0; misses = 0; if (fresh) recent = []; dots.set(0); ask(); }
+  function setLevel(n) {
+    level = n;
+    Loopy.store.set("mf.lv.a" + age, JSON.stringify(level));
+    levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+    restart(true);
+  }
+
+  Loopy.levels.init({ names: ["mfL1", "mfL2", "mfL3"], quiet: true,
+    get: () => LEVELS.indexOf(level), base: () => levelForAge(age),
+    set: (i) => setLevel(LEVELS[i]) });
+  levelBtns.forEach((b) => {
+    b.textContent = t("mfL" + b.dataset.level);
+    b.setAttribute("aria-pressed", String(+b.dataset.level === level));
+    b.addEventListener("click", () => setLevel(+b.dataset.level));
+  });
+  // A level saved in another window (this child, this age) is taken in at once, so the next promotion here never writes an older one over it.
+  const watched = new Set();
+  function watchLevel() {
+    if (watched.has(age)) return;
+    watched.add(age);
+    const a = age;
+    Loopy.store.watch("mf.lv.a" + a, (text) => {
+      let v;
+      try { v = JSON.parse(text); } catch (e) { return; }
+      if (a !== age || !LEVELS.includes(v) || v === level) return;
+      level = v;
+      levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+      restart(true);
+    });
+  }
+  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); watchLevel(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); restart(true); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || document.querySelector(".loopy-cheer.big, dialog[open]")) return;
+    const k = parseInt(e.key, 10);
+    if (k >= 1 && k <= 2 && !answered) { const b = choicesEl.children[k - 1]; if (b) b.click(); }
+  });
+
+  watchLevel();
+  ask();
+})();
+</script>
+</body>
+</html>

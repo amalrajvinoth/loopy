@@ -30,8 +30,9 @@ const ROUNDS = 30, WINDOW = 10;
 // (sessionStorage "loopy.grownup", see open()): 5 questions (Today's 10 plays its ten). The two Little games play 30 at those
 // ages as the child sees them. At the other ages a Little game plays two rounds of 5.
 const RUNS = [{ age: 5, lang: "en" }, { age: 8, lang: "de" }, { age: 16, lang: "en" }, { age: 3, lang: "de" }, { age: 4, lang: "en" }];
-const LITTLE_GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/"];
-const roundsFor = (game, run) => game.startsWith("mix/") ? 10 : LITTLE_GAMES.includes(game) ? (run.age <= 4 ? ROUNDS : 10) : run.age <= 4 ? 5 : ROUNDS;
+const LITTLE_GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/", "brain/pairs/", "math/more-or-fewer/"];
+// A round of Pairs is a whole board (3, 4 or 6 pairs, a star each), so it plays fewer rounds.
+const roundsFor = (game, run) => game.startsWith("mix/") ? 10 : game === "brain/pairs/" ? (run.age <= 4 ? 6 : 3) : LITTLE_GAMES.includes(game) ? (run.age <= 4 ? ROUNDS : 10) : run.age <= 4 ? 5 : ROUNDS;
 
 // Every <subject>/<game>/index.html, except old addresses that only forward to a new one.
 const GAMES = [], ONLY = process.env.GAME || ""; // GAME=plus-minus plays just that one
@@ -50,7 +51,7 @@ GAMES.splice(0, GAMES.length, ...picked(GAMES));
 // The parts are cut by how long each game takes, not by count: Chess Puzzles and the Little games take 2 to 3
 // minutes each in WebKit, most games 15 to 20 seconds. The longest game goes first into the part with the least so far.
 // Seconds per game in WebKit (CI, 2026-12-11); a game not listed counts 18. A slow new game belongs here.
-const COST = { "brain/chess-puzzles/": 200, "languages/colours/": 140, "math/count-along/": 140, "languages/word-detective/": 65,
+const COST = { "brain/chess-puzzles/": 200, "languages/colours/": 140, "math/count-along/": 140, "math/more-or-fewer/": 140, "brain/pairs/": 55, "languages/word-detective/": 65,
   "math/box-multiply/": 65, "languages/my-words/": 40, "languages/sentence-builder/": 40, "languages/word-trail/": 40,
   "geography/flags-capitals/": 30, "languages/spell-it/": 30 };
 const [SHARD, SHARDS] = (process.env.SHARD || "1/1").split("/").map(Number);
@@ -189,9 +190,29 @@ async function chess(p) {
   if (!await p.evaluate(() => { const l = Loopy.rewards.last(); return !!l && l !== window.__cpBefore && l.ok; })) throw new Error("chess: the puzzle's own moves were not marked right");
 }
 
+// A board of cards (Pairs): the board says data-pairs="on" and every card carries its picture in data-pair. Turn each pair in turn.
+// Every pair found is a right answer. Returns how many were found.
+async function pairs(p) {
+  let found = 0;
+  for (let i = 0; i < 40; i++) {
+    // A badge or "Level up" card can come up after a pair, and a level-up starts a new board: look again each time.
+    await closeCheer(p);
+    const cards = await p.locator("#board .pa-card").evaluateAll(l => l.map(c => [c.dataset.pair, c.classList.contains("right")]));
+    const left = cards.find(c => !c[1]);
+    if (!left) break;
+    const at = cards.flatMap((c, k) => c[0] === left[0] && !c[1] ? [k] : []);
+    await p.locator("#board .pa-card").nth(at[0]).click();
+    await p.locator("#board .pa-card").nth(at[1]).click();
+    found++;
+  }
+  await closeCheer(p);
+  return found;
+}
+
 // Answer the question on screen: the right answer when the page marks it, otherwise the first one.
-// Returns true when the answer was the marked right one.
+// Returns true when the answer was the marked right one (for a board of Pairs, how many pairs were found).
 async function answer(p) {
+  if (await p.locator('[data-pairs="on"]').count()) return pairs(p);
   if (await p.locator('[data-steps="on"]').count()) { await steps(p); return true; }
   if (await p.locator('[data-tries="on"]').count()) { await tries(p); return true; }
   if (await p.locator('[data-trail="on"]').count()) { await trail(p); return true; }
@@ -370,7 +391,8 @@ for (const game of GAMES) {
         // Counted before answering: a sprint game shows the next question by itself after Check.
         const n = await asked(p);
         await money(p, fail, game);
-        if (await answer(p)) marked++;
+        const got = await answer(p);
+        if (got) marked += typeof got === "number" ? got : 1;
         if (i < rounds - 1) await next(p, n);
         else await closeCheer(p);
       }

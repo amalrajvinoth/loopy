@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 11 December 2026
 
+- **Two more games for the little ones.** **Pairs** (turn two cards and find the match) and **More or Fewer** (tap the group with more, or with fewer). Both have a voice and big buttons, and the Little home now shows six games.
 - **loopy little.** Open **loopykids.de/little/** on a child's tablet. A new tablet shows **Age 3**, **Age 4** and **Age 5**, then opens the Little home. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
 - **More for the little ones.** Two new games, **Find the Shape** and **Letters**. A grown-up can set **Break time**. Little mode now stays on at 5 until a grown-up turns it off.
 - **One address: loopykids.de.** The old address now opens the same page on loopykids.de and takes your stars along. Tap **Load** once.

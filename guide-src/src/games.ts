@@ -34,6 +34,7 @@ export const GAMES: Game[] = [
   g("math", "measure-it", "📏", [7, 13], "Measure It", "Messen"),
   g("math", "count-along", "🍎", [3, 5], "Count Along", "Zähl mit"),
   g("math", "find-shapes", "🔷", [3, 5], "Find the Shape", "Formen finden"),
+  g("math", "more-or-fewer", "⚖️", [3, 5], "More or Fewer", "Mehr oder weniger"),
   g("languages", "sound-spell", "👂", [5, 8], "Sound Spell", "Anlaut und Endlaut"),
   g("languages", "word-match", "🖼️", [5, 10], "Word Match", "Bild und Wort"),
   g("languages", "spell-it", "✏️", [6, 10], "Spell It", "Wörter schreiben"),
@@ -51,6 +52,7 @@ export const GAMES: Game[] = [
   g("geography", "where-is-it", "🗺️", [7, 14], "Where Is It?", "Wo liegt das?"),
   g("geography", "flags-capitals", "🚩", [7, 16], "Flags and Capitals", "Flaggen und Hauptstädte"),
   g("brain", "chess-puzzles", "♞", [5, 16], "Chess Puzzles", "Schachrätsel"),
+  g("brain", "pairs", "🃏", [3, 5], "Pairs", "Paare"),
 ];
 
 export const SUBJECTS: Record<string, { en: string; de: string; pic: string }> = {
