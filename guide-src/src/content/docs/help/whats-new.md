@@ -8,6 +8,10 @@ loopy keeps getting new games. Here is what came lately!
 
 The big changes, newest first. Small fixes are not listed. See [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 11 December 2026
+
+- **Little mode for ages 3 to 5.** A child who cannot read yet gets a home page of big picture buttons and a voice that says what to do. There are two new games: **Count Along** and **Colours**. A wrong answer fades softly and never turns red. Little mode is on by itself at ages 3 and 4 and offered at age 5. A grown-up opens Settings by pressing and holding the lock for 3 seconds. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
+
 ## 10 December 2026
 
 - **A tidier home page.** Each subject now has a round picture, its name and how many games it has, all in the middle. The last row of games is centred too. Tablets and big screens fit more games in a row. The **List** look keeps its own layout

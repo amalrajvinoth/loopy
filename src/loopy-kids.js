@@ -55,8 +55,8 @@
     var down = round("", Loopy.t("younger"), "−"), up = round("", Loopy.t("older"), "+"), show = el("span");
     down.className = up.className = "";
     show.setAttribute("aria-live", "polite");
-    var sync = function () { show.textContent = Loopy.ageText(age); down.disabled = age <= 5; up.disabled = age >= 16; };
-    down.addEventListener("click", function () { age = Math.max(5, age - 1); sync(); });
+    var sync = function () { show.textContent = Loopy.ageText(age); down.disabled = age <= 3; up.disabled = age >= 16; };
+    down.addEventListener("click", function () { age = Math.max(3, age - 1); sync(); });
     up.addEventListener("click", function () { age = Math.min(16, age + 1); sync(); });
     row.appendChild(down); row.appendChild(show); row.appendChild(up);
     sync();
@@ -100,9 +100,14 @@
   // The "Who is playing?" sheet: one row per child, the child playing marked, then "Change name or
   // picture" and "Add a child". The child chip opens it on phones (home) and on every game page, so a
   // brother or sister can take over without going to the home page first. Tapping a child switches.
+  // Is this child in Little mode (the same rule as Loopy.little.on, for a child who is not playing)?
+  function inLittle(id) {
+    var age = K.ageOf(id), v = null;
+    try { v = localStorage.getItem(K.key(id, "loopy.little")); } catch (e) {}
+    return age <= 5 && (v === "on" || (v !== "off" && age <= 4));
+  }
   function switcher() {
-    var on0 = K.current().id;
-    var dlg = el("dialog", "kid-dialog kid-switch");
+    var on0 = K.current().id, little = document.documentElement.hasAttribute("data-little"), dlg = el("dialog", "kid-dialog kid-switch");
     dlg.setAttribute("aria-labelledby", "kid-switch-title");
     var form = el("form");
     form.method = "dialog";
@@ -125,16 +130,24 @@
       text.appendChild(el("span", "kid-row-name", K.label(k)));
       text.appendChild(el("span", "kid-row-age", age));
       if (on) b.appendChild(el("span", "kid-row-on", "✓")).setAttribute("aria-hidden", "true");
-      b.addEventListener("click", function () { if (on) dlg.close(); else K.use(k.id); });
-      var pen = round("kid-line-edit", Loopy.t("kidChange", { name: K.label(k) }), "✎");
-      pen.addEventListener("click", function () { dlg.close(); open(k.id); });
+      b.addEventListener("click", function () {
+        if (on) { dlg.close(); return; }
+        // In Little mode, a child who is not in Little mode is a grown-up's step: the gate first.
+        if (little && !inLittle(k.id)) Loopy.load("little").then(function () { Loopy.little.gate(function () { K.use(k.id); }); }, function () {});
+        else K.use(k.id);
+      });
       line.appendChild(b);
-      line.appendChild(pen);
+      // In Little mode the sheet only switches: no ✎ and no Add a child (those are for grown-ups).
+      if (!little) {
+        var pen = round("kid-line-edit", Loopy.t("kidChange", { name: K.label(k) }), "✎");
+        pen.addEventListener("click", function () { dlg.close(); open(k.id); });
+        line.appendChild(pen);
+      }
       list.appendChild(line);
     });
     form.appendChild(list);
     var foot = el("div", "kid-foot kid-switch-foot");
-    if (K.list().length < MAX) {
+    if (K.list().length < MAX && !little) {
       var add = el("button", "kid-btn quiet", "+ " + Loopy.t("kidAdd"));
       add.type = "button";
       add.addEventListener("click", function () { dlg.close(); open(null); });
