@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZtdeZdRlEzOlTgpPeZ41mKl4/PGskApH9zCWkMf+7aw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UC9H1DHsm7BWoxDbQTUZ3Q1BwJHjuMWjPxZp5LCINzw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0xBOMRHqOSo7UJ21QB+4x3561qM6jGr4dZskJkLVLKU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UC9H1DHsm7BWoxDbQTUZ3Q1BwJHjuMWjPxZp5LCINzw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -450,10 +450,10 @@ function buildScale(town, a, b, bend) {
   const [ac, ar] = where(town, a), [bc, br] = where(town, b), h = Math.abs(bc - ac), v = Math.abs(br - ar);
   if (bend ? !(h && v) : (h && v)) return null;
   const k = h + v;
-  const odd = shuffle(bend ? [h, v, k - 1, k + 1, k + 2, k - 2] : [k - 1, k + 1, k + 2, k - 2]).filter((x, i, all) => x >= 1 && x !== k && all.indexOf(x) === i);
-  // A bend: forgetting a corner leg is the likeliest slip, so those two come first.
-  const slips = bend ? [h, v].filter(x => x !== k) : [];
-  const wrong = slips.concat(odd.filter(x => !slips.includes(x))).slice(0, 3);
+  // Wrong answers: the nearest other lengths (1 to 7 squares), and for a bend the length of one leg alone first, the likeliest slip.
+  const slips = bend ? [...new Set([h, v])] : [];
+  const near = shuffle([1, 2, 3, 4, 5, 6, 7].filter(x => x !== k && !slips.includes(x))).sort((x, y) => Math.abs(x - k) - Math.abs(y - k));
+  const wrong = slips.filter(x => x !== k).concat(near).slice(0, 3);
   return problem(town, bend ? "b" : "s", [a, b], {
     kind: "cm-scale", key: (bend ? "bend:" : "line:") + PLACES[a][0] + ":" + PLACES[b][0], a, b, h, v, k, answer: k,
     mark: [town.pos[a], town.pos[b]], opts: wrong.concat(k).sort((x, y) => x - y).map(x => ({ v: x, text: Loopy.num(x * 100) + " m" }))

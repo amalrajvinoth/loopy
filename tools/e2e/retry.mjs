@@ -130,7 +130,7 @@ async function chessMove(p, u) {
   if (u[4]) await p.click(`[data-promo="${u[4]}"]`);
 }
 
-// Answer wrong on purpose: a choice or word that is not marked right, a wrong digit, a tap beside the place.
+// Answer wrong on purpose: a choice, word or map square that is not marked right, a wrong digit, a tap beside the place.
 async function answerWrong(p) {
   // A chess puzzle: the right piece to any other square it can reach, or else another piece.
   if (await p.locator(chessOn).count()) {
@@ -145,7 +145,7 @@ async function answerWrong(p) {
     }
     return;
   }
-  const wrong = p.locator('#choices button:enabled:not([data-correct="true"]), #answers button:enabled:not([data-correct="true"]), #words button:enabled:not([data-correct="true"])');
+  const wrong = p.locator('#choices button:enabled:not([data-correct="true"]), #answers button:enabled:not([data-correct="true"]), #words button:enabled:not([data-correct="true"]), #map button:enabled:not([data-correct="true"])');
   if (await wrong.count()) {
     await wrong.first().click();
     const go = p.locator("#k-go");
