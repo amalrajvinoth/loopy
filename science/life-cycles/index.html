@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kaSAHxcWIRAk8zaPV+iP0G6udcaNCgDnU6H6sKLKbQk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-htVjRC/CEJSxLXapo7FXu4CfQMwTF/7cMJZA1dFthKE=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-9R9nfKQhOlbZvwa6Qx0V9PStcpM7wSTh1ke0LZUzU70='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gbKsow6kdF6EEOolaz17BVDqwtyZKc/zBbyrxmSe1WU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-htVjRC/CEJSxLXapo7FXu4CfQMwTF/7cMJZA1dFthKE=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-9R9nfKQhOlbZvwa6Qx0V9PStcpM7wSTh1ke0LZUzU70='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -452,9 +452,13 @@ const recentIds = (recent) => recent.slice(-6).join("+").split("+");
     s.appendChild(document.createTextNode(txt(c).steps[tl.i]));
     s.classList.add("ok");
     s.setAttribute("aria-label", t("lcStep", { n: tl.i + 1 }) + ": " + txt(c).steps[tl.i]);
+    // With the keyboard, the tapped tile goes, so focus moves on to the next step.
+    const fromKeys = wordsEl.contains(document.activeElement);
     b.disabled = true; b.classList.add("used");
     next[tl.c]++;
-    if (next.every((n, ci) => n === current.chains[ci].n)) finish(); else mark();
+    if (next.every((n, ci) => n === current.chains[ci].n)) { finish(); return; }
+    mark();
+    if (fromKeys) (wordsEl.querySelector('button[data-correct="true"]') || wordsEl.querySelector("button:not(:disabled)")).focus({ preventScroll: true });
   }
   function finish() {
     answered = true;
@@ -474,7 +478,12 @@ const recentIds = (recent) => recent.slice(-6).join("+").split("+");
     if (ok) { Loopy.speech.read(); Loopy.rewards.correct("life-cycles", streak, "lc-" + first.topic); }
   }
 
-  nextBtn.addEventListener("click", newRound);
+  // After Next with the keyboard, focus goes to the first step, so a keyboard child can go on.
+  nextBtn.addEventListener("click", () => {
+    const keys = nextBtn.matches(":focus-visible");
+    newRound();
+    if (keys) wordsEl.querySelector("button:not(:disabled)").focus({ preventScroll: true });
+  });
   levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("lc.level.a" + age, level); recent = []; newRound(); }));
   window.addEventListener("loopy:age", (e) => { age = e.detail; recent = []; loadForAge(); newRound(); });
   $("reset").addEventListener("click", () => { right = 0; tried = 0; streak = 0; Loopy.recent.clear("life-cycles"); newRound(); });
