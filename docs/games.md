@@ -28,6 +28,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Measure It](../math/measure-it/) | Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare lengths, weights and amounts. Change units: cm and m, g and kg, ml and l, minutes and hours, and below zero |
 | [Count Along](../math/count-along/) | For ages 3 to 5, in Little mode: count pictures, tap the number and hear the answer. Counts to 3, then 5, then 10. In German: Zähl mit |
 | [Find the Shape](../math/find-shapes/) | For ages 3 to 5, in Little mode: hear a shape and tap it, then match a shadow. 4 shapes, then 8, then shadows. In German: Formen finden |
+| [More or Fewer](../math/more-or-fewer/) | For ages 3 to 5, in Little mode: two groups of pictures, tap the group with more or with fewer. Groups up to 5, then 8, then 10 with mixed sizes. In German: Mehr oder weniger |
 | [Sound Spell](../languages/sound-spell/) | Starting and ending sounds of English and German words |
 | [Word Match](../languages/word-match/) | About 270 words for animals, food, home and school, in English or German |
 | [Spell It](../languages/spell-it/) | Hear a word and spell it on a letter pad, from 3 letters up to 8, in English or German |
@@ -45,6 +46,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Where Is It?](../geography/where-is-it/) | Continents, oceans, countries and capitals on a map, Europe first, then the world |
 | [Flags and Capitals](../geography/flags-capitals/) | See a flag, pick its country, then its capital, Europe first, then the world, every country in |
 | [Chess Puzzles](../brain/chess-puzzles/) | Chess on a wooden board: how each piece moves, then checkmates, forks and pins, defending, sacrifices and openings, with real puzzles from the free Lichess list |
+| [Pairs](../brain/pairs/) | For ages 3 to 5, in Little mode: turn two cards and find the matching pictures. 6 cards, then 8, then 12. In German: Paare |
 | [Today's 10](../mix/daily-mix/) | A daily mix of 10 problems from the games for your age, with a day streak (only a finished Today's 10 counts a day) |
 
 ## For grown-ups

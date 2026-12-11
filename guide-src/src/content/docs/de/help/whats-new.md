@@ -10,6 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 11. Dezember 2026
 
+- **Zwei weitere Spiele für die Kleinen.** **Paare** (dreh zwei Karten um und finde das Paar) und **Mehr oder weniger** (tippe auf die Gruppe mit mehr oder mit weniger). Beide haben eine Stimme und große Knöpfe, und der Start für die Kleinen zeigt jetzt sechs Spiele.
 - **loopy little.** Öffne **loopykids.de/little/de/** auf dem Tablet deines Kindes. Ein neues Tablet zeigt **Alter 3**, **Alter 4** und **Alter 5** und öffnet dann den Start für die Kleinen. Siehe [Ein Tablet für die Kleinen](/loopy/guide/de/setup/little-tablet/).
 - **Mehr für die Kleinen.** Zwei neue Spiele, **Formen finden** und **Buchstaben**. Ein Erwachsener kann die **Pausenzeit** einstellen. Der Kleinen-Modus bleibt mit 5 an, bis ein Erwachsener ihn ausschaltet.
 - **Eine Adresse: loopykids.de.** Die alte Adresse öffnet jetzt dieselbe Seite auf loopykids.de und nimmt deine Sterne mit. Tippe einmal auf **Laden**.

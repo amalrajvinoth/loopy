@@ -2,9 +2,9 @@
 
 The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 2489ac8](https://github.com/amalrajvinoth/loopy/tree/2489ac87b77a2887c5713f497e39e195a14dbe47/docs/plans/preschool).
 
-Written 10 December 2026. Option 3 was picked. Round 1 is built; rounds 2 and 3 are not.
+Written 10 December 2026. Option 3 was picked. Rounds 1, 2 and 3 are built.
 
-**Kept in the repo:** option 3 was picked and round 1 is built (issue #442). Only the pictures for option 3 are kept here. The pictures for options 1 and 2 are left out to keep the folder small.
+**Kept in the repo:** option 3 was picked and rounds 1 to 3 are built (issues #442 to #444). Only the pictures for option 3 are kept here. The pictures for options 1 and 2 are left out to keep the folder small.
 
 **Goal:** a child who cannot read yet can play loopy alone for a few minutes, hear what to do, and find nothing that confuses them or leads somewhere they should not go. A grown-up stays in charge of everything else.
 
@@ -76,8 +76,8 @@ All six are pictures plus a voice. None needs reading, typing or a number pad. E
 | Colours / Farben | "Tap the red one." Four colours, then more. The picture is always an object, so a colour-blind child can use the shape too. | 1 ⭐ |
 | Shapes / Formen | Find the circle, square, triangle, star. Later: match the shadow. | 2 ⭐ |
 | Letters / Buchstaben | "Which one is B?" with a picture ("B like Bear" / "B wie Bär"). Capital letters first, then small. Letter names, not the sounds, because a browser voice says sounds badly. | 2 ⭐ |
-| Pairs / Paare | Turn two cards, find the matching pictures. Six cards first, then twelve. | 3 ⭐ |
-| More or Fewer / Mehr oder weniger | Two groups of things. Tap the group with more (or fewer). | 3 ⭐ |
+| Pairs / Paare | Turn two cards, find the matching pictures. Six cards first, then eight, then twelve. | 3 ⭐ (built, #444) |
+| More or Fewer / Mehr oder weniger | Two groups of things. Tap the group with more (or fewer). | 3 ⭐ (built, #444) |
 
 Left for later: What Comes Next (patterns), Trace It (finger tracing of letters and numbers), animal sounds (needs sound files), Sort and Match. Also print sheets ("count and colour") with the loopy logo top right, using `Loopy.worksheet`.
 
@@ -107,7 +107,7 @@ Left for later: What Comes Next (patterns), Trace It (finger tracing of letters 
 | --- | --- |
 | 1 | Age floor 3, `loopy.little` setting, Little home, gate (A), shared voice and cheer in `loopy-little.js`, welcome sheet at age 3, Count Along, Colours. Docs: guide (EN + DE), FAQ, Help, READMEs, RELEASES, privacy line. |
 | 2 | Shapes, Letters, with their levels, German text and docs. Break time (B) and own address (C) if picked. |
-| 3 | Pairs, More or Fewer. |
+| 3 | Pairs (brain/pairs, 6, 8 and 12 cards), More or Fewer (math/more-or-fewer). Built (#444). The Little home has six tiles: 2 columns by 3 rows upright, 3 by 2 on its side. |
 
 Each round is one pull request, checked at the eight sizes in English and German, in WebKit too, and run through `improve-ui` on the changed pages. After you pick, each round and each game gets an issue on roadmap #21, ticked on merge. This plan folder goes into `docs/plans/preschool/` with the first pull request so the issues carry the pictures.
 
