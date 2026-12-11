@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8iBBPfGhdf4rxrmZ5UES2GgZuJrdeRnvyYa+OS85dVw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-egn2WIliFrDGAhAB+y0R9nzZelFESliu0xT0Vv+BYec='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VYohOxzsJmrnqzy/ACOgb+S/EPsYsGaAodxRmrEsIHo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-egn2WIliFrDGAhAB+y0R9nzZelFESliu0xT0Vv+BYec='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -493,13 +493,14 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
   function speak(p) {
     if (!canSpeak) return;
     try {
-      speechSynthesis.cancel();
+      Loopy.speech.stop();
       const u = new SpeechSynthesisUtterance(p.word[1]);
-      u.lang = p.lang === "de" ? "de-DE" : "en-US";
-      const code = p.lang === "de" ? "de" : "en";
-      const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(code));
+      const v = Loopy.speech.voice(p.lang === "de" ? "de" : "en");
       if (v) u.voice = v;
+      // The voice and the language must agree, or some phones and Brave play a distorted voice.
+      u.lang = v ? v.lang : (p.lang === "de" ? "de-DE" : "en-US");
       u.rate = 0.85;
+      u.pitch = 1;
       speechSynthesis.speak(u);
     } catch (e) {}
   }

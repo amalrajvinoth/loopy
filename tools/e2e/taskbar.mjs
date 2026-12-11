@@ -3,6 +3,8 @@
 //
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/taskbar.mjs                    (exit code 1 if anything fails; GAME=chess-puzzles for one game)
+//   PAGES='["math/make-10/"]' node tools/e2e/taskbar.mjs   only those games ("" in the list: the Little home), as CI
+//                                                 runs it for a change to one game (tools/ci_changes.py)
 //
 // Chrome on Android draws a home screen app under the system's bar at the bottom: the gesture bar on a phone
 // (about 24px), the taskbar with back, home and apps on a tablet (48px). It can report that bar's height as 0,
@@ -17,7 +19,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launch, ENGINE, body } from "./engine.mjs";
+import { launch, ENGINE, body, picked } from "./engine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -44,6 +46,10 @@ if (!GAMES.length) {
   console.error(`No game to test: GAME=${ONLY} names none of the games.`);
   process.exit(1);
 }
+// PAGES (CI): the games a change touches, and "" for the Little home on the home page. Unset or "all": every one.
+const PICKED = picked(["", ...GAMES]);
+const HOME = !ONLY && PICKED.includes("");
+GAMES.splice(0, GAMES.length, ...PICKED.filter(Boolean));
 
 const css = fs.readFileSync(path.join(ROOT, "loopy.css"), "utf8");
 if (!css.includes(APP_RULE)) {
@@ -76,11 +82,14 @@ for (const s of SCREENS) {
   // No welcome sheet. The first-time hint shows, as on a child's first visit to each game.
   await ctx.addInitScript(() => { try { localStorage.setItem("loopy.hello", '{"w":1}'); } catch (e) { /* no storage */ } });
   const page = await ctx.newPage();
-  for (const game of [...GAMES, ...(ONLY ? [] : [LITTLE_HOME])]) {
+  for (const game of [...GAMES, ...(HOME ? [LITTLE_HOME] : [])]) {
     if (game === LITTLE_HOME) {
       // The Little home (Little mode, issue #442): a child of 4 with Little mode on, the way the home screen app opens it.
       await page.goto(BASE + "privacy/", { waitUntil: "load" });
+      // The change makes this page start afresh (Little mode flips its look). Wait for that reload, or it cuts the next goto short.
+      const reloaded = page.waitForEvent("load", { timeout: 5000 }).catch(() => {});
       await page.evaluate(() => { Loopy.setAge(4); Loopy.store.set("loopy.little", "on"); });
+      await reloaded;
       await page.goto(BASE, { waitUntil: "load" });
       await page.waitForSelector("#little-home");
     } else await page.goto(BASE + game, { waitUntil: "load" });
@@ -129,7 +138,7 @@ for (const s of SCREENS) {
 
 await browser.close();
 server.close();
-console.log(`\n${ENGINE}: ${GAMES.length} games and the Little home at ${SCREENS.length} sizes as a home screen app.`);
+console.log(`\n${ENGINE}: ${GAMES.length} games${HOME ? " and the Little home" : ""} at ${SCREENS.length} sizes as a home screen app.`);
 if (problems.length) {
   console.log(`${problems.length} covered by the bar at the bottom. Fix the page so it reads var(--safe-bottom) (src/loopy.css), never raw env().`);
   process.exit(1);

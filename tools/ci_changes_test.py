@@ -84,6 +84,33 @@ class Picks(unittest.TestCase):
         self.assertTrue(plan("math/plus-minus/x.js", status="A")["guide"])
         self.assertFalse(plan("math/plus-minus/index.html")["guide"])
 
+    def test_taskbar_opens_only_the_games_a_change_touches(self):
+        self.assertEqual(pages(plan("math/plus-minus/index.html")["taskbar"]), ["math/plus-minus/"])
+        self.assertEqual(pages(plan("index.html")["taskbar"]), [""])   # the Little home only
+        self.assertEqual(plan("README.md")["taskbar"], "none")
+        for path in ("src/loopy.css", "tools/e2e/taskbar.mjs"):
+            self.assertEqual(plan(path)["taskbar"], "all", path)
+
+    def test_browser_tests_run_in_parts(self):
+        names = [t for _, tests in c.GROUPS for t in tests]
+        self.assertEqual(sorted(names), sorted(["retry", *c.EXTRAS]))   # every test in exactly one part
+        full = json.loads(c.everything()["groups"])
+        self.assertEqual(sorted(t for g in full for t in g["tests"]), sorted(names))
+        one = json.loads(plan("mix/class-test/index.html")["groups"])
+        self.assertEqual({g["name"]: g["tests"] for g in one},
+                         {"taskbar": ["taskbar"], "sign-in card": ["gate"], "try again, offline, switch, hello": ["retry"]})
+        self.assertEqual(json.loads(plan("README.md")["groups"]), [])
+        self.assertEqual(json.loads(plan("sync/worker.js")["groups"]), [{"name": "family sync", "tests": ["sync"]}])
+
+    def test_repo_config_runs_no_browser_test(self):
+        for path in (".coderabbit.yaml", ".mcp.json", ".talismanrc", ".claude-plugin/marketplace.json"):
+            p = plan(path)
+            self.assertFalse(p["site"] or p["guide"], path)
+
+    def test_only_the_workflows_that_build_the_guide_run_it(self):
+        self.assertTrue(plan(".github/workflows/pages.yml")["guide"])
+        self.assertFalse(plan(".github/workflows/dependabot-merge.yml")["guide"])
+
     def test_push_to_main_runs_everything(self):
         p = c.everything()
         self.assertEqual((p["a11y"], p["play"], p["lighthouse"], p["guide"]), ("all", "all", True, True))
