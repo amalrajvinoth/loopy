@@ -503,7 +503,12 @@ async function fails(setup, rx, what) {
   await startAt(E);
   await E.page.locator(".touch-agree input").check();
   await tapGoogle(E);
-  check(what, await until(async () => rx.test(await grownText(E.page))) && await E.page.evaluate(() => localStorage.getItem("loopy.account") === null && localStorage.getItem("loopy.signin") === null), "");
+  // The note shows as soon as the page is back; the waiting sign-in (loopy.signin) goes a moment later, when the
+  // page's own trade (POST /auth/session, from pageshow) gets its 404. So wait for both, not for the note alone.
+  const kept = () => E.page.evaluate(() => [localStorage.getItem("loopy.account"), localStorage.getItem("loopy.signin")]);
+  const said = await until(async () => rx.test(await grownText(E.page)));
+  const gone = said && await until(async () => (await kept()).every(v => v === null));
+  check(what, gone, said ? `still kept: ${JSON.stringify(await kept())}` : `said: ${JSON.stringify((await grownText(E.page).catch(() => "")).slice(0, 160))} at ${E.page.url()}`);
 }
 await fails(() => { google.cancel = true; }, /cancelled/, "Cancelling at Google says so");
 google.cancel = false;
