@@ -1,0 +1,45 @@
+---
+title: Compass and Map
+description: Read a small town map with north, south, east and west, squares like B3, steps and a simple scale. For ages 7 to 12.
+sidebar:
+  order: 3
+---
+import KidsBox from "~/components/KidsBox.astro";
+
+<KidsBox game="geography/compass-map" steps={[
+  "Look at the map and read the question.",
+  "Tap an answer, or tap a square on the map.",
+  "Green is right. Tap Next for more!",
+]} />
+
+A game on a small town map, for ages 7 to 12. The map has 12 places with a picture each, like a house, a school and a hospital, on a grid of 4 by 4 squares. A compass rose shows where north is.
+
+## How to play
+
+1. Look at the map. Read the question, like "The school is ___ of the house."
+2. Tap one of the 4 answers. Some questions say "Tap square C3": then tap that square on the map.
+3. Green is right and red is wrong. One short line says why, like "North is up."
+4. Tap **Next** for a new question. **Skip** moves on without an answer.
+
+The columns are A to D and the rows 1 to 4. Row 1 is at the top, so north is up. In a question about two places, both squares have a blue edge. A new town is made every 5 questions, so the places move.
+
+With the keyboard: **1** to **4** pick an answer. On the map the arrow keys move from square to square and **Enter** picks one. **Enter** also goes on.
+
+## Age levels
+
+| Level | Age | What the questions ask |
+| --- | --- | --- |
+| 1 | 7 | North, south, east or west between two places in the same row or column |
+| 2 | 8 | "Which square is the tree in?" with 4 squares like B2 to pick from, or "Tap square C3" |
+| 3 | 9 to 10 | "Go 2 squares east from the hospital, then 1 square north. Where are you?" Tap the square. Also north-east and the other corners |
+| 4 | 11 to 12 | A simple scale: 1 cm = 100 m, one square is 1 cm. How far is it from the house to the shop, from 100 m to 600 m |
+
+The level shows next to the score. After 10 right in a row, or 18 of the last 20 right, the game goes up a level by itself. After 3 wrong in the last 5 it offers an easier one. See [Levels](/loopy/guide/playing/levels/).
+
+## Settings
+
+- **Level:** any level in the table above.
+- **Read aloud:** the speaker reads the question and the 4 answers.
+- **Print worksheet:** one town map with a compass rose and 12 questions. Page 2 has the answers.
+
+**Something wrong?** Tap the flag at the top of the game. See [Report a problem](/loopy/guide/help/report-a-problem/).

@@ -58,5 +58,6 @@ From the first step to the last. Today's 10 has no levels.
 | Sort It | 4 | Animals and living things → Materials and matter → Food, space and senses → All mixed, with tricky ones |
 | Where Is It? | 5 | Continents and oceans → Countries of Europe → Capitals of Europe → Countries of the world → Capitals of the world |
 | Flags and Capitals | 4 | Flags of Europe → Europe with capitals → Flags of the world → World with capitals |
+| Compass and Map | 4 | North, south, east, west → Grid squares → Steps and north-east → A simple scale |
 
 Each game's page in this guide shows which age starts on which step.

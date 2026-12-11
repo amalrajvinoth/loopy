@@ -58,5 +58,6 @@ Von der ersten bis zur letzten Stufe. Die 10 von heute hat keine Stufen.
 | Sortieren | 4 | Tiere und Lebewesen → Materialien und Stoffe → Essen, Weltall und Sinne → Alles gemischt, mit kniffligen |
 | Wo liegt das? | 5 | Kontinente und Ozeane → Länder Europas → Hauptstädte Europas → Länder der Welt → Hauptstädte der Welt |
 | Flaggen und Hauptstädte | 4 | Flaggen Europas → Europa mit Hauptstädten → Flaggen der Welt → Welt mit Hauptstädten |
+| Kompass und Karte | 4 | Norden, Süden, Osten, Westen → Gitterfelder → Schritte und Nordosten → Ein einfacher Maßstab |
 
 Die Seite jedes Spiels in dieser Anleitung zeigt, welches Alter auf welcher Stufe startet.
