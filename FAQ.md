@@ -125,7 +125,7 @@ Open **loopykids.de/little/** (**loopykids.de/little/de/** in German, which also
 
 ## Can I set a break time in Little mode?
 
-Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under **Little home**. When a child has played that long today, a calm screen says "Time for a break!" and shows the stars earned. Nothing behind it works until a grown-up opens the lock and taps **Back to Little home**. Or a grown-up taps **5 more minutes** and holds the ring for 3 seconds: the break ends and the child plays 5 more minutes before it comes back. Only real play counts: loopy must be showing, and the child must have tapped in the last 2 minutes. Each child has their own choice, and the time is kept on this device for each day. Change it on each device: Family sync and a stars code do not copy it.
+Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under **Little home**. When a child has played that long today, a calm screen says "Time for a break!" and shows the stars earned. Nothing behind it works until a grown-up opens the lock and taps **Back to Little home**. Or a grown-up taps **5 more minutes** and holds the ring for 3 seconds: the break ends and the child plays 5 more minutes before it comes back. Only real play counts: loopy must be showing, and the child must have tapped in the last 2 minutes. Each child has their own choice, and the time is kept on this device for each day. Change it on each device: Family sync does not copy it. A stars code copies the choice only to a device that has none saved. The day's play time stays on this device.
 
 ## Does the voice work offline?
 

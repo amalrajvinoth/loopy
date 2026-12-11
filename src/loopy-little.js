@@ -284,7 +284,7 @@
     d.addEventListener("close", function () { d.remove(); setTimeout(check, 50); });
     document.body.appendChild(d);
     d.showModal();
-    try { speechSynthesis.cancel(); } catch (e) {}
+    Loopy.speech.stop(); // stops a voice that is talking; a quiet one is left alone
     auto(t("ltbTitle") + " " + line, true);
   }
   // The break screen is up exactly while this is a Little page on a break.
