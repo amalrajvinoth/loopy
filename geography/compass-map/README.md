@@ -1,6 +1,6 @@
 # Compass and Map
 
-A geography game on a small town map. The map has 12 places with a picture each, a house, a school, a hospital, a shop, a tree and more, on a grid of 4 by 4 squares. A compass rose shows where north is. The child finds directions, squares, steps and distances. In German the game is called "Kompass und Karte".
+A geography game on a small town map. The map has 12 places on a grid of 4 by 4 squares. Each place has a picture, like a house, a school or a hospital. A compass rose shows where north is. The child finds directions, squares, steps and distances. In German the game is called "Kompass und Karte".
 
 ## How to play
 
@@ -66,7 +66,7 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 ## For grown-ups
 
 - The map is drawn in the page from emoji, so nothing is loaded from other websites and the game works offline. The pictures look a little different on each device.
-- There is no data file. The 12 places are the `PLACES` list in the page, with the English name and the German noun and gender (so the game can say "vom Haus" and "von der Schule").
-- A town comes from a number from 0 to 999. The same number gives the same town. A missed question is saved as a short note like "412.d.3.7" (town, kind of question, places) and rebuilt from it for Try again.
+- There is no data file. The 12 places are the `PLACES` list in the page. Each has its English name, and its German noun and gender. That is how the game can say "vom Haus" and "von der Schule".
+- A town comes from a number from 0 to 999. The same number gives the same town. A missed question is saved as a short note like "412.d.3.7": the town, the kind of question and the places. Try again rebuilds the question from it.
 - In a question with 4 answers the map is only a picture. In a "Tap square" or "walk" question the 16 squares are buttons. Tab goes to the map, the arrow keys move.
-- The progress page groups missed answers into four kinds, with a tip for each: directions, grid squares, steps on the map and the map scale.
+- The progress page groups missed answers into four kinds: directions, grid squares, steps on the map and the map scale. Each has a tip.
