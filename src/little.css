@@ -61,6 +61,8 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
   .lt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lt-grid.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* Four tiles: two by two upright, four across on their side. */
+@media (orientation: landscape) { .lt-grid:has(.lt-tile:nth-child(4)):not(:has(.lt-tile:nth-child(5))) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* Two tiles only: two columns, in the middle, also on their side. */
 .lt-grid:not(:has(.lt-tile:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; }
 @media (orientation: landscape) and (max-height: 520px) {
@@ -157,3 +159,16 @@ html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-
   .lt-ans.sq { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(var(--tap-little), 30dvh, 240px); }
   .lt-ans button, .lt-ans.sq button { height: 100%; }
 }
+
+/* ---- break time: a calm screen over everything else until a grown-up holds the lock ---- */
+.lt-break {
+  position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--row-gap); text-align: center;
+  padding: calc(var(--safe-top) + var(--page-pad-top)) 20px calc(var(--safe-bottom) + var(--page-pad-bottom)); background: var(--bg); color: var(--ink); font-family: var(--font, "Lexend", sans-serif);
+}
+.lt-break-pic { flex: none; height: clamp(80px, 34dvh, 280px); width: auto; max-width: 70vw; overflow: visible; }
+.lt-break-pic .m { fill: var(--c1); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.lt-break-pic .s { fill: var(--c5); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.lt-break-pic .d { fill: var(--c5); }
+.lt-break h1 { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.8rem, 6dvh, 3.2rem); line-height: 1.1; text-wrap: balance; }
+.lt-break-stars { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 600; font-size: clamp(1.2rem, 3.6dvh, 1.8rem); color: var(--muted); text-wrap: balance; }
+.lt-break .lt-lock { margin-top: 8px; }

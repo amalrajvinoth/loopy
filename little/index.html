@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4wJkNs0YVJXD8DAc2ej9HJARBtWDAuKzrUFdC4CBKeo='; style-src 'self' 'sha256-EUKUaJ3kGHB4wmaXSAruzGcbAx3fsK9T0jIt/uFNtAA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../little/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../little/manifest.webmanifest">
+<link rel="apple-touch-icon" href="../little/apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy little">
+<title>loopy little: free learning games for ages 3 to 5</title>
+<meta name="description" content="loopy little: picture games for children of 3 to 5 who cannot read yet. Shapes, letters, colours and counting, with a voice. Free, no ads, in English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/little/">
+<link rel="alternate" hreflang="en" href="https://loopykids.de/little/">
+<link rel="alternate" hreflang="de" href="https://loopykids.de/de/little/">
+<link rel="alternate" hreflang="x-default" href="https://loopykids.de/little/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="loopy little: free learning games for ages 3 to 5">
+<meta property="og:url" content="https://loopykids.de/little/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"loopy little","url":"https://loopykids.de/little/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* A front door (made by tools/seo.py from the home page's words, do not edit by hand). */
+:root {
+  --bg: #fff8ec; --card: #ffffff; --ink: #1d2a3f; --muted: #5d6b82; --line: #f0e2c8;
+  --c1: #2457c5; --c2: #e2622b; --c3: #1f8a4c; --c4: #b0359c; --c5: #d9a400; --chip: #fdeccc;
+  --display: "Fredoka", "Lexend", "Segoe UI", Arial, sans-serif;
+  --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(16px, var(--safe-top)) calc(40px + var(--safe-bottom));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+header { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.brand { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--c2); }
+h1 { margin: 0; font-family: var(--display); font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.1; text-wrap: balance; }
+h2 { margin: 0 0 10px; font-family: var(--display); font-size: 1.4rem; }
+p { margin: 0; }
+.lead { font-family: var(--display); font-weight: 600; font-size: 1.25rem; color: var(--muted); }
+.play { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 26px; font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--bg); background: var(--ink); border-radius: 16px; text-decoration: none; }
+section { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+section p, section li { color: var(--muted); }
+ul { margin: 0; padding: 0; list-style: none; }
+li + li { margin-top: 2px; }
+li a { display: inline-block; min-height: 32px; padding: 3px 0; font-weight: 600; }
+li span { font-size: 0.92rem; }
+a { color: var(--c1); }
+a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+nav ul { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+nav li + li { margin-top: 0; }
+:root[data-little="home"] .lt-text { display: none; }
+</style>
+<link rel="stylesheet" href="../loopy.css">
+<script src="../loopy.js"></script>
+</head>
+<body>
+<main class="wrap lt-text">
+  <header>
+    <p class="brand">loopy little</p>
+    <h1>Picture games for children of 3 to 5</h1>
+    <a class="play" href="../">Open loopy</a>
+  </header>
+  <section aria-labelledby="games">
+    <h2 id="games">The games</h2>
+    <p>loopy little is the part of loopy made for children who cannot read yet. Big pictures, a voice that says every question, and nothing to read. Free, no ads, no sign-up and no tracking. In English and German.</p>
+    <ul><li><a href="../math/count-along/">Count Along</a> <span>Count the pictures</span></li><li><a href="../math/shapes/">Shapes</a> <span>Find the shape</span></li><li><a href="../languages/colours/">Colours</a> <span>Find the colour</span></li><li><a href="../languages/letters/">Letters</a> <span>Find the letter</span></li></ul>
+  </section>
+  <nav aria-label="loopy little">
+    <ul>
+      <li><a href="../guide/setup/little-ones/">Guide</a></li>
+      <li><a href="../help/">Help</a></li>
+      <li><a href="../privacy/">Privacy</a></li>
+      <li><a href="../de/little/" hreflang="de" lang="de">Deutsch</a></li>
+    </ul>
+  </nav>
+</main>
+<script>
+const GAMES = [{"path":"../math/count-along/","id":"ca","pic":"apple","ages":[3,5]},{"path":"../math/shapes/","id":"fs","pic":"triangle","ages":[3,5]},{"path":"../languages/colours/","id":"co","pic":"palette","ages":[3,5]},{"path":"../languages/letters/","id":"le","pic":"type","ages":[3,5]}];
+const ICONS = {"apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\"/><path d=\"M10 2c1 .5 2 2 2 5\"/>","triangle":"<path d=\"M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\"/>","palette":"<circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\"/>","type":"<polyline points=\"4 7 4 4 20 4 20 7\"/><line x1=\"9\" x2=\"15\" y1=\"20\" y2=\"20\"/><line x1=\"12\" x2=\"12\" y1=\"4\" y2=\"20\"/>"};
+Loopy.addStrings({"en":{"caTitle":"Count Along","fsTitle":"Shapes","coTitle":"Colours","leTitle":"Letters"},"de":{"caTitle":"Zähl mit","fsTitle":"Formen","coTitle":"Farben","leTitle":"Buchstaben"}});
+// A child of 3 to 5 gets the picture home; the text below stays for everyone else and for search engines.
+Loopy.load("little").then(() => Loopy.little.build({ games: GAMES, pic: g => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[g.pic] + "</svg>", name: g => Loopy.t(g.id + "Title") }), () => {});
+</script>
+</body>
+</html>

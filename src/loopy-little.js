@@ -5,7 +5,8 @@
    - Loopy.little.gate: the grown-up gate, a ring to press and hold for 3 seconds (no reading, no sum),
    - the "Little home" row in the home page's Settings (ages 3 to 5) and the way back from the grown-up view,
    - Loopy.little.ui: the shared pieces of a Little game (speaker, dots, cheer, soft, noVoice),
-   - the lock that takes the place of Settings on a Little game page.
+   - the lock that takes the place of Settings on a Little game page,
+   - break time: a grown-up sets 10, 15 or 20 minutes a day; then a calm screen takes over until the gate is held.
    It also loads little.css (every rule of the look is there, by class; no style attributes). */
 (function () {
   var Loopy = window.Loopy, L = Loopy.little, html = document.documentElement, el = Loopy.el, t = Loopy.t;
@@ -15,11 +16,15 @@
     en: { littleHome: "Little home", littleBack: "Back to Little home", grownUps: "For grown-ups",
       gateHold: "Press and hold the circle for 3 seconds to open Settings.",
       littleHi: "Hi {name}! What shall we play?", littleHi0: "Hi! What shall we play?", littleHear: "Hear it again",
-      littleDots: "{n} of {m}", littleTry: "Try again!", littleWell: "Well done!", littleNoVoice: "This device has no voice, so the little games show pictures only." },
+      littleDots: "{n} of {m}", littleTry: "Try again!", littleWell: "Well done!", littleNoVoice: "This device has no voice, so the little games show pictures only.",
+      breakRow: "Break time", breakMin: "{n} min", breakNote: "After this long a day, a calm break screen shows. A grown-up holds the lock to play on.",
+      breakTitle: "Time for a break!", breakStars: "You earned {n} stars!", breakStar1: "You earned 1 star!", breakNone: "Great playing!" },
     de: { littleHome: "Start für die Kleinen", littleBack: "Zurück zum Kleinen-Start", grownUps: "Für Erwachsene",
       gateHold: "Kreis 3 Sekunden gedrückt halten, um die Einstellungen zu öffnen.",
       littleHi: "Hallo {name}! Was spielen wir?", littleHi0: "Hallo! Was spielen wir?", littleHear: "Nochmal anhören",
-      littleDots: "{n} von {m}", littleTry: "Versuch es nochmal!", littleWell: "Super gemacht!", littleNoVoice: "Dieses Gerät hat keine Stimme, darum zeigen die Spiele für die Kleinen nur Bilder." }
+      littleDots: "{n} von {m}", littleTry: "Versuch es nochmal!", littleWell: "Super gemacht!", littleNoVoice: "Dieses Gerät hat keine Stimme, darum zeigen die Spiele für die Kleinen nur Bilder.",
+      breakRow: "Pausenzeit", breakMin: "{n} Min.", breakNote: "Nach so langer Spielzeit am Tag erscheint ein ruhiger Pausenbildschirm. Ein Erwachsener hält das Schloss gedrückt, um weiterzuspielen.",
+      breakTitle: "Zeit für eine Pause!", breakStars: "Du hast {n} Sterne gesammelt!", breakStar1: "Du hast 1 Stern gesammelt!", breakNone: "Schön gespielt!" }
   });
 
   var HOLD = 3000, RING = 377; // 3 seconds; the ring's length (2 * pi * 60)
@@ -50,7 +55,7 @@
   // ---- the voice ----
   // A browser lets a page speak only after a tap. tapped turns true with the first tap or key press on the page; the
   // first tap also speaks one silent word, which wakes the voice on iPhones.
-  var tapped = false;
+  var tapped = false, held = false; // held: the break screen is up, nothing speaks
   ["pointerdown", "keydown"].forEach(function (k) {
     document.addEventListener(k, function () {
       if (tapped) return;
@@ -61,7 +66,7 @@
   });
   function noVoice() { try { return !("speechSynthesis" in window) || !speechSynthesis.getVoices().length; } catch (e) { return true; } }
   // A speaker button's own tap always speaks; the reading that follows by itself (read, say) needs a first tap and the sound on.
-  function speak(text) { if (text && !noVoice()) Loopy.speech.say(text); }
+  function speak(text) { if (text && !held && !noVoice()) Loopy.speech.say(text); }
   // The reading that follows by itself waits for a tone that is playing (an answer's ding), never over it.
   function auto(text) { if (tapped && Loopy.sound.isOn()) Loopy.sound.quiet(function () { speak(text); }); }
   // Shows or hides what only makes sense with a voice, now and when the browser has loaded its voices.
@@ -182,7 +187,7 @@
   // game page comes here too (to the home page, not to that game's Settings).
   L.openGrown = function () {
     try { sessionStorage.setItem("loopy.grownup", String(Date.now())); } catch (e) {}
-    if (L.isHome) location.reload(); else location.href = Loopy.root;
+    if (L.isHome && !L.app) location.reload(); else location.href = Loopy.root;
   };
   function lock() {
     var b = /** @type {HTMLButtonElement} */ (el("button", "lt-lock"));
@@ -246,8 +251,8 @@
     watchVoice(sync);
   }
   function homePage() {
-    settingsRow();
-    if (L.on() && L.grown()) grownView();
+    if (!L.app) { settingsRow(); breakRow(); }
+    if (L.on() && L.grown() && !L.app) grownView();
   }
 
   // The Little home itself. o: { games: the home page's GAMES, pic(g): the picture as svg text, name(g): the game's name }.
@@ -280,10 +285,7 @@
         /** @type {HTMLButtonElement} */ (who).type = "button";
         who.setAttribute("aria-haspopup", "dialog");
         who.setAttribute("aria-label", t("kidSwitch", { name: Loopy.kids.label(kid) }));
-        who.addEventListener("click", function () {
-          var real = /** @type {HTMLElement} */ (document.querySelector(".kid-set-row .kid-chip"));
-          if (real) real.click();
-        });
+        who.addEventListener("click", function () { Loopy.load("kids").then(function () { Loopy.kidsUi.switcher(); }, function () {}); });
       }
       var right = el("div", "lt-right");
       right.append(stars, who, lock());
@@ -321,6 +323,130 @@
       window.dispatchEvent(new Event("loopy:little"));
     });
   };
+
+  // ---- break time ----
+  // A grown-up picks off (the default), 10, 15 or 20 minutes a day for the child ("loopy.break", with the stars code).
+  // The time played is counted in "loopy.breakUsed" (this device only): { u: seconds, t: last tick, d: the day, s: stars
+  // when counting began, x: 1 once the time is up }. A Little page that can be seen adds the time since the last tick
+  // (at most 10 seconds) every 10 seconds, so two windows never count the same time twice. A new day starts the count
+  // again, a stop stays until a grown-up holds the lock. Then the break screen takes over: on the home page at once, in a
+  // game after the next right answer or within a minute.
+  var USED = "loopy.breakUsed", LIMITS = [10, 15, 20], TICK = 1e4, SOON = 6e4;
+  function limit() { var v = parseInt(Loopy.store.get("loopy.break"), 10); return LIMITS.indexOf(v) === -1 ? 0 : v; }
+  function fresh(x) { return { u: 0, t: Date.now(), d: Loopy.dayKey(), s: Loopy.rewards.get().stars, x: x ? 1 : 0 }; }
+  function read() {
+    var r, f = fresh(0);
+    try { r = JSON.parse(Loopy.store.get(USED)); } catch (e) { return f; }
+    if (!r || typeof r !== "object" || typeof r.d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.d)) return f;
+    return { u: Math.min(+r.u > 0 ? +r.u : 0, 864e2), t: +r.t > 0 ? +r.t : 0, d: r.d, s: Loopy.whole(r.s, 1e9), x: r.x === 1 ? 1 : 0 };
+  }
+  function write(r) { Loopy.store.set(USED, JSON.stringify(r)); }
+  var shown = null, soon = 0;
+  function over() { return !!limit() && !!html.hasAttribute("data-little") && read().x === 1; }
+  function tick() {
+    var max = limit();
+    if (!max || !html.hasAttribute("data-little") || shown) return;
+    var r = read(), now = Date.now(), seen = document.visibilityState === "visible";
+    if (r.d !== Loopy.dayKey()) r = fresh(r.x);
+    else if (!r.x && seen) {
+      r.u += Math.max(0, Math.min((now - r.t) / 1e3, TICK / 1e3));
+      r.t = now;
+      if (r.u >= max * 60) r.x = 1;
+    } else { react(); return; }
+    write(r);
+    react();
+  }
+  // The time is up: now on the home page, in a game soon.
+  function react() {
+    if (shown) { sweep(); return; }
+    if (!over()) return;
+    if (L.isHome) { stop(); return; }
+    if (!soon) soon = setTimeout(stop, SOON);
+  }
+  var correct = Loopy.rewards.correct;
+  Loopy.rewards.correct = function () {
+    var out = correct.apply(this, arguments);
+    if (over() && !shown) { clearTimeout(soon); soon = setTimeout(stop, 1500); }
+    return out;
+  };
+  function sweep() {
+    [].forEach.call(document.body.children, function (c) { if (c !== shown.box && !c.inert) { c.inert = true; shown.gone.push(c); } });
+  }
+  function stop() {
+    clearTimeout(soon); soon = 0;
+    if (shown || !over()) return;
+    held = true;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    var n = Math.max(0, Loopy.rewards.get().stars - read().s), box = el("div", "lt-break");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-labelledby", "lt-break-h");
+    box.innerHTML = '<svg class="lt-break-pic" viewBox="0 0 120 120" aria-hidden="true"><path class="m" d="M82 80A40 40 0 1 1 52 22a32 32 0 0 0 30 58z"/><path class="s" d="M88 30l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><circle class="d" cx="98" cy="68" r="3"/><circle class="d" cx="30" cy="96" r="3"/></svg>';
+    var h = el("h1", "", t("breakTitle")), p = el("p", "lt-break-stars", n > 1 ? t("breakStars", { n: n }) : n === 1 ? t("breakStar1") : t("breakNone"));
+    h.id = "lt-break-h";
+    var key = lock();
+    key.addEventListener("click", function (e) { e.stopImmediatePropagation(); L.gate(resume); }, true);
+    box.append(box.firstChild, h, p, key);
+    document.body.appendChild(box);
+    // Everything else is inert: no tap, no key, no screen reader reaches the game behind.
+    shown = { box: box, gone: [] };
+    sweep();
+    key.focus({ preventScroll: true });
+  }
+  // A grown-up held the lock (or turned break time off): the count starts again and play goes on.
+  function resume() {
+    if (shown) {
+      shown.gone.forEach(function (c) { c.inert = false; });
+      shown.box.remove();
+      shown = null;
+    }
+    held = false; clearTimeout(soon); soon = 0;
+    write(fresh(0));
+  }
+  function change() {
+    var r = read();
+    if (!limit() || !r.x) { if (shown) { shown.gone.forEach(function (c) { c.inert = false; }); shown.box.remove(); shown = null; held = false; } }
+    else react();
+  }
+  Loopy.store.watch(USED, change);
+  Loopy.store.watch("loopy.break", change);
+  setInterval(tick, TICK);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") react(); });
+  window.addEventListener("loopy:little", react);
+  react();
+
+  // The Break time row in the home page's Settings, under Little home: Off, 10, 15 or 20 minutes.
+  function breakRow() {
+    var anchor = document.getElementById("little-toggle");
+    if (!anchor || document.getElementById("break-toggle")) return;
+    var b = /** @type {HTMLButtonElement} */ (el("button", "read-toggle"));
+    b.type = "button";
+    b.id = "break-toggle";
+    b.innerHTML = icon('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>');
+    b.appendChild(el("span", "", t("breakRow")));
+    var state = el("b"), note = el("p", "kid-note", t("breakNote"));
+    state.setAttribute("aria-hidden", "true");
+    b.appendChild(state);
+    var sync = function () {
+      var m = limit();
+      b.hidden = !L.on() || Loopy.getAge() > 5;
+      note.hidden = b.hidden;
+      b.setAttribute("aria-pressed", String(!!m));
+      state.textContent = m ? t("breakMin", { n: m }) : t("readOff");
+      b.setAttribute("aria-label", t("breakRow") + ": " + state.textContent);
+    };
+    b.addEventListener("click", function () {
+      var i = LIMITS.indexOf(limit()) + 1;
+      if (i >= LIMITS.length) Loopy.store.remove("loopy.break"); else Loopy.store.set("loopy.break", String(LIMITS[i]));
+      write(fresh(0));
+      sync();
+    });
+    anchor.parentNode.insertBefore(note, anchor.nextSibling);
+    anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    window.addEventListener("loopy:age", sync);
+    window.addEventListener("loopy:little-set", sync);
+    sync();
+  }
 
   // ---- start ----
   var ready = function () { if (L.isHome) homePage(); else gamePage(); };

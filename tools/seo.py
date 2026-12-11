@@ -5,6 +5,8 @@
     python3 tools/seo.py --check  change nothing; exit 1 when a page, robots.txt or sitemap.xml is out of date
                                   or breaks a rule below (python3 tools/build.py --check runs this)
 
+The German home page (de/) and the loopy little pages (little/, de/little/) are made here from the home page's own words.
+
 What it writes, from what each page already says (its <title>, its description and, for a game, its ages):
   - between <!-- seo --> and <!-- /seo --> in every page's <head>: the canonical address (always
     https://loopykids.de/..., also on the github.io copy, so only one address counts), the Open Graph and
@@ -30,6 +32,9 @@ BRAND = " · loopy"
 CARD = "og-card.png"
 NOINDEX = {"progress/"}
 HOME_LIKE = ("", "de/")  # the English home page and its German twin: the same page in two languages
+LITTLE = ("little/", "de/little/")  # the loopy little page (the home screen app) and its German twin
+MADE = ("de/",) + LITTLE  # pages this tool writes from the home page's words (tools/seo_de.py)
+TWINS = {"": ("", "de/"), "de/": ("", "de/"), "little/": LITTLE, "de/little/": LITTLE}
 GUIDE = ROOT / "guide-src" / "src" / "content" / "docs"
 SKIP = {".git", ".github", ".claude", ".claude-plugin", ".ralph", ".well-known", "docs", "plugins", "src", "sync", "tools",
         "node_modules", "guide-src", "fonts", "icons", "lighthouse-out", "pictures-out", "design-plans", "design-system", ".taste-skill"}
@@ -49,7 +54,8 @@ def pages():
         if rel.parts[0] in SKIP and len(rel.parts) > 1:
             continue
         out["" if len(rel.parts) == 1 else rel.parent.as_posix() + "/"] = p
-    out["de/"] = ROOT / "de" / "index.html"  # made here, so it may not exist yet
+    for path in MADE:  # made here, so they may not exist yet
+        out[path] = ROOT / path / "index.html"
     return dict(sorted(out.items()))
 
 
@@ -97,6 +103,12 @@ def fix_title(src):
     return src[: m.start()] + f"<title{attrs}>{esc(plain + BRAND)}</title>" + src[m.end():]
 
 
+def twin_links(path):
+    """[(hreflang, url path)] for a page that has a twin in the other language, else []."""
+    en, de = TWINS.get(path, ("", ""))
+    return [("en", en), ("de", de), ("x-default", en)] if path in TWINS else []
+
+
 def seo_block(path, src, age):
     title = html.unescape(TITLE.search(src).group(2)).strip()
     url = SITE + path
@@ -106,6 +118,10 @@ def seo_block(path, src, age):
     # preview text comes from the page's description, so og:description is not written twice.
     if path == "":
         data = {"@context": "https://schema.org", "@type": "WebSite", "name": "loopy", "url": SITE, "inLanguage": ["en", "de"]}
+    elif path in LITTLE:
+        data = {"@context": "https://schema.org", "@type": "WebApplication", "name": "loopy little", "url": url, "applicationCategory": "EducationalApplication",
+                "operatingSystem": "Any", "isAccessibleForFree": True, "inLanguage": ["en", "de"],
+                "audience": {"@type": "PeopleAudience", "suggestedMinAge": 3, "suggestedMaxAge": 5}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}
     elif age:
         data = {"@context": "https://schema.org", "@type": "WebApplication", "name": re.sub(re.escape(BRAND.strip()) + "$", "", title).rstrip(" ·"),
                 "url": url, "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": True,
@@ -115,7 +131,7 @@ def seo_block(path, src, age):
         data = None
     lines = [OPEN, f'<link rel="canonical" href="{url}">'] + [
         f'<link rel="alternate" hreflang="{lang}" href="{SITE}{target}">'
-        for lang, target in (("en", ""), ("de", "de/"), ("x-default", "")) if path in HOME_LIKE] + ['<meta property="og:site_name" content="loopy">',
+        for lang, target in twin_links(path)] + ['<meta property="og:site_name" content="loopy">',
              '<meta property="og:type" content="website">', f'<meta property="og:title" content="{esc(title)}">',
              f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{SITE}{CARD}">', '<meta property="og:image:width" content="1200">',
              '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">']
@@ -130,7 +146,7 @@ def render(path, src, age):
     if 'http-equiv="refresh"' in src:  # a page that only sends the visitor on
         return src
     src = BLOCK.sub("", src)
-    if path not in HOME_LIKE:
+    if path not in HOME_LIKE and path not in LITTLE:  # the front doors and loopy little carry their own name
         src = fix_title(src)
     if path == "":
         src = seo_de.LIST_BLOCK.sub("", src)
@@ -142,14 +158,18 @@ def render(path, src, age):
         return src
     at = src.index("\n", m.end()) + 1
     src = src[:at] + block + src[at:]
-    if path == "de/":  # a made page: its policy comes from its own code, like every page's
+    if path in MADE:  # a made page: its policy comes from its own code, like every page's
         src = csp.META.sub(lambda _: f'<meta http-equiv="Content-Security-Policy" content="{csp.policy(src)}">', src, count=1)
     return src
 
 
 def source(path, f):
     """What the page says before the tags: the file, or for the German home page what tools/seo_de.py makes."""
-    return seo_de.german_page() if path == "de/" else f.read_text(encoding="utf-8")
+    if path == "de/":
+        return seo_de.german_page()
+    if path in LITTLE:
+        return seo_de.little_page("de" if path.startswith("de/") else "en")
+    return f.read_text(encoding="utf-8")
 
 
 def guide_pages():
@@ -208,7 +228,7 @@ def sitemap(found):
     for p, f in found.items():
         if p in NOINDEX or 'http-equiv="refresh"' in source(p, f):
             continue
-        rows += entry(p, [("en", ""), ("de", "de/"), ("x-default", "")] if p in HOME_LIKE else [])
+        rows += entry(p, twin_links(p))
     slugs = guide_pages()
     for url in slugs:
         rows += entry(url, guide_alternates(url, slugs))
