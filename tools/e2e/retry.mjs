@@ -119,6 +119,13 @@ async function next(p, n) {
   await p.waitForFunction(k => window.__questions.length > k, n, { timeout: 5000 });
 }
 
+// Steps tapped in order (Life Cycles): keep tapping the tile(s) marked right until the chain is done (data-order="off").
+async function order(p) {
+  // The tapping stops when the question changes: a last right tap can level the game up, and that starts a new chain.
+  const q = await p.evaluate(() => document.body.getAttribute("data-q"));
+  for (let i = 0; i < 12 && await p.locator('[data-order="on"]').count() && await p.evaluate(k => document.body.getAttribute("data-q") === k, q); i++) await p.locator('#words [data-correct="true"]:enabled').first().click();
+}
+
 // A chess puzzle: wait while the other side moves, play moves given as "e2e4" (a fifth letter promotes).
 const chessOn = '[data-chess="on"]';
 async function chessReady(p) {
@@ -211,6 +218,7 @@ async function answerRight(p, row) {
     }
     return true;
   }
+  if (await p.locator('[data-order="on"]').count()) { await order(p); return true; }
   const right = p.locator('[data-correct="true"]:enabled');
   if (await right.count()) {
     await right.first().click();
