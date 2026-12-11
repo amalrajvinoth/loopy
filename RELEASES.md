@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-11 | More for the little ones: two new games, **Shapes** and **Letters**, a **Break time** setting (10, 15 or 20 minutes a day, then a calm "Time for a break!" screen), and **loopy little**, a home screen icon of its own for children of 3 to 5. | [Shapes](https://loopykids.de/math/shapes/), [Letters](https://loopykids.de/languages/letters/), [loopy little](https://loopykids.de/little/), [Guide](https://loopykids.de/guide/setup/little-ones/) | #443 |
 | 2026-12-11 | The guide is shorter and easier to read, in English and German, with new pictures of every game, the same icons as the games, and calm Meadow colours in light mode. | [Guide](https://loopykids.de/guide/) | |
 | 2026-12-11 | Every game opens a little faster: each page sends about a fifth less, because its code is packed smaller before it goes live. Nothing else changes for children. | [Home](https://loopykids.de/) | |
 | 2026-12-11 | New: **Little mode** for children of 3 to 5 who cannot read yet, with big picture buttons, a voice, and two new games, **Count Along** and **Colours**. It is on by itself at ages 3 and 4 and offered at 5, and a grown-up opens Settings by tapping the lock and holding the ring for 3 seconds. | [Home](https://loopykids.de/) ⚙ Settings, [Count Along](https://loopykids.de/math/count-along/), [Colours](https://loopykids.de/languages/colours/), [Guide](https://loopykids.de/guide/settings/home-settings/#little-mode) | #458 |

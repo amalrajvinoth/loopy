@@ -68,6 +68,14 @@ loopy nutzt die Stimme deines Geräts. Wie sie klingt, hängt also vom Gerät un
 
 Tippe auf das Schloss und halte dann den Ring 3 Sekunden gedrückt.
 
+## Wie begrenze ich die Spielzeit im Kleinen-Modus?
+
+Stelle in den **Einstellungen** unter **Start für die Kleinen** eine **Pausenzeit** ein (10, 15 oder 20 Minuten am Tag). Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
+
+## Kann ein kleines Kind loopy auf einem eigenen Symbol auf dem Home-Bildschirm haben?
+
+Ja. Öffne loopykids.de/little/ und lege es auf den Home-Bildschirm. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
+
 ## Kann loopy leichter zu sehen oder zu lesen sein?
 
 Ja. Wähle **Wiese** oder **Hoher Kontrast**, oder schalte **Leichter lesen** ein. Siehe [Sprache und Aussehen](/loopy/guide/de/setup/language-and-look/).

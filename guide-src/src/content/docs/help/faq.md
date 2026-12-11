@@ -68,6 +68,14 @@ loopy uses your device's own voice, so how it sounds depends on the device and t
 
 Tap the lock, then press and hold the ring for 3 seconds.
 
+## How do I limit playing time in Little mode?
+
+Set a **Break time** (10, 15 or 20 minutes a day) in **Settings**, under **Little home**. See [Little ones](/loopy/guide/setup/little-ones/).
+
+## Can a little one have loopy on its own home screen icon?
+
+Yes. Open loopykids.de/little/ and add it to the home screen. See [Little ones](/loopy/guide/setup/little-ones/).
+
 ## Can loopy be easier to see or read?
 
 Yes. Pick **Meadow** or **High contrast**, or turn on **Easier to read**. See [Language and look](/loopy/guide/setup/language-and-look/).

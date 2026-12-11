@@ -23,6 +23,10 @@ loopy then opens full screen, like an app, and works offline.
 - **Computer (Chrome or Edge):** click the install icon at the end of the address bar.
 - **Firefox on a computer:** cannot install sites. Keep a bookmark instead.
 
+## For a little one
+
+Open **loopykids.de/little/** and add that page to the home screen with the same steps. The icon is called **loopy little** and opens the picture home at once. See [Little ones](/loopy/guide/setup/little-ones/).
+
 ## Apple devices: bring your stars
 
 On iPhone, iPad and Mac, the home screen loopy keeps its own stars, apart from Safari. The steps box shows your stars code:

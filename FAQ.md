@@ -113,11 +113,19 @@ In **Spelling Quiz** and **My Words**, yes: grown-ups paste their own list in Se
 
 ## What is Little mode?
 
-Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along, Shapes, Colours and Letters. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
 
 ## How does a grown-up open Settings in Little mode?
 
 Tap the lock at the top, then press and hold the ring for 3 seconds. A small child who only taps does not get in. Then you see the normal home page with Settings open, for 10 minutes. Tap **Back to Little home** to close it sooner. This is also where you turn Little mode off.
+
+## How do I limit playing time in Little mode?
+
+A grown-up can set a break time. Open Settings (tap the lock, then hold the ring for 3 seconds) and pick Break time under Little home: Off, 10, 15 or 20 minutes a day for each child. When the time is up, a calm screen says Time for a break! and shows the stars earned. Holding the lock for 3 seconds on that screen plays on and starts the count again. The count stays on this device, and each day starts new.
+
+## Can a little one have loopy on its own home screen icon?
+
+Yes. Open loopykids.de/little/ on the device and add it to the home screen. The icon is called loopy little and opens the picture home at once. On iPhone and iPad the home screen app keeps its own stars, apart from Safari, so bring them over with the stars code.
 
 ## Does the voice work offline?
 

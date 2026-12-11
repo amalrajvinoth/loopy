@@ -23,6 +23,10 @@ loopy öffnet sich dann im Vollbild, wie eine App, und geht offline.
 - **Computer (Chrome oder Edge):** Klicke auf das Installieren-Zeichen am Ende der Adresszeile.
 - **Firefox am Computer:** kann keine Seiten installieren. Setz ein Lesezeichen.
 
+## Für ein kleines Kind
+
+Öffne **loopykids.de/little/** und lege diese Seite mit denselben Schritten auf den Home-Bildschirm. Das Symbol heißt **loopy little** und öffnet gleich den Bilder-Start. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
+
 ## Apple-Geräte: Sterne mitnehmen
 
 Auf iPhone, iPad und Mac hat loopy auf dem Home-Bildschirm eigene Sterne, getrennt von Safari. Die Schritte zeigen deinen Sterne-Code:

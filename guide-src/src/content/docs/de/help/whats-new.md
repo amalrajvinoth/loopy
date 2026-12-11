@@ -10,6 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 11. Dezember 2026
 
+- **Mehr für die Kleinen.** Zwei neue Spiele, **Formen** und **Buchstaben**, eine **Pausenzeit** und loopy little für ein eigenes Symbol auf dem Home-Bildschirm. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
 - **Eine einfachere Anleitung.** Kürzere Seiten, dieselben Symbole wie in den Spielen, und Wiesen-Farben im hellen Modus.
 - **Kleinen-Modus für 3 bis 5 Jahre.** Große Bildknöpfe, eine Stimme und zwei neue Spiele: **Zähl mit** und **Farben**. Siehe [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 - **Wo liegt das?** Ein Fingertipp auf ein kleines Land zählt jetzt.
