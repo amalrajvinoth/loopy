@@ -75,8 +75,10 @@ jobs:
         run: node tools/chess/build.mjs --check
       - name: Install the minifier and the type checker (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: loopy.js and loopy.css match their sources in src/
+      - name: Every source in src/ builds, and the page policies and search tags are up to date
         run: python3 tools/build.py --check
+      - name: Build loopy.js, loopy.css, the parts and sw.js (not in git; the size budget and the type check read them)
+        run: python3 tools/build.py
       - name: The shared script and its parts type-check against src/loopy.d.ts
         run: node tools/build/node_modules/typescript/bin/tsc -p tools/build
       - name: Install Stylelint (exact versions from the lock file)
@@ -140,6 +142,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -170,6 +176,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -201,6 +211,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -223,6 +237,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -286,6 +304,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -319,6 +341,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (the built files are not in git)
+        run: python3 tools/build.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
