@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BiUly86s9GDLm9kT9kuptNsk/U7OfmbW96Kkyc/0ZW0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-1ZxsvxyHoGlZw3gZiASIyJBaOIRg9uRkFkVBvVbgj+o='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BiUly86s9GDLm9kT9kuptNsk/U7OfmbW96Kkyc/0ZW0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-erG72kchAZ5kGfChcBBVPtMrjrUHFDvQUqIsW7Zmb20='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -43,6 +43,8 @@
 .lt-ans.mf-ans button { position: relative; height: 100%; container-type: size; padding: 8px; font-size: 1rem; }
 /* The first-time hint sits in an empty band at the card's bottom edge, so it covers no picture and no group; the band goes with the bubble. */
 .lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 84px); }
+/* A phone on its side: the card is wide, so the bubble takes one line and a smaller band leaves the groups their 64px taps. */
+@media (orientation: landscape) and (max-height: 500px) { .lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 46px); } }
 /* Settings open (grown-up view): the page scrolls, so the groups keep a height of their own instead of sharing what is left. */
 html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card.mf-card { min-height: 0; }
 html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-ans.mf-ans { flex: none; min-height: max(320px, 55dvh); }
