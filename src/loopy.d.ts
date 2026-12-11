@@ -275,6 +275,8 @@ interface Loopy {
   install?: { open(o?: any): void };
   sync?: LoopySync;
   hello?: { read(): any; start(o?: any): void };
+  /** The add and change box for a child and the "Who is playing?" sheet (loopy-kids.js, loaded at the first tap). */
+  kidsUi?: { open(id: number | null): void; switcher(): void };
   levelsTable?: any;
   /** { at, of, base, name }: the level a child of `age` starts `game` on (loopy-levels.js). */
   levelOf?(game: string, age: number): any;

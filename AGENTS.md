@@ -9,7 +9,7 @@ Add a rule with the add-rule skill, in one or two lines; the how-to goes in the 
 
 ### Site
 - loopy is free learning games for kids in grades 1 to 10. No ads, no sign-up, no tracking. Name is lowercase "loopy" on screen.
-- Every page loads one shared `loopy.js` and `loopy.css`, and no other shared script. Eight small parts load only when needed, through `Loopy.load()`: `loopy-report.js`, `loopy-backup.js`, `loopy-sheet.js` with `print.css`, `loopy-levels.js`, `loopy-install.js`, `loopy-sync.js`, `loopy-hello.js` and `loopy-hint.js`. Edit `src/`, run `python3 tools/build.py`; never commit built files. A new `Loopy` member also goes in `src/loopy.d.ts`.
+- Every page loads one shared `loopy.js` and `loopy.css`, and no other shared script. Nine small parts, `loopy-<name>.js`, load only when needed through `Loopy.load()`: report, backup, sheet (with `print.css`), levels, install, sync, hello, hint and kids. Edit `src/`, run `python3 tools/build.py`; never commit built files. A new `Loopy` member also goes in `src/loopy.d.ts`.
 - A game is a folder `<subject>/<game>/index.html` plus one line in the home page GAMES list. Its word list or other content lives next to the page in `words.js` or `data.js` (Word Match and Word Trail share `languages/words.js`), loaded after `loopy.js`. A new game id goes in the `Loopy.GAMES` list in `src/loopy.js` and the progress page list. Change no other game or the layout unless asked.
 - Search and share tags (between `<!-- seo -->`), `robots.txt`, `sitemap.xml`: made by `tools/seo.py` through `build.py`, never by hand. Each page needs its own title (10 to 60 characters) and description (60 to 200).
 - English (default) and German for every word: `Loopy.addStrings({en,de})`, `data-t`, `Loopy.t()`, `Loopy.num()`.

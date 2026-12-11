@@ -342,89 +342,9 @@ document.documentElement.classList.add("loopy-building");
     return b;
   }
 
-  // The add and change box: a name, a picture and the age (the age picks how hard the games are).
-  function open(kid) {
-    var dlg = el("dialog", "kid-dialog"), pic = kid ? kid.pic : PICS[data.list.length % PICS.length];
-    var age = kid ? Loopy.kids.ageOf(kid.id) : Loopy.defaultAge ? Loopy.defaultAge() : 8, age0 = age, armed = null;
-    dlg.setAttribute("aria-labelledby", "kid-dialog-title");
-    var form = el("form");
-    form.method = "dialog";
-    var h = el("h2", "", kid ? Loopy.t("kidEdit", { name: Loopy.kids.label(kid) }) : Loopy.t("kidNew"));
-    h.id = "kid-dialog-title";
-    form.appendChild(h);
-
-    var label = el("label", "kid-field");
-    label.appendChild(el("span", "", Loopy.t("kidName")));
-    var input = el("input");
-    input.type = "text"; input.maxLength = 24; input.autocomplete = "off";
-    input.placeholder = Loopy.t("kidNameHint");
-    input.value = kid ? kid.name : "";
-    label.appendChild(input);
-    form.appendChild(label);
-
-    var pics = el("div", "kid-pics");
-    pics.setAttribute("role", "group");
-    pics.setAttribute("aria-label", Loopy.t("kidPic"));
-    form.appendChild(el("span", "kid-label", Loopy.t("kidPic")));
-    PICS.forEach(function (p) {
-      var b = el("button", "", p);
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(p === pic));
-      b.addEventListener("click", function () {
-        pic = p;
-        pics.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      });
-      pics.appendChild(b);
-    });
-    form.appendChild(pics);
-
-    // The same − Age 8 + stepper as the age picker.
-    var row = el("div", "age-picker");
-    row.setAttribute("role", "group");
-    row.setAttribute("aria-label", Loopy.t("ageGroup"));
-    var down = round("", Loopy.t("younger"), "−"), up = round("", Loopy.t("older"), "+"), show = el("span");
-    down.className = up.className = "";
-    show.setAttribute("aria-live", "polite");
-    var sync = function () { show.textContent = Loopy.ageText(age); down.disabled = age <= 5; up.disabled = age >= 16; };
-    down.addEventListener("click", function () { age = Math.max(5, age - 1); sync(); });
-    up.addEventListener("click", function () { age = Math.min(16, age + 1); sync(); });
-    row.appendChild(down); row.appendChild(show); row.appendChild(up);
-    sync();
-    form.appendChild(el("span", "kid-label", Loopy.t("ageGroup")));
-    form.appendChild(row);
-
-    var foot = el("div", "kid-foot");
-    var ok = el("button", "kid-btn", Loopy.t("kidSave"));
-    ok.type = "submit";
-    var no = el("button", "kid-btn quiet", Loopy.t("kidCancel"));
-    no.type = "button";
-    no.addEventListener("click", function () { dlg.close(); });
-    if (kid && data.list.length > 1) {
-      var rm = el("button", "kid-btn danger", Loopy.t("kidRemove"));
-      rm.type = "button";
-      // Two taps, so a child's stars are not lost by mistake.
-      rm.addEventListener("click", function () {
-        if (armed) { clearTimeout(armed); Loopy.kids.remove(kid.id); return; }
-        rm.textContent = Loopy.t("kidSure", { name: Loopy.kids.label(kid) });
-        rm.classList.add("sure");
-        armed = setTimeout(function () { armed = null; rm.textContent = Loopy.t("kidRemove"); rm.classList.remove("sure"); }, 4000);
-      });
-      foot.appendChild(rm);
-    }
-    foot.appendChild(no);
-    foot.appendChild(ok);
-    form.appendChild(foot);
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (kid) { Loopy.kids.edit(kid.id, input.value, pic, age === age0 ? undefined : age); dlg.close(); location.reload(); }
-      else Loopy.kids.add(input.value, pic, age);
-    });
-    dlg.appendChild(form);
-    dlg.addEventListener("close", function () { dlg.remove(); });
-    document.body.appendChild(dlg);
-    dlg.showModal();
-    if (!kid) input.focus();
-  }
+  // The add and change box and the "Who is playing?" sheet live in loopy-kids.js: they load at the first tap,
+  // so every page starts with less code.
+  function open(kid) { Loopy.load("kids").then(function () { Loopy.kidsUi.open(kid ? kid.id : null); }, function () {}); }
 
   function build() {
     var box = document.getElementById("kid-picker");
@@ -457,62 +377,7 @@ document.documentElement.classList.add("loopy-building");
     }
   }
 
-  // The "Who is playing?" sheet: one row per child, the child playing marked, then "Change name or
-  // picture" and "Add a child". The child chip opens it on phones (home) and on every game page, so a
-  // brother or sister can take over without going to the home page first. Tapping a child switches.
-  function switcher() {
-    var dlg = el("dialog", "kid-dialog kid-switch");
-    dlg.setAttribute("aria-labelledby", "kid-switch-title");
-    var form = el("form");
-    form.method = "dialog";
-    var h = el("h2", "", Loopy.t("kidsGroup"));
-    h.id = "kid-switch-title";
-    form.appendChild(h);
-    var list = el("div", "kid-list");
-    list.setAttribute("role", "group");
-    list.setAttribute("aria-label", Loopy.t("kidsGroup"));
-    data.list.forEach(function (k) {
-      // One line per child: the row that switches to them, and a round ✎ that changes their name, picture or age.
-      var on = k.id === data.on, line = el("div", "kid-line"), b = el("button", "kid-row"), age = Loopy.ageText(Loopy.kids.ageOf(k.id));
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(on));
-      b.setAttribute("aria-label", (on ? Loopy.t("kidPlaying", { name: Loopy.kids.label(k) }) : Loopy.kids.label(k)) + ", " + age);
-      b.appendChild(el("span", "kid-pic", k.pic)).setAttribute("aria-hidden", "true");
-      // The name with the age under it, so a long name has the whole row.
-      var text = b.appendChild(el("span", "kid-row-text"));
-      text.setAttribute("aria-hidden", "true");
-      text.appendChild(el("span", "kid-row-name", Loopy.kids.label(k)));
-      text.appendChild(el("span", "kid-row-age", age));
-      if (on) b.appendChild(el("span", "kid-row-on", "✓")).setAttribute("aria-hidden", "true");
-      b.addEventListener("click", function () { if (on) dlg.close(); else use(k.id); });
-      var pen = round("kid-line-edit", Loopy.t("kidChange", { name: Loopy.kids.label(k) }), "✎");
-      pen.addEventListener("click", function () { dlg.close(); open(find(k.id)); });
-      line.appendChild(b);
-      line.appendChild(pen);
-      list.appendChild(line);
-    });
-    form.appendChild(list);
-    var foot = el("div", "kid-foot kid-switch-foot");
-    if (data.list.length < MAX) {
-      var add = el("button", "kid-btn quiet", "+ " + Loopy.t("kidAdd"));
-      add.type = "button";
-      add.addEventListener("click", function () { dlg.close(); open(null); });
-      foot.appendChild(add);
-    }
-    var no = el("button", "kid-btn quiet", Loopy.t("kidCancel"));
-    no.type = "button";
-    no.addEventListener("click", function () { dlg.close(); });
-    foot.appendChild(no);
-    form.appendChild(foot);
-    dlg.appendChild(form);
-    // A tap on the dark part outside the sheet closes it, like Esc.
-    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", function () { dlg.remove(); });
-    document.body.appendChild(dlg);
-    dlg.showModal();
-    var now = list.querySelector('[aria-pressed="true"]');
-    if (now) /** @type {HTMLElement} */ (now).focus();
-  }
+  function switcher() { Loopy.load("kids").then(function () { Loopy.kidsUi.switcher(); }, function () {}); }
 
   // The "Kids" part of Settings: one row per child with ✎, then "Add a child".
   function settings() {

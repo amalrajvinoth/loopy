@@ -179,6 +179,7 @@
     "loopy-hello.js",
     "loopy-hint.js",
     "loopy-install.js",
+    "loopy-kids.js",
     "loopy-levels.js",
     "loopy-report.js",
     "loopy-sheet.js",
@@ -206,5 +207,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "7de2b8c"
+  "learned_at": "18ef376"
 }
