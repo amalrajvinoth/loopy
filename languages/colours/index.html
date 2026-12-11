@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Zm5AIyHHcyVbMjU8qATT6DuXY/Rs4q64KZ6rfWEwUIU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-yeBmEuMQe5ifLl7QVIbWYpEAkW+wW7iovBy1iYE5n/k='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gWCM056KF0krcV+i6Hol4DQ5H3d5oEFnDvgsu2undxk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-5cGWvFzr5aWtB4i1AycNGua39WFKdpd4Ue8F8c+ZZUY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -44,6 +44,8 @@
 .co-svg .d { fill: var(--ink); stroke: none; }
 .lt-ans button.co-tile { padding: 4px; container-type: size; }
 .co-ask { margin-block: 0; }
+.co-swatch { flex: none; width: min(18cqh, 24cqw); aspect-ratio: 1; border-radius: 50%; background: var(--paint); border: 4px solid var(--ink); }
+.co-swatch[hidden] { display: none; }
 .co-ask p { font-size: clamp(1.8rem, min(10cqw, 11cqh), 4.2rem); }
 .co-ask .lt-say { width: calc(var(--tap-little) * 1.25); height: calc(var(--tap-little) * 1.25); }
 </style>
@@ -160,7 +162,19 @@ const SVG = "http://www.w3.org/2000/svg";
     level = LEVELS.includes(v) ? v : LEVELS[levelForAge(age)];
   }
   loadForAge();
+  // Practise (#practise=co-brown, or harder): this visit has that color, or one more step, and the saved level stays as it was.
+  let focus = "";
+  {
+    const h = Loopy.log.hint || "", m = /^co-([a-z]+)$/.exec(h), i = m ? COLORS.indexOf(m[1]) : -1;
+    if (i >= 0) { focus = COLORS[i]; level = LEVELS.find((n) => n > i && n >= level) || LEVELS[LEVELS.length - 1]; Loopy.log.hint = ""; }
+    else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
+  }
   const sp = ui.speaker(askEl, () => text(current));
+  // A device with no voice shows the color to find as a round swatch too, for a child who cannot read the words.
+  const swatch = document.createElement("span");
+  swatch.setAttribute("aria-hidden", "true");
+  askEl.insertBefore(swatch, sp.btn);
+  ui.watchVoice(() => { swatch.hidden = !ui.noVoice(); });
   const dots = ui.dots($("dots"), ROUND);
   askEl.appendChild(qEl);
 
@@ -171,7 +185,10 @@ const SVG = "http://www.w3.org/2000/svg";
   const text = (q) => (q ? t("coAsk", { c: word(q.color) }) : "");
   const note = (q) => q.color + ":" + q.look;
   // The color to find (and which of its two pictures), and tiles for it and three other colors of this level.
-  function make() { return build(COLORS[randInt(level)], 1 + randInt(2)); }
+  function make() {
+    const c = focus && COLORS.indexOf(focus) < level && randInt(2) === 0 ? focus : COLORS[randInt(level)];
+    return build(c, 1 + randInt(2));
+  }
   function build(color, look) {
     const others = shuffle(COLORS.slice(0, level).filter((c) => c !== color)).slice(0, 3);
     const tiles = shuffle([{ color, look }, ...others.map((c) => ({ color: c, look: 1 + randInt(2) }))]);
@@ -201,6 +218,7 @@ const SVG = "http://www.w3.org/2000/svg";
     focusBack = focusBack || choicesEl.contains(document.activeElement);
     choicesEl.classList.remove("lt-off");
     qEl.textContent = text(current);
+    swatch.className = "co-swatch co-" + current.color;
     choicesEl.textContent = "";
     current.tiles.forEach((tile, i) => {
       const b = document.createElement("button");
@@ -272,13 +290,29 @@ const SVG = "http://www.w3.org/2000/svg";
     b.setAttribute("aria-pressed", String(+b.dataset.level === level));
     b.addEventListener("click", () => setLevel(+b.dataset.level));
   });
-  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); restart(true); });
+  // A level saved in another window (this child, this age) is taken in at once, so the next promotion here never writes an older one over it.
+  const watched = new Set();
+  function watchLevel() {
+    if (watched.has(age)) return;
+    watched.add(age);
+    const a = age;
+    Loopy.store.watch("co.lv.a" + a, (text) => {
+      let v;
+      try { v = JSON.parse(text); } catch (e) { return; }
+      if (a !== age || !LEVELS.includes(v) || v === level) return;
+      level = v;
+      levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+      restart(true);
+    });
+  }
+  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); watchLevel(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); restart(true); });
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || document.querySelector(".loopy-cheer.big, dialog[open]")) return;
     const k = parseInt(e.key, 10);
     if (k >= 1 && k <= 4 && !answered) { const b = choicesEl.children[k - 1]; if (b) b.click(); }
   });
 
+  watchLevel();
   ask();
 })();
 </script>

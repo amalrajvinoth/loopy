@@ -946,8 +946,26 @@ document.documentElement.classList.add("loopy-building");
   // Something changed (the age, the choice here or in another window). The home page starts afresh when its look
   // flips, but not under an open sheet (the welcome sheet reloads when it closes).
   function change() {
-    if (!home) mark();
-    else if (target() !== (html.getAttribute("data-little") || "") && !document.querySelector("dialog[open]")) location.reload();
+    if (target() === (html.getAttribute("data-little") || "")) { arm(); return; }
+    // The look flips (a normal page becomes a Little page or the other way round): the page starts afresh, so the
+    // redirect, the lock and the Little home all follow. Not under an open sheet: that waits until it is closed.
+    var again = function () { if (document.querySelector("dialog[open]")) setTimeout(again, 1e3); else location.reload(); };
+    if (home) { if (!document.querySelector("dialog[open]")) location.reload(); } else again();
+  }
+  // The ten minutes of the grown-up view end on every page that honours them: the stamp goes and the page starts again
+  // (the Little home takes over), unless a sheet is open (then it waits).
+  var armed = false;
+  function arm() {
+    if (armed || !on() || !grown()) return;
+    armed = true;
+    var over = function () {
+      var more = left();
+      if (more > 0) { setTimeout(over, Math.min(more, 3e4) + 20); return; }
+      if (document.querySelector("dialog[open]")) { setTimeout(over, 5e3); return; }
+      try { sessionStorage.removeItem("loopy.grownup"); } catch (e) {}
+      if (home) location.reload(); else location.replace(Loopy.root);
+    };
+    setTimeout(over, left() + 20);
   }
   Loopy.little = { KEY: KEY, on: on, saved: saved, grown: grown, left: left, isHome: home, set: function (v) { Loopy.store.set(KEY, v === "on" ? "on" : "off"); change(); } };
   window.addEventListener("loopy:age", change);
@@ -955,6 +973,7 @@ document.documentElement.classList.add("loopy-building");
   // A Little child gets no install banner (a grown-up's step); the home page also keeps the event for Settings.
   window.addEventListener("beforeinstallprompt", function (e) { if (html.hasAttribute("data-little")) e.preventDefault(); });
   var m0 = mark();
+  arm();
   if (m0 === "on" && !LITTLE_PAGE.test(location.pathname)) {
     // A normal page (a game, Progress, Help, the German home) is for grown-ups: Little mode goes to the Little home.
     location.replace(Loopy.root);
@@ -967,7 +986,7 @@ document.documentElement.classList.add("loopy-building");
 
 // Loopy sounds: short tones made in the browser (no files). The mute choice is remembered.
 (function () {
-  var KEY = "loopy.sound", on = true, ac = null, idle = 0;
+  var KEY = "loopy.sound", on = true, ac = null, idle = 0, until = 0;
   try { on = localStorage.getItem(KEY) !== "off"; } catch (e) {}
   // The sound chip sleeps a second after the last tone. On iPhones a voice read while it is awake
   // sounds muffled and broken, and sleeping saves battery. play() wakes it again.
@@ -983,8 +1002,9 @@ document.documentElement.classList.add("loopy-building");
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === "suspended") ac.resume();
-      var t0 = ac.currentTime + 0.01;
+      var t0 = ac.currentTime + 0.01, end = 0;
       TUNES[kind].forEach(function (n) {
+        end = Math.max(end, n[1] + n[2] + 0.05);
         var o = ac.createOscillator(), g = ac.createGain();
         o.type = kind === "wrong" ? "sine" : "triangle";
         o.frequency.value = n[0];
@@ -994,8 +1014,16 @@ document.documentElement.classList.add("loopy-building");
         o.connect(g).connect(ac.destination);
         o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.05);
       });
+      until = Date.now() + Math.round((end + 0.01) * 1000);
       rest();
     } catch (e) {}
+  }
+  // Runs fn when no tone is playing: after the tone that was just played has ended and the sound chip has gone to sleep
+  // (a voice read over a tone, or while the chip is awake, sounds broken on iPhones). At once when nothing is playing.
+  function quiet(fn) {
+    var wait = until - Date.now();
+    if (wait <= 0) { fn(); return; }
+    setTimeout(function () { try { if (ac && ac.state === "running") ac.suspend(); } catch (e) {} fn(); }, wait + 30);
   }
   var ON_ICON = '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/>';
   var OFF_ICON = '<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>';
@@ -1021,7 +1049,7 @@ document.documentElement.classList.add("loopy-building");
     sync();
   }
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
-  Loopy.sound = { play: play, isOn: function () { return on; } };
+  Loopy.sound = { play: play, quiet: quiet, isOn: function () { return on; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
 })();
@@ -1137,6 +1165,9 @@ document.documentElement.classList.add("loopy-building");
   Loopy.speech = {
     // Reads text now with the voice for the page's language (Little mode's speaker buttons; they are a tap, so the browser allows it).
     say: say,
+    // True when the voice that say() would use stays on the device (localService). An online voice sends the spoken words
+    // to the browser's maker, so a child's name is never spoken with one.
+    local: function () { var v = hasVoice() ? voiceFor(opts && opts.lang ? opts.lang() : Loopy.lang) : null; return !!(v && v.localService); },
     question: function (o) {
       opts = o;
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
@@ -1897,7 +1928,7 @@ document.documentElement.classList.add("loopy-building");
         }
         if (!q) first = false;
       }
-      if (!q) return Loopy.fresh(recent, make, keep);
+      if (!q) { handed = null; return Loopy.fresh(recent, make, keep); }
       handed = { g: game, r: note };
       q.again = true;
       recent.push(q.key);

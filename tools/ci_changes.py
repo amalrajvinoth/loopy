@@ -123,7 +123,7 @@ def test_pages(root=ROOT):
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
         named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|help/|privacy/|progress/)["'`]""", text)}
         out[name] = [""] + sorted(p for p in named if p in pages)   # every one of them starts on the home page
-    out["taskbar"] = games   # opens every game (not the home page), so a change to any game runs it
+    out["taskbar"] = [""] + games   # opens the Little home and every game, so a change to the home page or any game runs it
     return out
 
 

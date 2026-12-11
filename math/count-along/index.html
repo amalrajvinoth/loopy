@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C2D7/QW6Ax3UmZO3NHEHB1JaD3t+/C8kC3udNWBylUo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-x88XhKdHzxhMmJbvD2Sghj+f/aifkzz79OT7e1qxTqw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rgOuSlfXDYOPdGXtbm6dn4eSTsObEP1pSmqVtC1kCZk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-Er8vJf8GxpMxZCH7r73RU51hxbUW3gqYclQdQVnVmEA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -32,10 +32,13 @@
 <style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
 <style>
 /* Count Along: pictures to count on the card (tap one and it counts aloud), three big numbers below. The look of the page is in little.css. */
-.ca-scene { flex: 1 1 0; --cell: min(100cqw / var(--cols), 100cqh / var(--rows)); }
+.ca-scene { flex: 1 1 0; }
 .ca-c1 { --cols: 1; } .ca-c2 { --cols: 2; } .ca-c3 { --cols: 3; } .ca-c4 { --cols: 4; } .ca-c5 { --cols: 5; }
 .ca-r1 { --rows: 1; } .ca-r2 { --rows: 2; }
+/* Ten pictures never get narrower than a tap: on a narrow card they go four to a row, in three rows. */
+@container (width < 320px) { .ca-c5 .ca-pic { --cols: 4; --rows: 3; } }
 .ca-pic {
+  --cell: min(100cqw / var(--cols), 100cqh / var(--rows));
   position: relative; flex: none; display: grid; place-items: center; width: var(--cell); height: var(--cell); padding: 0; border: 0; background: none; color: inherit;
   font-size: calc(var(--cell) * 0.7); line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
@@ -125,6 +128,12 @@ Loopy.addStrings({
     level = LEVELS.includes(v) ? v : LEVELS[levelForAge(age)];
   }
   loadForAge();
+  // Practise (#practise=ca-10, or harder): this visit counts up to that, or one step more, and the saved level stays as it was.
+  {
+    const h = Loopy.log.hint || "", m = /^ca-(\d{1,2})$/.exec(h);
+    if (m && LEVELS.includes(+m[1])) { level = +m[1]; Loopy.log.hint = ""; }
+    else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
+  }
   const sp = ui.speaker(askEl, () => text(current));
   const dots = ui.dots($("dots"), ROUND);
   askEl.appendChild(qEl);
@@ -260,13 +269,29 @@ Loopy.addStrings({
     b.setAttribute("aria-pressed", String(+b.dataset.level === level));
     b.addEventListener("click", () => setLevel(+b.dataset.level));
   });
-  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); restart(true); });
+  // A level saved in another window (this child, this age) is taken in at once, so the next promotion here never writes an older one over it.
+  const watched = new Set();
+  function watchLevel() {
+    if (watched.has(age)) return;
+    watched.add(age);
+    const a = age;
+    Loopy.store.watch("ca.lv.a" + a, (text) => {
+      let v;
+      try { v = JSON.parse(text); } catch (e) { return; }
+      if (a !== age || !LEVELS.includes(v) || v === level) return;
+      level = v;
+      levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+      restart(true);
+    });
+  }
+  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); watchLevel(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); restart(true); });
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || document.querySelector(".loopy-cheer.big, dialog[open]")) return;
     const k = parseInt(e.key, 10);
     if (k >= 1 && k <= 3 && !answered) { const b = choicesEl.children[k - 1]; if (b) b.click(); }
   });
 
+  watchLevel();
   ask();
 })();
 </script>

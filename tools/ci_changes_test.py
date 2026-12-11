@@ -43,7 +43,7 @@ class Picks(unittest.TestCase):
         p = plan("index.html")
         self.assertEqual(pages(p["a11y"]), [""])
         self.assertEqual(p["play"], "none")
-        self.assertEqual(len(json.loads(p["extras"])), 8)   # every extra test but the taskbar test starts on the home page
+        self.assertEqual(len(json.loads(p["extras"])), 9)   # every extra test starts on the home page, the taskbar test too (the Little home)
         self.assertEqual(json.loads(plan("help/index.html")["extras"]), ["hello"])
 
     def test_shared_files_test_everything(self):

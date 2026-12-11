@@ -25,7 +25,7 @@ After 3 misses in a round the game goes one level down, once a visit.
 
 ## Settings
 
-The lock (press and hold the ring for 3 seconds) opens the grown-up view on the home page, not this game's Settings. Open the game from there to change the age, theme, sound, language and the level (Count to 3, 5 or 10). This game has no Read aloud button: the speaker is the voice. Reporting a problem is done from the grown-up view too. 
+The lock (press and hold the ring for 3 seconds) opens the grown-up view on the home page, not this game's Settings. Open the game from there to change the age, theme, sound, language and the level (3, 5 or 10). This game has no Read aloud button: the speaker is the voice. To report a problem, open the game again from the grown-up view: the **Report a problem** button is in the game's own Settings, not on the home page. 
 
 ## Print a worksheet
 

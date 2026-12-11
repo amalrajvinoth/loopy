@@ -109,9 +109,10 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
   padding: var(--page-pad-top) max(16px, env(safe-area-inset-right, 0px)) var(--page-pad-bottom) max(16px, env(safe-area-inset-left, 0px));
   background: var(--bg); color: var(--ink); font-family: var(--font, "Lexend", sans-serif); font-size: 16px;
 }
-.lt-page:has(#settings-panel:not([hidden])) { height: auto; min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); overflow: visible; }
+/* Open Settings only changes the layout when it can be seen: on a locked Little page it stays hidden even if a link opened it (#practise=harder). */
+html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) { height: auto; min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom)); overflow: visible; }
 .lt-page * { box-sizing: border-box; }
-.lt-page:has(#settings-panel:not([hidden])) .lt-card { min-height: max(320px, 55dvh); }
+html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-height: max(320px, 55dvh); }
 .lt-wrap { flex: 1 1 auto; min-height: 0; width: 100%; max-width: var(--col); margin-inline: auto; display: flex; flex-direction: column; gap: var(--row-gap); }
 .lt-page .game-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lt-page .bar-right { display: flex; align-items: center; gap: 8px; }

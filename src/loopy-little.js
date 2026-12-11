@@ -62,7 +62,8 @@
   function noVoice() { try { return !("speechSynthesis" in window) || !speechSynthesis.getVoices().length; } catch (e) { return true; } }
   // A speaker button's own tap always speaks; the reading that follows by itself (read, say) needs a first tap and the sound on.
   function speak(text) { if (text && !noVoice()) Loopy.speech.say(text); }
-  function auto(text) { if (tapped && Loopy.sound.isOn()) speak(text); }
+  // The reading that follows by itself waits for a tone that is playing (an answer's ding), never over it.
+  function auto(text) { if (tapped && Loopy.sound.isOn()) Loopy.sound.quiet(function () { speak(text); }); }
   // Shows or hides what only makes sense with a voice, now and when the browser has loaded its voices.
   function watchVoice(fn) {
     fn();
@@ -109,7 +110,8 @@
       btn.classList.toggle("lt-soft", !off);
       if (off) btn.removeAttribute("aria-disabled"); else btn.setAttribute("aria-disabled", "true");
     },
-    noVoice: noVoice
+    noVoice: noVoice,
+    watchVoice: watchVoice
   };
 
   // ---- the grown-up gate: press and hold the ring for 3 seconds ----
@@ -215,15 +217,7 @@
     show();
     window.addEventListener("loopy:age", show);
     window.addEventListener("loopy:little-set", show);
-    // The ten minutes end by themselves: the flag goes and the page starts again as the Little home, unless a sheet is open (then it waits).
-    var over = function () {
-      var more = L.left();
-      if (more > 0) { setTimeout(over, Math.min(more, 3e4) + 20); return; }
-      if (document.querySelector("dialog[open]")) { setTimeout(over, 5e3); return; }
-      try { sessionStorage.removeItem("loopy.grownup"); } catch (e) {}
-      location.reload();
-    };
-    setTimeout(over, L.left() + 20);
+    // The ten minutes end by themselves on every page (the shared controller in loopy.js).
     if (gear && panel && panel.hidden) gear.click();
   }
   function settingsRow() {
@@ -271,13 +265,15 @@
       // The top row: the logo, the stars, who is playing and the lock.
       var logo = el("span", "lt-logo");
       logo.innerHTML = Loopy.logo("lt-logo-svg", "ltl");
-      var stars = el("span", "star-chip lt-stars");
-      stars.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + Loopy.rewards.STAR_PATH + '"/></svg><b></b>';
-      stars.querySelector("b").textContent = Loopy.num(Loopy.rewards.get().stars);
+      // The attributes are the shared ones, so a star earned in another window updates this counter and its label too.
+      var stars = el("span", "star-chip lt-stars"), many = Loopy.kids.list().length > 1;
+      stars.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + Loopy.rewards.STAR_PATH + '"/></svg><b data-loopy-stars></b>';
+      stars.querySelector("b").textContent = String(Loopy.rewards.get().stars);
       stars.setAttribute("role", "img");
-      stars.setAttribute("aria-label", t("starsEarned") + ": " + Loopy.rewards.get().stars);
+      stars.setAttribute("data-stars-label", many ? t("kidStars", { name: Loopy.kids.label(kid) }) : t("starsEarned"));
+      stars.setAttribute("aria-label", stars.getAttribute("data-stars-label") + ": " + Loopy.rewards.get().stars);
       // With two or more children the chip opens "Who is playing?" (switching only); with one it opens nothing.
-      var many = Loopy.kids.list().length > 1, who = /** @type {HTMLElement} */ (el(many ? "button" : "span", "lt-kid"));
+      var who = /** @type {HTMLElement} */ (el(many ? "button" : "span", "lt-kid"));
       who.appendChild(el("span", "lt-kid-pic", kid.pic)).setAttribute("aria-hidden", "true");
       if (kid.name) who.appendChild(el("span", "lt-kid-name", kid.name));
       if (many) {
@@ -295,7 +291,8 @@
 
       // The greeting: the speaker says it.
       var hi = el("div", "lt-hi"), text = kid.name ? t("littleHi", { name: kid.name }) : t("littleHi0");
-      L.ui.speaker(hi, function () { return text; });
+      // A child's name is spoken only by a voice that stays on the device; an online voice would send it away.
+      L.ui.speaker(hi, function () { return kid.name && Loopy.speech.local() ? text : t("littleHi0"); });
       hi.appendChild(el("p", "", text));
 
       // The tiles: a picture and the name. A tap says the name, then the game opens.

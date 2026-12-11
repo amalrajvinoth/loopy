@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o/gh3icGp/9JCMhUFaA+T5BrTKqQmisgGYwDtCn3SoA='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jI/8zd6a4GgUtTpnxdD8sZOCnCMp0+HrY+Wh/QtXWIE='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -827,6 +827,9 @@ Loopy.addStrings({
       return { ...e, by, game: gameOf(by.find(g => !MIXES.includes(g)) || OWNER[e.k.split("-")[0]]) };
     });
   }
+  // Count Along and Colors have no worksheet, so their misses never go on a practice sheet.
+  const NO_SHEET = ["count-along", "colours"];
+  const sheetSpots = () => weakSpots().filter(e => !NO_SHEET.includes(e.game.id));
   function next() {
     const box = $("next"), items = weakSpots();
     box.textContent = "";
@@ -838,7 +841,7 @@ Loopy.addStrings({
       row.append(el("b", "", kindName(e.k)), el("small", "", t(e.when + (e.n === 1 ? "1" : ""), { n: num(e.n), games: e.by.map(nameOf).reduce((a, b, i, all) => a + (i === all.length - 1 ? t("prAnd") : ", ") + b) })), el("span", "how", how), go);
       box.appendChild(row);
     });
-    $("sheet-btn").hidden = !items.length;
+    $("sheet-btn").hidden = !sheetSpots().length;
     // Ready for more: the game with the most right answers at 90% or better over two weeks (20 answers at least).
     const two = thisWeek.concat(lastWeek);
     const ready = GAMES.filter(g => !MIXES.includes(g.id)).map(g => ({ g, c: totals(two, g.id) }))
@@ -1123,7 +1126,7 @@ Loopy.addStrings({
     $("sheet-msg").textContent = inApp ? t("prAppPrint") : "";
   }
   $("sheet-btn").addEventListener("click", () => {
-    const btn = $("sheet-btn"), msg = $("sheet-msg"), spots = weakSpots();
+    const btn = $("sheet-btn"), msg = $("sheet-msg"), spots = sheetSpots();
     if (sheetMade) return printSheet();
     if (!spots.length) return;
     const tapped = Date.now();
@@ -1138,7 +1141,7 @@ Loopy.addStrings({
         Loopy.worksheet({
           quiet: true, layout: "mixed",
           title: () => named ? t("prSheetTitleKid", { name: Loopy.kids.label(kid) }) : t("prSheetTitle"),
-          level: () => weakSpots().map(e => kindName(e.k)).join(" · "),
+          level: () => sheetSpots().map(e => kindName(e.k)).join(" · "),
           how: () => t("prSheetHow"),
           make: () => sheetItems, cell: p => p.cell, answer: p => p.answer
         });

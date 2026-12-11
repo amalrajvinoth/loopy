@@ -162,7 +162,7 @@ CHECKS = [
      "Look for layout that leans on dvh, :has(), dialogs, speech or audio.", "A browser test is red in WebKit only"),
 ]
 ENV = {"pictures": {"ENGINE": "pinned"}, "a11y-webkit": {"ENGINE": "webkit"}, "play-webkit": {"ENGINE": "webkit"}}
-SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
+SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
 
 
 # A browser test says this when its browser is not on the machine; the line after "Run:" installs it.

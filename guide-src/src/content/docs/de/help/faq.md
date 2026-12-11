@@ -62,7 +62,7 @@ Ja. Öffne auf der Startseite die ⚙ Einstellungen und tippe auf **loopy zum Ho
 
 ## Kann loopy die Fragen vorlesen?
 
-Ja, in den meisten Spielen. Schalte in den ⚙ Einstellungen des Spiels **Vorlesen** ein. Für 5 bis 7 Jahre ist es von selbst an. Mehr unter [Einstellungen in einem Spiel](/loopy/guide/de/settings/game-settings/).
+Ja, in den meisten Spielen. Schalte in den ⚙ Einstellungen des Spiels **Vorlesen** ein. Bei Zähl mit und Farben sagt ein großer Lautsprecherknopf die Frage, ganz ohne Einstellung. Für 5 bis 7 Jahre ist es von selbst an. Mehr unter [Einstellungen in einem Spiel](/loopy/guide/de/settings/game-settings/).
 
 ## Was ist der Kleinen-Modus?
 
@@ -70,11 +70,11 @@ Der Kleinen-Modus ist eine Startseite mit Spielen für Kinder von 3 bis 5 Jahren
 
 ## Wie öffnen Erwachsene die Einstellungen im Kleinen-Modus?
 
-Halte das Schloss oben 3 Sekunden gedrückt. Ein kleines Kind, das nur tippt, kommt nicht hinein. Dann siehst du die normale Startseite mit offenen Einstellungen, für 10 Minuten. Tippe auf **Zurück zum Kleinen-Start**, um sie früher zu schließen. Hier schaltest du den Kleinen-Modus auch aus.
+Tippe oben auf das Schloss und halte dann den Ring 3 Sekunden gedrückt. Ein kleines Kind, das nur tippt, kommt nicht hinein. Dann siehst du die normale Startseite mit offenen Einstellungen, für 10 Minuten. Tippe auf **Zurück zum Kleinen-Start**, um sie früher zu schließen. Hier schaltest du den Kleinen-Modus auch aus.
 
 ## Funktioniert die Stimme offline?
 
-Meistens ja. Die Stimme gehört zum Gerät, darum lädt loopy keine Aufnahmen herunter. Ist loopy für offline gespeichert, kann es auch ohne Internet sprechen. Einige Geräte nutzen eine Online-Stimme, die braucht Internet. Eine Online-Stimme schickt die gesprochenen Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt. Die Stimme startet nach dem ersten Tippen auf einer Seite, denn vorher darf ein Browser nicht sprechen. Hat ein Gerät keine Stimme, zeigen die Spiele für die Kleinen nur Bilder, und die Einstellungen sagen es.
+Meistens ja. Die Stimme gehört zum Gerät, darum lädt loopy keine Aufnahmen herunter. Ist loopy für offline gespeichert, kann es auch ohne Internet sprechen. Einige Geräte nutzen eine Online-Stimme, die braucht Internet. Eine Online-Stimme schickt die gesprochenen Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt, wenn es eine gibt, und spricht den Namen eines Kindes nie mit einer Online-Stimme. Die Stimme startet nach dem ersten Tippen auf einer Seite, denn vorher darf ein Browser nicht sprechen. Hat ein Gerät keine Stimme, zeigen die Spiele für die Kleinen nur Bilder, und die Einstellungen sagen es.
 
 ## Sieht ein kleines Kind die Anmelde-Karte?
 

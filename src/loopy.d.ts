@@ -149,6 +149,8 @@ interface LoopySpeech {
   read(): void;
   /** Says text now with the voice for loopy's language (does nothing when the device has no voice). Call it from a tap. */
   say(text: string): void;
+  /** True when the voice say() would use stays on the device (localService). */
+  local(): boolean;
   [member: string]: any;
 }
 
@@ -190,10 +192,14 @@ interface LoopyLittleUi {
   soft(btn: HTMLElement, off?: boolean): void;
   /** True when this device has no voice (the page works with pictures only). */
   noVoice(): boolean;
+  /** Runs fn now and each time the browser's voices change (it loads them a moment after the page). */
+  watchVoice(fn: () => void): void;
 }
 
 interface LoopySound {
   play(name: string): void;
+  /** Runs fn when no tone is playing (after the last one has ended and the sound chip sleeps); at once when none is. */
+  quiet(fn: () => void): void;
   isOn(): boolean;
 }
 

@@ -25,7 +25,7 @@ In this game red and green are only pictures of things, like an apple or a leaf.
 
 ## Settings
 
-The lock (press and hold the ring for 3 seconds) opens the grown-up view on the home page, not this game's Settings. Open the game from there to change the age, theme, sound, language and the level (4, 6 or 8 colors). This game has no Read aloud button: the speaker is the voice. Reporting a problem is done from the grown-up view too. 
+The lock (press and hold the ring for 3 seconds) opens the grown-up view on the home page, not this game's Settings. Open the game from there to change the age, theme, sound, language and the level (4, 6 or 8 colors). This game has no Read aloud button: the speaker is the voice. On a device with no voice, a round swatch of the color shows next to the words. To report a problem, open the game again from the grown-up view: the **Report a problem** button is in the game's own Settings, not on the home page. 
 
 ## Print a worksheet
 
