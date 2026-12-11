@@ -121,11 +121,11 @@ Tap the lock at the top, then press and hold the ring for 3 seconds. A small chi
 
 ## What is the /little/ address?
 
-Open **loopykids.de/little/** (**loopykids.de/little/de/** in German) on a small child's tablet. On a new tablet, a child taps **Age 3**, **4** or **5**, loopy says it aloud, and the Little home opens. A tablet that is already set up is never changed: the page only shows a link to loopy. You can add the page to the home screen as "loopy little".
+Open **loopykids.de/little/** (**loopykids.de/little/de/** in German, which also saves German as the language) on a small child's tablet. On a new tablet, a child taps **Age 3**, **4** or **5**, loopy says it aloud, and the Little home opens. A tablet that is already set up is never changed: the page only shows a link to loopy. You can add the page to the home screen as "loopy little".
 
 ## Can I set a break time in Little mode?
 
-Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under **Little home**. When a child has played that long today, a calm screen says "Time for a break!" and shows the stars earned. Nothing behind it works until a grown-up opens the lock and taps **Back to Little home**. Only real play counts: loopy must be showing, and the child must have tapped in the last 2 minutes. Each child has their own choice, and the time is kept on this device for each day.
+Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under **Little home**. When a child has played that long today, a calm screen says "Time for a break!" and shows the stars earned. Nothing behind it works until a grown-up opens the lock and taps **Back to Little home**. Only real play counts: loopy must be showing, and the child must have tapped in the last 2 minutes. Each child has their own choice, and the time is kept on this device for each day. Change it on each device: Family sync and a stars code do not copy it.
 
 ## Does the voice work offline?
 

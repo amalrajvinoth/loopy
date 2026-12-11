@@ -10,7 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 11. Dezember 2026
 
-- **loopy little.** Öffne **loopykids.de/little/** auf dem Tablet deines Kindes. Ein neues Tablet zeigt **3 Jahre**, **4 Jahre** und **5 Jahre** und öffnet dann den Start für die Kleinen. Siehe [Ein Tablet für die Kleinen](/loopy/guide/de/setup/little-tablet/).
+- **loopy little.** Öffne **loopykids.de/little/de/** auf dem Tablet deines Kindes. Ein neues Tablet zeigt **Alter 3**, **Alter 4** und **Alter 5** und öffnet dann den Start für die Kleinen. Siehe [Ein Tablet für die Kleinen](/loopy/guide/de/setup/little-tablet/).
 - **Mehr für die Kleinen.** Zwei neue Spiele, **Formen finden** und **Buchstaben**. Ein Erwachsener kann die **Pausenzeit** einstellen. Der Kleinen-Modus bleibt mit 5 an, bis ein Erwachsener ihn ausschaltet.
 - **Eine einfachere Anleitung.** Kürzere Seiten, dieselben Symbole wie in den Spielen, und Wiesen-Farben im hellen Modus.
 - **Kleinen-Modus für 3 bis 5 Jahre.** Große Bildknöpfe, eine Stimme und zwei neue Spiele: **Zähl mit** und **Farben**. Siehe [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus).

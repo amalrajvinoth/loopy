@@ -12,7 +12,7 @@ Set up a tablet once. Then your little one can play on their own!
 
 ## The /little/ address
 
-You can skip Settings. Open **loopykids.de/little/** on the tablet (**loopykids.de/little/de/** in German).
+You can skip Settings. Open **loopykids.de/little/** on the tablet (**loopykids.de/little/de/** in German, which saves only the language).
 
 - **A new tablet:** the page shows three big buttons, **Age 3**, **Age 4** and **Age 5**. Your child taps one, loopy says it aloud, and the Little home opens. loopy saves the age and turns Little mode on for that child.
 - **A tablet that is already set up:** a child who is in Little mode goes straight to the Little home.
@@ -20,7 +20,7 @@ You can skip Settings. Open **loopykids.de/little/** on the tablet (**loopykids.
 
 ## Add to the home screen as "loopy little"
 
-Open the /little/ address first. Then add it to the home screen, the same way as in [Add to the home screen](/loopy/guide/setup/home-screen/). The icon is a smiling star, and it is called **loopy little**. It opens the Little home for your child.
+A tablet that is already in Little mode jumps from /little/ straight to the Little home. So open the lock (the grown-up view) first, then open the /little/ address, and then add it to the home screen, the same way as in [Add to the home screen](/loopy/guide/setup/home-screen/). The icon is a smiling star, and it is called **loopy little**. It opens the Little home for your child.
 
 ## Lock the tablet
 
@@ -33,4 +33,4 @@ Your child stays in loopy until you unlock the tablet.
 
 ## Break time
 
-In the grown-up view, under **Little home**, pick **Off**, **10**, **15** or **20 min**. When a child has played that long today, a calm "Time for a break!" screen waits for you. It stays until a grown-up holds the lock ring for 3 seconds and taps **Back to Little home**. The time stays on this device. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
+In the grown-up view, under **Little home**, pick **Off**, **10**, **15** or **20 min**. When a child has played that long today, a calm "Time for a break!" screen waits for you. It stays until a grown-up holds the lock ring for 3 seconds and taps **Back to Little home**. The time stays on this device. Change it on each device: Family sync and a stars code do not copy it. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).

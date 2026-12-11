@@ -20,6 +20,14 @@ No. No accounts for children, no tracking, no ads. Stars stay on your device. Se
 
 3 to 16. Set the age in **Settings**. Ages 3 to 5 get [Little mode](/loopy/guide/settings/home-settings/#little-mode).
 
+## What is the /little/ address?
+
+**loopykids.de/little/** is a front door for a small child's tablet. A new tablet shows **Age 3**, **Age 4** and **Age 5**. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
+
+## Can I set a break time for a little one?
+
+Yes. In the grown-up view, under **Little home**, pick **10**, **15** or **20 min**. Set it on each device. See [A tablet for a little one](/loopy/guide/setup/little-tablet/#break-time).
+
 ## What does "Level 2 of 5" mean?
 
 Each game has levels from easy to hard. The age picks the start, and the game moves up when your child is ready. See [Levels](/loopy/guide/playing/levels/).
