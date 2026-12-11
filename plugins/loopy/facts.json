@@ -166,6 +166,7 @@
     "tools/lint/eslint.config.mjs",
     "tools/lint/no-hard-colour.mjs",
     "tools/lint/scripts.mjs",
+    "tools/map_simplify.py",
     "tools/ralph/issue.py",
     "tools/ralph/status.py",
     "tools/review.py",
@@ -211,5 +212,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "af54136"
+  "learned_at": "88ca2d6"
 }

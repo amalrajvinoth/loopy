@@ -96,11 +96,16 @@ for (const lang of ["en", "de"]) {
   await p.click("#settings-toggle"); await pause(p);
   await save(p, lang, "game-settings");
   await p.click("#settings-toggle"); await pause(p, 300);
+  // On a phone the flag can hide for room; then Report a problem in Settings opens the same box.
   const flag = p.locator(".report-toggle");
-  if (await flag.isVisible()) { await flag.click(); await pause(p, 900); await save(p, lang, "report"); }
+  if (await flag.isVisible()) await flag.click();
+  else { await p.click("#settings-toggle"); await pause(p, 300); await p.click(".report-open"); }
+  await pause(p, 900); await save(p, lang, "report");
 
   // The home page, its Settings, My stars and Move my stars.
   await p.goto(BASE); await pause(p, 800);
+  // The "new address" card shows only off loopykids.de, so it never belongs in a picture.
+  await p.evaluate(() => { const m = document.getElementById("moved"); if (m) m.hidden = true; });
   await save(p, lang, "home");
   await p.click("#settings-toggle"); await pause(p);
   await save(p, lang, "home-settings");
