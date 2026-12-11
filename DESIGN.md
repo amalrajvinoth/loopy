@@ -379,7 +379,7 @@ Each game has a top bar with the back button on the left, and the star counter, 
 
 ### Contact email
 
-A page never writes a full contact address. It shows "hello [at] loopykids.de" (also on screen in German), so simple address harvesters find nothing. The link is `<a href="#..." data-mail="hello">`, with `data-subject` when the mail needs one, and a `data-t-aria` label that says "hello at loopykids.de". `loopy.js` makes the real mailto only when someone taps it. It looks like any other link on the page: `c1`, 44px tall on the privacy note, a `links` card on Help. `security.txt` keeps the plain address, because machines read it.
+A page never writes a full contact address. It shows "hello [at] loopykids.de" (also on screen in German), so simple address harvesters find nothing. The link is `<a href="#..." data-mail="hello">`, with `data-subject` when the mail needs one. It has no `aria-label`: a label without the visible "[at]" fails the label-in-name check. `loopy.js` makes the real mailto only when someone taps it. It looks like any other link on the page: `c1`, 44px tall on the privacy note, a `links` card on Help. `security.txt` keeps the plain address, because machines read it.
 
 ### Sign-in card (loopykids.de)
 
