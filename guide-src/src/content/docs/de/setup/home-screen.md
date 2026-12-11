@@ -25,7 +25,7 @@ loopy öffnet sich dann im Vollbild, wie eine App, und geht offline.
 
 ## Für ein kleines Kind
 
-Öffne **loopykids.de/little/** und lege diese Seite mit denselben Schritten auf den Home-Bildschirm. Das Symbol heißt **loopy little** und öffnet gleich den Bilder-Start. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
+Öffne **loopykids.de/de/little/** und lege diese Seite mit denselben Schritten auf den Home-Bildschirm. Das Symbol heißt **loopy little** und öffnet gleich den Bilder-Start. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
 
 ## Apple-Geräte: Sterne mitnehmen
 

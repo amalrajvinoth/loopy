@@ -121,7 +121,7 @@ Tap the lock at the top, then press and hold the ring for 3 seconds. A small chi
 
 ## How do I limit playing time in Little mode?
 
-A grown-up can set a break time. Open Settings (tap the lock, then hold the ring for 3 seconds) and pick Break time under Little home: Off, 10, 15 or 20 minutes a day for each child. When the time is up, a calm screen says Time for a break! and shows the stars earned. Holding the lock for 3 seconds on that screen plays on and starts the count again. The count stays on this device, and each day starts new.
+A grown-up can set a break time. Open Settings (tap the lock, then hold the ring for 3 seconds) and pick Break time under Little home: Off, 10, 15 or 20 minutes a day for each child. When the time is up, a calm screen says Time for a break! and shows the stars earned. Holding the lock for 3 seconds on that screen plays on and starts the count again. The count stays on this device, and the time counts for each day. Once the break screen shows, it stays until a grown-up holds the lock, even into the next day.
 
 ## Can a little one have loopy on its own home screen icon?
 

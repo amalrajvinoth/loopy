@@ -74,7 +74,7 @@ Stelle in den **Einstellungen** unter **Start für die Kleinen** eine **Pausenze
 
 ## Kann ein kleines Kind loopy auf einem eigenen Symbol auf dem Home-Bildschirm haben?
 
-Ja. Öffne loopykids.de/little/ und lege es auf den Home-Bildschirm. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
+Ja. Öffne loopykids.de/de/little/ und lege es auf den Home-Bildschirm. Siehe [Für die Kleinen](/loopy/guide/de/setup/little-ones/).
 
 ## Kann loopy leichter zu sehen oder zu lesen sein?
 
