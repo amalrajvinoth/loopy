@@ -174,6 +174,7 @@ Page sizes, sent over the network with `loopy.js`, `loopy.css` and the two fonts
 | Which Way? | 76 KB |
 | Class Test | 83 KB |
 | Measure It | 76 KB |
+| Number Lab | 77 KB |
 | Word Forms | 82 KB |
 | Read and Answer | 71 KB |
 | Sound Spell | 74 KB |

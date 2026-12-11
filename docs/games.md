@@ -26,6 +26,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Which Way?](../math/which-way/) | 23 + 29 with Tens first, Nearly round or Place by place: name the way, say why it fits, spot the true sentence, fill in the steps |
 | [Class Test](../mix/class-test/) | Two grade 3 papers with points, in the paper's order: the 12-task maths test and Addition to 100 with the six ways to add. Both print |
 | [Measure It](../math/measure-it/) | Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare lengths, weights and amounts. Change units: cm and m, g and kg, ml and l, minutes and hours, and below zero |
+| [Number Lab](../math/number-lab/) | Primes and factors, powers and roots, the order of operations like 4 + 3 × 5, and negative numbers. Pick the answer or type it, with a minus key for numbers below zero | [README](../math/number-lab/README.md) |
 | [Count Along](../math/count-along/) | For ages 3 to 5, in Little mode: count pictures, tap the number and hear the answer. Counts to 3, then 5, then 10. In German: Zähl mit |
 | [Sound Spell](../languages/sound-spell/) | Starting and ending sounds of English and German words |
 | [Word Match](../languages/word-match/) | About 270 words for animals, food, home and school, in English or German |

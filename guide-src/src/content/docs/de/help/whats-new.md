@@ -10,6 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 11. Dezember 2026
 
+- **Neues Spiel: Zahlenlabor.** Vier große Themen in einem Spiel, für 9 bis 15 Jahre. Es sind Primzahlen und Teiler, Potenzen und Wurzeln, die Rechenreihenfolge wie 4 + 3 · 5 und negative Zahlen. Fünf Stufen. Die ersten sind klein: „Ist 17 eine Primzahl?“, Quadratzahlen und ein Thermometer unter null. Die letzte mischt alles, zum Beispiel (−3 + 5)² · 2 − 7. Wähle die Antwort, oder tippe sie auf dem Zahlenfeld mit der neuen **−**-Taste. In den Einstellungen wählst du ein Thema, oder du spielst alle vier. [So wird gespielt](/loopy/guide/de/games/math/number-lab/).
 - **Eine einfachere Anleitung.** Kürzere Seiten, dieselben Symbole wie in den Spielen, und Wiesen-Farben im hellen Modus.
 - **Kleinen-Modus für 3 bis 5 Jahre.** Große Bildknöpfe, eine Stimme und zwei neue Spiele: **Zähl mit** und **Farben**. Siehe [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 - **Wo liegt das?** Ein Fingertipp auf ein kleines Land zählt jetzt.
