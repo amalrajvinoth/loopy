@@ -34,6 +34,7 @@ Never share a child's name, photo or school. The box takes the child's name out 
 - Edit the sources only: `src/`, the pages, the word lists and `tools/`.
 - `loopy.js`, `loopy.css`, the `loopy-*.js` parts, `print.css` and `sw.js` are built from `src/` by `python3 tools/build.py`. They are not in git (`.gitignore`). The checks and the Pages deploy build them, so two pull requests never conflict over them.
 - Run `python3 tools/build.py` to preview the site on your computer, and again after you merge `main` in.
+- The Pages deploy and the browser checks also run `python3 tools/build.py --pages`: it minifies each page's own script and style and the games' data files in place, so visitors get about a fifth less. Never commit that: pages in git stay readable. Undo it locally with `git checkout -- '*.html' '*.js'`.
 - Commit what the build changes in the pages (their security policy and search tags). Never add a built file. If one shows in your diff, your `.gitignore` is out of date.
 - Keep your branch up to date by merging `main` in. A conflict in a source file is a real one: keep both sides' behaviour.
 

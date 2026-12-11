@@ -144,8 +144,8 @@ jobs:
           persist-credentials: false
       - name: Install the minifier (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: Build the site from src/ (the built files are not in git)
-        run: python3 tools/build.py
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -178,8 +178,8 @@ jobs:
           persist-credentials: false
       - name: Install the minifier (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: Build the site from src/ (the built files are not in git)
-        run: python3 tools/build.py
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -213,8 +213,8 @@ jobs:
           persist-credentials: false
       - name: Install the minifier (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: Build the site from src/ (the built files are not in git)
-        run: python3 tools/build.py
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - name: Install the checker (exact versions from the lock file, no browser download)
         run: |
           mkdir -p "$RUNNER_TEMP/a11y"
@@ -343,8 +343,8 @@ jobs:
           fetch-depth: 2
       - name: Install the minifier (exact versions from the lock file)
         run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
-      - name: Build the site from src/ (the built files are not in git)
-        run: python3 tools/build.py
+      - name: Build the site from src/ minified as the deploy sends it (the built files are not in git)
+        run: python3 tools/build.py --pages
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
