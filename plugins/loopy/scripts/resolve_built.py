@@ -49,13 +49,14 @@ def main():
     if not (ROOT / "tools/build.py").is_file():
         return
     unmerged = [f for f in git("diff", "--name-only", "--diff-filter=U").splitlines() if f]
-    fixed, left = [], []
+    fixed, left, dropped = [], [], []
     for f in unmerged:
         if f in BUILT:
             # Since 11 Dec 2026 the built files are not in git (.gitignore). A branch from before that
             # conflicts as "deleted in main": take the deletion, keep the file on disk, build it again below.
             if subprocess.run(["git", "check-ignore", "-q", "--no-index", f], cwd=ROOT).returncode == 0:
                 git("rm", "-q", "--cached", "--", f)
+                dropped.append(f)
             else:
                 git("checkout", "--ours", "--", f)
             fixed.append(f)
@@ -84,7 +85,8 @@ def main():
             if build.returncode != 0:
                 notes.append("loopy: tools/build.py failed after the merge:\n" + (build.stdout + build.stderr).strip()[-1500:])
             else:
-                changed = [f for f in git("diff", "--name-only").splitlines() if (f in BUILT or f.endswith(".html")) and f not in left] + fixed
+                changed = [f for f in git("diff", "--name-only").splitlines() if (f in BUILT or f.endswith(".html")) and f not in left]
+                changed += [f for f in fixed if f not in dropped]    # an ignored file cannot be added: it would stop the whole add
                 if changed:
                     git("add", "--", *sorted(set(changed)))
                 notes.append("loopy: rebuilt loopy.js, loopy.css, sw.js and the page policies from the merged src/ "
