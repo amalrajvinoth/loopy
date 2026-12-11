@@ -1,8 +1,10 @@
 # Family sync by itself after 5 minutes without taps: options
 
+The pictures for this plan moved out of main to keep the repo small. They are in [this folder as of 18ef376](https://github.com/amalrajvinoth/loopy/tree/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/idle-sync).
+
 Written 22 Oct 2026. Nothing has been changed in the repo yet.
 
-![Options](options.png)
+![Options](https://raw.githubusercontent.com/amalrajvinoth/loopy/18ef3769c8de888d66f0412028cecb80b2366719/docs/plans/idle-sync/options.png)
 
 ## Where we are
 

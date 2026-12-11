@@ -50,7 +50,10 @@ interface LoopyKids {
   /** A new child; gives the new id. */
   create(name: string, pic?: string): any;
   add(name: string, pic?: string, age?: number): void;
-  edit(id: any, name: string, pic?: string): void;
+  /** A child's age in years (3 to 16), whoever is playing. */
+  ageOf(id: any): number;
+  /** Renames a child, changes the picture and, when age is given and changed, the age. */
+  edit(id: any, name: string, pic?: string, age?: number): void;
   remove(id: any): void;
   [member: string]: any;
 }
@@ -61,10 +64,12 @@ interface LoopyRewards {
   /** { stars, best: {game: streak}, played, brave, ... } as saved for the child. */
   get(): any;
   clean(raw: any): any;
+  /** Two copies of a child's rewards made one: stars add up device by device, nothing is counted twice. */
+  join(mine: any, got: any): any;
   last(): any;
   badgeFor(stars: number): any;
   nextBadge(stars: number): any;
-  confetti(): void;
+  confetti(amount?: number): void;
   /** The big cheer card: a title, a line under it, big or small, and its buttons [{label, fn}]. */
   celebrate(title: string, text?: string, big?: boolean, buttons?: { label: string; fn?: () => void }[], calm?: boolean): void;
   extra(): any;
@@ -80,7 +85,7 @@ interface LoopyRewards {
 interface LoopyLevels {
   /** The game's ladder: one name per level (a string key for Loopy.t or a function), get() the level the saved
    *  settings mean, set(i) saves level i, base() the level the age picker starts at. */
-  init(opts: { names: (string | (() => string))[]; get: () => number; set: (i: number) => void; base?: () => number; [option: string]: any }): any;
+  init(opts: { names: (string | (() => string))[]; get: () => number; set: (i: number) => void; base?: () => number; /** true: no buttons on a level-up (a toast), no "a bit easier" offer (Little games). */ quiet?: boolean; [option: string]: any }): any;
   render(): void;
   harder(game?: string): any;
   up(game: string): void;
@@ -142,11 +147,59 @@ interface LoopySpeech {
   question(o: { host: HTMLElement; text: () => string; lang?: () => string; inline?: boolean; [option: string]: any }): void;
   toggle(o?: any): void;
   read(): void;
+  /** Says text now with the voice for loopy's language (does nothing when the device has no voice). Call it from a tap. */
+  say(text: string): void;
+  /** True when the voice say() would use stays on the device (localService). */
+  local(): boolean;
   [member: string]: any;
+}
+
+/** Little mode (ages 3 to 5). The first part is in loopy.js; ui, build and gate come with loopy-little.js (Loopy.load("little"), or a script tag in a Little game). */
+interface LoopyLittle {
+  KEY: string;
+  /** Little mode is on for the child playing: age 5 or less, and "on" saved (or nothing saved and age 4 or less). */
+  on(): boolean;
+  /** The saved choice, "on" or "off", or null (by age). */
+  saved(): "on" | "off" | null;
+  /** True while a grown-up has the grown-up view open (about ten minutes, this tab). */
+  grown(): boolean;
+  /** Milliseconds left of the grown-up view (0 when it is not open). */
+  left(): number;
+  /** True on the home page. */
+  isHome: boolean;
+  /** Saves "on" or "off" for the child playing; the home page reloads when its look changes. */
+  set(v: "on" | "off"): void;
+  /** Loads little.css and resolves when it is in. */
+  ready?: Promise<void>;
+  /** The home page calls it: builds the Little home from the games list. pic(g) is the picture (svg text), name(g) the title. */
+  build?(o: { games: any[]; pic(g: any): string; name(g: any): string }): Promise<void>;
+  /** The grown-up gate: hold the ring 3 seconds, then onOpen() runs. */
+  gate?(onOpen?: () => void): void;
+  /** The grown-up view: the normal home with Settings open. */
+  openGrown?(): void;
+  ui?: LoopyLittleUi;
+}
+
+interface LoopyLittleUi {
+  /** A big pulsing speaker button in host. The first tap lets the page speak and reads textFn(). read() reads it again
+   *  by itself (after the first tap, and only while the sound is on); say(text) reads other text the same way. */
+  speaker(host: HTMLElement, textFn: () => string): { btn: HTMLButtonElement; read(): void; say(text: string): void };
+  /** n dots in host; set(k) fills the first k. */
+  dots(host: HTMLElement, n: number): { box: HTMLElement; set(k: number): void };
+  /** A happy burst for a right answer. text, if given, is read when the voice is on. */
+  cheer(text?: string): void;
+  /** Fades a wrong answer (never red). soft(btn, true) puts it back. */
+  soft(btn: HTMLElement, off?: boolean): void;
+  /** True when this device has no voice (the page works with pictures only). */
+  noVoice(): boolean;
+  /** Runs fn now and each time the browser's voices change (it loads them a moment after the page). */
+  watchVoice(fn: () => void): void;
 }
 
 interface LoopySound {
   play(name: string): void;
+  /** Runs fn when no tone is playing (after the last one has ended and the sound chip sleeps); at once when none is. */
+  quiet(fn: () => void): void;
   isOn(): boolean;
 }
 
@@ -160,9 +213,13 @@ interface LoopyKeep {
 
 interface LoopyBackup {
   /** light: true or 1 leaves out old history for a shorter code, 2 leaves out more (the QR code). */
-  exportCode(only?: any, light?: boolean | 1 | 2): any;
+  exportCode(only?: any, light?: boolean | 1 | 2, bare?: boolean): any;
   importCode(code: string, opts?: any): any;
   peek(code: string): any;
+  joinKids?(from: number, to: number): any;
+  reconcile?(opts?: { sync?: boolean }): any;
+  apart?(a: number, b: number): any;
+  undo?(): any;
   link(code: string): string;
   /** The QR code of `text` as { n: modules per side, path: an SVG path, v: version }, or null when it does not fit. */
   qr?(text: string, maxVersion?: number): any;
@@ -182,6 +239,14 @@ interface LoopySync {
   panel(box: HTMLElement, mode: "create" | "join"): void;
   share(): void;
   touch(box: HTMLElement): void;
+  /** The tick, the Google button and a line. back: true returns to the game on screen; tick: a checkbox the page has already. null when no way to sign in is on. */
+  signinPart(o?: { back?: boolean; tick?: HTMLInputElement; why?: "report" }): HTMLElement | null;
+  /** The signed-in grown-up of this device ({ m: email, s: session }), or null. */
+  account(): { m: string; s: string } | null;
+  /** The sync server said 401 for session s: this device forgets it. */
+  forget(s: string): void;
+  /** The sign-in card of loopykids.de (loopy.js calls it when one is due). Signed in: it only moves the next ask 40 answers on. Nothing returned. */
+  gate(mode: "soft" | "hard"): void;
   [member: string]: any;
 }
 
@@ -234,11 +299,14 @@ interface Loopy {
   /** The age from the birth date loopy assumes when nothing is set (August 2018). */
   defaultAge(): number;
   getAge(): number;
+  /** "Age 8", and "Age 16+" for 16, the top step (16 and older). */
+  ageText(n: number): string;
   setAge(n: number): void;
 
   // Sound, speech, stars and levels
   sound: LoopySound;
   speech: LoopySpeech;
+  little: LoopyLittle;
   rewards: LoopyRewards;
   levels: LoopyLevels;
   daily: LoopyDaily;
@@ -250,11 +318,14 @@ interface Loopy {
 
   // Lazy parts (after Loopy.load)
   backup: LoopyBackup;
-  report?: { open(o?: any): void; snap(): any };
+  /** The Report a problem box (loopy-report.js). resume() opens it again at step 2 after Google (true), or does nothing (false). */
+  report?: { open(o?: any): void; snap(): any; resume(): boolean };
   sheet?: { fill(o?: any): void };
   install?: { open(o?: any): void };
   sync?: LoopySync;
   hello?: { read(): any; start(o?: any): void };
+  /** The add and change box for a child and the "Who is playing?" sheet (loopy-kids.js, loaded at the first tap). */
+  kidsUi?: { open(id: number | null): void; switcher(): void };
   levelsTable?: any;
   /** { at, of, base, name }: the level a child of `age` starts `game` on (loopy-levels.js). */
   levelOf?(game: string, age: number): any;

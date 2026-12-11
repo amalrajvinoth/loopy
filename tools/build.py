@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build the small files the site serves from the readable files in src/.
 
-    src/loopy.js   ->  loopy.js    (minified; loopy-report.js, loopy-backup.js, loopy-sheet.js, loopy-levels.js, loopy-install.js, loopy-sync.js, loopy-hello.js, loopy-hint.js the same way)
-    src/loopy.css  ->  loopy.css   (minified; print.css the same way)
+    src/loopy.js   ->  loopy.js    (minified; loopy-report.js, loopy-backup.js, loopy-sheet.js, loopy-levels.js, loopy-install.js, loopy-sync.js, loopy-hello.js, loopy-hint.js, loopy-little.js, loopy-kids.js the same way)
+    src/loopy.css  ->  loopy.css   (minified; print.css and little.css the same way)
     src/sw.js      ->  sw.js       (minified, with the list of files to save for offline use and their hash)
     src/fonts/*    ->  fonts/*     (only the letters loopy uses, weights 400 to 700; with --fonts)
 
@@ -11,12 +11,20 @@ Then it refreshes every page's security policy (tools/csp.py).
 Run after editing anything in src/:   python3 tools/build.py
 Also rebuild the fonts:               python3 tools/build.py --fonts
 Check without changing anything (used by the GitHub check):   python3 tools/build.py --check
+Also minify every page's own script and style and the games' data files, in place:   python3 tools/build.py --pages
+  (CI and the Pages deploy only: pages in git stay readable. Locally, undo it with: git checkout -- '*.html' '*.js')
+
+The built files (loopy.js, loopy.css, the loopy-*.js parts, print.css and sw.js) are not in git
+(.gitignore): the checks and the Pages deploy build them from src/, so two pull requests never
+conflict over them. Run the build once to preview the site on your own computer.
+--check makes sure every source still builds, and that what IS in git and written here (the search
+and share tags, each page's security policy) matches; it does not compare the built files.
 
 Needs Node.js and the minifier (esbuild) in tools/build/:   npm ci --prefix tools/build --ignore-scripts
 The --fonts step also needs fonttools and brotli.
 Never edit loopy.js or loopy.css by hand: the next build overwrites them and the check fails.
 """
-import hashlib, io, json, pathlib, subprocess, sys
+import hashlib, io, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -34,7 +42,7 @@ FONTS = {"lexend-latin.woff2": (400, 700), "fredoka-latin.woff2": (600, 700), "a
 
 # src/<name> -> <name> at the root, minified. loopy.js and loopy.css load on every page; the loopy-*.js
 # parts and print.css load only when they are needed (see Loopy.load in src/loopy.js).
-BUILT = ["loopy.js", "loopy.css", "loopy-report.js", "loopy-backup.js", "loopy-sheet.js", "loopy-levels.js", "loopy-install.js", "loopy-sync.js", "loopy-hello.js", "loopy-hint.js", "print.css"]
+BUILT = ["loopy.js", "loopy.css", "loopy-report.js", "loopy-backup.js", "loopy-sheet.js", "loopy-levels.js", "loopy-install.js", "loopy-sync.js", "loopy-hello.js", "loopy-hint.js", "loopy-little.js", "loopy-kids.js", "print.css", "little.css"]
 
 
 def banner(name):
@@ -58,6 +66,67 @@ def minify(sources):
     return json.loads(run.stdout)
 
 
+# What --pages makes smaller: each page's own <script> and <style> blocks, and the games' data files (words.js,
+# data.js, the chess puzzle files). Pages in git stay readable; only CI and the Pages deploy minify them.
+BLOCK = re.compile(r"(<(script|style)(\s[^>]*)?>)(.*?)(</\2>)", re.S)
+# An HTML comment goes, except a marker such as <!-- seo --> or <!-- /games -->: tools rewrite what is between them.
+COMMENT = re.compile(r"<!--(?!\s*/?[a-z-]+\s*-->).*?-->", re.S)
+
+
+def shippable(rel):
+    """True for a page or a game's data file: the files --pages minifies (rel is a path from the repo root)."""
+    p = pathlib.PurePosixPath(rel)
+    if SKIP_DIRS & set(p.parts) or p.suffix not in (".html", ".js"):
+        return False
+    return p.suffix == ".html" or (len(p.parts) > 1)  # root .js files are the built parts and sw.js
+
+
+def ship(files):
+    """{rel: minified text} for {rel: text} of pages and data files (see shippable), in one minifier run."""
+    jobs, parts = {}, {}
+    for rel, text in files.items():
+        if rel.endswith(".js"):
+            jobs[rel] = text
+            continue
+        pieces = BLOCK.split(text)  # [html, open, tag, attrs, body, close, html, ...]
+        parts[rel] = pieces
+        for i in range(0, len(pieces) - 1, 6):
+            tag, attrs = pieces[i + 2], pieces[i + 3] or ""
+            if tag == "style" or not ("src=" in attrs or "ld+json" in attrs):
+                if pieces[i + 4].strip():
+                    jobs[f"{rel}#{i}.{'css' if tag == 'style' else 'js'}"] = pieces[i + 4]
+    small = minify(jobs) if jobs else {}
+    out = {}
+    for rel, text in files.items():
+        if rel.endswith(".js"):
+            out[rel] = small[rel]
+            continue
+        pieces, html = parts[rel], []
+        for i in range(0, len(pieces), 6):
+            html.append(COMMENT.sub("", pieces[i]))
+            if i + 1 < len(pieces):
+                tag = pieces[i + 2]
+                key = f"{rel}#{i}.{'css' if tag == 'style' else 'js'}"
+                html += [pieces[i + 1], small[key].strip() if key in small else pieces[i + 4], pieces[i + 5]]
+        out[rel] = "".join(html)
+    return out
+
+
+def ship_pages():
+    """--pages: minify every page and data file in place (CI and the deploy only; never commit the result)."""
+    files = {rel(p): p.read_text(encoding="utf-8") for p in offline_files().values() if shippable(rel(p))}
+    small = ship(files)
+    before = sum(len(t.encode()) for t in files.values())
+    for name, text in small.items():
+        (ROOT / name).write_text(text, encoding="utf-8")
+    after = sum(len(t.encode()) for t in small.values())
+    print(f"--pages: {len(files)} pages and data files minified, {before:,} to {after:,} bytes")
+
+
+def rel(p):
+    return p.relative_to(ROOT).as_posix()
+
+
 def minified():
     small = minify({name: (SRC / name).read_text(encoding="utf-8") for name in BUILT})
     return {name: banner(name) + small[name].strip() + "\n" for name in BUILT}
@@ -67,6 +136,8 @@ def minified():
 # folders and file types below, which are for people working on loopy, not for the site.
 SKIP_DIRS = {".git", ".github", ".claude", ".ralph", ".claude-plugin", ".well-known", "docs", "plugins", "src", "sync", "tools", "node_modules", "guide-src"}
 SAVE = {".html", ".js", ".css", ".woff2", ".png", ".svg", ".webmanifest"}
+# Served, but not worth saving on every phone: only link previews (WhatsApp, search) ask for them.
+NOT_OFFLINE = {"og-card.png"}
 
 
 def offline_files():
@@ -74,7 +145,7 @@ def offline_files():
     out = {}
     for p in sorted(ROOT.rglob("*")):
         rel = p.relative_to(ROOT)
-        if not p.is_file() or p.suffix not in SAVE or SKIP_DIRS & set(rel.parts) or rel.as_posix() == "sw.js":
+        if not p.is_file() or p.suffix not in SAVE or SKIP_DIRS & set(rel.parts) or rel.as_posix() == "sw.js" or rel.as_posix() in NOT_OFFLINE:
             continue
         url = rel.as_posix()
         if p.name == "index.html":
@@ -152,35 +223,36 @@ def fallback_metrics():
 def main():
     check = "--check" in sys.argv
     stale = 0
+    # Built every time, so a mistake in a source stops --check too. With --check nothing is written.
     for name, text in minified().items():
         path = ROOT / name
-        current = path.read_text(encoding="utf-8") if path.exists() else ""
-        if current == text:
+        if check or (path.read_text(encoding="utf-8") if path.exists() else "") == text:
             continue
-        if check:
-            print(f"{name} does not match src/{name}. Run: python3 tools/build.py")
-            stale += 1
-        else:
-            path.write_text(text, encoding="utf-8")
-            print(f"{name}: {len(text.encode()):,} bytes (source {len((SRC / name).read_bytes()):,})")
+        path.write_text(text, encoding="utf-8")
+        print(f"{name}: {len(text.encode()):,} bytes (source {len((SRC / name).read_bytes()):,})")
     if "--fonts" in sys.argv and not check:
         build_fonts()
     if (SRC / "loopy.css").read_text(encoding="utf-8").count(f"unicode-range: {UNICODES};") != len(FONTS):
         print("The unicode-range of the -latin fonts in src/loopy.css does not match UNICODES in tools/build.py.")
         stale += 1
+    # The search and share tags go in the pages first: the policy and sw.js hash what the pages say.
+    seo = subprocess.run([sys.executable, str(ROOT / "tools" / "seo.py")] + (["--check"] if check else []))
+    # --pages (CI and the deploy): minify the pages and data files in place before the policy hashes them.
+    if "--pages" in sys.argv and not check:
+        ship_pages()
     csp = subprocess.run([sys.executable, str(ROOT / "tools" / "csp.py")] + (["--check"] if check else []))
     # Last, because its hash covers the files written above and the pages csp.py just updated.
-    sw, path = service_worker(), ROOT / "sw.js"
-    if (path.read_text(encoding="utf-8") if path.exists() else "") != sw:
-        if check:
-            print("sw.js is out of date (a saved file or src/sw.js changed). Run: python3 tools/build.py")
-            stale += 1
-        else:
+    # With --check, only that src/sw.js builds: sw.js hashes the built files, which --check does not write.
+    if check:
+        minify({"sw.js": (SRC / "sw.js").read_text(encoding="utf-8")})
+    else:
+        sw, path = service_worker(), ROOT / "sw.js"
+        if (path.read_text(encoding="utf-8") if path.exists() else "") != sw:
             path.write_text(sw, encoding="utf-8")
             print(f"sw.js: {len(sw.encode()):,} bytes, saves {len(offline_files())} files for offline use")
     if check and not stale:
-        print("loopy.js, loopy.css and sw.js match their sources in src/.")
-    sys.exit(1 if stale or csp.returncode else 0)
+        print("Every source in src/ builds; the page policies and search tags are up to date.")
+    sys.exit(1 if stale or csp.returncode or seo.returncode else 0)
 
 
 if __name__ == "__main__":

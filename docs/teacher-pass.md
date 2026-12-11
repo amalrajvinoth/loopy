@@ -18,7 +18,7 @@ The four pass lists, written 1 December 2026. Each line is a pass, a fix made in
 
 | Check | Result |
 | --- | --- |
-| Free, no sign-up, no ads | Pass. |
+| Free, no sign-up to play, no ads | Pass. On loopykids.de a card may ask a grown-up to sign in (issue #415); Not now, keep playing always works. |
 | One short page to read in two minutes | Fixed. **For teachers and parents** (`help/teachers/`). |
 | Something to hand out at a meeting | Fixed. The page prints on one A4 sheet with the logo and a QR code. |
 | Common questions answered | Pass. Help page, FAQ and guide. |
@@ -44,4 +44,4 @@ The four pass lists, written 1 December 2026. Each line is a pass, a fix made in
 | The page is called "Datenschutzerklärung" | Fixed (was "Datenschutzhinweis"). |
 | Who is responsible is said plainly | Fixed. The privacy note and the teachers page say it is a private project of one parent, not a business. |
 | Impressum | Open, by the owner's choice (C3: none for now). German law asks a site that is more than purely private to show who runs it. loopy has a mailing list and a plan to earn money. Ask a lawyer before the money plan or a school handout goes out. |
-| A way to ask a question without a GitHub account | Open. It needs a public email address, which is the owner's choice. A free Cloudflare Email Routing alias on the loopy domain would do. |
+| A way to ask a question without a GitHub account | Built (issue #410, PR #420): the flag in a game and the Help page send mail to info@loopykids.de, and the privacy note says so. Open until the owner has set up that mailbox (a free Cloudflare Email Routing alias on the loopy domain) and merged. |

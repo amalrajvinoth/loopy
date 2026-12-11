@@ -3,9 +3,14 @@
 One per failure. Add new ones at the end (the heal skill step 3). Keep each to four lines. Nobody reads this file whole: the heal skill searches it for the error text, and `python3 tools/check.py` names the recipe for a red check by its title, so a title that changes here changes there too (`drift.py` checks it).
 
 ## Built files out of date
-- Looks like: `loopy.js, loopy.css and sw.js do not match` or `build.py --check` fails, or CI "match their sources in src/".
-- Cause: `src/` or a page changed and the build was not run (or a merge mixed two builds).
-- Fix: `python3 tools/build.py`, commit the result. The Stop hook does this by itself.
+- Looks like: `build.py --check` fails, a page or test finds no `loopy.js` or `sw.js`, or a built file shows in the diff.
+- Cause: the build was not run. `loopy.js`, `loopy.css`, the parts, `print.css` and `sw.js` are not in git (.gitignore); CI and the deploy build them.
+- Fix: `python3 tools/build.py`, commit only the pages it changed. A built file in the diff: `git rm --cached <file>`. The Stop hook builds by itself.
+
+## Search and share tags out of date, or a title or description rule
+- Looks like: `build.py --check` prints `<page>: the search and share tags are out of date`, `the description is 209 characters, it should be 60 to 200`, `the same title as ...` or an `og-card.png` size line.
+- Cause: a page's `<title>`, description or `GAMES` ages changed, or someone edited between `<!-- seo -->` and `<!-- /seo -->` (tools/seo.py writes it, with robots.txt and sitemap.xml).
+- Fix: `python3 tools/build.py`. Then give each page its own title (10 to 60 characters) and description (60 to 200), and run `python3 tools/build.py` again so the tags and sw.js follow. `de/index.html` is made by the script (`tools/seo_de.py`), never edit it. The sitemap and the guide's canonical addresses (`guide-src/src/routeData.ts`) must list the same pages (`guide-src/scripts/check.mjs`, item 4). A new page needs a title and description; a game page also needs its line in the home GAMES list. The share picture is made by `node tools/og-card.mjs` (1200 x 630, under 60 KB). (10 Dec 2026)
 
 ## Page security policy out of date
 - Looks like: `csp.py --check` names a page, or CI "security policy matches its code".
@@ -23,6 +28,10 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 ## A browser test is red in WebKit only
 - Looks like: "play test (part 1 of 2, webkit)" or "accessibility (part 2 of 2, webkit)" red while the chromium job of the same part is green.
 - Fix: Safari does something differently. Read the failing page and age in the job's table, run `ENGINE=webkit node tools/e2e/play.mjs` with `GAME=<id>` (once: `node tools/a11y/node_modules/playwright-core/cli.js install --with-deps webkit`), and fix the page for both engines (`dvh` units, `:has()`, `<dialog>` focus, speech and audio timing are the usual suspects). Never drop the WebKit run. If WebKit itself could not install (the step before the test is red), re-run the job once; a second time, pin the Playwright download to the version in `tools/a11y/package-lock.json`.
+
+## A page breaks only in CI or on the live site (minified pages)
+- Cause: CI's browser tests and the deploy run `python3 tools/build.py --pages`, which minifies each page's own script and style and the data files. Code that leans on a comment, on `Function.name`, or on a `</script>` in a string can break only there.
+- Fix: run `python3 tools/build.py --pages` locally, run the red test, fix the page source, then `git checkout -- '*.html' '*.js'` so the minified copies are never committed.
 
 ## Something loads from outside
 - Looks like: `check_external.py` lists a URL.
@@ -87,6 +96,12 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: a new kind of path in the guide that the script does not know (a path not starting with `/loopy/`, a path inside a script built from pieces), or a link to a file the games do not ship.
 - Fix: write guide links as `/loopy/...` (never `/guide/...`). Change the rewrite in `tools/guide_root.py`, add the case to `tools/guide_root_test.py`. To try it by hand: copy the site folder the workflow builds, run `python3 tools/guide_root.py <copy>`, serve the copy at its root. (5 Dec 2026)
 
+## Site security job is red
+- Looks like: the weekly "Site security" job (or the same job on a pull request) fails, or its Summary has a FAIL line.
+- Why: the cloud cannot reach loopykids.de, so `tools/site_security.py` looks at it from a GitHub runner: headers, HTTPS and www, certificate, mixed content, every file `sw.js` saves, `security.txt`, the Worker's origin rules, DNS and mail records. Read the Summary: each line says what was seen. WARN lines and "Owner click" lines are for the owner (Cloudflare dashboard settings the job cannot read).
+- Cause: a header that went missing (`tools/cloudflare/_headers` not copied), a Cloudflare setting changed (Rocket Loader or minify rewriting a file shows as "differs"), a DNS record added by hand, or a rule in the tool that no longer fits the site.
+- Fix: fix the site or the record, not the rule. Change a rule in `tools/site_security.py` only when the site is meant to be different, and add the case to `--self-test`. (6 Dec 2026)
+
 ## All checks fails, or a long check did not run
 - Looks like: CI "All checks" lists a job as failure or cancelled; or a page change passed without the accessibility, play or guide jobs running.
 - How CI runs them: on a pull request `tools/ci_changes.py` picks the tests and the pages. A change to one game runs the browser tests on that game (and on pages that load its files) only, through `PAGES`. A shared file (`src/`, `loopy.js`, `loopy.css`, fonts, `checks.yml`, the test browsers, a file it does not know) runs every test on every page, in two halves at once (`SHARD=1/2`, `SHARD=2/2`), each in Chromium and in WebKit. Docs, `.claude/` and `plugins/` run none.
@@ -118,6 +133,16 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: a page pads or sizes itself by raw `env(safe-area-inset-bottom)` or a fixed number instead of `var(--safe-bottom)`; a part sits outside the page's one-screen height; or the home screen app rule in `src/loopy.css` changed (the test stops and asks for its new text in `APP_RULE`).
 - Fix: read `var(--safe-top)` / `var(--safe-bottom)` in the page (html padding, `body { height: calc(100dvh - ...) }`); never lower the floor or the bar heights in the test. Then `python3 tools/build.py` and `GAME=<id> node tools/e2e/taskbar.mjs`. (26 Nov 2026, issue #366)
 
+## Little mode test fails
+- Looks like: `node tools/e2e/little.mjs` fails, or CI "Little mode: the picture home for ages 3 and 4". It names the check: the Little home, the normal page painting first, the saved choice, the grown-up gate, a size, or the blocked part.
+- Cause: `Loopy.little` in `src/loopy.js`, `src/loopy-little.js` or `src/little.css` changed; a Little game (Count Along, Colours) has a tap under 64px or scrolls at a size; the normal page shows before the Little home is built.
+- Fix: fix the page, never the test. A child who cannot read must never meet the normal page, and taps stay 64px or more (`--tap-little`). Then `python3 tools/build.py` and `node tools/e2e/little.mjs`. (10 Dec 2026, issue #442)
+
+## Sign-in card test fails
+- Looks like: `node tools/e2e/gate.mjs` fails, or CI "On loopykids.de a card asks a grown-up to sign in". It names the check: the counter, the card at 5, 10 or 15, Not now, offline, signed in, hard, a busy page, the way back, or a screen size.
+- Cause: `src/loopy.js` (`gate()`, the `GATE` and `GATE_HOST` switch) or `src/loopy-sync.js` (`gate()`, `startSignin`, `returned`) changed; a card taller than the screen at a size; or the switch line no longer reads `var GATE = "soft", GATE_HOST = "loopykids.de";` (the test stops and says so).
+- Fix: fix the page, never the test. A child must never be stuck on the soft card (Not now and Esc always close it). Then `python3 tools/build.py` and `node tools/e2e/gate.mjs`. (7 Dec 2026, issue #415)
+
 ## Live site check fails after a deploy
 - Looks like: CI "Pages" run, job "Live site check": "the live site still serves an older version, or a page does not answer".
 - Cause: Pages took longer than ten minutes (rare), the deploy job failed before it, or the guide folder is missing from the site.
@@ -136,6 +161,7 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 ## Lighthouse run is red
 - Looks like: the monthly "Lighthouse" run: "N score(s) under 90", with the page and the category in the step log.
 - Cause: a page got heavier or slower (new pictures, more script before the first paint), or an accessibility rule the a11y check does not cover.
+- Noise first: since 7 Dec 2026 the run warms Chrome up and takes the median of three, so a red line shows "(runs 72, 99, 100)"-style scores. A median under 90 is real. (A single first run once gave the home page 79 while every PR run gave 100.)
 - Fix: download the reports kept with the run and open the page's HTML report; it lists what cost the points. Size: `python3 tools/review.py` (100 KB per page). Fix in `src/`, rebuild, and run the workflow again (Actions → Lighthouse → Run workflow) after the merge. (25 Oct 2026)
 
 ## Family sync usage job is red

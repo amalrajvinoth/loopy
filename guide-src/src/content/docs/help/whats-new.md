@@ -8,9 +8,33 @@ loopy keeps getting new games. Here is what came lately!
 
 The big changes, newest first. Small fixes are not listed. See [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
-## 6 December 2026
+## 11 December 2026
 
 - **New game: Number Lab.** Four big ideas in one game, for ages 9 to 15. They are primes and factors, powers and roots, the order of operations like 4 + 3 × 5, and negative numbers. Five levels. The first ones are small: "Is 17 a prime?", squares, and a thermometer below zero. The last one mixes everything, like (−3 + 5)² × 2 − 7. Pick the answer, or type it on the number pad with the new **−** key. Pick a topic in Settings, or play all four. [How to play](/loopy/guide/games/math/number-lab/).
+- **Little mode for ages 3 to 5.** A child who cannot read yet gets a home page of big picture buttons and a voice that says what to do. There are two new games: **Count Along** and **Colours**. A wrong answer fades softly and never turns red. Little mode is on by itself at ages 3 and 4 and offered at age 5. A grown-up opens Settings by pressing and holding the lock for 3 seconds. See [Settings on the home page](/loopy/guide/settings/home-settings/#little-mode).
+
+## 10 December 2026
+
+- **A tidier home page.** Each subject now has a round picture, its name and how many games it has, all in the middle. The last row of games is centred too. Tablets and big screens fit more games in a row. The **List** look keeps its own layout
+- **Easier to find, and nicer to share.** A link to loopy now shows the loopy picture and a short line in WhatsApp, iMessage and Signal. Search engines get a sitemap and a clear address for every game. loopy also has a German home page, loopykids.de/de/, with every game named in German. Nothing changes for children: still no ads, no tracking.
+- **Report a problem now goes by email, with no GitHub account.** Tap the 🚩 flag in a game, pick what is wrong, and a grown-up signs in with Google or types an email and taps **Send**. See [Report a problem](/loopy/guide/help/report-a-problem/).
+- **Sync now knows who is who.** Every child has a hidden id, so a missing, misspelled or changed name no longer makes a second child on another device. Two children that are one are joined, and the stars add up. If loopy is not sure, it asks once: **Same child?** **Undo join** shows in ⚙ **Settings**, **Kids** until the joined child saves something new. **Sync now** also says when nothing is new.
+- **Sync now shows which family a device is in.** "Family 7K2M" are the first 4 letters of the family code. If two devices show different letters, they are in different families and do not share stars. A grown-up who just signed in on such a device can tap **Join my account's family**, and the stars of both add up.
+
+## 9 December 2026
+
+- **Family sync adds stars up.** A child who plays on two devices at the same time, or on one that is offline, now keeps every star on both. Before, only the bigger number stayed.
+
+## 8 December 2026
+
+- **A new look called Meadow takes the place of Clean.** A calm, fresh light theme with a pale mint page, white cards, deep green text and green, blue and gold colours. If you picked Clean, loopy opens in Meadow by itself. An old backup with Clean picks Meadow on a device that has no colour chosen yet.
+- **Signed in with Family sync on? No more Move my stars box.** Your stars already go by themselves to every device that joined your family, so the home page leaves it out. Signed in without Family sync, the box stays and says how to turn sync on. Without an account, nothing changes.
+
+## 7 December 2026
+
+- **A grown-up can sign in with Google on the very first visit.** It is a new, optional step in the welcome, after the family code. Tap **Later** to skip it. Settings are simpler too: when the family code is kept with your account, Family sync says a new device only needs to sign in, and the code waits behind **Show the family code**.
+- **Change a child's age from Who is playing?** Each child has a ✎ next to their name. Tap it to change the name, picture or age, without going into ⚙ Settings. The top age now reads **16+**, for everyone 16 and older.
+- **On loopykids.de, a card may now ask a grown-up to sign in.** It comes after about 5 questions, and again after every 5 more. Tap **Not now, keep playing** and your child plays on. loopy is still free, with no sign-up to play, and the stars stay on the device. Signing in is optional and only for grown-ups. The old address never asks.
 
 ## 5 December 2026
 
