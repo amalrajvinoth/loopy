@@ -141,7 +141,13 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       // A wrong answer, so the explanation shows. A pad game gets a number that is almost never the answer.
       const wrong = page.locator('[data-correct="false"]:enabled');
       let made = false;
+      const cards = page.locator("#board .pa-card");
       if (await wrong.count()) { await wrong.first().click(); made = true; }
+      else if (await cards.count()) {
+        // A board of cards (Pairs): two cards that do not match, both showing.
+        const names = await cards.evaluateAll(l => l.map(c => c.dataset.pair));
+        await cards.nth(0).click(); await cards.nth(names.findIndex(x => x !== names[0])).click(); made = true;
+      }
       else if (await page.locator("#pad").count()) {
         // A game whose pad works another way (a drawing, a grid) gets no wrong answer here: its fresh state is still measured.
         try {

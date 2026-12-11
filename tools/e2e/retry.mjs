@@ -99,8 +99,23 @@ async function closeCheer(p) {
   const big = p.locator(".loopy-cheer.big button");
   if (await big.count()) { await big.last().click(); await p.waitForTimeout(300); }
 }
+// A board of cards (Pairs, data-pairs="on"): turn the pairs that are not found yet, one pair at a time. Returns how many it turned.
+const board = p => p.locator("#board .pa-card");
+async function pairsLeft(p, only) {
+  await p.waitForFunction(() => !document.querySelector("#board .pa-card.up:not(.right)"), null, { timeout: 4000 }); // a miss turns back first
+  const cards = await board(p).evaluateAll(l => l.map(c => [c.dataset.pair, c.classList.contains("right")]));
+  let done = 0;
+  for (const name of new Set(cards.filter(c => !c[1]).map(c => c[0]))) {
+    const at = cards.flatMap((c, i) => c[0] === name && !c[1] ? [i] : []);
+    await board(p).nth(at[0]).click();
+    await board(p).nth(at[1]).click();
+    if (++done >= (only || 99)) break;
+  }
+  return done;
+}
 async function next(p, n) {
   await closeCheer(p);
+  if (await p.locator('[data-pairs="on"]').count() && await asked(p) <= n) await pairsLeft(p);
   // A sum in steps that was missed is finished first, so Check turns into Next.
   await steps(p);
   await closeCheer(p);
@@ -132,6 +147,13 @@ async function chessMove(p, u) {
 
 // Answer wrong on purpose: a choice or word that is not marked right, a wrong digit, a tap beside the place.
 async function answerWrong(p) {
+  // A board of cards: two cards that do not match.
+  if (await board(p).count()) {
+    const names = await board(p).evaluateAll(l => l.map(c => c.dataset.pair));
+    await board(p).nth(0).click();
+    await board(p).nth(names.findIndex(x => x !== names[0])).click();
+    return;
+  }
   // A chess puzzle: the right piece to any other square it can reach, or else another piece.
   if (await p.locator(chessOn).count()) {
     await chessReady(p);
@@ -202,6 +224,7 @@ async function miss(p) {
 
 // Answer right: the marked choice, or the logged right answer typed on the pad. Returns false when it cannot.
 async function answerRight(p, row) {
+  if (await board(p).count()) return await pairsLeft(p, 1) === 1;
   if (await p.locator('[data-steps="on"]').count()) { await steps(p); return true; }
   if (await p.locator(chessOn).count()) {
     await chessReady(p);
