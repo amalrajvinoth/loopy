@@ -98,7 +98,8 @@ check(JSON.stringify(await logged(1)) === "[3,0]", "Dio's answer log counts 3 ri
 console.log("2. Switch to Max from the top bar");
 await page.click(".game-bar .kid-chip");
 const sheet = page.locator(".kid-switch");
-check(await sheet.isVisible(), "the Who is playing? sheet opens");
+// The sheet comes from loopy-kids.js, which loads at the first tap.
+check(await sheet.waitFor({ timeout: 3000 }).then(() => true, () => false), "the Who is playing? sheet opens");
 const rows = sheet.locator(".kid-list .kid-row");
 check((await rows.count()) === 2, "it lists both children");
 check((await rows.first().getAttribute("aria-pressed")) === "true", "Dio is marked as playing");
@@ -151,11 +152,12 @@ console.log("6. Change a child's age from the sheet");
 await page.evaluate(() => localStorage.setItem("loopy.kid.1.loopy.ageOffset", String(8 - Loopy.defaultAge())));
 const dioAge0 = await page.evaluate(() => Loopy.kids.ageOf(1)); // 8 whatever the date, so two taps on + never reach 16+
 await page.click(".kid-set-row .kid-chip");
+await page.locator(".kid-switch .kid-list .kid-row-age").first().waitFor({ timeout: 3000 }).catch(() => {});  // loopy-kids.js loads at the tap
 const ageRows = await page.locator(".kid-switch .kid-list .kid-row-age").allTextContents();
 check(ageRows.length === 2 && ageRows[0] === "Age " + dioAge0, "each row shows the child's age: " + ageRows.join(", "));
 await page.locator(".kid-switch .kid-line-edit").first().click();
 const box = page.locator(".kid-dialog:not(.kid-switch)");
-check(await box.isVisible(), "the ✎ opens the change box for Dio");
+check(await box.waitFor({ timeout: 3000 }).then(() => true, () => false), "the ✎ opens the change box for Dio");
 check((await box.locator(".age-picker span").textContent()) === "Age " + dioAge0, "it starts at Dio's own age");
 await box.locator(".age-picker button").nth(1).click();
 await box.locator(".age-picker button").nth(1).click();

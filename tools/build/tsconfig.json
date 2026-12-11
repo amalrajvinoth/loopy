@@ -22,6 +22,7 @@
     "../../src/loopy-sync.js",
     "../../src/loopy-hello.js",
     "../../src/loopy-hint.js",
-    "../../src/loopy-little.js"
+    "../../src/loopy-little.js",
+    "../../src/loopy-kids.js"
   ]
 }

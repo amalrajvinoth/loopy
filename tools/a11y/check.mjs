@@ -100,7 +100,7 @@ for (const page of PAGES) {
       if (await p.$("#settings-toggle")) { await p.click("#settings-toggle"); await axe(p, where + " Settings open"); }
       // The "Add a child" window, from Kids in the home page's Settings.
       const add = await p.$(".kid-row.add");
-      if (add) { await add.click(); await p.waitForTimeout(100); if (await p.$("dialog[open]")) await axe(p, where + " Add a child open"); }
+      if (add) { await add.click(); if (await p.waitForSelector("dialog[open]", { timeout: 3000 }).catch(() => null)) await axe(p, where + " Add a child open"); }  // loopy-kids.js loads at the tap
       await p.context().close();
     }
   }
