@@ -126,7 +126,7 @@ Schick den Link `https://loopykids.de`. In WhatsApp, iMessage und Signal zeigt e
 
 ## Ich habe ein Sicherheitsproblem gefunden.
 
-Bitte poste es nicht öffentlich. Schreib eine einfache E-Mail an `info@loopykids.de`. Mehr unter [Sicherheit](/loopy/guide/de/help/security/).
+Bitte poste es nicht öffentlich. Schreib eine einfache E-Mail, wie unter [Sicherheit](/loopy/guide/de/help/security/) beschrieben.
 
 ## Wer macht loopy?
 

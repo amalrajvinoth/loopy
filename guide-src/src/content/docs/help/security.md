@@ -10,15 +10,13 @@ If you find a security problem in loopy, please report it privately. **Do not po
 
 ## Report it by email
 
-1. Write an email to **`info@loopykids.de`**. You do not need a GitHub account, and you do not need to sign in anywhere.
+1. Write an email to the address under **Report a security problem** on loopy's [Help page](/loopy/help/#fb-title). It is also in [`security.txt`](/loopy/.well-known/security.txt). You do not need a GitHub account, and you do not need to sign in anywhere.
 2. Say what the problem is.
 3. Say where it is: which page or file.
 4. Write how to see it happen, step by step.
 5. Send it.
 
 Only the owner reads that mailbox. The aim is to reply within 7 days. You hear back when it is fixed, and you are thanked by name if you want.
-
-The same address is on loopy's Help page, under **Report a security problem**.
 
 ## What loopy does to stay safe
 
