@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-11 | The email addresses on Help (**hello [at] loopykids.de**) and the privacy note (**privacy [at] loopykids.de**) are now written with [at]. That makes them harder for simple spam robots to collect. Tap the link and your mail app still opens with the right address. | [Help](https://loopykids.de/help/), [Privacy note](https://loopykids.de/privacy/) | |
 | 2026-12-11 | loopy has one address now: **loopykids.de**. The old address only leads there. It opens the same game on loopykids.de and takes your stars, badges and levels along: tap **Load** once. Nothing is deleted on the old address. If you signed in with Google there, sign in again on loopykids.de. | [Home](https://loopykids.de/) | |
 | 2026-12-11 | The guide is shorter and easier to read, in English and German, with new pictures of every game, the same icons as the games, and calm Meadow colours in light mode. | [Guide](https://loopykids.de/guide/) | |
 | 2026-12-11 | Every game opens a little faster: each page sends about a fifth less, because its code is packed smaller before it goes live. Nothing else changes for children. | [Home](https://loopykids.de/) | |

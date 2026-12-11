@@ -1326,6 +1326,14 @@ document.documentElement.classList.add("loopy-building");
   // straight back, so two tabs need no watch. The card is in loopy-sync.js, which loads only when it is due; its gate() checks the
   // sign-in, whether the page is busy and whether the card is up, and does nothing if so (the next answer tries again).
   var GATE = "soft", GATE_HOST = "loopykids.de";
+  // A contact email on a page is written "hello [at] loopykids.de" in an <a data-mail="hello" data-subject="..."> (issue #479), so simple
+  // address harvesters find nothing. The real mailto is made only when someone taps or long-presses the link.
+  function mailto(e) {
+    var a = /** @type {HTMLAnchorElement} */ (/** @type {Element} */ (e.target).closest("a[data-mail]")), d = a && a.dataset;
+    if (d && /^[a-z]+$/.test(d.mail)) a.href = "mailto:" + d.mail + "@" + GATE_HOST + (d.subject ? "?subject=" + encodeURIComponent(d.subject) : "");
+  }
+  document.addEventListener("click", mailto, true);
+  document.addEventListener("contextmenu", mailto, true);   // a long-press "copy link" gets the address too
   // Without count nothing is counted: a hard game page that opens with a card due asks at once, so a reload does not get past it.
   function gate(count, g) {   // count: 1 for an answer, nothing for a hard game page opening; g: the saved numbers
     if (GATE === "off" || location.hostname !== GATE_HOST || window.top !== window || Loopy.little.on()) return;
