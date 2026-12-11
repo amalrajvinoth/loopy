@@ -406,7 +406,7 @@ The first time a child opens a game, a `c1` bubble with `on-accent` Fredoka text
 
 ### Little mode (ages 3 to 5)
 
-For a child who cannot read yet. It is on by itself at ages 3 and 4, offered at 5 (the Little home row in Settings) and off from 6. The look is in `src/little.css`, loaded with `loopy-little.js`: the two Little games always load both by tag, and the home page loads them for a child aged 5 or under. Everything uses theme colors and size-class variables: no colors written out, no `style=`.
+For a child who cannot read yet. It is on by itself at ages 3 and 4 and stays on at 5, until a grown-up turns it off (the Little home row in Settings, which also turns it on for a child of 5), and it is off from 6. A Little page showing for a child of 3 or 4 with no saved choice saves "on", so turning 5 changes nothing. The look is in `src/little.css`, loaded with `loopy-little.js`: the two Little games always load both by tag, and the home page loads them for a child aged 5 or under. Everything uses theme colors and size-class variables: no colors written out, no `style=`.
 
 - **Taps:** at least `--tap-little` (64px on a small phone, up to 96px on a desktop), not the 44px of the other pages. Every tap has a 3px `line` border or a `0 5px 0` `line` shadow, like a `key`.
 - **Little home:** one screen, no scrolling. A top row (the logo, the star chip, the child chip, the lock), a greeting line with the speaker ("Hi Mia! What shall we play?"), then big tiles: a picture and one or two words, in two columns upright and three on their side. Each tile takes a `c1` to `c5` color in turn. A tap says the name, then opens the game. No headings, no ages, no Today's 10, no banner, no family code row, no sign-in card.

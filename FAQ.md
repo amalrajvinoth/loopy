@@ -113,7 +113,7 @@ In **Spelling Quiz** and **My Words**, yes: grown-ups paste their own list in Se
 
 ## What is Little mode?
 
-Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4, and it stays on when the child turns 5, until a grown-up turns it off with **Little home** in ⚙ Settings. A child who is 5 or older without it can have it turned on there too. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
 
 ## How does a grown-up open Settings in Little mode?
 

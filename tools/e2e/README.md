@@ -127,6 +127,7 @@ node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
 5. The eight sizes, English and German: the Little home, Count Along and Colours do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
+7. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no saved choice, so at 5 the Little home is still there; "off" is never changed; a child of 5 with no choice gets the normal home.
 
 A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the two Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 

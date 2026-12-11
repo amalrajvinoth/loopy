@@ -11,6 +11,10 @@
   var Loopy = window.Loopy, L = Loopy.little, html = document.documentElement, el = Loopy.el, t = Loopy.t;
   if (!L || L.ui) return;
 
+  // Little stays on until a grown-up turns it off: a Little page showing for a child aged 3 or 4 with no saved choice
+  // saves "on", so the child is not moved to the normal home at 5. A saved "off" is never touched.
+  if (html.hasAttribute("data-little") && Loopy.getAge() <= 4 && L.saved() === null) Loopy.store.set(L.KEY, "on");
+
   Loopy.addStrings({
     en: { littleHome: "Little home", littleBack: "Back to Little home", grownUps: "For grown-ups",
       gateHold: "Press and hold the circle for 3 seconds to open Settings.",

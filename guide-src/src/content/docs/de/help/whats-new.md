@@ -10,7 +10,7 @@ Die großen Änderungen, die neuesten zuerst. Kleine Korrekturen stehen nicht da
 
 ## 11. Dezember 2026
 
-- **Kleinen-Modus für 3 bis 5 Jahre.** Ein Kind, das noch nicht lesen kann, bekommt eine Startseite mit großen Bildknöpfen und eine Stimme, die sagt, was zu tun ist. Es gibt zwei neue Spiele: **Zähl mit** und **Farben**. Eine falsche Antwort wird sanft blass und nie rot. Der Kleinen-Modus ist mit 3 und 4 Jahren von selbst an und wird mit 5 angeboten. Erwachsene öffnen die Einstellungen, indem sie das Schloss 3 Sekunden gedrückt halten. Mehr unter [Einstellungen auf der Startseite](/loopy/guide/de/settings/home-settings/#kleinen-modus).
+- **Kleinen-Modus für 3 bis 5 Jahre.** Ein Kind, das noch nicht lesen kann, bekommt eine Startseite mit großen Bildknöpfen und eine Stimme, die sagt, was zu tun ist. Es gibt zwei neue Spiele: **Zähl mit** und **Farben**. Eine falsche Antwort wird sanft blass und nie rot. Der Kleinen-Modus ist mit 3 und 4 Jahren von selbst an und bleibt mit 5 an, bis Erwachsene ihn ausschalten. Erwachsene öffnen die Einstellungen, indem sie das Schloss 3 Sekunden gedrückt halten. Mehr unter [Einstellungen auf der Startseite](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 
 ## 10. Dezember 2026
 

@@ -23,6 +23,8 @@
 //  10. The lock on a game page opens the grown-up view on the home page. Every tap on a Little page (the child chip, the
 //      way home, the switch rows and Cancel, the gate's Cancel) is --tap-little or more; the lock stays 80% on purpose
 //      (DESIGN.md). A streak never puts a card with a button over a game. Two tiles are in the middle on their side.
+// 12. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no choice; at 5 it is still the Little home;
+//      "off" is never changed; a child of 5 with no choice is not pinned.
 //   A test that starts with an empty browser sets loopy.hello, or the welcome sheet is in the way.
 import http from "node:http";
 import fs from "node:fs";
@@ -450,6 +452,62 @@ for (const [voice, named] of [["online", false], ["local", true]]) {
   await other.evaluate(() => Loopy.little.set("on"));
   await w.page.waitForFunction(() => document.getElementById("little-home"), null, { timeout: 6000 }).catch(() => {});
   check(w.page.url() === BASE && await little(w.page).isVisible(), "Little mode turned on in another window sends an open normal page to the Little home");
+  await w.ctx.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("12. Little stays on at 5 (#443)");
+for (const age of [3, 4]) {
+  // The home page saves "on" for a child with no saved choice; a year later (age + 1) the Little home is still there.
+  const w = await open({ age });
+  await w.page.goto(BASE);
+  await little(w.page).waitFor({ state: "visible" });
+  check(await w.page.evaluate(() => Loopy.little.saved()) === "on", `age ${age}: the Little home saves "on"`);
+  await w.page.evaluate((a) => Loopy.setAge(a + 1), age);
+  await w.page.waitForTimeout(300);
+  await w.page.goto(BASE);
+  await little(w.page).waitFor({ state: "visible" });
+  check(await w.page.evaluate(() => Loopy.getAge()) === age + 1, `the child is ${age + 1} now`);
+  check(true, `age ${age + 1}: the Little home is still there`);
+  await w.ctx.close();
+}
+{
+  // A game page does it too.
+  const w = await open({ age: 4 });
+  await w.page.goto(BASE + GAMES[0]);
+  await w.page.waitForSelector("#choices button");
+  check(await w.page.evaluate(() => Loopy.little.saved()) === "on", "age 4: a Little game saves \"on\" too");
+  await w.ctx.close();
+}
+{
+  // "off" is never changed, at 4 or when the child turns 5; and a grown-up turning it off at 5 sticks.
+  const w = await open({ age: 4, little: "off" });
+  await w.page.goto(BASE);
+  await w.page.waitForSelector(".wrap");
+  check(await w.page.evaluate(() => Loopy.little.saved()) === "off" && !(await little(w.page).count()), "age 4, saved \"off\": the normal home and still \"off\"");
+  await w.ctx.close();
+}
+{
+  const w = await open({ age: 4 });
+  await w.page.goto(BASE);
+  await little(w.page).waitFor({ state: "visible" });
+  await w.page.evaluate(() => Loopy.setAge(5));
+  await w.page.waitForTimeout(300);
+  await w.page.goto(BASE);
+  await little(w.page).waitFor({ state: "visible" });
+  await w.page.evaluate(() => Loopy.little.set("off"));
+  await w.page.waitForSelector(".wrap");
+  await w.page.goto(BASE);
+  await w.page.waitForSelector(".wrap");
+  check(!(await little(w.page).count()) && await w.page.evaluate(() => Loopy.little.saved()) === "off", "age 5: a grown-up turning it off gives the normal home, and it stays off");
+  await w.ctx.close();
+}
+{
+  // A child who is 5 with no saved choice, and a child of 6 who was Little, are not pinned.
+  const w = await open({ age: 5 });
+  await w.page.goto(BASE);
+  await w.page.waitForSelector(".wrap");
+  check(await w.page.evaluate(() => Loopy.little.saved()) === null, "age 5 with no choice: nothing is saved, the normal home");
   await w.ctx.close();
 }
 

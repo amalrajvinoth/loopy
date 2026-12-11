@@ -774,7 +774,8 @@ document.documentElement.classList.add("loopy-building");
 })();
 
 // Little mode: a picture home and games for a child who cannot read yet (ages 3 to 5). On from age 3 and 4 by
-// itself, offered at 5 (Settings, "Little home"), never from 6. Saved per child as "on" or "off"; anything else
+// itself and stays on at 5 (src/loopy-little.js saves "on" when a Little page shows for a child of 3 or 4), until a
+// grown-up turns it off (Settings, "Little home"). Never from 6. Saved per child as "on" or "off"; anything else
 // means by age, and an "on" kept from a younger age is ignored at 6 and up. <html data-little> is "home" on the
 // home page (the normal page stays hidden until the Little home is built, src/loopy-little.js) and "on" on other
 // pages. It is gone while a grown-up has the grown-up view open (sessionStorage "loopy.grownup", ten minutes).
