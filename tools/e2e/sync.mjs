@@ -1151,7 +1151,7 @@ const calls0 = resend.calls.length;
 delete env.REPORT_TO;
 await sendBtn(R1).click();
 check("A 503 (off) turns the box into the cannot-send one: its words, the mail link and Copy text, no tick and no Send, and not \"try again\"", await until(async () => /cannot send this from here/.test(await step(R1, 2).innerText())) && await box(R1).isVisible()
-  && /^mailto:info@loopykids\.de\?subject=/.test(await box(R1).getByRole("link", { name: "info@loopykids.de" }).getAttribute("href")) && await box(R1).getByRole("button", { name: "Copy text" }).isVisible()
+  && /^mailto:hello@loopykids\.de\?subject=/.test(await box(R1).getByRole("link", { name: "hello@loopykids.de" }).getAttribute("href")) && await box(R1).getByRole("button", { name: "Copy text" }).isVisible()
   && await sendBtn(R1).isHidden() && await tick2(R1).isHidden() && !/Try again|Not sent|Sent\. Thank/.test(await say(R1)), (await step(R1, 2).innerText()).slice(0, 80));
 check("and nothing was mailed", resend.calls.length === calls0, "");
 env.REPORT_TO = TO;
@@ -1164,7 +1164,7 @@ await typed(R1, "mum@example.com");
 resend.answer = () => new Response("{}", { status: 500 });
 await sendBtn(R1).click();
 check("A 502 (the mail service said no) shows Not sent, with the mail link and Copy text", await until(async () => resend.calls.length > calls0 && /Not sent\./.test(await say(R1)) && !/Sent\. Thank/.test(await say(R1)))
-  && await box(R1).getByRole("link", { name: "info@loopykids.de" }).isVisible() && await box(R1).getByRole("button", { name: "Copy text" }).isVisible(), (await say(R1)).slice(0, 60));
+  && await box(R1).getByRole("link", { name: "hello@loopykids.de" }).isVisible() && await box(R1).getByRole("button", { name: "Copy text" }).isVisible(), (await say(R1)).slice(0, 60));
 resend.answer = () => new Response("{}", { status: 200 });
 await sendBtn(R1).click();
 check("Send again then works: Sent, the box shows it", await until(async () => /Sent\. Thank you!/.test(await say(R1))), "");
@@ -1177,7 +1177,7 @@ await next(R1);
 await typed(R1, "mum@example.com");
 env.DB.reportDay.set(today() + "|all", { d: today(), n: 40 });
 await sendBtn(R1).click();
-check("The day is full: it says loopy got many reports and to try tomorrow, with the mail link", await until(async () => /loopy got many reports today\. Try again tomorrow\./.test(await say(R1))) && await box(R1).getByRole("link", { name: "info@loopykids.de" }).isVisible() && await box(R1).getByRole("button", { name: "Copy text" }).isVisible(), (await say(R1)).slice(0, 60));
+check("The day is full: it says loopy got many reports and to try tomorrow, with the mail link", await until(async () => /loopy got many reports today\. Try again tomorrow\./.test(await say(R1))) && await box(R1).getByRole("link", { name: "hello@loopykids.de" }).isVisible() && await box(R1).getByRole("button", { name: "Copy text" }).isVisible(), (await say(R1)).slice(0, 60));
 env.DB.reportDay.delete(today() + "|all");
 // A puzzle the server calls wrong (403) is replaced once; a puzzle bigger than 20 bits is refused.
 let nPost = 0;
@@ -1196,13 +1196,13 @@ await R1.page.route(`https://${HOST}/report/puzzle`, route => route.fulfill({ st
 const wireM = w1.length;
 await sendBtn(R1).click();
 check("A puzzle of more than 20 bits is refused: Not sent, no report is posted, and the mail link and Copy text are there", await until(async () => /Not sent\./.test(await say(R1))) && w1.slice(wireM).join() === "GET /report/puzzle"
-  && await box(R1).getByRole("link", { name: "info@loopykids.de" }).isVisible() && await box(R1).getByRole("button", { name: "Copy text" }).isVisible(), w1.slice(wireM).join());
+  && await box(R1).getByRole("link", { name: "hello@loopykids.de" }).isVisible() && await box(R1).getByRole("button", { name: "Copy text" }).isVisible(), w1.slice(wireM).join());
 await R1.page.unroute(`https://${HOST}/report/puzzle`);
 // The report itself gets no answer (the network drops): the box does not say "Not sent", the mail may have gone.
 await R1.page.route(`https://${HOST}/report`, route => route.abort());
 await sendBtn(R1).click();
 check("A report whose answer never comes says it could not tell if it arrived (not \"Not sent\"), with the mail link", await until(async () => /could not tell if it arrived/.test(await say(R1))) && !/Not sent/.test(await say(R1))
-  && await box(R1).getByRole("link", { name: "info@loopykids.de" }).isVisible(), (await say(R1)).slice(0, 80));
+  && await box(R1).getByRole("link", { name: "hello@loopykids.de" }).isVisible(), (await say(R1)).slice(0, 80));
 await R1.page.unroute(`https://${HOST}/report`);
 
 // Signed in: "Sending as", one tick, a session sent and no email. A 401 falls back to the typed field.
@@ -1348,7 +1348,7 @@ await openBox(RN);
 await fillStep1(RN, "broken", "Sound");
 await next(RN);
 check("With no sync server: no Send, no tick, no email field; the mail link and Back are there", await sendBtn(RN).count() === 1 && await sendBtn(RN).isHidden() && await tick2(RN).count() === 0 && await box(RN).locator("input[type=email]").count() === 0
-  && await box(RN).getByRole("link", { name: "info@loopykids.de" }).isVisible() && /cannot send this from here/.test(await step(RN, 2).innerText()), "");
+  && await box(RN).getByRole("link", { name: "hello@loopykids.de" }).isVisible() && /cannot send this from here/.test(await step(RN, 2).innerText()), "");
 check("and nothing at all went to the sync server", RN.seen.server === 0, RN.seen.server + " requests");
 
 // No scroll at the eight sizes, English and German, on step 1, on step 2, and with the longest result line and the mail link.
@@ -1374,7 +1374,7 @@ for (const lang of ["en", "de"]) {
     await typed(Z, "mum@example.com");
     await sendBtn(Z).click();
     // The quota line (in this language) and the mail link must be there before the box is measured.
-    const many = await until(async () => (lang === "en" ? /many reports today/ : /viele Meldungen/).test(await say(Z))), link = await box(Z).getByRole("link", { name: "info@loopykids.de" }).isVisible();
+    const many = await until(async () => (lang === "en" ? /many reports today/ : /viele Meldungen/).test(await say(Z))), link = await box(Z).getByRole("link", { name: "hello@loopykids.de" }).isVisible();
     if (!many || !link) bad.push(`${w}x${h} no quota line (${many}) or mail link (${link})`);
     await fits(`${w}x${h} step 2 + result + mail link`);
     await box(Z).getByRole("button", { name: /^(Back|Zurück)$/ }).click();

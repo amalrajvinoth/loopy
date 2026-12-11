@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for helping make Loopy better!
-        **Reports from the flag in a game now go by email** to info@loopykids.de, so nobody needs a GitHub account. This form is for the owner's own tracker.
+        **Reports from the flag in a game now go by email** to loopy's owner, so nobody needs a GitHub account. This form is for the owner's own tracker.
         **Everything here is public.** Please do not share your child's name, photo, school or any other personal details.
         Paste the details from the game below. Check them before you send.
   - type: textarea
