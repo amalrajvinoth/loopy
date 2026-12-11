@@ -20,6 +20,14 @@ Nein. Keine Konten für Kinder, kein Tracking, keine Werbung. Die Sterne bleiben
 
 3 bis 16. Stell das Alter in **Einstellungen** ein. Für 3 bis 5 Jahre gibt es den [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus).
 
+## Was ist die Adresse /little/?
+
+**loopykids.de/little/de/** ist eine Eingangstür für das Tablet eines kleinen Kindes. Ein neues Tablet zeigt **Alter 3**, **Alter 4** und **Alter 5**. Siehe [Ein Tablet für die Kleinen](/loopy/guide/de/setup/little-tablet/).
+
+## Kann ich eine Pausenzeit für die Kleinen einstellen?
+
+Ja. In der Ansicht für Erwachsene wählst du unter **Start für die Kleinen** **10**, **15** oder **20 Min.**. Stelle sie auf jedem Gerät ein. Siehe [Ein Tablet für die Kleinen](/loopy/guide/de/setup/little-tablet/#pausenzeit).
+
 ## Was heißt „Stufe 2 von 5“?
 
 Jedes Spiel hat Stufen von leicht bis schwer. Das Alter wählt den Anfang, und das Spiel geht hoch, wenn dein Kind so weit ist. Siehe [Stufen](/loopy/guide/de/playing/levels/).

@@ -51,7 +51,7 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 @keyframes lt-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .lt-idle { animation: none; } }
 
-/* The tiles: a picture and a name. Two columns upright, three on their side; rows share the height. */
+/* The tiles: a picture and a name. Two columns upright, three on their side; rows share the height. Four tiles: 2 by 2 upright, all four in a row on their side, never three and one. */
 .lt-grid {
   flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
   gap: calc(var(--row-gap) * 1.5); padding-bottom: 8px; align-content: center;
@@ -59,7 +59,7 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 .lt-grid.many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (orientation: landscape) {
   .lt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lt-grid.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lt-grid.many, .lt-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 /* Two tiles only: two columns, in the middle, also on their side. */
 .lt-grid:not(:has(.lt-tile:nth-child(3))) { grid-template-columns: repeat(2, minmax(0, 360px)); justify-content: center; }
@@ -69,7 +69,7 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 }
 .lt-t1 { --tone: var(--c1); } .lt-t2 { --tone: var(--c2); } .lt-t3 { --tone: var(--c3); } .lt-t4 { --tone: var(--c4); } .lt-t5 { --tone: var(--c5); }
 .lt-tile {
-  container-type: size; align-self: center; height: 100%; max-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh;
+  container-type: size; align-self: center; height: 100%; max-height: 440px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqh;
   min-height: 0; padding: 6px; border: 4px solid var(--tone); border-radius: 28px; background: var(--card); box-shadow: 0 8px 0 var(--tone);
   color: var(--ink); text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
@@ -97,6 +97,28 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 .lt-novoice { flex: 1 1 100%; }
 .lt-novoice[hidden] { display: none; }
 
+/* ---- Break time: the dialog that covers a Little page at the limit, and the row in the grown-up view's Settings ---- */
+.lt-break { text-align: center; }
+.lt-break form { align-items: center; gap: 10px; }
+.lt-break-pic { width: clamp(52px, 14dvh, 120px); color: var(--c3); line-height: 0; }
+.lt-break-pic svg { width: 100%; height: auto; stroke-width: 1.6; }
+.lt-break h2 { font-size: clamp(1.4rem, 4.4dvh, 1.9rem); }
+.lt-break-stars { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.1rem, 3.4dvh, 1.35rem); line-height: 1.2; }
+.lt-break-act { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.lt-break .lt-lock { width: var(--tap-little); height: var(--tap-little); }
+.lt-rest { flex: 1 1 100%; }
+.lt-rest[hidden] { display: none; }
+.lt-rest, .lt-page { --seg-cols: 3; --seg-h: 44px; }
+.lt-rest { --seg-cols: 4; --seg-h: 48px; }
+:is(.lt-rest, .lt-page) .seg-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px 4px; }
+:is(.lt-rest, .lt-page) .seg { display: grid; grid-template-columns: repeat(var(--seg-cols), minmax(0, 1fr)); gap: 6px; background: var(--chip); padding: 5px; border-radius: 14px; }
+:is(.lt-rest, .lt-page) .seg button {
+  overflow-wrap: anywhere; hyphens: auto; font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 10px; padding: 8px 4px; min-height: var(--seg-h); cursor: pointer; line-height: 1.2;
+}
+:is(.lt-rest, .lt-page) .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+:is(.lt-rest, .lt-page) .seg button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+.lt-rest .kid-note { margin-top: 6px; }
+
 /* ---- pieces of a Little game (Loopy.little.ui) ---- */
 .lt-dots { display: flex; gap: 10px; justify-content: center; flex: none; }
 .lt-dots i { width: clamp(16px, 3dvh, 28px); height: clamp(16px, 3dvh, 28px); border-radius: 50%; border: 3px solid var(--line); }
@@ -116,12 +138,6 @@ html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-
 .lt-wrap { flex: 1 1 auto; min-height: 0; width: 100%; max-width: var(--col); margin-inline: auto; display: flex; flex-direction: column; gap: var(--row-gap); }
 .lt-page .game-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lt-page .bar-right { display: flex; align-items: center; gap: 8px; }
-.lt-page .seg-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px 4px; }
-.lt-page .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--chip); padding: 5px; border-radius: 14px; }
-.lt-page .seg button {
-  font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 10px; padding: 8px 4px; min-height: 44px; cursor: pointer; line-height: 1.2;
-}
-.lt-page .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 .lt-page .score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .lt-page .reset { font: inherit; font-size: 0.95rem; color: var(--muted); background: transparent; border: 2px solid var(--line); border-radius: 14px; padding: 0 16px; min-height: 44px; cursor: pointer; }
 .lt-page button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
@@ -132,7 +148,7 @@ html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-
   padding: var(--card-pad); background: var(--card); border: 2px solid var(--line); border-radius: 24px; overflow: hidden;
 }
 .lt-ask { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; }
-.lt-ask p { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, min(6.6cqw, 7cqh), 2.6rem); line-height: 1.15; text-wrap: balance; }
+.lt-ask p { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, min(6.6cqw, 7cqh), 2.6rem); line-height: 1.15; text-wrap: balance; text-align: center; }
 .lt-scene { flex: 1 1 0; min-height: 0; width: 100%; container-type: size; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
 .lt-well { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.6rem, 9cqw, 3rem); text-align: center; text-wrap: balance; }
 .lt-star-big { width: min(40cqw, 30cqh); height: auto; fill: var(--c5); }
@@ -157,3 +173,27 @@ html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-
   .lt-ans.sq { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(var(--tap-little), 30dvh, 240px); }
   .lt-ans button, .lt-ans.sq button { height: 100%; }
 }
+
+/* ---- the front door (little/): three age buttons on a new device, else one line and a link. One screen, no scrolling ---- */
+.lt-door { align-items: center; justify-content: center; text-align: center; gap: calc(var(--row-gap) * 2); }
+.lt-door section { display: flex; flex-direction: column; align-items: center; gap: inherit; width: 100%; }
+.lt-door-logo { color: var(--ink); line-height: 0; }
+.lt-door-logo svg { height: clamp(36px, 8dvh, 72px); width: auto; overflow: visible; }
+.lt-door h1 { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, 4dvh, 2.2rem); line-height: 1.15; text-wrap: balance; }
+.lt-door-line { margin: 0; max-width: 28em; font-size: clamp(1.05rem, 2.8dvh, 1.5rem); line-height: 1.35; text-wrap: balance; }
+.lt-door-ask { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.2rem, 3.4dvh, 1.9rem); color: var(--muted); }
+.lt-ages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--row-gap) * 1.5); width: 100%; max-width: 640px; }
+.lt-age {
+  min-width: 0; min-height: max(var(--tap-little), 16dvh); display: grid; place-items: center; padding: 6px; border: 4px solid var(--tone); border-radius: 28px; background: var(--card);
+  box-shadow: 0 8px 0 var(--tone); color: var(--ink); font: 700 clamp(1.3rem, min(7vw, 5dvh), 2.4rem) / 1.1 "Fredoka", "Lexend", sans-serif; text-align: center;
+  cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.lt-age:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--tone); }
+.lt-age:focus-visible, .lt-open:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+.lt-age[aria-pressed="true"] { background: var(--chip); }
+.lt-open {
+  min-height: var(--tap-little); min-width: var(--tap-little); display: inline-flex; align-items: center; justify-content: center; padding: 0 28px; border-radius: 999px;
+  background: var(--c1); color: var(--on-accent); font: 700 clamp(1.15rem, 3dvh, 1.6rem) / 1.1 "Fredoka", "Lexend", sans-serif; text-decoration: none; box-shadow: 0 5px 0 var(--line); touch-action: manipulation;
+}
+.lt-open:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+@media (orientation: landscape) and (max-height: 520px) { .lt-door { gap: var(--row-gap); } .lt-door-logo svg { height: clamp(28px, 7dvh, 40px); } .lt-age { min-height: var(--tap-little); } }

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hr+KTQxz0CYwEBJMYXGbhPZj8RCSiztCelJaDvYVJVA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-XGIIWUuknBWqH/jg6q0hCOkxUkdU2USoNlQAQYT8MGs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="lbName" data-sfx=" · loopy">Letters · loopy</title>
+<meta name="description" content="Letters on loopy: see a picture, like B for bear, and tap the right letter. Big letters and a voice for ages 3 to 5. Free, English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/languages/letters/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Letters · loopy">
+<meta property="og:url" content="https://loopykids.de/languages/letters/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Letters","url":"https://loopykids.de/languages/letters/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
+<style>
+/* Letters: a picture word on the card ("B like Bear"), three big letters to pick from. The look of the page is in little.css. */
+.lb-ask p { font-size: clamp(1.5rem, min(8cqw, 9cqh), 3.2rem); }
+.lb-ask .lt-say { width: calc(var(--tap-little) * 1.25); height: calc(var(--tap-little) * 1.25); }
+.lb-scene { flex: 1 1 0; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 2cqh; }
+.lb-pic { flex: none; font-size: min(46cqh, 50cqw); line-height: 1; }
+.lb-pic[hidden] { display: none; }
+.lb-word { flex: none; margin: 0; max-width: 100%; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, min(11cqw, 14cqh), 3rem); line-height: 1.1; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.lb-l { color: var(--c1); font-size: 1.5em; }
+.lb-word.alone .lb-l { font-size: min(60cqh, 60cqw); line-height: 1; }
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+<script src="words.js"></script>
+<link rel="stylesheet" href="../../little.css">
+<script src="../../loopy-little.js"></script>
+</head>
+<body class="lt-page">
+
+<div class="wrap lt-wrap">
+  <header class="game-bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <div class="bar-right">
+      <span id="star-chip"></span>
+      <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    </div>
+  </header>
+  <section class="loopy-sr" aria-labelledby="title"><h1 id="title" data-t="lbName">Letters</h1></section>
+  <div class="settings-panel" id="settings-panel" hidden>
+    <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
+    <div>
+      <p class="seg-label" id="level-label" data-t="lbLevel">Letters</p>
+      <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
+        <button type="button" data-level="1"></button>
+        <button type="button" data-level="2"></button>
+        <button type="button" data-level="3"></button>
+      </div>
+    </div>
+    <div class="score" aria-live="polite"><div id="level"></div><div id="last5" data-game="letters"></div></div>
+    <div class="panel-foot"><p data-t="lbKbd">Keyboard works too: 1 to 3 picks a letter.</p></div>
+  </div>
+
+  <main class="lt-play">
+    <div class="problem-card lt-card" id="card">
+      <div id="dots"></div>
+      <div class="lt-ask lb-ask" id="ask"><p id="question"></p></div>
+      <div class="lt-scene lb-scene" id="scene"></div>
+    </div>
+    <div class="lt-ans" id="choices" role="group" data-t-aria="lbAnswers" aria-label="Answers"></div>
+  </main>
+</div>
+
+<script>
+Loopy.addStrings({
+  en: {
+    lbName: "Letters", lbLevel: "Letters", lbL1: "10 easy letters", lbL2: "All 26 capitals", lbL3: "Small letters",
+    lbKbd: "Keyboard works too: 1 to 3 picks a letter.", lbAnswers: "Answers",
+    lbAsk: "Which letter is {l}?", lbAskLow: "Which letter is small {l}?", lbLike: "{l} like {w}"
+  },
+  de: {
+    lbName: "Buchstaben", lbLevel: "Buchstaben", lbL1: "10 leichte", lbL2: "Groß A–Z", lbL3: "Klein a–z",
+    lbKbd: "Die Tastatur geht auch: 1 bis 3 wählt einen Buchstaben.", lbAnswers: "Antworten",
+    lbAsk: "Welcher Buchstabe ist {l}?", lbAskLow: "Welcher Buchstabe ist das kleine {l}?", lbLike: "{l} wie {w}"
+  }
+});
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const GAME = "letters", ROUND = 5, NEXT_MS = 1200, DONE_MS = 2400;
+  const scene = $("scene"), qEl = $("question"), choicesEl = $("choices"), askEl = $("ask");
+  const levelBtns = [...document.querySelectorAll("#level-seg button")];
+  const t = Loopy.t, ui = Loopy.little.ui;
+  // The levels: ten easy capitals, all 26 capitals, small letters. Age 3 starts at the first, age 4 at the second, age 5 and up at the third.
+  const LEVELS = [1, 2, 3];
+  const CODES = ["easy", "cap", "low"];
+  const ALL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const levelForAge = (a) => (a <= 3 ? 0 : a === 4 ? 1 : 2);
+  const randInt = (n) => Math.floor(Math.random() * n);
+  const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+  // The capitals this level draws from (the small letters of the last level are the same 26, in small).
+  const pool = (lv) => (lv === 1 ? EASY_LETTERS : ALL).split("");
+  const shown = (cap) => (level === 3 ? cap.toLowerCase() : cap);
+  const data = () => LETTERS[Loopy.lang] || LETTERS.en;
+
+  let age = Loopy.getAge(), level = LEVELS[levelForAge(age)];
+  // The level is remembered per age; a saved value that is not on the list falls back to the age's own.
+  function loadForAge() {
+    let v;
+    try { v = JSON.parse(Loopy.store.get("lb.lv.a" + age)); } catch (e) { v = null; }
+    level = LEVELS.includes(v) ? v : LEVELS[levelForAge(age)];
+  }
+  loadForAge();
+  // Practise (#practise=lb-low, or harder): this visit has that level, or one more step, and the saved level stays as it was.
+  {
+    const h = Loopy.log.hint || "", m = /^lb-(easy|cap|low)$/.exec(h);
+    if (m) { level = CODES.indexOf(m[1]) + 1; Loopy.log.hint = ""; }
+    else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
+  }
+  const sp = ui.speaker(askEl, () => spoken(current));
+  const dots = ui.dots($("dots"), ROUND);
+  askEl.appendChild(qEl);
+
+  let current = null, recent = [], answered = false, missed = false, timer = 0, focusBack = false;
+  let done = 0, rights = 0, misses = 0, streak = 0, stepped = false;
+
+  // The question as it is written, and as a voice says it (the letter by its name: "ay", not "a").
+  const text = (q) => (q ? t(level === 3 ? "lbAskLow" : "lbAsk", { l: shown(q.letter) }) : "");
+  const spoken = (q) => (q ? t(level === 3 ? "lbAskLow" : "lbAsk", { l: data()[q.letter][0] }) : "");
+  const note = (q) => q.letter + ":" + CODES[level - 1];
+  // The letter to find and three letters to pick from: it and two others of this level.
+  function make() { return build(pool(level)[randInt(pool(level).length)]); }
+  function build(letter) {
+    const others = shuffle(pool(level).filter((c) => c !== letter)).slice(0, 2);
+    return { letter, options: shuffle([letter, ...others]), key: "lb:" + letter + ":" + level };
+  }
+  // Try again: the note is "B:cap". A letter this level does not use, or another level's note, waits.
+  function rebuild(r) {
+    const m = /^([A-Z]):(easy|cap|low)$/.exec(r);
+    if (!m || CODES.indexOf(m[2]) !== level - 1 || !pool(level).includes(m[1])) return null;
+    return build(m[1]);
+  }
+
+  // The card: the picture and "B like Bear". A letter with no picture shows the letter alone, big.
+  function show(q) {
+    scene.textContent = "";
+    const [, pic, word] = data()[q.letter];
+    const p = document.createElement("p");
+    p.className = "lb-word" + (word ? "" : " alone");
+    const l = document.createElement("b");
+    l.className = "lb-l"; l.textContent = shown(q.letter);
+    if (word) {
+      const [a, b] = t("lbLike", { l: "\u0001", w: word }).split("\u0001");
+      p.append(a, l, b);
+      const e = document.createElement("div");
+      e.className = "lb-pic"; e.setAttribute("aria-hidden", "true"); e.textContent = pic;
+      scene.appendChild(e);
+    } else p.appendChild(l);
+    scene.appendChild(p);
+  }
+
+  function ask() {
+    clearTimeout(timer);
+    current = Loopy.retry.fresh(GAME, recent, make, rebuild, Math.min(10, pool(level).length - 1));
+    answered = false; missed = false;
+    // A child using the keyboard keeps the focus on the answers from one question to the next.
+    focusBack = focusBack || choicesEl.contains(document.activeElement);
+    choicesEl.classList.remove("lt-off");
+    qEl.textContent = text(current);
+    show(current);
+    choicesEl.textContent = "";
+    current.options.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.id = "choice-" + i; b.className = "lb-key"; b.textContent = shown(c);
+      b.setAttribute("aria-label", shown(c) + (data()[c][0].toLowerCase() === c.toLowerCase() ? "" : " " + data()[c][0])); // the visible letter first, so voice control that says "A" works
+      b.dataset.correct = String(c === current.letter);
+      b.addEventListener("click", () => choose(b, c));
+      choicesEl.appendChild(b);
+    });
+    if (focusBack) { choicesEl.firstElementChild.focus({ preventScroll: true }); focusBack = false; }
+    Loopy.levels.render();
+    sp.read();
+  }
+
+  function choose(btn, c) {
+    if (answered || btn.getAttribute("aria-disabled") === "true") return;
+    if (c === current.letter) {
+      answered = true;
+      [...choicesEl.children].forEach((b) => b.setAttribute("aria-disabled", "true"));
+      btn.classList.add("right");
+      // Only a right answer on the first try earns the star and counts in the log.
+      if (!missed) {
+        streak++; rights++;
+        // A level-up inside correct() starts a new round by itself: no second question.
+        const before = level;
+        Loopy.rewards.correct(GAME, streak, "lb-" + CODES[level - 1]);
+        if (level !== before) return;
+        dots.set(rights);
+      }
+      ui.cheer(t("correct"));
+      done++;
+      timer = setTimeout(done >= ROUND ? finish : ask, NEXT_MS);
+    } else {
+      // One wrong answer is logged per question; more taps only fade.
+      if (!missed) {
+        missed = true; misses++; streak = 0;
+        Loopy.rewards.wrong(GAME, { q: text(current), a: shown(current.letter), y: shown(c), k: "lb-" + CODES[level - 1], r: note(current) });
+      }
+      ui.soft(btn);
+      sp.say(t("notQuite") + " " + t("littleTry"));
+    }
+  }
+
+  // After 5 questions: a calm cheer, then a new round. 3 first-try misses in a round take one level down, once a visit.
+  function finish() {
+    if (choicesEl.contains(document.activeElement)) focusBack = true;
+    choicesEl.classList.add("lt-off");
+    scene.textContent = "";
+    qEl.textContent = t("littleWell");
+    ui.cheer(t("littleWell"));
+    timer = setTimeout(() => {
+      const i = LEVELS.indexOf(level);
+      if (misses >= 3 && !stepped && i > 0) { stepped = true; setLevel(LEVELS[i - 1]); } else restart(false);
+    }, DONE_MS);
+  }
+  function restart(fresh) { done = 0; rights = 0; misses = 0; if (fresh) recent = []; dots.set(0); ask(); }
+  function setLevel(n) {
+    level = n;
+    Loopy.store.set("lb.lv.a" + age, JSON.stringify(level));
+    levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+    restart(true);
+  }
+
+  Loopy.levels.init({ names: ["lbL1", "lbL2", "lbL3"], quiet: true,
+    get: () => LEVELS.indexOf(level), base: () => levelForAge(age),
+    set: (i) => setLevel(LEVELS[i]) });
+  levelBtns.forEach((b) => {
+    b.textContent = t("lbL" + b.dataset.level);
+    b.setAttribute("aria-pressed", String(+b.dataset.level === level));
+    b.addEventListener("click", () => setLevel(+b.dataset.level));
+  });
+  // A level saved in another window (this child, this age) is taken in at once, so the next promotion here never writes an older one over it.
+  const watched = new Set();
+  function watchLevel() {
+    if (watched.has(age)) return;
+    watched.add(age);
+    const a = age;
+    Loopy.store.watch("lb.lv.a" + a, (text) => {
+      let v;
+      try { v = JSON.parse(text); } catch (e) { return; }
+      if (a !== age || !LEVELS.includes(v) || v === level) return;
+      level = v;
+      levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+      restart(true);
+    });
+  }
+  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); watchLevel(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); restart(true); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || document.querySelector(".loopy-cheer.big, dialog[open]")) return;
+    const k = parseInt(e.key, 10);
+    if (k >= 1 && k <= 3 && !answered) { const b = choicesEl.children[k - 1]; if (b) b.click(); }
+  });
+
+  watchLevel();
+  ask();
+})();
+</script>
+</body>
+</html>

@@ -32,7 +32,7 @@ In **Settings**, tap the child, then **Remove** twice. This deletes their stars 
 ## Ages
 
 - From 3 to **16+**. The age picks where each game starts.
-- Ages 3 and 4 turn on [Little mode](/loopy/guide/settings/home-settings/#little-mode). It is offered at 5.
+- Ages 3 and 4 turn on [Little mode](/loopy/guide/settings/home-settings/#little-mode). It stays on at 5 until a grown-up turns it off.
 - The age goes up by itself once a year, at the start of August.
 
 See [Levels](/loopy/guide/playing/levels/).

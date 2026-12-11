@@ -182,6 +182,9 @@ interface LoopyLittle {
   /** The grown-up view: the normal home with Settings open. */
   openGrown?(): void;
   ui?: LoopyLittleUi;
+  /** Break time (Little pages only). limit(): the saved minutes, 10, 15 or 20 (0 = off). used(): seconds of active play today. onBreak(): the limit is reached.
+   *  reset(): a new stretch of play (the grown-up's "Back to Little home" calls it only while on a break). */
+  rest?: { limit(): number; used(): number; onBreak(): boolean; reset(): void };
 }
 
 interface LoopyLittleUi {

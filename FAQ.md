@@ -86,7 +86,7 @@ On an iPhone, iPad or Mac, the loopy on the home screen keeps its own stars, apa
 
 ## Can Loopy read the questions out loud?
 
-Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along and Colours, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
+Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along, Colours, Find the Shape and Letters, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
 
 ## Can my child practise their own spelling words from school?
 
@@ -113,11 +113,19 @@ In **Spelling Quiz** and **My Words**, yes: grown-ups paste their own list in Se
 
 ## What is Little mode?
 
-Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4. At age 5 a grown-up can turn it on with **Little home** in ⚙ Settings. From age 6 it is off. The games are Count Along and Colours. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
+Little mode is a home page and games for a child of 3 to 5 who cannot read yet. It has big picture buttons and a voice that says what to do. There is nothing else to wander into. It is on by itself at ages 3 and 4, and it stays on when the child turns 5, until a grown-up turns it off with **Little home** in ⚙ Settings. A child who is 5 or older without it can have it turned on there too. From age 6 it is off. The games are Count Along, Colours, Find the Shape and Letters. A star comes only for a right answer on the first try. A wrong answer fades softly and never turns red.
 
 ## How does a grown-up open Settings in Little mode?
 
 Tap the lock at the top, then press and hold the ring for 3 seconds. A small child who only taps does not get in. Then you see the normal home page with Settings open, for 10 minutes. Tap **Back to Little home** to close it sooner. This is also where you turn Little mode off.
+
+## What is the /little/ address?
+
+Open **loopykids.de/little/** (**loopykids.de/little/de/** in German, which also saves German as the language) on a small child's tablet. On a new tablet, a child taps **Age 3**, **4** or **5**, loopy says it aloud, and the Little home opens. A tablet that is already set up is never changed: the page only shows a link to loopy. You can add the page to the home screen as "loopy little".
+
+## Can I set a break time in Little mode?
+
+Yes. Open the grown-up view and pick **Off**, **10**, **15** or **20 min** under **Little home**. When a child has played that long today, a calm screen says "Time for a break!" and shows the stars earned. Nothing behind it works until a grown-up opens the lock and taps **Back to Little home**. Only real play counts: loopy must be showing, and the child must have tapped in the last 2 minutes. Each child has their own choice, and the time is kept on this device for each day. Change it on each device: Family sync and a stars code do not copy it.
 
 ## Does the voice work offline?
 

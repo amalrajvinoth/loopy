@@ -32,7 +32,7 @@ Tippe in **Einstellungen** auf das Kind, dann zweimal auf **Entfernen**. Das lö
 ## Alter
 
 - Von 3 bis **16+**. Das Alter wählt, wo jedes Spiel anfängt.
-- Mit 3 und 4 Jahren ist der [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus) an. Mit 5 wird er angeboten.
+- Mit 3 und 4 Jahren ist der [Kleinen-Modus](/loopy/guide/de/settings/home-settings/#kleinen-modus) an. Mit 5 bleibt er an, bis ein Erwachsener ihn ausschaltet.
 - Das Alter geht einmal im Jahr von selbst hoch, Anfang August.
 
 Siehe [Stufen](/loopy/guide/de/playing/levels/).

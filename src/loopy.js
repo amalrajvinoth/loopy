@@ -77,7 +77,7 @@ document.documentElement.classList.add("loopy-building");
   Loopy.whole = function (n, max) { return typeof n === "number" && isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : 0; };
   // Every game id, oldest first. Stars, the progress log, the last answers and backups keep only these.
   // A new game goes in here, the progress page list and the home page GAMES list.
-  Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours"];
+  Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours", "find-shapes", "letters"];
   Loopy.setLang = function (l) {
     if (LANGS.indexOf(l) === -1 || l === lang) return;
     try { localStorage.setItem(KEY, l); } catch (e) {}
@@ -774,7 +774,8 @@ document.documentElement.classList.add("loopy-building");
 })();
 
 // Little mode: a picture home and games for a child who cannot read yet (ages 3 to 5). On from age 3 and 4 by
-// itself, offered at 5 (Settings, "Little home"), never from 6. Saved per child as "on" or "off"; anything else
+// itself and stays on at 5 (src/loopy-little.js saves "on" when a Little page shows for a child of 3 or 4), until a
+// grown-up turns it off (Settings, "Little home"). Never from 6. Saved per child as "on" or "off"; anything else
 // means by age, and an "on" kept from a younger age is ignored at 6 and up. <html data-little> is "home" on the
 // home page (the normal page stays hidden until the Little home is built, src/loopy-little.js) and "on" on other
 // pages. It is gone while a grown-up has the grown-up view open (sessionStorage "loopy.grownup", ten minutes).
@@ -787,7 +788,7 @@ document.documentElement.classList.add("loopy-building");
   function left() { try { var d = Date.now() - (+sessionStorage.getItem("loopy.grownup") || 0); return d >= 0 && d < 6e5 ? 6e5 - d : 0; } catch (e) { return 0; } }
   function grown() { return left() > 0; }
   // Only the home and the Little games are for a child in Little mode; any other page goes back to the Little home.
-  var LITTLE_PAGE = /\/(?:count-along|colours)\/(?:index\.html)?$/;
+  var LITTLE_PAGE = /\/(?:count-along|colours|find-shapes|letters)\/(?:index\.html)?$/;
   function target() { return on() && !grown() ? (home ? "home" : "on") : ""; }
   function mark() {
     var m = target();
@@ -1651,7 +1652,7 @@ document.documentElement.classList.add("loopy-building");
   var KEY = "loopy.log", DAYS = 30, MAX_WRONG = 300, MAX_N = 100000, LEN = 40, NOTE = 80;
   var GAMES = window.Loopy.GAMES;
   // What kind of problem it was, so the page can say what to practise. See Loopy.log.kind.
-  var KIND = /^(?:(?:add|sub)(?:-rg)?|(?:mul|div)-(?:big|\d{1,2})|cl-(?:0|30|15|5|1|24)|ss-(?:start|end)|mk-(?:10|20|100|1000)|bs-(?:cmp|ord|rnd|dec|neg)|pz-(?:name|cmp|add)|cc-(?:small|count|ch10|ch)|wm-(?:animals|food|home|school)|si-[3-7]|qf-(?:space|animals|body)|wi-(?:cont|eu|euc|wd|wdc)|eb-(?:box|add|mul|two|both)|fc-(?:flag|cap)|pr-(?:frac|any|disc|ratio)|sb-(?:3|5|6|8)|so-(?:animal|living|matter|food|space|material|sense)|gd-(?:read|total|diff|mean|median|cmp)|bm-(?:small|one|three|two|big|dec)|st-(?:add|sub)|sq-(?:mine|loopy)|sh-(?:name|lines|area|angle|tri)|wd-[3-6]|wt-[357]|mw-(?:mine|loopy)|cd-(?:week|grid|count|month)|np-(?:step|back|double|grow|mix)|wf-(?:plural|past|comp|opp|art)|ra-(?:find|why|think)|tg-(?:fill|factor|split)|to-(?:read|num|draw|gd)|em-(?:count|yn|diff)|wy-(?:name|pick|why|true|fill)|mi-(?:read|cmp|conv|time|neg)|cp-(?:pieces|mate|win|defend|sac|open)|ca-(?:3|5|10)|co-(?:red|yellow|blue|green|orange|purple|pink|brown))$/;
+  var KIND = /^(?:(?:add|sub)(?:-rg)?|(?:mul|div)-(?:big|\d{1,2})|cl-(?:0|30|15|5|1|24)|ss-(?:start|end)|mk-(?:10|20|100|1000)|bs-(?:cmp|ord|rnd|dec|neg)|pz-(?:name|cmp|add)|cc-(?:small|count|ch10|ch)|wm-(?:animals|food|home|school)|si-[3-7]|qf-(?:space|animals|body)|wi-(?:cont|eu|euc|wd|wdc)|eb-(?:box|add|mul|two|both)|fc-(?:flag|cap)|pr-(?:frac|any|disc|ratio)|sb-(?:3|5|6|8)|so-(?:animal|living|matter|food|space|material|sense)|gd-(?:read|total|diff|mean|median|cmp)|bm-(?:small|one|three|two|big|dec)|st-(?:add|sub)|sq-(?:mine|loopy)|sh-(?:name|lines|area|angle|tri)|wd-[3-6]|wt-[357]|mw-(?:mine|loopy)|cd-(?:week|grid|count|month)|np-(?:step|back|double|grow|mix)|wf-(?:plural|past|comp|opp|art)|ra-(?:find|why|think)|tg-(?:fill|factor|split)|to-(?:read|num|draw|gd)|em-(?:count|yn|diff)|wy-(?:name|pick|why|true|fill)|mi-(?:read|cmp|conv|time|neg)|cp-(?:pieces|mate|win|defend|sac|open)|ca-(?:3|5|10)|co-(?:red|yellow|blue|green|orange|purple|pink|brown)|fs-(?:circle|square|triangle|star|heart|rect|oval|diamond)|lb-(?:easy|cap|low))$/;
   var DAY = /^\d{4}-\d{2}-\d{2}$/;
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
   var whole = function (n) { return Loopy.whole(n, MAX_N); };

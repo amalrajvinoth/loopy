@@ -103,14 +103,14 @@ SAMPLE = ["math/make-10/", "languages/word-detective/", "progress/"]
 CONTENT = {"languages/words.js": ["languages/word-match/", "languages/word-trail/"]}
 OWN_CONTENT = re.compile(r"^([a-z]+/[a-z0-9-]+/)(words|data)\.js$")
 
-NOT_SUBJECTS = re.compile(r"^([._].*|docs|fonts|tools|src|help|privacy|progress|node_modules|guide-src|plugins|sync|images)$")
+NOT_SUBJECTS = re.compile(r"^([._].*|docs|fonts|tools|src|help|little|privacy|progress|node_modules|guide-src|plugins|sync|images)$")
 # A path a page loads from outside its own folder: "../words.js", "../spelling-quiz/words.js".
 LOADS = re.compile(r"""["'`]((?:\.\./)+[A-Za-z0-9_./-]+\.(?:js|json|css))["'`]""")
 
 
 def site_pages(root=ROOT):
-    """Every page at HEAD as a site path: "" (home), help/, privacy/, progress/, then <subject>/<game>/."""
-    pages = [p for p in ["", "help/", "help/teachers/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
+    """Every page at HEAD as a site path: "" (home), help/, little/ (the front door, not a subject), privacy/, progress/, then <subject>/<game>/."""
+    pages = [p for p in ["", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
     for subject in sorted(d for d in root.iterdir() if d.is_dir() and not NOT_SUBJECTS.match(d.name)):
         pages += [f"{subject.name}/{g.name}/" for g in sorted(subject.iterdir()) if (g / "index.html").is_file()]
     return pages
@@ -132,7 +132,7 @@ def loaders(pages, root=ROOT):
 def test_pages(root=ROOT):
     """The pages each test covers: {test: [pages]}. The extras read their pages from their own files."""
     pages = site_pages(root)
-    games = [p for p in pages if p.count("/") == 2]
+    games = [p for p in pages if p.count("/") == 2 and not p.startswith("little/")]
     pictures = root / "tools/e2e/pictures.mjs"
     pics = re.search(r"const PAGES = \[([^\]]*)\]", pictures.read_text(encoding="utf-8")) if pictures.is_file() else None
     out = {"a11y": pages, "play": games, "retry": [g for g in games if g != "mix/daily-mix/"],
@@ -140,7 +140,7 @@ def test_pages(root=ROOT):
     for name in EXTRAS:
         f = root / f"tools/e2e/{name}.mjs"
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
-        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|help/|privacy/|progress/)["'`]""", text)}
+        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|help/|little/(?:de/)?|privacy/|progress/)["'`]""", text)}
         out[name] = [""] + sorted(p for p in named if p in pages)   # every one of them starts on the home page
     out["taskbar"] = [""] + games   # opens the Little home and every game, so a change to the home page or any game runs it
     return out

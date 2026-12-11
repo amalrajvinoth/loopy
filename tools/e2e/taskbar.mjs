@@ -35,7 +35,7 @@ const APP_RULE = "@media(display-mode:standalone)and (pointer:coarse),(display-m
 const GAMES = [], ONLY = process.env.GAME || "";
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|progress|privacy|node_modules|guide-src|plugins|sync|images)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|little|progress|privacy|node_modules|guide-src|plugins|sync|images)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     const file = path.join(dir, game, "index.html");
     if (`${subject}/${game}/`.includes(ONLY) && fs.existsSync(file) && !/http-equiv="refresh"|location\.replace/.test(fs.readFileSync(file, "utf8"))) GAMES.push(`${subject}/${game}/`);
@@ -86,10 +86,12 @@ for (const s of SCREENS) {
     if (game === LITTLE_HOME) {
       // The Little home (Little mode, issue #442): a child of 4 with Little mode on, the way the home screen app opens it.
       await page.goto(BASE + "privacy/", { waitUntil: "load" });
-      // The change makes this page start afresh (Little mode flips its look). Wait for that reload, or it cuts the next goto short.
-      const reloaded = page.waitForEvent("load", { timeout: 5000 }).catch(() => {});
-      await page.evaluate(() => { Loopy.setAge(4); Loopy.store.set("loopy.little", "on"); });
-      await reloaded;
+      // Written straight into storage, not through Loopy.setAge: that makes the page reload, which raced with the next goto.
+      await page.evaluate(() => {
+        const pre = "loopy.kid." + Loopy.kids.current().id + ".";
+        localStorage.setItem(pre + "loopy.ageOffset", String(4 - Loopy.defaultAge()));
+        localStorage.setItem(pre + "loopy.little", "on");
+      });
       await page.goto(BASE, { waitUntil: "load" });
       await page.waitForSelector("#little-home");
     } else await page.goto(BASE + game, { waitUntil: "load" });

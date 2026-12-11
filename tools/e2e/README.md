@@ -37,7 +37,7 @@ It checks:
 3. **Stars.** The star counter goes up by exactly the number of right answers.
 4. **No repeats.** A question never comes back within the next 10 questions. When a game has fewer than 11 questions at that level (Make 10 to 10, halves and quarters in Pizza Fractions), the questions go round: every one of them comes before any comes back, and never the same one twice in a row. In Today's 10, all ten questions are different.
 
-`SHARD=1/3` plays about a third of the games, `SHARD=2/3` and `SHARD=3/3` the rest. The parts are cut by how long each game takes (`COST` in `play.mjs`: Chess Puzzles and the two Little games take 2 to 3 minutes each in WebKit), so they end at about the same time. CI runs the three parts at once on a full run.
+`SHARD=1/3` plays about a third of the games, `SHARD=2/3` and `SHARD=3/3` the rest. The parts are cut by how long each game takes (`COST` in `play.mjs`: Chess Puzzles and the Little games take 2 to 3 minutes each in WebKit), so they end at about the same time. CI runs the three parts at once on a full run.
 
 `PAGES='["math/plus-minus/"]'` plays only the games listed. On a pull request CI sets it from `tools/ci_changes.py`: a change to one game plays that game only, and a change to a shared file (`src/`, `loopy.js`, `loopy.css`, fonts) plays every game. The Try again test, the picture test and the taskbar test read `PAGES` the same way.
 
@@ -115,20 +115,22 @@ CI runs it in a browser-tests part of its own ("family sync"), side by side with
 
 ## Little mode test
 
-`little.mjs` checks Little mode, the picture home and the two Little games for a child who cannot read yet (issue #442):
+`little.mjs` checks Little mode, the picture home and the Little games for a child who cannot read yet (issue #442):
 
 ```sh
 node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 ```
 
-1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. Count Along and Colours are tiles.
+1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. The four Little games (Count Along, Colours, Find the Shape and Letters) are tiles, 2 by 2 upright and a row of four on their side.
 2. Age 5 shows the Little home row in Settings, off, and On opens the Little home. Age 6 has no row.
 3. The saved choice: "off" gives the normal home at age 3, a junk value means "by age", "on" is ignored from age 6.
 4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
-5. The eight sizes, English and German: the Little home, Count Along and Colours do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
+5. The eight sizes, English and German: the Little home and the four Little games do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
+7. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no saved choice, so at 5 the Little home is still there; "off" is never changed; a child of 5 with no choice gets the normal home.
+8. The front door `little/` and `little/de/`: a named child with stars, a child with "off" and a child of 6 change nothing in localStorage (the German page only saves the language); a new device shows Age 3, 4 and 5, says nothing before a tap, then writes only the age and `loopy.little`, and opens the Little home; a Little child lands on the Little home; both views fit the eight sizes in English and German with taps of 64px or more; `sitemap.xml` lists both pages with the hreflang pair.
 
-A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the two Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
+A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 
 ## Taskbar test
 

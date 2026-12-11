@@ -25,19 +25,19 @@ const require = createRequire(path.join(process.env.A11Y_DEPS || path.join(ROOT,
 import { launch, warmUp, ENGINE, body, picked } from "./engine.mjs";
 
 const ROUNDS = 30, WINDOW = 10;
-// Ages 3 and 4 are Little mode (a lock instead of Settings, the picture home). Only the two Little games are open to a child
+// Ages 3 and 4 are Little mode (a lock instead of Settings, the picture home). Only the Little games are open to a child
 // in Little mode (any other page goes back to the Little home), so every other game plays in the grown-up view there
 // (sessionStorage "loopy.grownup", see open()): 5 questions (Today's 10 plays its ten). The two Little games play 30 at those
 // ages as the child sees them. At the other ages a Little game plays two rounds of 5.
 const RUNS = [{ age: 5, lang: "en" }, { age: 8, lang: "de" }, { age: 16, lang: "en" }, { age: 3, lang: "de" }, { age: 4, lang: "en" }];
-const LITTLE_GAMES = ["math/count-along/", "languages/colours/"];
+const LITTLE_GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/"];
 const roundsFor = (game, run) => game.startsWith("mix/") ? 10 : LITTLE_GAMES.includes(game) ? (run.age <= 4 ? ROUNDS : 10) : run.age <= 4 ? 5 : ROUNDS;
 
 // Every <subject>/<game>/index.html, except old addresses that only forward to a new one.
 const GAMES = [], ONLY = process.env.GAME || ""; // GAME=plus-minus plays just that one
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|progress|node_modules|guide-src)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|little|progress|node_modules|guide-src)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     const file = path.join(dir, game, "index.html");
     if (`${subject}/${game}/`.includes(ONLY) && fs.existsSync(file) && !/http-equiv="refresh"|location\.replace/.test(fs.readFileSync(file, "utf8"))) GAMES.push(`${subject}/${game}/`);
@@ -47,7 +47,7 @@ for (const subject of fs.readdirSync(ROOT).sort()) {
 // PAGES (from tools/ci_changes.py) keeps only the games a change touches.
 GAMES.splice(0, GAMES.length, ...picked(GAMES));
 // SHARD=1/3 plays about a third of the games, SHARD=2/3 and 3/3 the rest. CI runs the parts at once on a full run.
-// The parts are cut by how long each game takes, not by count: Chess Puzzles and the two Little games take 2 to 3
+// The parts are cut by how long each game takes, not by count: Chess Puzzles and the Little games take 2 to 3
 // minutes each in WebKit, most games 15 to 20 seconds. The longest game goes first into the part with the least so far.
 // Seconds per game in WebKit (CI, 2026-12-11); a game not listed counts 18. A slow new game belongs here.
 const COST = { "brain/chess-puzzles/": 200, "languages/colours/": 140, "math/count-along/": 140, "languages/word-detective/": 65,
