@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0F8gp53+hk0HwHXU0FeeZ34SU5TCKUKjQCm+lQ2LNjg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cnsWieP0N4w3L0Lhk6z0JM3WbjuARUiCDJvsZTxbkf0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-p8+/Znpp0ht/ec9+4vOEwMUEJ1amqIUEQ2ZjwuUwzFo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-L9ZPkYYcN3UVfRUJtS5M3g2QjKwut1sSwv0BYJ9byTY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cnsWieP0N4w3L0Lhk6z0JM3WbjuARUiCDJvsZTxbkf0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -707,11 +707,14 @@ function rebuildFrom(note, level) {
     if (n >= 1 && n <= 4 && !answered && current.opts) { const b = choicesEl.children[n - 1]; if (b) b.click(); }
   });
   // The first-time hint needs a free band: inside the map's bottom edge for a tap question, under the map for a choice.
-  window.addEventListener("loopy-fit", () => {
-    const on = !!document.querySelector(".loopy-hint") ? "56px" : "0px", tap = !mapEl.classList.contains("still");
-    mapEl.style.setProperty("--room-map", tap ? on : "0px");
-    card.style.setProperty("--room-card", tap ? "0px" : on);
-  });
+  // The band is as tall as the bubble (two lines in German on a narrow phone), found once the bubble has its words.
+  function hintRoom() {
+    const bubble = document.querySelector(".loopy-hint"), tap = !mapEl.classList.contains("still");
+    const room = bubble ? Math.max(56, bubble.offsetHeight + 18) + "px" : "0px";
+    mapEl.style.setProperty("--room-map", tap ? room : "0px");
+    card.style.setProperty("--room-card", tap ? "0px" : room);
+  }
+  window.addEventListener("loopy-fit", () => { hintRoom(); if (document.querySelector(".loopy-hint")) { setTimeout(hintRoom, 40); setTimeout(hintRoom, 300); } });
 
   // Read aloud: "Which way is the school from the house? Is it north, east, south or west?"
   Loopy.speech.question({ host: document.querySelector(".question"), inline: true, text: () => {
