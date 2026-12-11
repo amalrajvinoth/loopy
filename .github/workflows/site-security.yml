@@ -34,6 +34,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install the minifier (exact versions from the lock file)
+        run: npm ci --prefix tools/build --ignore-scripts --no-audit --no-fund
+      - name: Build the site from src/ (sw.js is not in git; the live sw.js is compared with this build)
+        run: python3 tools/build.py
       - name: The rules first, on made-up answers
         run: python3 tools/site_security.py --self-test
       - name: The live site

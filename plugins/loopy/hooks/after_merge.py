@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """PostToolUse on Bash: after a git merge or pull, fix the conflicts that are only in built files.
 
-Two pull requests that both touch src/ or a page always conflict in loopy.js, loopy.css, sw.js and
-in the pages' security policy line, because those are generated. Merging them by hand is error
-prone, so this takes either side and rebuilds them. Real conflicts are left for Claude.
+Two pull requests that both touch a page can conflict in its security policy line, because it is
+generated; this takes either side and rebuilds. loopy.js, loopy.css and sw.js are not in git since
+11 Dec 2026, so only a branch from before then conflicts on them (main deleted them): this takes the
+deletion and rebuilds. Real conflicts are left for Claude.
 """
 import json, pathlib, re, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))

@@ -7,7 +7,7 @@
 
 # loopy
 
-**Learn. Play. Repeat.** Free learning games for kids in grades 1 to 10.
+**Learn. Play. Repeat.** Free learning games for kids in grades 1 to 10 (ages 3 to 16). Ages 3 to 5 get Little mode: a picture home and games with a voice, for a child who cannot read yet.
 
 ## Play
 
@@ -26,8 +26,8 @@
 
 ## The games
 
-- **Maths:** [Plus and Minus](math/plus-minus/), [Times and Share](math/times-share/), [Make 10](math/make-10/), [What Time Is It?](math/what-time-is-it/), [Bigger or Smaller](math/bigger-or-smaller/), [Pizza Fractions](math/pizza-fractions/), [Coins and Change](math/coins-change/), [Equation Balance](math/equation-balance/), [Times Tables Sprint](math/times-sprint/), [Percent and Ratio](math/percent-ratio/), [Graphs and Data](math/graphs-data/), [Box Multiplication](math/box-multiply/), [Step by Step](math/step-by-step/), [Shapes and Angles](math/shapes-angles/), [Calendar and Dates](math/calendar-dates/), [Number Patterns](math/number-patterns/), [Times Table Grid](math/times-grid/), [Tens and Ones](math/tens-ones/), [Is It Enough?](math/enough-money/), [Which Way?](math/which-way/), [Measure It](math/measure-it/)
-- **Words:** [Sound Spell](languages/sound-spell/), [Word Match](languages/word-match/), [Spell It](languages/spell-it/), [Sentence Builder](languages/sentence-builder/), [Spelling Quiz](languages/spelling-quiz/), [Word Detective](languages/word-detective/), [Word Trail](languages/word-trail/), [My Words](languages/my-words/), [Word Forms](languages/word-forms/), [Read and Answer](languages/read-answer/)
+- **Maths:** [Plus and Minus](math/plus-minus/), [Times and Share](math/times-share/), [Make 10](math/make-10/), [What Time Is It?](math/what-time-is-it/), [Bigger or Smaller](math/bigger-or-smaller/), [Pizza Fractions](math/pizza-fractions/), [Coins and Change](math/coins-change/), [Equation Balance](math/equation-balance/), [Times Tables Sprint](math/times-sprint/), [Percent and Ratio](math/percent-ratio/), [Graphs and Data](math/graphs-data/), [Box Multiplication](math/box-multiply/), [Step by Step](math/step-by-step/), [Shapes and Angles](math/shapes-angles/), [Calendar and Dates](math/calendar-dates/), [Number Patterns](math/number-patterns/), [Times Table Grid](math/times-grid/), [Tens and Ones](math/tens-ones/), [Is It Enough?](math/enough-money/), [Which Way?](math/which-way/), [Measure It](math/measure-it/), [Count Along](math/count-along/)
+- **Words:** [Sound Spell](languages/sound-spell/), [Word Match](languages/word-match/), [Spell It](languages/spell-it/), [Sentence Builder](languages/sentence-builder/), [Spelling Quiz](languages/spelling-quiz/), [Word Detective](languages/word-detective/), [Word Trail](languages/word-trail/), [My Words](languages/my-words/), [Word Forms](languages/word-forms/), [Read and Answer](languages/read-answer/), [Colours](languages/colours/)
 - **Science:** [Quick Facts](science/quick-facts/), [Sort It](science/sort-it/)
 - **Geography:** [Where Is It?](geography/where-is-it/), [Flags and Capitals](geography/flags-capitals/)
 - **Brain:** [Chess Puzzles](brain/chess-puzzles/)
@@ -52,8 +52,8 @@ What each game teaches: [docs/games.md](docs/games.md).
 ## For developers
 
 - Plain HTML, CSS and JavaScript. No framework.
+- Run `python3 tools/build.py` once first: it builds `loopy.js`, `loopy.css` and `sw.js` from `src/` (they are not in git). Again after every edit in `src/`
 - Run it: `python3 -m http.server 8000`, then open http://localhost:8000
-- Edit `src/`, then run `python3 tools/build.py`
 - Check before a pull request: `python3 tools/check.py`
 - Read [DESIGN.md](DESIGN.md) before you change a page
 - Files, adding a game, checks and builds: [docs/developers.md](docs/developers.md)

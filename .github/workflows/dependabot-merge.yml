@@ -10,6 +10,8 @@
 # The merge uses the Actions token. GitHub starts no workflows for pushes made with that token, so the
 # last step starts the Pages deploy and the checks on main itself (starting a workflow is the one exception).
 name: Dependabot merge
+# Shows the Dependabot pull request's own title in the Actions list, not just "Dependabot merge".
+run-name: "Dependabot merge: ${{ github.event.workflow_run.display_title }}"
 
 on:
   # workflow_run gives this workflow write rights, which zizmor calls a dangerous trigger. It is the only
@@ -18,6 +20,9 @@ on:
   workflow_run:  # zizmor: ignore[dangerous-triggers]
     workflows: [Checks]
     types: [completed]
+    # Only Checks runs on Dependabot's branches start this workflow. Without this filter every pull request and
+    # every push to main made a "skipped" run here, which only hid the real ones.
+    branches: ["dependabot/**"]
 
 permissions:
   contents: write

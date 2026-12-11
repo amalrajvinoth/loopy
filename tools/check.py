@@ -59,8 +59,8 @@ def paths(pattern):
 
 # name, command, what it proves, when it runs, what it needs, why a red one matters, its heal recipe
 CHECKS = [
-    ("build", f"{PY} tools/build.py --check", "loopy.js, loopy.css, sw.js, the page policies and the search and share tags (tools/seo.py) match src/ and the pages", ALWAYS, BUILD,
-     "Run python3 tools/build.py and commit the result. Never edit the built files or the <!-- seo --> block. A title must be 10 to 60 characters, a description 60 to 200.", "Built files out of date"),
+    ("build", f"{PY} tools/build.py --check && {PY} tools/build.py", "every source in src/ builds, the page policies and the search and share tags (tools/seo.py) match the pages; then loopy.js, loopy.css, the parts and sw.js are built (not in git) for the tests", ALWAYS, BUILD,
+     "Run python3 tools/build.py and commit the pages it changed. The built files are not in git: never add them. Never edit the <!-- seo --> block. A title must be 10 to 60 characters, a description 60 to 200.", "Built files out of date"),
     ("types", "node tools/build/node_modules/typescript/bin/tsc -p tools/build", "src/ type-checks against src/loopy.d.ts",
      paths(r"^(src/|tools/build/)"), BUILD,
      "A new Loopy member or a changed signature goes in src/loopy.d.ts too.", "Type check fails"),
@@ -141,6 +141,9 @@ CHECKS = [
     ("hello", "node tools/e2e/hello.mjs", "the first visit: the welcome sheet once, the family code row until a code is set",
      SITE, BROWSER,
      "A test that starts with an empty browser must set loopy.hello.", "First visit test fails"),
+    ("little", "node tools/e2e/little.mjs", "Little mode: the picture home for ages 3 and 4, the grown-up gate, and Count Along and Colours at the eight sizes in English and German",
+     SITE, BROWSER, "A child who cannot read must never meet the normal page, and every tap is 64px or more. A test that starts with an empty browser must set loopy.hello.",
+     "Little mode test fails"),
     ("taskbar", "node tools/e2e/taskbar.mjs", "every game as a home screen app: nothing under a phone's or tablet's bottom bar",
      SITE, BROWSER, "Read var(--safe-bottom) from src/loopy.css, never raw env().", "Taskbar test fails"),
     ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a card asks a grown-up to sign in (every 5 answers): Not now always works, nothing breaks anywhere else",
@@ -159,7 +162,7 @@ CHECKS = [
      "Look for layout that leans on dvh, :has(), dialogs, speech or audio.", "A browser test is red in WebKit only"),
 ]
 ENV = {"pictures": {"ENGINE": "pinned"}, "a11y-webkit": {"ENGINE": "webkit"}, "play-webkit": {"ENGINE": "webkit"}}
-SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
+SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
 
 
 # A browser test says this when its browser is not on the machine; the line after "Run:" installs it.

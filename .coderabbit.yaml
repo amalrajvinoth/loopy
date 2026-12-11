@@ -41,7 +41,6 @@ reviews:
     - "!.claude/**"
     - "!tools/e2e/pictures/**"
     - "!**/package-lock.json"
-    - "!docs/screenshots/**"
     - "!guide/**"
   path_instructions:
     - path: "**/*.html"

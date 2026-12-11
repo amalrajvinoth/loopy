@@ -25,7 +25,13 @@ const require = createRequire(path.join(process.env.A11Y_DEPS || path.join(ROOT,
 import { launch, warmUp, ENGINE, body, picked } from "./engine.mjs";
 
 const ROUNDS = 30, WINDOW = 10;
-const RUNS = [{ age: 5, lang: "en" }, { age: 8, lang: "de" }, { age: 16, lang: "en" }];
+// Ages 3 and 4 are Little mode (a lock instead of Settings, the picture home). Only the two Little games are open to a child
+// in Little mode (any other page goes back to the Little home), so every other game plays in the grown-up view there
+// (sessionStorage "loopy.grownup", see open()): 5 questions (Today's 10 plays its ten). The two Little games play 30 at those
+// ages as the child sees them. At the other ages a Little game plays two rounds of 5.
+const RUNS = [{ age: 5, lang: "en" }, { age: 8, lang: "de" }, { age: 16, lang: "en" }, { age: 3, lang: "de" }, { age: 4, lang: "en" }];
+const LITTLE_GAMES = ["math/count-along/", "languages/colours/"];
+const roundsFor = (game, run) => game.startsWith("mix/") ? 10 : LITTLE_GAMES.includes(game) ? (run.age <= 4 ? ROUNDS : 10) : run.age <= 4 ? 5 : ROUNDS;
 
 // Every <subject>/<game>/index.html, except old addresses that only forward to a new one.
 const GAMES = [], ONLY = process.env.GAME || ""; // GAME=plus-minus plays just that one
@@ -71,7 +77,10 @@ const rows = [];
 // Open a game as a child of this age, in this language, with sound and Read aloud off.
 async function open(game, { age, lang }, fail) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", serviceWorkers: "block" });
-  await ctx.addInitScript((l) => {
+  // The grown-up view, for a normal game at age 3 or 4 (a Little game is played the way the child sees it).
+  const grown = age <= 4 && !LITTLE_GAMES.includes(game);
+  await ctx.addInitScript(([l, g]) => {
+    if (g) { try { sessionStorage.setItem("loopy.grownup", String(Date.now())); } catch (e) { /* no storage */ } }
     if (!localStorage.getItem("loopy.e2e")) {
       localStorage.setItem("loopy.e2e", "1");
       localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.sound", "off"); localStorage.setItem("loopy.readAloud", "off");
@@ -86,7 +95,7 @@ async function open(game, { age, lang }, fail) {
       if (now !== level) { if (level) window.__questions.push(null); level = now; }
       window.__questions.push(m.target.getAttribute("data-q"));
     })).observe(document, { subtree: true, attributeFilter: ["data-q"] });
-  }, lang);
+  }, [lang, grown]);
   ctx.setDefaultTimeout(5000);
   const p = await ctx.newPage();
   p.on("pageerror", e => fail(`script error: ${e.message}`));
@@ -345,7 +354,7 @@ for (const game of GAMES) {
     let p;
     try {
       p = await open(game, run, fail);
-      const rounds = daily ? 10 : ROUNDS, starsBefore = await stars(p);
+      const rounds = roundsFor(game, run), starsBefore = await stars(p);
       let marked = 0;
       for (let i = 0; i < rounds; i++) {
         // Counted before answering: a sprint game shows the next question by itself after Check.
@@ -397,6 +406,7 @@ for (const game of GAMES) {
       rows.push(`| ${game} | ${run.age} | ${run.lang} | - | - | - | error |`);
     }
     if (p) await p.context().close();
+    if (run.age < 5) { console.error(`${where}: ok (${Math.round(performance.now() / 1000)}s)`); continue; }
     if (game === "mix/class-test/") { try { await classTestMoney(run, fail); } catch (e) { fail(`money task: ${e.message.split("\n")[0]}`); } }
     if (game === "math/enough-money/" && run.lang === "de") { try { await enoughMoneyFits(run, fail); } catch (e) { fail(`card fit: ${e.message.split("\n")[0]}`); } }
     if (WORDS_IN[game]) { try { await wordsFollowLanguage(game, run, fail); } catch (e) { fail(`words language: ${e.message.split("\n")[0]}`); } }

@@ -3,9 +3,9 @@
 One per failure. Add new ones at the end (the heal skill step 3). Keep each to four lines. Nobody reads this file whole: the heal skill searches it for the error text, and `python3 tools/check.py` names the recipe for a red check by its title, so a title that changes here changes there too (`drift.py` checks it).
 
 ## Built files out of date
-- Looks like: `loopy.js, loopy.css and sw.js do not match` or `build.py --check` fails, or CI "match their sources in src/".
-- Cause: `src/` or a page changed and the build was not run (or a merge mixed two builds).
-- Fix: `python3 tools/build.py`, commit the result. The Stop hook does this by itself.
+- Looks like: `build.py --check` fails, a page or test finds no `loopy.js` or `sw.js`, or a built file shows in the diff.
+- Cause: the build was not run. `loopy.js`, `loopy.css`, the parts, `print.css` and `sw.js` are not in git (.gitignore); CI and the deploy build them.
+- Fix: `python3 tools/build.py`, commit only the pages it changed. A built file in the diff: `git rm --cached <file>`. The Stop hook builds by itself.
 
 ## Search and share tags out of date, or a title or description rule
 - Looks like: `build.py --check` prints `<page>: the search and share tags are out of date`, `the description is 209 characters, it should be 60 to 200`, `the same title as ...` or an `og-card.png` size line.
@@ -28,6 +28,10 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 ## A browser test is red in WebKit only
 - Looks like: "play test (part 1 of 2, webkit)" or "accessibility (part 2 of 2, webkit)" red while the chromium job of the same part is green.
 - Fix: Safari does something differently. Read the failing page and age in the job's table, run `ENGINE=webkit node tools/e2e/play.mjs` with `GAME=<id>` (once: `node tools/a11y/node_modules/playwright-core/cli.js install --with-deps webkit`), and fix the page for both engines (`dvh` units, `:has()`, `<dialog>` focus, speech and audio timing are the usual suspects). Never drop the WebKit run. If WebKit itself could not install (the step before the test is red), re-run the job once; a second time, pin the Playwright download to the version in `tools/a11y/package-lock.json`.
+
+## A page breaks only in CI or on the live site (minified pages)
+- Cause: CI's browser tests and the deploy run `python3 tools/build.py --pages`, which minifies each page's own script and style and the data files. Code that leans on a comment, on `Function.name`, or on a `</script>` in a string can break only there.
+- Fix: run `python3 tools/build.py --pages` locally, run the red test, fix the page source, then `git checkout -- '*.html' '*.js'` so the minified copies are never committed.
 
 ## Something loads from outside
 - Looks like: `check_external.py` lists a URL.
@@ -128,6 +132,11 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Looks like: `node tools/e2e/taskbar.mjs` fails, or CI "Home screen app: nothing under the phone's or tablet's bar at the bottom". It names the game, the size and what ends under the bar.
 - Cause: a page pads or sizes itself by raw `env(safe-area-inset-bottom)` or a fixed number instead of `var(--safe-bottom)`; a part sits outside the page's one-screen height; or the home screen app rule in `src/loopy.css` changed (the test stops and asks for its new text in `APP_RULE`).
 - Fix: read `var(--safe-top)` / `var(--safe-bottom)` in the page (html padding, `body { height: calc(100dvh - ...) }`); never lower the floor or the bar heights in the test. Then `python3 tools/build.py` and `GAME=<id> node tools/e2e/taskbar.mjs`. (26 Nov 2026, issue #366)
+
+## Little mode test fails
+- Looks like: `node tools/e2e/little.mjs` fails, or CI "Little mode: the picture home for ages 3 and 4". It names the check: the Little home, the normal page painting first, the saved choice, the grown-up gate, a size, or the blocked part.
+- Cause: `Loopy.little` in `src/loopy.js`, `src/loopy-little.js` or `src/little.css` changed; a Little game (Count Along, Colours) has a tap under 64px or scrolls at a size; the normal page shows before the Little home is built.
+- Fix: fix the page, never the test. A child who cannot read must never meet the normal page, and taps stay 64px or more (`--tap-little`). Then `python3 tools/build.py` and `node tools/e2e/little.mjs`. (10 Dec 2026, issue #442)
 
 ## Sign-in card test fails
 - Looks like: `node tools/e2e/gate.mjs` fails, or CI "On loopykids.de a card asks a grown-up to sign in". It names the check: the counter, the card at 5, 10 or 15, Not now, offline, signed in, hard, a busy page, the way back, or a screen size.
