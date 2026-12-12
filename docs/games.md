@@ -42,6 +42,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Letters](../languages/letters/) | For ages 3 to 5, in Little mode: see a picture word like B for bear and tap the right letter. 10 easy capitals, then all 26, then small letters. In German: Buchstaben |
 | [Quick Facts](../science/quick-facts/) | Short science quizzes about space, animals and the body, with one line of why after each answer |
 | [Sort It](../science/sort-it/) | See a thing and pick its group: mammal or bird, solid or liquid, fruit or vegetable, planet or star, with one line of why |
+| [Life Cycles](../science/life-cycles/) | Put the steps in order: from egg to frog, seed to apple tree, rain to river to sea, with one line of why. In German: Kreisläufe |
 | [Where Is It?](../geography/where-is-it/) | Continents, oceans, countries and capitals on a map, Europe first, then the world |
 | [Flags and Capitals](../geography/flags-capitals/) | See a flag, pick its country, then its capital, Europe first, then the world, every country in |
 | [Chess Puzzles](../brain/chess-puzzles/) | Chess on a wooden board: how each piece moves, then checkmates, forks and pins, defending, sacrifices and openings, with real puzzles from the free Lichess list |

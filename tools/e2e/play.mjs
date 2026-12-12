@@ -169,6 +169,14 @@ async function trail(p) {
   for (const rc of a.split(",")) await p.click(`#grid [data-rc="${rc}"]`);
 }
 
+// Steps tapped in order (Life Cycles): the card says data-order="on" while a chain is open, and the tile(s) with the
+// next step carry data-correct. Keep tapping the marked tile until the chain is done (the card says "off").
+async function order(p) {
+  // The tapping stops when the question changes: a last right tap can level the game up, and that starts a new chain.
+  const q = await p.evaluate(() => document.body.getAttribute("data-q"));
+  for (let i = 0; i < 12 && await p.locator('[data-order="on"]').count() && await p.evaluate(k => document.body.getAttribute("data-q") === k, q); i++) await p.locator('#words [data-correct="true"]:enabled').first().click();
+}
+
 // A chess move or puzzle (Chess Puzzles): the card says data-chess="on" while a move is wanted and carries the
 // child's moves in data-a as "e2e4,g1f3" (a fifth letter picks the piece a pawn becomes). The squares carry data-sq.
 // data-wait="on" while the other side moves; the board takes no taps then.
@@ -196,6 +204,7 @@ async function answer(p) {
   if (await p.locator('[data-tries="on"]').count()) { await tries(p); return true; }
   if (await p.locator('[data-trail="on"]').count()) { await trail(p); return true; }
   if (await p.locator('[data-chess="on"]').count()) { await chess(p); return true; }
+  if (await p.locator('[data-order="on"]').count()) { await order(p); return true; }
   const right = p.locator('[data-correct="true"]:enabled');
   if (await right.count()) {
     await right.first().click();
