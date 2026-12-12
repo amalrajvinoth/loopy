@@ -156,6 +156,7 @@ export function fakeD1() {
     if (/^DELETE FROM report_day WHERE d < \?$/.test(sql)) { let n = 0; for (const [k, r] of reportDay) if (r.d < a[0]) { reportDay.delete(k); n++; } return { changes: n }; }
     // Test families (sync/testers.sql, issue #503). testers.off = true stands in for a database without the table.
     if (/testers/.test(sql) && testers.off) throw new Error("no such table: testers");
+    if (/testers/.test(sql) && testers.fail) throw new Error("D1_ERROR: database is busy");
     if (/^SELECT s FROM testers WHERE f = \? AND \(e IS NULL OR e > \?\)$/.test(sql)) { const r = testers.get(a[0]); return { first: r && (r.e === null || r.e > a[1]) ? { s: r.s } : null }; }
     if (/^UPDATE testers SET s = \? WHERE f = \?$/.test(sql)) { const r = testers.get(a[1]); if (r) r.s = a[0]; return { changes: r ? 1 : 0 }; }
     if (/^DELETE FROM testers WHERE f = \?$/.test(sql)) { return { changes: testers.delete(a[0]) ? 1 : 0 }; }

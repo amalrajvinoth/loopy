@@ -158,8 +158,10 @@ export default {
         await env.GROWNUPS.prepare("UPDATE grownups SET f = NULL WHERE f = ?").bind(id).run();
         await env.GROWNUPS.prepare("UPDATE accounts SET f = NULL WHERE f = ?").bind(id).run();
         await env.GROWNUPS.prepare("DELETE FROM kept WHERE f = ?").bind(id).run();   // a family code kept with an account (issue #378)
-        // A test family's row (issue #503) goes with its copy. Not fatal: before the table is deployed there is none.
-        try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE f = ?").bind(id).run(); } catch (e) {}
+        // A test family's row (issue #503) goes with its copy, before it, so a failure leaves the copy for a retry. Only a
+        // missing table (before testers.sql is deployed) is not fatal.
+        try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE f = ?").bind(id).run(); }
+        catch (e) { if (!/no such table/i.test(String(e && e.message))) throw e; }
       }
       await db.prepare("DELETE FROM families WHERE id = ? AND k = ?").bind(id, k).run();
       return send(200, {});

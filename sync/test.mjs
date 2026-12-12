@@ -117,7 +117,17 @@ ok(r.n === 200 && !r.h.get("X-Loopy-Tester"), "without the testers table a sync 
 await worker.scheduled({}, env);
 ok((await call("GET", "/stats")).j.length === 1, "without the testers table the nightly job still runs");
 db.testers.off = false;
-ok((await call("POST", `/f/${ID2}?del=1`, { k: KEY })).n === 200 && !db.testers.has(ID2), "deleting the family copy deletes its tester row");
+db.testers.off = true;
+ok((await call("POST", `/f/${ID2}?del=1`, { k: KEY })).n === 200 && !env.DB.rows.has(ID2), "without the testers table a family copy can still be deleted");
+db.testers.off = false;
+await call("POST", `/f/${ID2}`, { k: KEY, b: copy(7) });
+db.testers.set(ID2, { n: "Ben", a: Date.now(), s: null, e: null });
+db.testers.fail = true;
+let threw = false;
+try { await call("POST", `/f/${ID2}?del=1`, { k: KEY }); } catch (e) { threw = true; }
+ok(threw && env.DB.rows.has(ID2) && db.testers.has(ID2), "a failed tester delete stops before the copy goes, so the delete can be tried again");
+db.testers.fail = false;
+ok((await call("POST", `/f/${ID2}?del=1`, { k: KEY })).n === 200 && !db.testers.has(ID2) && !env.DB.rows.has(ID2), "deleting the family copy deletes its tester row");
 await call("POST", `/f/${ID2}`, { k: KEY, b: copy(7) });
 env.DB.rows.get(ID2).t = Date.now() - 10 * 86400000;
 
