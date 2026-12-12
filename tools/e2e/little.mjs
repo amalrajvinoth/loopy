@@ -4,8 +4,8 @@
 //   node tools/e2e/little.mjs                     (exit code 1 if anything fails; ENGINE=webkit for Safari's engine)
 //
 //   1. Ages 3 and 4 open the Little home. The normal page (.wrap) never paints before it, and Today's 10, the family row,
-//      Moved up, Carry on and the report flag are not on screen. The four Little games (Count Along, Colours, Find the Shape,
-//      Letters) are its tiles.
+//      Moved up, Carry on and the report flag are not on screen. The six Little games (Count Along, Colours, Find the Shape,
+//      Letters, Pairs, More or Fewer) are its tiles.
 //   2. Age 5 shows the Little home row in Settings, off. On opens the Little home. Age 6 has no row.
 //   3. The saved choice: "off" gives the normal home at age 3; a junk value means "by age"; "on" is ignored from age 6.
 //   4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view (Settings open, a
@@ -23,7 +23,7 @@
 //      view's end and a Little mode switch from another window.
 //  10. The lock on a game page opens the grown-up view on the home page. Every tap on a Little page (the child chip, the
 //      way home, the switch rows and Cancel, the gate's Cancel) is --tap-little or more; the lock stays 80% on purpose
-//      (DESIGN.md). A streak never puts a card with a button over a game. Four tiles are 2 by 2 upright and a row of four on their side.
+//      (DESIGN.md). A streak never puts a card with a button over a game. Six tiles are 2 columns by 3 rows upright and 3 by 2 on their side.
 // 13. Find the Shape and Letters: the shadow, the picture words, the voice names, levels in the stars code, practise links.
 // 12. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no choice; at 5 it is still the Little home;
 //      "off" is never changed; a child of 5 with no choice is not pinned.
@@ -33,6 +33,9 @@
 //      before and after the visit. A new device: three age buttons, nothing spoken before a tap, then only the age and
 //      "on" are saved and the Little home opens. A Little child lands on the Little home. The eight sizes, EN + DE, taps 64px or
 //      more. sitemap.xml lists both pages with the hreflang pair.
+// 16. Pairs and More or Fewer (#444): 6, 8 and 12 cards and two groups fit the eight sizes, a pair found earns a star, a miss turns back
+//      by itself and is logged once with a rebuild note, Try again brings the same pictures, the voice is gentle, the levels and the
+//      practise links, the stars code, the keyboard.
 //   A test that starts with an empty browser sets loopy.hello, or the welcome sheet is in the way.
 import http from "node:http";
 import fs from "node:fs";
@@ -59,7 +62,9 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/loopy/`;
 const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [820, 1180], [1180, 820], [1280, 800], [1920, 1080]];
-const GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/"];
+const GAMES = ["math/count-along/", "languages/colours/", "math/find-shapes/", "languages/letters/", "brain/pairs/", "math/more-or-fewer/"];
+// What a child taps in a Little game: the answers, or in Pairs the cards.
+const ANS = "#choices button, #board .pa-card";
 
 const browser = await launch();
 const problems = [], errors = [];
@@ -109,6 +114,17 @@ async function open({ age, lang = "en", size = [390, 844], little = null, block 
   return { ctx, page };
 }
 const little = p => p.locator("#little-home");
+// A wrong answer in any Little game: a choice that is not right, or (Pairs) two cards that do not match.
+async function wrongTap(p) {
+  const cards = p.locator("#board .pa-card");
+  if (await cards.count()) {
+    const names = await cards.evaluateAll(l => l.map(c => c.dataset.pair));
+    await cards.nth(0).click();
+    await cards.nth(names.findIndex(n => n !== names[0])).click();
+    return;
+  }
+  await p.locator('#choices button:not([data-correct="true"])').first().click();
+}
 const shown = async (p, sel) => (await p.locator(sel).count()) > 0 && await p.locator(sel).first().isVisible();
 const fits = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.scrollHeight <= innerHeight + 1);
 const small = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].filter(b => b.getClientRects().length).map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)).filter(v => v < 63.5), sel);
@@ -132,7 +148,7 @@ for (const age of [3, 4]) {
   check(!(await shown(w.page, ".wrap")), `age ${age}: the normal page stays hidden`);
   for (const sel of ["#today", "#family-row", "#moved", "#carry", ".report-toggle", "dialog.gate", "dialog.hello"]) check(!(await shown(w.page, sel)), `age ${age}: ${sel} is not on screen`);
   const links = await w.page.locator(".lt-tile").evaluateAll(l => l.map(a => a.getAttribute("href")));
-  check(links.length === 4 && GAMES.every(g => links.includes(g)), `age ${age}: the four Little games are tiles: ${links.join(", ")}`);
+  check(links.length === 6 && GAMES.every(g => links.includes(g)), `age ${age}: the six Little games are tiles: ${links.join(", ")}`);
   await w.ctx.close();
 }
 
@@ -213,14 +229,14 @@ for (const lang of ["en", "de"]) for (const size of SIZES) {
   check(!low.length, `${where}: its tiles and speaker are 64px or more${low.length ? " (" + low.join(", ") + ")" : ""}`);
   for (const g of GAMES) {
     await w.page.goto(BASE + g);
-    await w.page.waitForSelector("#choices button");
+    await w.page.waitForSelector(ANS);
     await w.page.waitForTimeout(150);
     check(await fits(w.page), `${where}: ${g} does not scroll`);
-    const tap = [...await small(w.page, "#choices button"), ...await small(w.page, ".lt-say")];
+    const tap = [...await small(w.page, ANS), ...await small(w.page, ".lt-say")];
     check(!tap.length, `${where}: ${g} answers and speaker are 64px or more${tap.length ? " (" + tap.join(", ") + ")" : ""}`);
     check(await shown(w.page, ".lt-lock") && !(await shown(w.page, "#settings-toggle")), `${where}: ${g} has a lock, not Settings`);
     // After a wrong answer, with the answer faded: still one screen.
-    await w.page.locator('#choices button:not([data-correct="true"])').first().click();
+    await wrongTap(w.page);
     await w.page.waitForTimeout(150);
     check(await fits(w.page), `${where}: ${g} after a wrong answer does not scroll`);
   }
@@ -371,7 +387,7 @@ for (const size of SIZES) {
   await p.keyboard.press("Escape");
   for (const g of GAMES) {
     await p.goto(BASE + g);
-    await p.waitForSelector("#choices button");
+    await p.waitForSelector(ANS);
     const lowg = [...await under(".lt-page .home-link"), ...await under(".lt-page .kid-chip")];
     check(!lowg.length, `${where}: ${g} the way home and the child chip are ${tap}px or more${lowg.length ? " (" + lowg.join(", ") + ")" : ""}`);
     check(await fits(p), `${where}: ${g} still does not scroll`);
@@ -379,14 +395,14 @@ for (const size of SIZES) {
   await w.ctx.close();
 }
 for (const lang of ["en", "de"]) for (const size of SIZES) {
-  // Four tiles: 2 by 2 upright, all four in a row on their side, never three and one (#443).
+  // Six tiles: 2 columns by 3 rows upright, 3 columns by 2 rows on their side (the shape of the home does not change with the games).
   const w = await open({ age: 3, lang, size });
   await w.page.goto(BASE);
   await little(w.page).waitFor({ state: "visible" });
   await w.page.waitForTimeout(150);
   const rows = await w.page.evaluate(() => { const t = [...document.querySelectorAll(".lt-tile")]; return { n: t.length, tops: [...new Set(t.map(a => Math.round(a.getBoundingClientRect().top)))].length, w: innerWidth, h: innerHeight }; });
-  const want = size[0] > size[1] ? 1 : 2;
-  check(rows.n === 4 && rows.tops === want, `${lang} ${size.join("x")}: 4 tiles in ${want === 1 ? "a row" : "2 by 2"} (${rows.n} tiles, ${rows.tops} rows)`);
+  const want = size[0] > size[1] ? 2 : 3;
+  check(rows.n === 6 && rows.tops === want, `${lang} ${size.join("x")}: 6 tiles in ${want === 2 ? "3 by 2" : "2 by 3"} (${rows.n} tiles, ${rows.tops} rows)`);
   await w.ctx.close();
 }
 
@@ -1079,6 +1095,218 @@ console.log("15. The front door, /little/ and /little/de/ (#443)");
     check(man.name === "loopy little" && man.start_url === "./" && man.scope === "../" && !("id" in man), "the little manifest: name loopy little, start_url ./, scope ../, no id");
     const pngs = fs.readdirSync(path.join(ROOT, "little")).filter(f => f.endsWith(".png")).reduce((n, f) => n + fs.statSync(path.join(ROOT, "little", f)).size, 0);
     check(pngs < 35 * 1024, `the little PNG icons are ${pngs} bytes together (under 35 KB)`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("16. Pairs and More or Fewer (#444)");
+{
+  const PA = GAMES[4], MF = GAMES[5];
+  const cards = p => p.locator("#board .pa-card");
+  const names = p => cards(p).evaluateAll(l => l.map(c => c.dataset.pair));
+  // The first card, and the first card that matches it or (match = false) one that does not.
+  const second = async (p, match) => { const n = await names(p); return n.findIndex((x, i) => i > 0 && (x === n[0]) === match); };
+  const starsOf = p => p.evaluate(() => Loopy.rewards.get().stars);
+
+  // Pairs: 6, 8 or 12 cards by age. Every size, fresh and with two cards turned that do not match: one screen, taps 64px or more.
+  for (const [age, n] of [[3, 6], [4, 8], [5, 12]]) for (const lang of age === 5 ? ["en", "de"] : ["en"]) for (const size of SIZES) {
+    const w = await open({ age, lang, size, little: age === 5 ? "on" : null });
+    await w.page.goto(BASE + PA);
+    await w.page.waitForSelector("#board .pa-card");
+    await w.page.waitForTimeout(100);
+    const count = await cards(w.page).count(), still = await fits(w.page);
+    const low = [...await small(w.page, "#board .pa-card"), ...await small(w.page, ".lt-say")];
+    await wrongTap(w.page);
+    await w.page.waitForTimeout(150);
+    check(count === n && still && await fits(w.page) && !low.length, `Pairs, age ${age}, ${lang} ${size.join("x")}: ${count} cards, one screen fresh and with two cards turned, taps 64px or more${low.length ? " (" + low.join(", ") + ")" : ""}`);
+    await w.ctx.close();
+  }
+  // More or Fewer: two big groups, fresh and after a wrong answer, at the first and the last level.
+  for (const age of [3, 5]) for (const lang of age === 5 ? ["en", "de"] : ["en"]) for (const size of SIZES) {
+    const w = await open({ age, lang, size, little: age === 5 ? "on" : null });
+    await w.page.goto(BASE + MF);
+    await w.page.waitForSelector("#choices button");
+    await w.page.waitForTimeout(100);
+    const count = await w.page.locator("#choices button").count(), still = await fits(w.page);
+    const low = [...await small(w.page, "#choices button"), ...await small(w.page, ".lt-say")];
+    await wrongTap(w.page);
+    await w.page.waitForTimeout(150);
+    check(count === 2 && still && await fits(w.page) && !low.length, `More or Fewer, age ${age}, ${lang} ${size.join("x")}: two groups, one screen fresh and after a wrong answer, taps 64px or more${low.length ? " (" + low.join(", ") + ")" : ""}`);
+    await w.ctx.close();
+  }
+
+  // The first-time hint bubble covers no picture, group or card: Pairs and More or Fewer, every size, English and German.
+  for (const [game, sel, age] of [[PA, ".pa-card", 3], [MF, ".mf-p, .mf-ans button", 3], [MF, ".mf-p, .mf-ans button", 5]]) for (const lang of ["en", "de"]) for (const size of SIZES) {
+    const w = await open({ age, lang, size });
+    await w.page.goto(BASE + game);
+    await w.page.waitForSelector(".loopy-hint", { timeout: 4000 }).catch(() => {});
+    await w.page.waitForTimeout(1500);
+    const hit = await w.page.evaluate((q) => {
+      const b = document.querySelector(".loopy-hint");
+      if (!b) return "no bubble";
+      const br = b.getBoundingClientRect(), out = [];
+      document.querySelectorAll(q).forEach((el) => {
+        const r = el.getBoundingClientRect(), ox = Math.min(r.right, br.right) - Math.max(r.left, br.left), oy = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
+        if (ox > 2 && oy > 2) out.push(el.className.split(" ")[0] + " " + Math.round(oy) + "px");
+      });
+      return out.join(", ");
+    }, sel);
+    check(hit === "", `${game} age ${age}, ${lang} ${size.join("x")}: the first-time hint covers no picture, group or card${hit ? " (" + hit + ")" : ""}`);
+    await w.ctx.close();
+  }
+  // More or Fewer in the grown-up view (Settings open): both groups keep room for their pictures.
+  for (const size of SIZES) {
+    const w = await open({ age: 3, size, little: "off" });
+    await w.page.goto(BASE + MF);
+    await w.page.waitForSelector("#choices button");
+    await w.page.click("#settings-toggle");
+    await w.page.waitForTimeout(200);
+    const hs = await w.page.locator("#choices button").evaluateAll(l => l.map(b => Math.round(b.getBoundingClientRect().height)));
+    check(hs.length === 2 && Math.min(...hs) >= 120, `More or Fewer, Settings open, ${size.join("x")}: each group is 120px tall or more (${hs.join(", ")})`);
+    await w.ctx.close();
+  }
+
+  // Pairs at age 3: a pair found earns a star and a dot; two cards that do not match turn back by themselves, and one row is logged per board.
+  {
+    const w = await open({ age: 3 }), p = w.page;
+    await p.goto(BASE + PA);
+    await p.waitForSelector("#board .pa-card");
+    check((await p.textContent("#question")) === "Find two cards that match." && await p.locator(".lt-say").count() === 1, "Pairs asks \"Find two cards that match.\" and has a speaker");
+    const s0 = await starsOf(p);
+    await cards(p).nth(0).click();
+    await cards(p).nth(await second(p, false)).click();
+    check(await p.locator("#board .pa-card.up").count() === 2, "two cards that do not match both show their pictures");
+    await p.waitForFunction(() => !document.querySelector("#board .pa-card.up"), null, { timeout: 4000 });
+    check(await starsOf(p) === s0 && await p.evaluate(() => Loopy.log.get().wrong.length) === 1, "they turn back by themselves, no star, one wrong row");
+    await cards(p).nth(0).click();
+    await cards(p).nth(await second(p, false)).click();
+    await p.waitForFunction(() => !document.querySelector("#board .pa-card.up"), null, { timeout: 4000 });
+    const wrong = await p.evaluate(() => Loopy.log.get().wrong.slice());
+    check(wrong.length === 1 && wrong[0].k === "pa-6" && /^6:[a-z]+(,[a-z]+){2}$/.test(wrong[0].r || ""), `a second miss on the same board logs nothing more; the row has its kind and rebuild note (${JSON.stringify(wrong[0])})`);
+    // Find all three pairs: a star each, the dots fill, "Well done!", then a new board with every card face down.
+    const n = await names(p), seen = new Set();
+    for (let i = 0; i < n.length; i++) {
+      if (seen.has(n[i])) continue;
+      seen.add(n[i]);
+      await cards(p).nth(i).click();
+      await cards(p).nth(n.indexOf(n[i], i + 1)).click();
+    }
+    check(await starsOf(p) === s0 + 3 && (await p.locator(".lt-dots").getAttribute("aria-label")) === "3 of 3", "a star and a dot for each of the 3 pairs");
+    check((await p.textContent("#question")) === "Well done!", "the last pair says \"Well done!\"");
+    await p.waitForFunction(() => document.querySelector("#question").textContent !== "Well done!", null, { timeout: 6000 });
+    check(await cards(p).count() === 6 && await p.locator("#board .pa-card.up").count() === 0 && (await p.locator(".lt-dots").getAttribute("aria-label")) === "0 of 3", "a new board of 6 face down cards, the dots start again");
+    // Keyboard: a card is a button.
+    await cards(p).first().focus();
+    await p.keyboard.press("Enter");
+    check(await p.locator("#board .pa-card.up").count() === 1 && (await cards(p).first().evaluate(b => b.tagName)) === "BUTTON", "a card turns with Enter (cards are buttons)");
+    await w.ctx.close();
+  }
+  // Try again: the missed board comes back with the same pictures.
+  {
+    const w = await open({ age: 3 }), p = w.page;
+    await p.goto(BASE + PA);
+    await p.waitForSelector("#board .pa-card");
+    await cards(p).nth(0).click();
+    await cards(p).nth(await second(p, false)).click();
+    const miss = await p.evaluate(() => Loopy.log.get().wrong.slice(-1)[0].r.split(":")[1].split(",").sort().join(","));
+    await p.goto(BASE + PA + "?again=1#retry");
+    await p.waitForSelector("#board .pa-card");
+    check([...new Set(await names(p))].sort().join(",") === miss, `Try again deals the missed board again (${miss})`);
+    await w.ctx.close();
+  }
+  // The voice is gentle: "Not quite. Try again!" the first time a board is missed, not the second.
+  {
+    const w = await open({ age: 3 }), p = w.page;
+    await p.goto(BASE + PA);
+    await p.waitForSelector("#board .pa-card");
+    await p.evaluate(() => { localStorage.setItem("loopy.sound", "on"); });
+    await p.reload();
+    await p.waitForSelector("#board .pa-card");
+    await p.mouse.click(8, 8);
+    for (let i = 0; i < 2; i++) {
+      await cards(p).nth(0).click();
+      await cards(p).nth(await second(p, false)).click();
+      await p.waitForFunction(() => !document.querySelector("#board .pa-card.up"), null, { timeout: 4000 });
+    }
+    const said = await p.evaluate(() => window.__said || []);
+    check(said.filter(x => /Not quite/.test(x)).length === 1, `"Not quite" is said for the first miss of a board and not the second (${JSON.stringify(said)})`);
+    await w.ctx.close();
+  }
+  // German: the question, the voice names and the card names.
+  {
+    const w = await open({ age: 4, lang: "de" }), p = w.page;
+    await p.goto(BASE + PA);
+    await p.waitForSelector("#board .pa-card");
+    await cards(p).first().click();
+    const label = await cards(p).first().getAttribute("aria-label");
+    check((await p.textContent("#question")) === "Finde zwei gleiche Karten." && !/^[a-z]+$/.test(label) && label.length > 2 && await cards(p).count() === 8, `Paare: German question, 8 cards at age 4, a turned card is named in German (${label})`);
+    await w.ctx.close();
+  }
+  // More or Fewer: the right group is the one with more (or fewer), by level; the counts are in range; sizes mix only at the last level.
+  for (const [age, ask, lo, hi, gap] of [[3, /^Tap the group with more\.$/, 1, 5, [2, 9]], [4, /^Tap the group with (more|fewer)\.$/, 1, 8, [2, 9]], [5, /^Tap the group with (more|fewer)\.$/, 1, 10, [1, 2]]]) {
+    const w = await open({ age }), p = w.page;
+    let ok = 0, bad = [], sizes = new Set(), fewer = 0;
+    for (let i = 0; i < 12; i++) {
+      await p.goto(BASE + MF + "?q=" + i);
+      await p.waitForSelector("#choices button");
+      const got = await p.evaluate(() => ({
+        q: document.querySelector("#question").textContent,
+        n: [...document.querySelectorAll("#choices button")].map(b => b.querySelectorAll(".mf-p").length),
+        right: [...document.querySelectorAll("#choices button")].findIndex(b => b.dataset.correct === "true"),
+        sizes: [...new Set([...document.querySelectorAll(".mf-p")].map(e => e.className.replace("mf-p ", "")))]
+      }));
+      const more = /more/.test(got.q), d = Math.abs(got.n[0] - got.n[1]);
+      if (!ask.test(got.q) || got.n.some(x => x < lo || x > hi) || d < gap[0] || d > gap[1] || got.right !== ((got.n[0] > got.n[1]) === more ? 0 : 1)) bad.push(JSON.stringify(got)); else ok++;
+      got.sizes.forEach(x => sizes.add(x));
+      if (!more) fewer++;
+    }
+    check(!bad.length, `More or Fewer, age ${age}: 12 questions asked right (${ok} ok${bad.length ? ", e.g. " + bad[0] : ""})`);
+    check(age === 5 ? sizes.size >= 3 : sizes.size === 1, `More or Fewer, age ${age}: picture sizes ${age === 5 ? "are mixed" : "are all the same"} (${[...sizes].join(" ")})`);
+    check(age === 3 ? fewer === 0 : true, `More or Fewer, age ${age}: ${age === 3 ? "only \"more\" is asked" : fewer + " of 12 asked for fewer"}`);
+    await w.ctx.close();
+  }
+  // More or Fewer: German, a right answer shows the counts, a wrong one is logged with its kind and note, the keyboard works.
+  {
+    const w = await open({ age: 3, lang: "de" }), p = w.page;
+    await p.goto(BASE + MF);
+    await p.waitForSelector("#choices button");
+    check((await p.textContent("#question")) === "Tippe auf die Gruppe mit mehr.", "Mehr oder weniger asks \"Tippe auf die Gruppe mit mehr.\"");
+    await p.locator('#choices button[data-correct="false"]').click();
+    const wrong = await p.evaluate(() => Loopy.log.get().wrong.pop());
+    check(!!wrong && wrong.k === "mf-more" && /^m:\d{1,2}:\d{1,2}:[a-z]+:[a-z]+$/.test(wrong.r || ""), `a wrong answer is logged with its kind and rebuild note (${JSON.stringify(wrong)})`);
+    await p.goto(BASE + MF + "?again=1#retry");
+    await p.waitForSelector("#choices button");
+    const back = await p.evaluate(() => document.body.getAttribute("data-q"));
+    check(back === "mf:" + wrong.r.split(":").slice(0, 3).join(":"), `Try again asks the missed question again (${back})`);
+    const s0 = await starsOf(p);
+    await p.keyboard.press((await p.evaluate(() => [...document.querySelectorAll("#choices button")].findIndex(b => b.dataset.correct === "true"))) === 0 ? "1" : "2");
+    check(await starsOf(p) === s0 + 1 && await p.locator("#choices .counted").count() === 2 && await p.locator(".mf-n:visible").count() === 2, "the key 1 or 2 picks a group; a right answer earns a star and shows both counts");
+    await w.ctx.close();
+  }
+  // Levels and practise links; the levels are saved per age and travel in the stars code.
+  {
+    const w = await open({ age: 3 }), p = w.page;
+    await p.goto(BASE + PA + "#practise=pa-12");
+    await p.waitForSelector("#board .pa-card");
+    check(await cards(p).count() === 12 && await p.evaluate(() => Loopy.store.get("pa.lv.a3") === null), "#practise=pa-12 deals 12 cards for this visit, nothing saved");
+    await p.goto(BASE + MF + "#practise=mf-fewer");
+    await p.waitForSelector("#choices button");
+    check(await p.evaluate(() => document.querySelector('#level-seg button[data-level="2"]').getAttribute("aria-pressed") === "true" && Loopy.store.get("mf.lv.a3") === null), "#practise=mf-fewer opens level 2 (it asks for fewer) for this visit, nothing saved");
+    await p.evaluate(() => { Loopy.store.set("pa.lv.a3", "3"); Loopy.store.set("mf.lv.a3", "2"); });
+    const code = await p.evaluate(() => Loopy.backup.exportCode());
+    await p.evaluate(() => { Loopy.store.remove("pa.lv.a3"); Loopy.store.remove("mf.lv.a3"); });
+    await p.evaluate((c) => Loopy.backup.importCode(c, { quiet: true }), code);
+    const back = await p.evaluate(() => [Loopy.store.get("pa.lv.a3"), Loopy.store.get("mf.lv.a3")]);
+    check(back[0] === "3" && back[1] === "2", `the Pairs and More or Fewer levels come back from a stars code (${back.join(", ")})`);
+    // A saved level that is not on the list falls back to the age's own.
+    await p.evaluate(() => { Loopy.store.set("pa.lv.a3", "\"junk\""); Loopy.store.set("mf.lv.a3", "99"); });
+    await p.goto(BASE + PA);
+    await p.waitForSelector("#board .pa-card");
+    const junk = await cards(p).count();
+    await p.goto(BASE + MF);
+    await p.waitForSelector("#choices button");
+    check(junk === 6 && await p.evaluate(() => document.querySelector('#level-seg button[data-level="1"]').getAttribute("aria-pressed") === "true"), "a junk saved level falls back to the age's own (6 cards, up to 5)");
+    await w.ctx.close();
   }
 }
 

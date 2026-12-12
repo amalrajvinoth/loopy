@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ojg0dgaZAApPl9KnZW2as5wy7ULQBpQd7lp0JeeQnDg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3yxYahVRcBVJpFA67Ii4ojyXoj1HKoxUKZwV8sAIU9Q='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="paName" data-sfx=" · loopy">Pairs · loopy</title>
+<meta name="description" content="Pairs on loopy: turn two cards and find the matching pictures. Big cards and a voice, from 6 cards to 12, for ages 3 to 5. Free, English and German.">
+<!-- seo -->
+<link rel="canonical" href="https://loopykids.de/brain/pairs/">
+<meta property="og:site_name" content="loopy">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pairs · loopy">
+<meta property="og:url" content="https://loopykids.de/brain/pairs/">
+<meta property="og:image" content="https://loopykids.de/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pairs","url":"https://loopykids.de/brain/pairs/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":3,"suggestedMaxAge":5},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>.home-link{display:inline-flex;align-items:center;min-height:40px;color:var(--muted);font-weight:600;text-decoration:none;font-size:0.95rem}.home-link:hover{color:var(--ink)}</style>
+<style>
+/* Pairs: turn two cards, find the two that match. The cards are the whole play area, so they sit in the card of the page (no answers below). A found pair stays up. The look of the page is in little.css. */
+.lt-play.pa-play { display: flex; flex-direction: column; }
+.pa-head { display: contents; }
+.pa-scene { flex: 1 1 0; min-height: 0; display: block; }
+/* A phone on its side has little height: the question and the dots go to the left and the cards use the whole height. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .lt-card.pa-box { flex-direction: row; gap: 16px; }
+  .pa-head { flex: 0 0 32%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 0; }
+  .pa-head .lt-ask { flex-direction: column; }
+  .lt-card .pa-scene { flex: 1 1 0; width: auto; align-self: stretch; min-width: 0; }
+}
+.pa-board { --gap: 10px; --cell: min((100cqw - (var(--c) - 1) * var(--gap)) / var(--c), (100cqh - (var(--r) - 1) * var(--gap)) / var(--r), 34cqmin); width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--c), var(--cell)); grid-auto-rows: var(--cell); gap: var(--gap); justify-content: center; align-content: center; }
+.pa-n6 { --c: 3; --r: 2; } .pa-n8 { --c: 4; --r: 2; } .pa-n12 { --c: 4; --r: 3; }
+@container (aspect-ratio < 1) { .pa-n6 { --c: 2; --r: 3; } .pa-n8 { --c: 2; --r: 4; } .pa-n12 { --c: 3; --r: 4; } }
+@container (aspect-ratio > 2) { .pa-n12 { --c: 6; --r: 2; } }
+.pa-card { position: relative; width: var(--cell); height: var(--cell); min-width: 0; padding: 0; border: 3px solid var(--line); border-radius: 20px; background: var(--c3); color: var(--on-accent); box-shadow: 0 5px 0 var(--line); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.15s ease; }
+.pa-card:active:not([aria-disabled="true"]) { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.pa-card svg { width: 40%; height: 40%; fill: currentColor; opacity: 0.7; }
+.pa-face { display: none; font-size: calc(var(--cell) * 0.6); line-height: 1; }
+.pa-card.up { background: var(--key); color: var(--ink); }
+.pa-card.up svg { display: none; }
+.pa-card.up .pa-face { display: block; }
+.pa-card.right { border-color: var(--good); background: var(--good-bg); box-shadow: 0 5px 0 var(--good); }
+.pa-card[aria-disabled="true"] { cursor: default; }
+.pa-card.lt-soft { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .pa-card { transition: none; } }
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+<link rel="stylesheet" href="../../little.css">
+<script src="../../loopy-little.js"></script>
+</head>
+<body class="lt-page">
+
+<div class="wrap lt-wrap">
+  <header class="game-bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <div class="bar-right">
+      <span id="star-chip"></span>
+      <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    </div>
+  </header>
+  <section class="loopy-sr" aria-labelledby="title"><h1 id="title" data-t="paName">Pairs</h1></section>
+  <div class="settings-panel" id="settings-panel" hidden>
+    <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
+    <div>
+      <p class="seg-label" id="level-label" data-t="paLevel">Cards</p>
+      <div class="seg" role="group" aria-labelledby="level-label" id="level-seg">
+        <button type="button" data-level="1"></button>
+        <button type="button" data-level="2"></button>
+        <button type="button" data-level="3"></button>
+      </div>
+    </div>
+    <div class="score" aria-live="polite"><div id="level"></div><div id="last5" data-game="pairs"></div></div>
+    <div class="panel-foot"><p data-t="paKbd">Keyboard works too: Tab to a card, then Enter.</p></div>
+  </div>
+
+  <main class="lt-play pa-play">
+    <div class="problem-card lt-card pa-box" id="card">
+      <div class="pa-head"><div id="dots"></div><div class="lt-ask" id="ask"><p id="question"></p></div></div>
+      <div class="lt-scene pa-scene" id="scene"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+Loopy.addStrings({
+  en: {
+    paName: "Pairs", paLevel: "Cards", paL1: "6 cards", paL2: "8 cards", paL3: "12 cards",
+    paKbd: "Keyboard works too: Tab to a card, then Enter.", hintBoard: "Tap two cards to find a match!", paBoard: "Cards", paAsk: "Find two cards that match.", paCard: "Card {n}", paFound: "found",
+    pa_dog: "dog", pa_cat: "cat", pa_frog: "frog", pa_monkey: "monkey", pa_penguin: "penguin", pa_elephant: "elephant", pa_turtle: "turtle", pa_fish: "fish",
+    pa_duck: "duck", pa_chicken: "chicken", pa_lion: "lion", pa_pig: "pig", pa_apple: "apple", pa_banana: "banana", pa_car: "car", pa_star: "star"
+  },
+  de: {
+    paName: "Paare", paLevel: "Karten", paL1: "6 Karten", paL2: "8 Karten", paL3: "12 Karten",
+    paKbd: "Die Tastatur geht auch: Tab zu einer Karte, dann Enter.", hintBoard: "Tippe zwei Karten an!", paBoard: "Karten", paAsk: "Finde zwei gleiche Karten.", paCard: "Karte {n}", paFound: "gefunden",
+    pa_dog: "Hund", pa_cat: "Katze", pa_frog: "Frosch", pa_monkey: "Affe", pa_penguin: "Pinguin", pa_elephant: "Elefant", pa_turtle: "Schildkröte", pa_fish: "Fisch",
+    pa_duck: "Ente", pa_chicken: "Huhn", pa_lion: "Löwe", pa_pig: "Schwein", pa_apple: "Apfel", pa_banana: "Banane", pa_car: "Auto", pa_star: "Stern"
+  }
+});
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const GAME = "pairs", NEXT_MS = 2400, MISS_MS = 1100;
+  const scene = $("scene"), qEl = $("question"), askEl = $("ask"), dotsHost = $("dots");
+  const levelBtns = [...document.querySelectorAll("#level-seg button")];
+  const t = Loopy.t, ui = Loopy.little.ui;
+  // The pictures on the cards and the key of their name. Different enough that a small child tells them apart.
+  const PICS = { dog: "🐶", cat: "🐱", frog: "🐸", monkey: "🐵", penguin: "🐧", elephant: "🐘", turtle: "🐢", fish: "🐟",
+    duck: "🦆", chicken: "🐔", lion: "🦁", pig: "🐷", apple: "🍎", banana: "🍌", car: "🚗", star: "⭐" };
+  const NAMES = Object.keys(PICS);
+  // The levels: 6, 8 or 12 cards (3, 4 or 6 pairs). Age 3 starts at the first, age 4 at the second, age 5 and up at the third.
+  const LEVELS = [1, 2, 3], CARDS = [6, 8, 12];
+  const levelForAge = (a) => (a <= 3 ? 0 : a === 4 ? 1 : 2);
+  const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+  const cards = () => CARDS[level - 1];
+
+  let age = Loopy.getAge(), level = LEVELS[levelForAge(age)];
+  // The level is remembered per age; a saved value that is not on the list falls back to the age's own.
+  function loadForAge() {
+    let v;
+    try { v = JSON.parse(Loopy.store.get("pa.lv.a" + age)); } catch (e) { v = null; }
+    level = LEVELS.includes(v) ? v : LEVELS[levelForAge(age)];
+  }
+  loadForAge();
+  // Practise (#practise=pa-12, or harder): this visit has that many cards, or one step more, and the saved level stays as it was.
+  {
+    const h = Loopy.log.hint || "", m = /^pa-(6|8|12)$/.exec(h);
+    if (m) { level = CARDS.indexOf(+m[1]) + 1; Loopy.log.hint = ""; }
+    else if (h === "harder") { level = LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]; Loopy.log.hint = ""; }
+  }
+  const sp = ui.speaker(askEl, () => t("paAsk"));
+  askEl.appendChild(qEl);
+
+  let current = null, recent = [], timer = 0, focusBack = false, dots = null, board = null;
+  let open = [], busy = false, found = 0, boardMiss = 0, streak = 0, stepped = false, pending = null;
+  const word = (n) => t("pa_" + n);
+
+  // One board: the pictures (half the cards), and the key. Try again keeps the same pictures.
+  function make() {
+    const names = shuffle(NAMES).slice(0, cards() / 2);
+    return build(names);
+  }
+  function build(names) {
+    return { names, key: "pa:" + cards() + ":" + names.slice().sort().join(",") };
+  }
+  const note = (q) => cards() + ":" + q.names.join(",");
+  // The note is "6:dog,cat,frog": this level's number of cards, each picture once.
+  function rebuild(r) {
+    const m = /^(6|8|12):([a-z]{3,8}(?:,[a-z]{3,8}){2,5})$/.exec(r);
+    if (!m || +m[1] !== cards()) return null;
+    const names = m[2].split(",");
+    if (names.length * 2 !== cards() || new Set(names).size !== names.length || names.some((n) => !PICS[n])) return null;
+    return build(names);
+  }
+
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + Loopy.rewards.STAR_PATH + '"/></svg>';
+  function label(b) {
+    const up = b.classList.contains("up"), n = +b.dataset.i + 1;
+    b.setAttribute("aria-label", up ? word(b.dataset.pair) + (b.classList.contains("right") ? ", " + t("paFound") : "") : t("paCard", { n: Loopy.num(n) }));
+  }
+  function deal() {
+    scene.textContent = "";
+    board = document.createElement("div");
+    board.id = "board"; board.className = "pa-board pa-n" + cards();
+    board.setAttribute("role", "group"); board.setAttribute("aria-label", t("paBoard"));
+    board.dataset.pairs = "on";
+    shuffle([...current.names, ...current.names]).forEach((n, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "pa-card"; b.dataset.pair = n; b.dataset.i = String(i);
+      const face = document.createElement("span");
+      face.className = "pa-face"; face.setAttribute("aria-hidden", "true"); face.textContent = PICS[n];
+      b.innerHTML = STAR;
+      b.appendChild(face);
+      label(b);
+      b.addEventListener("click", () => turn(b));
+      board.appendChild(b);
+    });
+    scene.appendChild(board);
+  }
+
+  function ask() {
+    clearTimeout(timer);
+    pending = null;
+    current = Loopy.retry.fresh(GAME, recent, make, rebuild, 10);
+    open = []; busy = false; found = 0; boardMiss = 0;
+    // A child using the keyboard keeps the focus on the cards from one board to the next.
+    focusBack = focusBack || scene.contains(document.activeElement);
+    // One dot for each pair of this board.
+    dotsHost.textContent = "";
+    dots = ui.dots(dotsHost, cards() / 2);
+    qEl.textContent = t("paAsk");
+    deal();
+    if (focusBack) { board.firstElementChild.focus({ preventScroll: true }); focusBack = false; }
+    Loopy.levels.render();
+    sp.read();
+  }
+
+  function turn(b) {
+    if (busy || b.classList.contains("up") || b.getAttribute("aria-disabled") === "true") return;
+    b.classList.add("up"); label(b);
+    open.push(b);
+    if (open.length < 2) { sp.say(word(b.dataset.pair)); return; }
+    const [x, y] = open, name = y.dataset.pair;
+    if (x.dataset.pair === name) {
+      open = [];
+      [x, y].forEach((c) => { c.classList.add("right"); c.setAttribute("aria-disabled", "true"); label(c); });
+      found++; streak++;
+      // A level-up inside correct() waits (pending) until this board is done, so the cards never change mid-play.
+      Loopy.rewards.correct(GAME, streak, "pa-" + cards());
+      dots.set(found);
+      if (found >= cards() / 2) {
+        busy = true;
+        qEl.textContent = t("littleWell");
+        ui.cheer(t("littleWell"));
+        timer = setTimeout(finish, NEXT_MS);
+      } else ui.cheer(word(name) + ". " + t("correct"));
+    } else {
+      // Two cards that do not match turn back after a moment, gently. One wrong answer is logged per board.
+      busy = true; boardMiss++; streak = 0;
+      if (boardMiss === 1) Loopy.rewards.wrong(GAME, { q: PICS[x.dataset.pair] + " " + PICS[name], a: PICS[x.dataset.pair], y: PICS[name], k: "pa-" + cards(), r: note(current) });
+      // The voice says "Not quite" the first time and then every third time.
+      sp.say(word(name) + (boardMiss % 3 === 1 ? ". " + t("notQuite") + " " + t("littleTry") : ""));
+      ui.soft(y);
+      timer = setTimeout(() => {
+        [x, y].forEach((c) => { c.classList.remove("up", "lt-soft"); c.removeAttribute("aria-disabled"); label(c); });
+        open = []; busy = false;
+      }, MISS_MS);
+    }
+  }
+
+  // A finished board: a calm cheer, then a new one. Many misses on a board take one level down, once a visit.
+  function finish() {
+    if (scene.contains(document.activeElement)) focusBack = true;
+    if (pending !== null) { setLevel(pending); return; }
+    const i = LEVELS.indexOf(level);
+    if (boardMiss > cards() && !stepped && i > 0) { stepped = true; setLevel(LEVELS[i - 1]); } else ask();
+  }
+  function setLevel(n) {
+    level = n;
+    Loopy.store.set("pa.lv.a" + age, JSON.stringify(level));
+    levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+    recent = [];
+    ask();
+  }
+
+  Loopy.levels.init({ names: ["paL1", "paL2", "paL3"], quiet: true,
+    get: () => LEVELS.indexOf(pending !== null ? pending : level), base: () => levelForAge(age),
+    set: (i) => {
+      // Mid-board: remember the level now, deal the new board when this one is done.
+      if (found > 0 || open.length) { pending = LEVELS[i]; Loopy.store.set("pa.lv.a" + age, JSON.stringify(pending)); levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === pending))); } else setLevel(LEVELS[i]);
+    } });
+  levelBtns.forEach((b) => {
+    b.textContent = t("paL" + b.dataset.level);
+    b.setAttribute("aria-pressed", String(+b.dataset.level === level));
+    b.addEventListener("click", () => setLevel(+b.dataset.level));
+  });
+  // A level saved in another window (this child, this age) is taken in at once, so the next promotion here never writes an older one over it.
+  const watched = new Set();
+  function watchLevel() {
+    if (watched.has(age)) return;
+    watched.add(age);
+    const a = age;
+    Loopy.store.watch("pa.lv.a" + a, (text) => {
+      let v;
+      try { v = JSON.parse(text); } catch (e) { return; }
+      if (a !== age || !LEVELS.includes(v) || v === level) return;
+      level = v;
+      levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
+      recent = [];
+      ask();
+    });
+  }
+  window.addEventListener("loopy:age", (e) => { age = e.detail; loadForAge(); watchLevel(); stepped = false; levelBtns.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.level === level))); recent = []; ask(); });
+
+  watchLevel();
+  ask();
+})();
+</script>
+</body>
+</html>

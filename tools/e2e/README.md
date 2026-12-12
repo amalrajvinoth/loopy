@@ -121,14 +121,15 @@ CI runs it in a browser-tests part of its own ("family sync"), side by side with
 node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 ```
 
-1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. The four Little games (Count Along, Colours, Find the Shape and Letters) are tiles, 2 by 2 upright and a row of four on their side.
+1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. The six Little games (Count Along, Colours, Find the Shape, Letters, Pairs and More or Fewer) are tiles, 2 columns by 3 rows upright and 3 by 2 on their side.
 2. Age 5 shows the Little home row in Settings, off, and On opens the Little home. Age 6 has no row.
 3. The saved choice: "off" gives the normal home at age 3, a junk value means "by age", "on" is ignored from age 6.
 4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
-5. The eight sizes, English and German: the Little home and the four Little games do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
+5. The eight sizes, English and German: the Little home and the six Little games do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
 7. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no saved choice, so at 5 the Little home is still there; "off" is never changed; a child of 5 with no choice gets the normal home.
 8. The front door `little/` and `little/de/`: a named child with stars, a child with "off" and a child of 6 change nothing in localStorage (the German page only saves the language); a new device shows Age 3, 4 and 5, says nothing before a tap, then writes only the age and `loopy.little`, and opens the Little home; a Little child lands on the Little home; both views fit the eight sizes in English and German with taps of 64px or more; `sitemap.xml` lists both pages with the hreflang pair.
+9. Pairs and More or Fewer: 6, 8 and 12 cards and the two groups fit the eight sizes (fresh and after a wrong answer, taps 64px or more). A pair found earns a star and a dot, two cards that do not match turn back by themselves and log one row per board with a rebuild note, Try again deals the same pictures again, "Not quite" is said the first time and not the second, German, the levels by age, the practise links, the stars code and the keyboard.
 
 A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 

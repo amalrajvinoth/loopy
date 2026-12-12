@@ -141,7 +141,7 @@ CHECKS = [
     ("hello", "node tools/e2e/hello.mjs", "the first visit: the welcome sheet once, the family code row until a code is set",
      SITE, BROWSER,
      "A test that starts with an empty browser must set loopy.hello.", "First visit test fails"),
-    ("little", "node tools/e2e/little.mjs", "Little mode: the picture home for ages 3 to 5, the grown-up gate, the four Little games, Break time and the front door /little/ (a new device asks the age, any other changes nothing), at the eight sizes in English and German",
+    ("little", "node tools/e2e/little.mjs", "Little mode: the picture home for ages 3 to 5, the grown-up gate, the six Little games, Break time and the front door /little/ (a new device asks the age, any other changes nothing), at the eight sizes in English and German",
      SITE, BROWSER, "A child who cannot read must never meet the normal page, and every tap is 64px or more. A test that starts with an empty browser must set loopy.hello.",
      "Little mode test fails"),
     ("taskbar", "node tools/e2e/taskbar.mjs", "every game as a home screen app: nothing under a phone's or tablet's bottom bar",
