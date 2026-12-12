@@ -193,6 +193,7 @@ Page sizes, sent over the network with `loopy.js`, `loopy.css` and the two fonts
 | My Words | 83 KB |
 | Where Is It? | 98 KB |
 | Flags and Capitals | 77 KB |
+| Compass and Map | 78 KB |
 | Chess Puzzles | 91 KB, plus 1 to 4 KB for the level played |
 | Quick Facts | 83 KB |
 | Sort It | 84 KB |

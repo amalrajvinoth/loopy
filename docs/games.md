@@ -45,6 +45,7 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Life Cycles](../science/life-cycles/) | Put the steps in order: from egg to frog, seed to apple tree, rain to river to sea, with one line of why. In German: Kreisläufe |
 | [Where Is It?](../geography/where-is-it/) | Continents, oceans, countries and capitals on a map, Europe first, then the world |
 | [Flags and Capitals](../geography/flags-capitals/) | See a flag, pick its country, then its capital, Europe first, then the world, every country in |
+| [Compass and Map](../geography/compass-map/) | Read a small town map: north, south, east and west, squares like B3, steps like "2 east, then 1 north", and a simple scale. Tap an answer or a square. In German: Kompass und Karte |
 | [Chess Puzzles](../brain/chess-puzzles/) | Chess on a wooden board: how each piece moves, then checkmates, forks and pins, defending, sacrifices and openings, with real puzzles from the free Lichess list |
 | [Today's 10](../mix/daily-mix/) | A daily mix of 10 problems from the games for your age, with a day streak (only a finished Today's 10 counts a day) |
 

@@ -3,7 +3,7 @@
 // 8 seconds and hides at the first tap or key press. Loopy.hint.done (in loopy.js) hides it and keeps the game's name.
 (function () {
   var Loopy = window.Loopy;
-  var AREAS = [["#letters", "hintLetters"], ["#words", "hintWords"], ["#pad", "hintPad"], ["#map", "hintMap"], ["#choices.lt-ans", "hintSpeaker", ".lt-say"], ["#choices", "hintChoices"], ["#answers", "hintChoices"], ["#board", "hintBoard"]];
+  var AREAS = [["#letters", "hintLetters"], ["#words", "hintWords"], ["#pad", "hintPad"], ["#map:not(.still)", "hintMap"], ["#choices.lt-ans", "hintSpeaker", ".lt-say"], ["#choices", "hintChoices"], ["#answers", "hintChoices"], ["#board", "hintBoard"]];
   var bubble = null, target = null, fadeTimer = null, words = "";
 
   Loopy.addStrings({

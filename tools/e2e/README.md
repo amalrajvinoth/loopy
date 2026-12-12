@@ -53,7 +53,7 @@ Each game gets its next question from `Loopy.fresh(recent, make)` in `src/loopy.
 node tools/e2e/retry.mjs            # GAME=plus-minus for one game
 ```
 
-For each game, as an 8-year-old in English, it answers a question wrong on purpose and checks that the answer log's new row carries a rebuild note. Then it opens the game again from the Try again card (`#retry`) and checks that the missed question comes first. Then it answers it right, opens again (it must still come first), answers it right again, and opens a third time: now it must be gone from `Loopy.retry.list()` and not come first. In the games where the right answer cannot be typed from the log (money, letters), it stops after the "comes first" check and says `not typed`.
+For each game, as an 8-year-old in English, it answers a question wrong on purpose (a choice, a word or a map square that is not marked `data-correct="true"`) and checks that the answer log's new row carries a rebuild note. Then it opens the game again from the Try again card (`#retry`) and checks that the missed question comes first. Then it answers it right, opens again (it must still come first), answers it right again, and opens a third time: now it must be gone from `Loopy.retry.list()` and not come first. In the games where the right answer cannot be typed from the log (money, letters), it stops after the "comes first" check and says `not typed`.
 
 ## Add a new game
 
