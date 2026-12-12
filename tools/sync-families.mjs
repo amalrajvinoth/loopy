@@ -74,8 +74,11 @@ if (gr) {
 }
 // Test families (sync/testers.sql, issue #503): their devices skip the sign-in card. No table yet: none.
 let ts = [];
-try { ts = query("loopy-grownups", "SELECT substr(f, 1, 6) AS f, n, a, s, e FROM testers ORDER BY a DESC", root); }
-catch (e) { ts = []; }
+try {
+  if (query("loopy-grownups", "SELECT name FROM sqlite_master WHERE type='table' AND name='testers'", root).length) {
+    ts = query("loopy-grownups", "SELECT substr(f, 1, 6) AS f, n, a, s, e FROM testers ORDER BY a DESC", root);
+  }
+} catch (e) { out.push("Warning: could not read the test families (" + String(e.message || e).split("\n")[0] + ").", ""); }
 if (ts.length) {
   out.push("Test families: " + ts.length + " (tools/test-family.mjs adds one)");
   for (const r of ts) out.push("  " + pad(r.f, 8) + pad(r.s ? "seen " + (ago(Number(r.s)) === "today" ? "today" : ago(Number(r.s)) + " ago") : "not seen yet", 20) + pad(r.e ? (Number(r.e) < now ? "ended" : "ends " + new Date(Number(r.e)).toDateString()) : "no end", 22) + r.n);

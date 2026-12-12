@@ -105,6 +105,11 @@ ok(!db.testers.has(ID), "the nightly job deletes tester rows past their end date
 db.testers.set(ID2, { n: "Ben", a: Date.now(), s: null, e: Date.now() + 86400000 });
 await worker.scheduled({}, env);
 ok(db.testers.has(ID2), "the nightly job keeps tester rows that have not ended");
+db.testers.set(ID, { n: "Old", a: Date.now() - 401 * 86400000, s: null, e: null });
+db.testers.set("0".repeat(32), { n: "Seen", a: Date.now() - 500 * 86400000, s: Date.now() - 10 * 86400000, e: null });
+await worker.scheduled({}, env);
+ok(!db.testers.has(ID) && db.testers.has("0".repeat(32)), "the nightly job deletes a tester row with no end date after 400 days without a sync, and keeps one seen lately");
+db.testers.delete("0".repeat(32));
 ok((await call("GET", `/f/${ID2}?e=`)).h.get("X-Loopy-Tester") === "1", "a tester row with a future end date counts");
 db.testers.off = true;
 r = await call("GET", `/f/${ID2}?e=`);

@@ -198,7 +198,7 @@ export default {
     const cut = now - KEEP_DAYS * 86400000;
     // An email linked to a copy that expires would keep pointing at it: drop those links first, then delete the
     // copies. Set-based, up to 99 ids per statement (D1 allows 100 bound values), all in one batch per database, so a night stays at most
-    // about 42 of the free plan's 50 queries. At most 693 copies a night; the rest go the next night.
+    // at most 46 of the free plan's 50 queries (with the testers delete at the end). At most 693 copies a night; the rest go the next night.
     const old = await env.DB.prepare("SELECT id FROM families WHERE t < ? LIMIT 693").bind(cut).all();
     const ids = (old.results || []).map(r => r.id);
     const chunks = [];
@@ -222,8 +222,9 @@ export default {
       .bind(new Date(now).toISOString().slice(0, 10), c ? c.f : 0, c ? c.a7 : 0, c ? c.a30 : 0, c ? c.bytes : 0).run();
     // The "Report a problem" counts of earlier days (sync/report.js); last, so a failure here cannot skip the stats row.
     if (env.GROWNUPS) await env.GROWNUPS.prepare("DELETE FROM report_day WHERE d < ?").bind(new Date(now).toISOString().slice(0, 10)).run();
-    // Test families past their end date (issue #503). Last, and not fatal: before the table is deployed there is none.
-    if (env.GROWNUPS) { try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE e < ?").bind(now).run(); } catch (e) {} }
+    // Test families past their end date, or not seen for as long as a copy is kept (issue #503), so a name never stays for good.
+    // Last, and not fatal: before the table is deployed there is none.
+    if (env.GROWNUPS) { try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE e < ? OR COALESCE(s, a) < ?").bind(now, cut).run(); } catch (e) {} }
   }
 };
 

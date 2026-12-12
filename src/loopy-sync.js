@@ -99,8 +99,9 @@
       return r.json().then(function (j) { return { n: r.status, j: j || {}, g: g }; });
     }).then(function (out) { clearTimeout(stop); return out; }, function () { clearTimeout(stop); return { n: 0 }; });
   }
-  // A good answer (200 or 204) says whether this is a test family; the round saves s with it. Others change nothing.
-  function call(s, query, body) { return send("/f/" + s.i + query, body).then(function (r) { if (r.n === 200 || r.n === 204) s.g = r.g ? 1 : 0; return r; }); }
+  // A good answer (200 or 204) says whether this is a test family; the round saves s with it. 404 or 403 (the copy is gone,
+  // and its tester row with it) mean not a test family any more. Others (offline, 412, 429, 5xx) change nothing.
+  function call(s, query, body) { return send("/f/" + s.i + query, body).then(function (r) { if (r.n === 200 || r.n === 204) s.g = r.g ? 1 : 0; else if (r.n === 404 || r.n === 403) s.g = 0; return r; }); }
   var get = function (s) { return call(s, "?e=" + s.e); };
   var post = function (s, b) { return call(s, "?e=" + s.e, { k: s.w, b: b }); };
 
@@ -1179,9 +1180,9 @@
     try { g = JSON.parse(localStorage.getItem(GATE)); } catch (e) {}
     var n = Loopy.whole(g && g.n, 1e9), next = Loopy.whole(g && g.next, 1e9) || 5;
     if (n < next) return;   // another window asked already
-    var acc = readAccount();
+    var acc = readAccount(), fam = read();   // read again: the home page of another tab may have learned g since this page opened
     // Signed in, or a test family (issue #503): look again in 40 answers (and so at the end of the 90 days), not at every answer.
-    if ((acc && Date.now() - (acc.n || acc.t) < SESSION_MS) || (st && st.g)) { save(n, n + 40); return; }
+    if ((acc && Date.now() - (acc.n || acc.t) < SESSION_MS) || (fam && fam.g)) { save(n, n + 40); return; }
     var sp = document.getElementById("settings-panel");
     if (hard) {
       if (sp && !sp.hidden) { sp.hidden = true; var gear = document.getElementById("settings-toggle"); if (gear) gear.setAttribute("aria-expanded", "false"); }

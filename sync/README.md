@@ -72,18 +72,18 @@ SELECT * FROM stats ORDER BY day DESC;
 Friends who test loopy with their kids should not get the "Sign in with Google" card every 5 answers. A family on the test list never gets it.
 
 - **The list.** The table `testers` in **loopy-grownups** (EU), made by `testers.sql` (the deploy job runs it). One row per family: `f` the family id (never the code), `n` a name you choose, `a` added, `s` last seen, `e` end date or NULL. All times in milliseconds.
-- **How a device knows.** A good answer to a family read or save (`200` or `204`) carries `X-Loopy-Tester: 1` for a family on the list. `loopy-sync.js` keeps it as `g: 1` in `loopy.sync`, and the card then waits 40 answers, as for a signed-in grown-up. A good answer without the header sets `g` back to 0. A failed answer changes nothing.
+- **How a device knows.** A good answer to a family read or save (`200` or `204`) carries `X-Loopy-Tester: 1` for a family on the list. `loopy-sync.js` keeps it as `g: 1` in `loopy.sync`, and the card then waits 40 answers, as for a signed-in grown-up. A good answer without the header, and a `404` or `403` (the copy is gone), set `g` back to 0. Other failed answers change nothing. The card reads `loopy.sync` again when it is due, so a game tab opened earlier sees it too.
 - **Last seen** moves at most once a day, so a busy family adds one small write a day. The check is one read in loopy-grownups per family read or save.
-- **Add a family.** On your computer: `node tools/test-family.mjs "Anne, Anouk's mom"` (90 days; add `30` for 30 days, `0` for no end date). It asks for the family code, works out the family id, and prints one `INSERT`. Paste it in the Cloudflare dashboard: **Storage & Databases**, **D1**, **loopy-grownups**, **Console**. Never put the code in the repo or a chat. The device skips the card after its next sync (the home page reads at once).
+- **Add a family.** On your computer: `node tools/test-family.mjs "Anne (friend from work)"` (90 days; add `30` for 30 days, `0` for no end date). It asks for the family code, works out the family id, and prints one `INSERT`. Paste it in the Cloudflare dashboard: **Storage & Databases**, **D1**, **loopy-grownups**, **Console**. Never put the code in the repo or a chat. The device skips the card after its next sync (the home page reads at once).
 - **See who uses it.** `node tools/sync-families.mjs` lists the test families at the end, or in the Console:
 
 ```sql
 SELECT n AS name, substr(f, 1, 6) AS family, datetime(a / 1000, 'unixepoch') AS added, datetime(s / 1000, 'unixepoch') AS last_seen, datetime(e / 1000, 'unixepoch') AS ends FROM testers ORDER BY a DESC;
 ```
 
-- **Remove one.** `DELETE FROM testers WHERE n = 'Anne, Anouk''s mom';` (two single quotes inside a name). The card comes back after the device's next sync.
-- **Goes by itself.** The nightly job deletes rows past their end date. Deleting the family copy (**Turn off everywhere**) deletes its row. A row whose copy expired after 400 days stays until its end date.
-- **Limits.** Anyone who has the family code is in the family, so a leaked code also skips the card; it shows nothing else. Without the table (before the first deploy) every family is an ordinary one and sync works as before. The names are personal: keep them to first names or nicknames, and only with the family's yes. The privacy note says this.
+- **Remove one.** `DELETE FROM testers WHERE f LIKE 'abc123%';` with the 6-letter handle from the list above. The card comes back after the device's next sync.
+- **Goes by itself.** The nightly job deletes rows past their end date, and rows not seen for 400 days (as long as a copy is kept), so a name never stays for good. Deleting the family copy (**Turn off everywhere**) deletes its row.
+- **Limits.** Anyone who has the family code is in the family, so a leaked code also skips the card; it shows nothing else. Without the table (before the first deploy) every family is an ordinary one and sync works as before. The names are personal: a grown-up's first name or nickname, only with their yes, and never a child's name (this database keeps nothing about children). The privacy note says this.
 
 ## Send news to the list (issue #346)
 

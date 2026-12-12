@@ -159,7 +159,7 @@ export function fakeD1() {
     if (/^SELECT s FROM testers WHERE f = \? AND \(e IS NULL OR e > \?\)$/.test(sql)) { const r = testers.get(a[0]); return { first: r && (r.e === null || r.e > a[1]) ? { s: r.s } : null }; }
     if (/^UPDATE testers SET s = \? WHERE f = \?$/.test(sql)) { const r = testers.get(a[1]); if (r) r.s = a[0]; return { changes: r ? 1 : 0 }; }
     if (/^DELETE FROM testers WHERE f = \?$/.test(sql)) { return { changes: testers.delete(a[0]) ? 1 : 0 }; }
-    if (/^DELETE FROM testers WHERE e < \?$/.test(sql)) { let n = 0; for (const [f, r] of testers) if (r.e !== null && r.e < a[0]) { testers.delete(f); n++; } return { changes: n }; }
+    if (/^DELETE FROM testers WHERE e < \? OR COALESCE\(s, a\) < \?$/.test(sql)) { let n = 0; for (const [f, r] of testers) if ((r.e !== null && r.e < a[0]) || (r.s ?? r.a) < a[1]) { testers.delete(f); n++; } return { changes: n }; }
     throw new Error("fake D1 does not know: " + sql);
   };
   return {
