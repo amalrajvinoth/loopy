@@ -12,6 +12,8 @@
 //                           changed since (read it, merge, try again), 403 wrong key, 429 too soon
 //   POST /f/<id>?del=1      body { k: write key }: delete the family's copy. 200 or 404. An email linked to
 //                           this family (below) loses its link, and a family code kept with an account for it is deleted
+//                           A test family (the testers table in GROWNUPS, issue #503) gets the header X-Loopy-Tester: 1 on
+//                           a 200 or 204 read and a 200 save, so its devices skip the "Sign in with Google" card
 //   GET  /stats             the last 90 nightly rows of counts (families, active in 7 and 30 days, size).
 //                           Counts only: no ids, no names, no emails
 //   POST /g                 body { m: email, l: language, k: remove key, f: family id and w: its write key
@@ -61,6 +63,20 @@ const MAX_MAIL = 254;
 const MAX_GROWNUPS = 50000;   // more emails than loopy will ever get; stops a flood
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const STATS_DAYS = 90;
+const DAY = 86400000;
+
+// A test family (issue #503): a row in the testers table of GROWNUPS that has not expired. Its last seen time (s) moves
+// at most once a day, so a family that syncs often adds one small write a day. Without GROWNUPS or the table (not
+// deployed yet), or when the database fails, the family is an ordinary one: a sync never fails because of this.
+async function tester(env, id, now) {
+  if (!env.GROWNUPS) return false;
+  try {
+    const r = await env.GROWNUPS.prepare("SELECT s FROM testers WHERE f = ? AND (e IS NULL OR e > ?)").bind(id, now).first();
+    if (!r) return false;
+    if (!(r.s > now - DAY)) await env.GROWNUPS.prepare("UPDATE testers SET s = ? WHERE f = ?").bind(now, id).run();
+    return true;
+  } catch (e) { return false; }
+}
 
 // Too many requests from one address? limiter is one of the Rate Limiting bindings in wrangler.toml, counted
 // per caller address. It keeps a flood away from the databases and the mailing list; it does not spare the
@@ -110,10 +126,14 @@ export default {
     if (!m || !ID.test(m[1])) return send(404);
     const id = m[1];
     const db = env.DB;
+    // Read by loopy-sync.js; set on a good answer only (mark), so a failed one never changes what the device knows.
+    head["Access-Control-Expose-Headers"] = "X-Loopy-Tester";
+    const mark = async () => { if (await tester(env, id, Date.now())) head["X-Loopy-Tester"] = "1"; };
 
     if (req.method === "GET") {
       const row = await db.prepare("SELECT e, b FROM families WHERE id = ?").bind(id).first();
       if (!row) return send(404);
+      await mark();
       if (url.searchParams.get("e") === row.e) return send(204);
       return send(200, { e: row.e, b: row.b });
     }
@@ -138,6 +158,8 @@ export default {
         await env.GROWNUPS.prepare("UPDATE grownups SET f = NULL WHERE f = ?").bind(id).run();
         await env.GROWNUPS.prepare("UPDATE accounts SET f = NULL WHERE f = ?").bind(id).run();
         await env.GROWNUPS.prepare("DELETE FROM kept WHERE f = ?").bind(id).run();   // a family code kept with an account (issue #378)
+        // A test family's row (issue #503) goes with its copy. Not fatal: before the table is deployed there is none.
+        try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE f = ?").bind(id).run(); } catch (e) {}
       }
       await db.prepare("DELETE FROM families WHERE id = ? AND k = ?").bind(id, k).run();
       return send(200, {});
@@ -150,7 +172,7 @@ export default {
     const e = await sha(body.b);
     if (row) {
       if (want !== row.e) return send(412, { e: row.e });
-      if (row.e === e) return send(200, { e });
+      if (row.e === e) { await mark(); return send(200, { e }); }
       if (now - row.t < MIN_GAP) return send(429);
       // Only if nobody else saved in between: the hash must still be the one this device read.
       const r = await db.prepare("UPDATE families SET e = ?, b = ?, t = ? WHERE id = ? AND e = ?").bind(e, body.b, now, id, row.e).run();
@@ -158,12 +180,14 @@ export default {
         const cur = await db.prepare("SELECT e FROM families WHERE id = ?").bind(id).first();
         return send(412, { e: cur ? cur.e : "" });
       }
+      await mark();
       return send(200, { e });
     }
     if (want) return send(412, { e: "" });
     const r = await db.prepare("INSERT INTO families (id, k, e, b, t) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING")
       .bind(id, k, e, body.b, now).run();
     if (!r.meta || r.meta.changes !== 1) return send(412, { e: "" });
+    await mark();
     return send(200, { e });
   },
 
@@ -198,6 +222,8 @@ export default {
       .bind(new Date(now).toISOString().slice(0, 10), c ? c.f : 0, c ? c.a7 : 0, c ? c.a30 : 0, c ? c.bytes : 0).run();
     // The "Report a problem" counts of earlier days (sync/report.js); last, so a failure here cannot skip the stats row.
     if (env.GROWNUPS) await env.GROWNUPS.prepare("DELETE FROM report_day WHERE d < ?").bind(new Date(now).toISOString().slice(0, 10)).run();
+    // Test families past their end date (issue #503). Last, and not fatal: before the table is deployed there is none.
+    if (env.GROWNUPS) { try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE e < ?").bind(now).run(); } catch (e) {} }
   }
 };
 

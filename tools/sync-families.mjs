@@ -12,6 +12,7 @@
 // the family handle when the grown-up ticked "Also link my email to our Family sync", so you can see which
 // family copy goes with which email). One line per email: grown-ups who signed in with Google come first,
 // marked "checked" (Google checked the email); a typed email with the same address is not listed twice.
+// Then the test families (issue #503): handle, last seen, end date and the name you gave them.
 // The server cannot open a locked copy (it can open a kept family code only for an account that ticked keeping it, and this report never reads that), so there is no column for children, stars or games, on purpose.
 // Run it from the repo root, not from sync/, so wrangler finds the databases by name.
 
@@ -69,6 +70,15 @@ if (gr) {
   for (const a of acc) out.push("  " + pad(a.l, 4) + pad(when(Number(a.t)), 22) + pad(a.f || "-", 8) + a.m + "  (checked: signed in with Google)" + (quiet === null ? " (news state unknown)" : quiet.has(a.m) ? " (no more news)" : ""));
   for (const g of typed) out.push("  " + pad(g.l, 4) + pad(when(Number(g.t)), 22) + pad(g.f || "-", 8) + g.m);
   if (all) out.push("  The third column is the family handle from the list above, when the grown-up linked the email; - when not.");
+  out.push("");
+}
+// Test families (sync/testers.sql, issue #503): their devices skip the sign-in card. No table yet: none.
+let ts = [];
+try { ts = query("loopy-grownups", "SELECT substr(f, 1, 6) AS f, n, a, s, e FROM testers ORDER BY a DESC", root); }
+catch (e) { ts = []; }
+if (ts.length) {
+  out.push("Test families: " + ts.length + " (tools/test-family.mjs adds one)");
+  for (const r of ts) out.push("  " + pad(r.f, 8) + pad(r.s ? "seen " + (ago(Number(r.s)) === "today" ? "today" : ago(Number(r.s)) + " ago") : "not seen yet", 20) + pad(r.e ? (Number(r.e) < now ? "ended" : "ends " + new Date(Number(r.e)).toDateString()) : "no end", 22) + r.n);
   out.push("");
 }
 process.stdout.write(out.join("\n"));

@@ -16,7 +16,8 @@
 // the last 5 minutes, or a field being typed in): Settings left open and untouched does not hold a page back.
 // Kept in this browser's localStorage "loopy.sync", for the whole device and never in a stars code, as
 // { c: family code, i: id, w: write key, k: lock key, e: hash of the copy last read or saved,
-//   h: hash of the stars code last sent or got, t: time of the last sync, x: 1 when changes wait to be saved }.
+//   h: hash of the stars code last sent or got, t: time of the last sync, x: 1 when changes wait to be saved,
+//   g: 1 when the server says this is a test family (issue #503): then the "Sign in with Google" card is not shown }.
 (function () {
   var Loopy = window.Loopy, KEY = "loopy.sync", ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
   var WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
@@ -32,7 +33,7 @@
     if (!s || typeof s !== "object" || !/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/.test(s.c) || !/^[0-9a-f]{32}$/.test(s.i)
       || !/^[A-Za-z0-9_-]{43}$/.test(s.w) || !/^[A-Za-z0-9+/]{43}=$/.test(s.k)) return null;
     return { c: s.c, i: s.i, w: s.w, k: s.k, e: /^[0-9a-f]{32}$/.test(s.e) ? s.e : "", h: /^[0-9a-f]{32}$/.test(s.h) ? s.h : "",
-      t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0 };
+      t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0, g: s.g === 1 ? 1 : 0 };
   }
   // who(): the home page hides "Move my stars to another device" while signed in with sync on, so it hears each change.
   function who() { try { window.dispatchEvent(new CustomEvent("loopy:who")); } catch (e) {} }
@@ -84,8 +85,8 @@
   }
 
   // ---- the server: GET and text/plain POST only, so the browser sends no extra request first ----
-  // send(path, body): a promise of { n: status (0 when the server can't be reached), j: the answer }.
-  /** @returns {Promise<{n: number, j?: any}>} */
+  // send(path, body): a promise of { n: status (0 when the server can't be reached), j: the answer, g: true for a test family }.
+  /** @returns {Promise<{n: number, j?: any, g?: boolean}>} */
   function send(path, body) {
     var ctl = typeof AbortController === "function" ? new AbortController() : null, stop = setTimeout(function () { if (ctl) ctl.abort(); }, TIME);
     var opt = /** @type {RequestInit} */ ({ cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl ? ctl.signal : undefined });
@@ -93,11 +94,13 @@
     // A dropped connection, a timeout or an answer that is not JSON all count as "could not reach" (n: 0).
     // The timer runs until the body is read too, so a stalled answer cannot hold a request open for good.
     return fetch("https://" + Loopy.syncHost + path, opt).then(function (r) {
-      if (r.status !== 200 && r.status !== 412) return { n: r.status };
-      return r.json().then(function (j) { return { n: r.status, j: j || {} }; });
+      var g = r.headers.get("X-Loopy-Tester") === "1";
+      if (r.status !== 200 && r.status !== 412) return { n: r.status, g: g };
+      return r.json().then(function (j) { return { n: r.status, j: j || {}, g: g }; });
     }).then(function (out) { clearTimeout(stop); return out; }, function () { clearTimeout(stop); return { n: 0 }; });
   }
-  function call(s, query, body) { return send("/f/" + s.i + query, body); }
+  // A good answer (200 or 204) says whether this is a test family; the round saves s with it. Others change nothing.
+  function call(s, query, body) { return send("/f/" + s.i + query, body).then(function (r) { if (r.n === 200 || r.n === 204) s.g = r.g ? 1 : 0; return r; }); }
   var get = function (s) { return call(s, "?e=" + s.e); };
   var post = function (s, b) { return call(s, "?e=" + s.e, { k: s.w, b: b }); };
 
@@ -1177,8 +1180,8 @@
     var n = Loopy.whole(g && g.n, 1e9), next = Loopy.whole(g && g.next, 1e9) || 5;
     if (n < next) return;   // another window asked already
     var acc = readAccount();
-    // Signed in: look again in 40 answers (and so at the end of the 90 days), not at every answer.
-    if (acc && Date.now() - (acc.n || acc.t) < SESSION_MS) { save(n, n + 40); return; }
+    // Signed in, or a test family (issue #503): look again in 40 answers (and so at the end of the 90 days), not at every answer.
+    if ((acc && Date.now() - (acc.n || acc.t) < SESSION_MS) || (st && st.g)) { save(n, n + 40); return; }
     var sp = document.getElementById("settings-panel");
     if (hard) {
       if (sp && !sp.hidden) { sp.hidden = true; var gear = document.getElementById("settings-toggle"); if (gear) gear.setAttribute("aria-expanded", "false"); }

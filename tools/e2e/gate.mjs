@@ -14,6 +14,7 @@
 //   3. Not now and Esc, focus back; offline: Google says so, Not now works; a part that fails to load asks again at the next answer.
 //   4. Signed in: never asked. A sign-in older than 90 days: asked. Other addresses: never, and no key written.
 //   4b. Little mode (a child of 4): never asked and nothing counted, in the soft and the hard mode.
+//   4c. A test family (issue #503): the sync server's X-Loopy-Tester header means never asked; without it, asked again.
 //   5. Hard: no Not now, Esc keeps the card, a reload brings it back. Off: nothing.
 //   6. Not while a box, a big cheer or Settings is open: the card comes at the next answer.
 //   7. Sign in: back to the game, the thank-you, the saved game address gone. A bad game address stays on the home page.
@@ -74,7 +75,8 @@ function site(ctx, origin, mode, block) {
 }
 
 // What the faked Google start and sync server saw.
-const seen = { starts: [], calls: [], stray: [] };
+// tester: the faked family copy answers with X-Loopy-Tester: 1 (a test family, issue #503).
+const seen = { starts: [], calls: [], stray: [], tester: false };
 function account() { return { p: "google", s: KEY43, m: "grown.up@example.com", t: Date.now(), f: "", k: "", kp: 0 }; }
 function server(ctx) {
   const cors = { "access-control-allow-origin": "*" };
@@ -87,6 +89,11 @@ function server(ctx) {
       seen.starts.push({ ref, query: u.search });
       const ok = ref.startsWith(HOST + "/");   // the real server refuses a start that does not come from loopy's own page
       return route.fulfill({ status: 302, headers: { location: HOST + "/#signin=" + (ok ? "done" : "from") } });
+    }
+    if (u.pathname.startsWith("/f/")) {
+      const h = { ...cors, "access-control-expose-headers": "X-Loopy-Tester", ...(seen.tester ? { "x-loopy-tester": "1" } : {}) };
+      if (r.method() === "GET") return route.fulfill({ status: 204, headers: h });
+      return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: JSON.stringify({ e: "0123456789abcdef0123456789abcdef" }) });
     }
     if (u.pathname === "/auth/session" || u.pathname === "/auth/me") return route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(account()) });
     return route.fulfill({ status: 404, contentType: "application/json", headers: cors, body: "{}" });
@@ -343,6 +350,41 @@ for (const mode of ["soft", "hard"]) {
   check(!(await card(w).count()), `${mode}: 10 answers in Little mode bring no sign-in card`);
   check((await gateKey(w)) === null, `${mode}: and no loopy.gate count is written`);
   await w.ctx.close();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+console.log("4c. A test family is never asked");
+// A device in a test family (issue #503): the sync server says so with a header on a good answer, loopy-sync.js keeps it
+// in loopy.sync (g: 1), and the card moves 40 answers on as for a signed-in grown-up. Taken off the list, asked again.
+{
+  const SYNC = { c: "7K2M-QX9D-4HPT-W3RA", i: "0123456789abcdef0123456789abcdef", w: "A".repeat(43), k: "B".repeat(42) + "A=", e: "fedcba9876543210fedcba9876543210", h: "", t: 0, x: 0 };
+  const syncKey = w => w.page.evaluate(() => JSON.parse(localStorage.getItem("loopy.sync")));
+  const synced = w => w.page.waitForFunction(() => { const s = JSON.parse(localStorage.getItem("loopy.sync")); return s && s.t > 0; }, null, { timeout: 8000 }).then(() => true, () => false);
+  seen.tester = true;
+  const w = await open({ seed: { "loopy.sync": SYNC, "loopy.gate": { n: 3, next: 5 } } });
+  await go(w, "");
+  check(await synced(w), "tester: the home page reads the family copy");
+  check((await syncKey(w)).g === 1, "tester: the header is kept in loopy.sync as g: 1");
+  await go(w);
+  await answers(w, 4);
+  await sleep(w);
+  check(!(await card(w).count()), "tester: never asked");
+  const tg = await gateKey(w);
+  check(tg.n === 7 && tg.next === 47, "tester: next moved 40 answers on: " + JSON.stringify(tg));
+  seen.tester = false;
+  await w.page.evaluate(() => { localStorage.setItem("loopy.gate", JSON.stringify({ n: 3, next: 5 })); const s = JSON.parse(localStorage.getItem("loopy.sync")); s.t = 0; localStorage.setItem("loopy.sync", JSON.stringify(s)); });
+  await go(w, "");
+  check(await synced(w), "off the list: the home page reads the family copy again");
+  check((await syncKey(w)).g === 0, "off the list: g goes back to 0");
+  await go(w);
+  await answers(w, 2);
+  check(await shows(w), "off the list: asked again");
+  await w.ctx.close();
+  const bad = await open({ seed: { "loopy.sync": { ...SYNC, g: "1" }, "loopy.gate": { n: 4, next: 5 } } });
+  await go(bad);
+  await answer(bad, true);
+  check(await shows(bad), "a bad saved g (not the number 1) is not a test family: asked");
+  await bad.ctx.close();
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
