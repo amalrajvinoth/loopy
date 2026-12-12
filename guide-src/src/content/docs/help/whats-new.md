@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 12 December 2026
+
+- **Word Detective keeps the secret.** The first clue now only says what the word means. The picture shows at the end, once the case is over. Some wrong pictures, like a swan for a goose, are gone.
+
 ## 11 December 2026
 
 - **New game: Life Cycles.** Put the steps in order, like egg, tadpole, froglet and frog. A right step jumps into its box. A wrong one shakes. One line says why.

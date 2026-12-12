@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 12. Dezember 2026
+
+- **Der Wortdetektiv verrät nichts mehr.** Der erste Hinweis sagt jetzt nur, was das Wort bedeutet. Das Bild kommt erst am Ende, wenn der Fall vorbei ist. Ein paar falsche Bilder, wie ein Schwan für die Gans, sind weg.
+
 ## 11. Dezember 2026
 
 - **Neues Spiel: Kreisläufe.** Bringe die Schritte in die richtige Reihenfolge, zum Beispiel Ei, Kaulquappe, Jungfrosch und Frosch. Ein richtiger Schritt springt in sein Kästchen. Ein falscher wackelt. Eine Zeile sagt, warum.
