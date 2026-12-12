@@ -186,7 +186,10 @@ for (const page of GAMES) {
     // Answer: choices and the map are picked with Enter; the number and letter pads are typed into, then Check.
     const pad = await p.evaluate(() => !!document.activeElement.closest("#pad, #letters, #words"));
     const go = pad && await p.$("#k-go");
-    if (pad && !go) {
+    if (pad && await p.$('[data-order="on"]')) {
+      // Steps in order (Life Cycles): Enter on the tile that carries data-correct, until the chain is done.
+      for (let i = 0; i < 12 && await p.$('[data-order="on"]'); i++) { await p.focus('#words [data-correct="true"]:enabled'); await p.keyboard.press("Enter"); await p.waitForTimeout(50); }
+    } else if (pad && !go) {
       // A letter grid with no Check button (Word Trail): Escape clears the trail, then Enter on each box of the
       // word in turn (the card lists them in data-a as row-col). The word counts on its last box.
       const card = await p.$('[data-trail="on"]');

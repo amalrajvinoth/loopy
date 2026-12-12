@@ -48,6 +48,7 @@ export const GAMES: Game[] = [
   g("languages", "letters", "🅰️", [3, 5], "Letters", "Buchstaben"),
   g("science", "quick-facts", "🔬", [7, 12], "Quick Facts", "Blitzwissen"),
   g("science", "sort-it", "🗂️", [6, 12], "Sort It", "Sortieren"),
+  g("science", "life-cycles", "🦋", [6, 12], "Life Cycles", "Kreisläufe"),
   g("geography", "where-is-it", "🗺️", [7, 14], "Where Is It?", "Wo liegt das?"),
   g("geography", "flags-capitals", "🚩", [7, 16], "Flags and Capitals", "Flaggen und Hauptstädte"),
   g("geography", "compass-map", "🧭", [7, 12], "Compass and Map", "Kompass und Karte"),

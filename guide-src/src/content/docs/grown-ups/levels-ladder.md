@@ -56,6 +56,7 @@ From the first step to the last. Today's 10 has no levels.
 | Read and Answer | 4 | Two sentences → Three sentences → Why and how → A title or an ending |
 | Quick Facts | 3 | Starter → Explorer → Expert |
 | Sort It | 4 | Animals and living things → Materials and matter → Food, space and senses → All mixed, with tricky ones |
+| Life Cycles | 4 | 3 steps → 4 steps → 5 steps → Two things |
 | Where Is It? | 5 | Continents and oceans → Countries of Europe → Capitals of Europe → Countries of the world → Capitals of the world |
 | Flags and Capitals | 4 | Flags of Europe → Europe with capitals → Flags of the world → World with capitals |
 | Compass and Map | 4 | North, south, east, west → Grid squares → Steps and north-east → A simple scale |

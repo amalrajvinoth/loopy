@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 11 December 2026
 
+- **New game: Life Cycles.** Put the steps in order, like egg, tadpole, froglet and frog. A right step jumps into its box. A wrong one shakes. One line says why.
 - **New game: Compass and Map.** Read a small town map: north, south, east and west, squares like B3, steps and a simple scale. Tap an answer or a square.
 - **loopy little.** Open **loopykids.de/little/** on a child's tablet. A new tablet shows **Age 3**, **Age 4** and **Age 5**, then opens the Little home. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
 - **More for the little ones.** Two new games, **Find the Shape** and **Letters**. A grown-up can set **Break time**. Little mode now stays on at 5 until a grown-up turns it off.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wy/fMNOMSY+xuirK+3+J9/w29o3l3Alm01RCIQ577bc='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-j6i5WqXYf+QYODn8lLQGwF9TKmll+okJyBbSbs91rXM='; style-src 'self' 'sha256-jbhrd/C5iBo9eKHS75fcE48v5CxU7H8ext10ACEIoxw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -85,7 +85,6 @@ section[hidden] { display: none; }
 .quiet { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 16px; padding: 10px 14px; }
 .quiet summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; box-sizing: border-box; }
 .quiet p { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
-.quiet .play { min-height: 44px; }
 .btn.danger { border-color: var(--bad); color: var(--bad); background: var(--card); }
 .btn.sure { background: var(--bad); border-color: var(--bad); color: var(--card); }
 .btn:focus-visible, .play:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
@@ -128,7 +127,6 @@ section[hidden] { display: none; }
 .week { border: 3px solid var(--c1); box-shadow: 0 6px 0 var(--c1); border-radius: 24px; gap: 10px; }
 .week .who { display: flex; align-items: center; gap: 10px; }
 .week .who > span { font-size: 2rem; line-height: 1; }
-.week h2 { font-size: 1.5rem; }
 .week .stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .week .stat div { background: var(--chip); border-radius: 14px; padding: 10px 12px; }
 .week .stat b { display: block; font-family: var(--display); font-size: 1.6rem; line-height: 1.1; }
@@ -221,7 +219,7 @@ section[hidden] { display: none; }
 
   <section aria-labelledby="miss-title">
     <h2 id="miss-title" data-t="prMisses">Answers to practise</h2>
-    <p class="muted" data-t="prMissesText">Wrong answers from the last 30 days, grouped by what they practise. Next to each group: how this week went. Tap a group to see them, newest first.</p>
+    <p class="muted" data-t="prMissesText">Wrong answers from the last 30 days, grouped by what they practise, with how this week went. Tap a group to see them, newest first.</p>
     <ul class="misses" id="misses"></ul>
   </section>
 
@@ -238,7 +236,7 @@ Loopy.addStrings({
     prTitle: "How it's going · loopy", prHeading: "How it's going", prHeadingKid: "How it's going for {name}", prLead: "For grown-ups. Answers from this device in the last 30 days.",
     prWeeks: "Game by game", prThis: "This week", prLast: "Last week", prRight: "✓ {n}", prWrong: "✗ {n}",
     prRightAria: "{r} right, {w} wrong", prNone: "Not played", prQuiet: "Not played in the last two weeks ({n})",
-    prMisses: "Answers to practise", prMissesText: "Wrong answers from the last 30 days, grouped by what they practise. Next to each group: how this week went. Tap a group to see them, newest first.",
+    prMisses: "Answers to practise", prMissesText: "Wrong answers from the last 30 days, grouped by what they practise, with how this week went. Tap a group to see them, newest first.",
     prRightAns: "Right answer", prTheirs: "Answer given", prNoMisses: "No wrong answers in the last 30 days.",
     prMore: "Show {n} more", prToday: "Today", prYesterday: "Yesterday",
     prClearTitle: "Your data", prClear: "Clear answers", prSure: "Tap again to clear all answers", prCleared: "Cleared. Stars and badges are kept.",
@@ -283,6 +281,7 @@ Loopy.addStrings({
     "nm-qf-space": "Space facts", "nm-qf-animals": "Animal facts", "nm-qf-body": "Body facts",
     "nm-so-animal": "Animal groups", "nm-so-living": "Alive or not", "nm-so-matter": "Solid, liquid or gas", "nm-so-food": "Food groups",
     "nm-so-space": "Planet, star or moon", "nm-so-material": "Materials", "nm-so-sense": "The five senses",
+    "nm-lc-animal": "Animals", "nm-lc-plant": "Plants", "nm-lc-earth": "Earth", "nm-lc-food": "Food", "nm-lc-made": "How things are made",
     "nm-wi-cont": "Continents and oceans", "nm-wi-eu": "Countries of Europe", "nm-wi-euc": "Capitals of Europe", "nm-wi-wd": "Countries of the world", "nm-wi-wdc": "Capitals of the world",
     "nm-eb-box": "Missing numbers", "nm-eb-add": "x + a = b", "nm-eb-mul": "3x = 12", "nm-eb-two": "3x + 4 = 19", "nm-eb-both": "x on both sides",
     "nm-fc-flag": "Flags", "nm-fc-cap": "Capitals",
@@ -299,7 +298,7 @@ Loopy.addStrings({
     prSheet: "Print a practice sheet", prSheetMaking: "Making the sheet…", prSheetGo: "Print the sheet", prSheetReady: "The sheet is ready. Tap Print the sheet.", prSheetFail: "The sheet could not be made. Open a game and print its worksheet from Settings instead.",
     prSheetTitle: "Practice sheet", prSheetTitleKid: "Practice sheet for {name}", prSheetHow: "20 problems of the kinds missed most. Answers on the last page.",
     prStars: "{n} stars", prStar: "1 star", prDays: "{n} days in a row", prDay: "1 day in a row", prBadge: "{name}", prBest: "Best streak: {n}", prGameBest: "Best streak: {n} in a row", prPlay: "Play →",
-    gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gCompassMap: "Compass and Map", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colours", gFindShapes: "Find the Shape", gLetters: "Letters",
+    gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gLifeCycles: "Life Cycles", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gCompassMap: "Compass and Map", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colours", gFindShapes: "Find the Shape", gLetters: "Letters",
     tipNone: "Not played this week. A few minutes a day helps.", tipAll: "All right this week. Try a harder level in Settings.",
     tipLast: "Mostly right. Keep going.",
     "tip-add": "Practise adding.", "tip-add-rg": "Practise adding with carrying, like 38 + 25.",
@@ -332,6 +331,7 @@ Loopy.addStrings({
     "tip-so-matter": "Look in the kitchen: what keeps its shape, what pours, what fills the room?", "tip-so-food": "Sort the shopping: fruit, vegetable, grain, dairy or protein?",
     "tip-so-space": "Talk about the sky: a star makes its own light, a planet goes around a star.",
     "tip-so-material": "Touch things at home: is it wood, metal, glass, plastic or fabric?", "tip-so-sense": "Play a guessing game: which sense tells you that?",
+    "tip-lc-animal": "Ask what comes first, next and last.", "tip-lc-plant": "Grow a bean in a cup and watch each step.", "tip-lc-earth": "Watch a puddle dry and ask where the water went.", "tip-lc-food": "Ask where bread starts: wheat, flour, dough, oven.", "tip-lc-made": "Pick a sock or a bottle: what was it made from?",
     "tip-wi-cont": "Practise the continents and oceans on a world map or globe.", "tip-wi-eu": "Practise the countries of Europe on a map.",
     "tip-wi-euc": "Practise the capitals of Europe: say the country and its capital together.", "tip-wi-wd": "Practise countries around the world, one continent at a time.",
     "tip-wi-wdc": "Practise capitals around the world, one continent at a time.",
@@ -447,7 +447,7 @@ Loopy.addStrings({
     prTitle: "So läuft es · loopy", prHeading: "So läuft es", prHeadingKid: "So läuft es bei {name}", prLead: "Für Erwachsene. Antworten auf diesem Gerät aus den letzten 30 Tagen.",
     prWeeks: "Spiel für Spiel", prThis: "Diese Woche", prLast: "Letzte Woche", prRight: "✓ {n}", prWrong: "✗ {n}",
     prRightAria: "{r} richtig, {w} falsch", prNone: "Nicht gespielt", prQuiet: "In den letzten zwei Wochen nicht gespielt ({n})",
-    prMisses: "Das üben wir noch", prMissesText: "Falsche Antworten aus den letzten 30 Tagen, geordnet nach dem, was sie üben. Neben jeder Gruppe steht, wie es diese Woche lief. Tippe auf eine Gruppe, die neuesten zuerst.",
+    prMisses: "Das üben wir noch", prMissesText: "Falsche Antworten aus den letzten 30 Tagen, nach dem geordnet, was sie üben, mit dem Stand dieser Woche. Tippe auf eine Gruppe, die neuesten zuerst.",
     prRightAns: "Richtig", prTheirs: "Gegeben", prNoMisses: "Keine falschen Antworten in den letzten 30 Tagen.",
     prMore: "{n} weitere zeigen", prToday: "Heute", prYesterday: "Gestern",
     prClearTitle: "Deine Daten", prClear: "Antworten löschen", prSure: "Nochmal tippen, um alle Antworten zu löschen", prCleared: "Gelöscht. Sterne und Abzeichen bleiben.",
@@ -492,6 +492,7 @@ Loopy.addStrings({
     "nm-qf-space": "Weltall-Wissen", "nm-qf-animals": "Tier-Wissen", "nm-qf-body": "Körper-Wissen",
     "nm-so-animal": "Tiergruppen", "nm-so-living": "Lebendig oder nicht", "nm-so-matter": "Fest, flüssig oder Gas", "nm-so-food": "Lebensmittelgruppen",
     "nm-so-space": "Planet, Stern oder Mond", "nm-so-material": "Materialien", "nm-so-sense": "Die fünf Sinne",
+    "nm-lc-animal": "Tiere", "nm-lc-plant": "Pflanzen", "nm-lc-earth": "Erde", "nm-lc-food": "Essen", "nm-lc-made": "Wie Dinge entstehen",
     "nm-wi-cont": "Kontinente und Ozeane", "nm-wi-eu": "Länder Europas", "nm-wi-euc": "Hauptstädte Europas", "nm-wi-wd": "Länder der Welt", "nm-wi-wdc": "Hauptstädte der Welt",
     "nm-eb-box": "Fehlende Zahlen", "nm-eb-add": "x + a = b", "nm-eb-mul": "3x = 12", "nm-eb-two": "3x + 4 = 19", "nm-eb-both": "x auf beiden Seiten",
     "nm-fc-flag": "Flaggen", "nm-fc-cap": "Hauptstädte",
@@ -508,7 +509,7 @@ Loopy.addStrings({
     prSheet: "Übungsblatt drucken", prSheetMaking: "Blatt wird gemacht…", prSheetGo: "Blatt drucken", prSheetReady: "Das Blatt ist fertig. Tippe auf Blatt drucken.", prSheetFail: "Das Blatt konnte nicht gemacht werden. Öffnet ein Spiel und druckt dort in den Einstellungen das Arbeitsblatt.",
     prSheetTitle: "Übungsblatt", prSheetTitleKid: "Übungsblatt für {name}", prSheetHow: "20 Aufgaben der Arten, die am häufigsten falsch waren. Lösungen auf der letzten Seite.",
     prStars: "{n} Sterne", prStar: "1 Stern", prDays: "{n} Tage hintereinander", prDay: "1 Tag hintereinander", prBadge: "{name}", prBest: "Beste Serie: {n}", prGameBest: "Beste Serie: {n} hintereinander", prPlay: "Spielen →",
-    gPlusMinus: "Plus und Minus", gTimesShare: "Mal und Teilen", gTimesSprint: "Einmaleins-Sprint", gClock: "Wie spät ist es?", gSoundSpell: "Anlaut und Endlaut", gDailyMix: "Die 10 von heute", gMake10: "Ergänze bis 10", gBiggerSmaller: "Größer oder kleiner", gPizza: "Pizza-Brüche", gCoinsChange: "Münzen und Wechselgeld", gWordMatch: "Bild und Wort", gSpellIt: "Wörter schreiben", gSentence: "Satzbau", gQuickFacts: "Blitzwissen", gSortIt: "Sortieren", gGraphs: "Diagramme und Daten", gBox: "Malkreuz", gWhereIsIt: "Wo liegt das?", gFlags: "Flaggen und Hauptstädte", gCompassMap: "Kompass und Karte", gEquation: "Waage", gPercent: "Prozent und Verhältnis", gStep: "Schrittweise rechnen", gShapes: "Formen und Winkel", gCalendar: "Kalender und Datum", gMeasure: "Messen", gPatterns: "Zahlenmuster", gTimesGrid: "Einmaleins-Tabelle", gTensOnes: "Zehner und Einer", gEnough: "Reicht das Geld?", gWhichWay: "Welcher Weg?", gClassTest: "Klassenarbeit", gSpellQuiz: "Rechtschreib-Quiz", gWordTrail: "Wortpfad", gWordDetective: "Wortdetektiv", gMyWords: "Meine Wörter", gWordForms: "Wortformen", gReadAnswer: "Lesen und Antworten", gChess: "Schachrätsel", gCountAlong: "Zähl mit", gColours: "Farben", gFindShapes: "Formen finden", gLetters: "Buchstaben",
+    gPlusMinus: "Plus und Minus", gTimesShare: "Mal und Teilen", gTimesSprint: "Einmaleins-Sprint", gClock: "Wie spät ist es?", gSoundSpell: "Anlaut und Endlaut", gDailyMix: "Die 10 von heute", gMake10: "Ergänze bis 10", gBiggerSmaller: "Größer oder kleiner", gPizza: "Pizza-Brüche", gCoinsChange: "Münzen und Wechselgeld", gWordMatch: "Bild und Wort", gSpellIt: "Wörter schreiben", gSentence: "Satzbau", gQuickFacts: "Blitzwissen", gSortIt: "Sortieren", gLifeCycles: "Kreisläufe", gGraphs: "Diagramme und Daten", gBox: "Malkreuz", gWhereIsIt: "Wo liegt das?", gFlags: "Flaggen und Hauptstädte", gCompassMap: "Kompass und Karte", gEquation: "Waage", gPercent: "Prozent und Verhältnis", gStep: "Schrittweise rechnen", gShapes: "Formen und Winkel", gCalendar: "Kalender und Datum", gMeasure: "Messen", gPatterns: "Zahlenmuster", gTimesGrid: "Einmaleins-Tabelle", gTensOnes: "Zehner und Einer", gEnough: "Reicht das Geld?", gWhichWay: "Welcher Weg?", gClassTest: "Klassenarbeit", gSpellQuiz: "Rechtschreib-Quiz", gWordTrail: "Wortpfad", gWordDetective: "Wortdetektiv", gMyWords: "Meine Wörter", gWordForms: "Wortformen", gReadAnswer: "Lesen und Antworten", gChess: "Schachrätsel", gCountAlong: "Zähl mit", gColours: "Farben", gFindShapes: "Formen finden", gLetters: "Buchstaben",
     tipNone: "Diese Woche nicht gespielt. Ein paar Minuten am Tag helfen.", tipAll: "Diese Woche alles richtig. Probiert in den Einstellungen eine schwerere Stufe.",
     tipLast: "Fast alles richtig. Weiter so.",
     "tip-add": "Übt Plusrechnen.", "tip-add-rg": "Übt Plusrechnen mit Übertrag, wie 38 + 25.",
@@ -541,6 +542,7 @@ Loopy.addStrings({
     "tip-so-matter": "Schaut in der Küche: was behält seine Form, was fließt, was füllt den Raum?", "tip-so-food": "Sortiert den Einkauf: Obst, Gemüse, Getreide, Milchprodukt oder Eiweiß?",
     "tip-so-space": "Sprecht über den Himmel: ein Stern leuchtet selbst, ein Planet kreist um einen Stern.",
     "tip-so-material": "Fasst Dinge zu Hause an: ist es Holz, Metall, Glas, Plastik oder Stoff?", "tip-so-sense": "Spielt ein Ratespiel: welcher Sinn verrät dir das?",
+    "tip-lc-animal": "Fragt, was zuerst, dann und zuletzt kommt.", "tip-lc-plant": "Zieht eine Bohne im Becher und seht jeden Schritt.", "tip-lc-earth": "Seht eine Pfütze trocknen und fragt, wohin das Wasser ging.", "tip-lc-food": "Fragt, wo Brot anfängt: Weizen, Mehl, Teig, Ofen.", "tip-lc-made": "Nehmt eine Socke oder Flasche: woraus ist sie gemacht?",
     "tip-wi-cont": "Übt die Kontinente und Ozeane auf einer Weltkarte oder einem Globus.", "tip-wi-eu": "Übt die Länder Europas auf der Karte.",
     "tip-wi-euc": "Übt die Hauptstädte Europas: Land und Hauptstadt zusammen sagen.", "tip-wi-wd": "Übt Länder auf der ganzen Welt, einen Kontinent nach dem anderen.",
     "tip-wi-wdc": "Übt Hauptstädte auf der ganzen Welt, einen Kontinent nach dem anderen.",
@@ -691,6 +693,7 @@ Loopy.addStrings({
     { id: "read-answer", name: "gReadAnswer", path: "../languages/read-answer/" },
     { id: "quick-facts", name: "gQuickFacts", path: "../science/quick-facts/" },
     { id: "sort-it", name: "gSortIt", path: "../science/sort-it/" },
+    { id: "life-cycles", name: "gLifeCycles", path: "../science/life-cycles/" },
     { id: "where-is-it", name: "gWhereIsIt", path: "../geography/where-is-it/" },
     { id: "flags-capitals", name: "gFlags", path: "../geography/flags-capitals/" },
     { id: "compass-map", name: "gCompassMap", path: "../geography/compass-map/" },
@@ -704,7 +707,7 @@ Loopy.addStrings({
   // Which game practises a kind of question. Today's 10 and Class Test mix other games, so their misses point to those.
   const MIXES = ["daily-mix", "class-test"];
   const OWNER = { add: "plus-minus", sub: "plus-minus", mul: "times-share", div: "times-share", cl: "clock", ss: "sound-spell", mk: "make-10",
-    bs: "bigger-smaller", pz: "pizza-fractions", cc: "coins-change", wm: "word-match", si: "spell-it", sb: "sentence-builder", qf: "quick-facts", so: "sort-it", wi: "where-is-it", eb: "equation-balance", fc: "flags-capitals", cm: "compass-map", pr: "percent-ratio", gd: "graphs-data", bm: "box-multiply", st: "step-by-step", sq: "spelling-quiz", sh: "shapes-angles", wd: "word-detective", wt: "word-trail", mw: "my-words", cd: "calendar-dates", mi: "measure-it", np: "number-patterns", wf: "word-forms", ra: "read-answer", tg: "times-grid", to: "tens-ones", em: "enough-money", wy: "which-way", cp: "chess-puzzles", ca: "count-along", co: "colours", fs: "find-shapes", lb: "letters" };
+    bs: "bigger-smaller", pz: "pizza-fractions", cc: "coins-change", wm: "word-match", si: "spell-it", sb: "sentence-builder", qf: "quick-facts", so: "sort-it", lc: "life-cycles", wi: "where-is-it", eb: "equation-balance", fc: "flags-capitals", cm: "compass-map", pr: "percent-ratio", gd: "graphs-data", bm: "box-multiply", st: "step-by-step", sq: "spelling-quiz", sh: "shapes-angles", wd: "word-detective", wt: "word-trail", mw: "my-words", cd: "calendar-dates", mi: "measure-it", np: "number-patterns", wf: "word-forms", ra: "read-answer", tg: "times-grid", to: "tens-ones", em: "enough-money", wy: "which-way", cp: "chess-puzzles", ca: "count-along", co: "colours", fs: "find-shapes", lb: "letters" };
   const gameOf = (id) => GAMES.find(g => g.id === id);
   const nameOf = (id) => t(gameOf(id).name);
   // Weeks start on Monday. Week 0: Monday to today. Week 1: the 7 days before, and so on, back four weeks.
