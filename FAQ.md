@@ -86,7 +86,7 @@ On an iPhone, iPad or Mac, the loopy on the home screen keeps its own stars, apa
 
 ## Can Loopy read the questions out loud?
 
-Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along, Colours, Find the Shape, Letters, Pairs and More or Fewer, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
+Yes, in Plus and Minus, Times and Share, What Time Is It?, Make 10, Bigger or Smaller, Pizza Fractions, Coins and Change, Equation Balance, Times Tables Sprint, Percent and Ratio, Sentence Builder, Spelling Quiz, My Words, Word Forms, Read and Answer, Graphs and Data, Box Multiplication, Step by Step, Shapes and Angles, Calendar and Dates, Number Patterns, Times Table Grid, Tens and Ones, Is It Enough?, Which Way?, Class Test, Measure It, Word Detective, Word Trail, Quick Facts, Sort It, Life Cycles, Where Is It?, Flags and Capitals and Chess Puzzles. In Count Along, Colours, Find the Shape, Letters, Pairs and More or Fewer, a big speaker button says the question. In the other games, open Settings and turn on **Read aloud**. A speaker button shows next to the question. It uses the device's own voice, in English or German, and nothing is downloaded. It is on by itself for ages 5 to 7.
 
 ## Can my child practise their own spelling words from school?
 
@@ -173,7 +173,7 @@ Each word is a trail of letters that touch, sideways, up and down or diagonally.
 
 ## Does Word Detective accept made-up words?
 
-Yes. In Word Detective any letters count as a try, so a child can try sounds without being told off. The tiles still show which letters are in the word, and the clues help: a picture with the meaning, a silly sentence and the first letter. There are 6 tries per word and 5 words in a case file. Not solved? The word shows anyway and comes back in Try again.
+Yes. In Word Detective any letters count as a try, so a child can try sounds without being told off. The tiles still show which letters are in the word, and the clues help: the meaning, a silly sentence and the first letter. The picture shows only at the end, so it never gives the word away. There are 6 tries per word and 5 words in a case file. Not solved? The word shows anyway and comes back in Try again.
 
 ## Can I share or print how the week went?
 
