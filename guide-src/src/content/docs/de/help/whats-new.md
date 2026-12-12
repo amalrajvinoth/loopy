@@ -10,6 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 12. Dezember 2026
 
+- **Satzbau sagt, was zu tun ist.** Unter dem Bild steht jetzt „Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an.“
 - **Der Wortdetektiv verrät nichts mehr.** Der erste Hinweis sagt jetzt nur, was das Wort bedeutet. Das Bild kommt erst am Ende, wenn der Fall vorbei ist. Ein paar falsche Bilder, wie ein Schwan für die Gans, sind weg.
 
 ## 11. Dezember 2026

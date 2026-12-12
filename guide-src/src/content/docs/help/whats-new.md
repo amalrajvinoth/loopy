@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 12 December 2026
 
+- **Sentence Builder says what to do.** A line under the picture now reads "Make a sentence and tap the words in the right order."
 - **Word Detective keeps the secret.** The first clue now only says what the word means. The picture shows at the end, once the case is over. Some wrong pictures, like a swan for a goose, are gone.
 
 ## 11 December 2026
