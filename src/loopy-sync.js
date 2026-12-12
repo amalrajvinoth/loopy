@@ -37,14 +37,15 @@
   }
   // who(): the home page hides "Move my stars to another device" while signed in with sync on, so it hears each change.
   function who() { try { window.dispatchEvent(new CustomEvent("loopy:who")); } catch (e) {} }
-  // gHeard: this page got its own answer about g (a test family, issue #503). Until then a save keeps the g that another tab
-  // stored for the same family, so a star saved here never writes an old g over a newer one.
-  var gHeard = false;
+  // gNew: a server answer about g (a test family, issue #503) waits to be saved. Only that save writes this page's g; every
+  // other save keeps the g that is stored for the same family, so a star saved here never writes an old g over a newer one.
+  var gNew = false;
   function write() {
     var was = !!st;
     try {
       was = localStorage.getItem(KEY) !== null;
-      if (st && !gHeard) { var old = read(); if (old && old.i === st.i) st.g = old.g; }
+      if (st && !gNew) { var old = read(); if (old && old.i === st.i) st.g = old.g; }
+      gNew = false;
       if (st) localStorage.setItem(KEY, JSON.stringify(st)); else localStorage.removeItem(KEY);
     } catch (e) {}
     if (was !== !!st) who();
@@ -112,7 +113,7 @@
   }
   // A good answer (200 or 204) says whether this is a test family; the round saves s with it. 404 or 403 (the copy is gone,
   // and its tester row with it) mean not a test family any more. Others (offline, 412, 429, 5xx) change nothing.
-  function call(s, query, body) { return send("/f/" + s.i + query, body).then(function (r) { if (r.n === 200 || r.n === 204 || r.n === 404 || r.n === 403) { s.g = r.n < 300 && r.g ? 1 : 0; if (s === st) gHeard = true; } return r; }); }
+  function call(s, query, body) { return send("/f/" + s.i + query, body).then(function (r) { if (r.n === 200 || r.n === 204 || r.n === 404 || r.n === 403) { s.g = r.n < 300 && r.g ? 1 : 0; if (s === st) gNew = true; } return r; }); }
   var get = function (s) { return call(s, "?e=" + s.e); };
   var post = function (s, b) { return call(s, "?e=" + s.e, { k: s.w, b: b }); };
 

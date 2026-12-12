@@ -380,6 +380,18 @@ console.log("4c. A test family is never asked");
   await answers(w, 2);
   check(await shows(w), "off the list: asked again");
   await w.ctx.close();
+  // A tab that heard g: 0 earlier must not write it over a g: 1 that another tab saved since, when it only saves a star.
+  const a = await open({ seed: { "loopy.sync": SYNC } });
+  await go(a, "");
+  check(await synced(a), "two tabs: tab A reads the family copy (not a tester yet)");
+  const b = await a.ctx.newPage();
+  await b.goto(HOST + "/privacy/", { waitUntil: "load" });
+  await b.evaluate(() => { const s = JSON.parse(localStorage.getItem("loopy.sync")); s.g = 1; localStorage.setItem("loopy.sync", JSON.stringify(s)); });
+  await a.page.evaluate(() => Loopy.rewards.correct("plus-minus", 1, null));
+  await a.page.waitForFunction(() => JSON.parse(localStorage.getItem("loopy.sync")).x === 1, null, { timeout: 5000 }).catch(() => {});
+  const after = await syncKey(a);
+  check(after.x === 1 && after.g === 1, "two tabs: a star saved in tab A keeps the g: 1 that tab B saved: " + JSON.stringify({ x: after.x, g: after.g }));
+  await a.ctx.close();
   const bad = await open({ seed: { "loopy.sync": { ...SYNC, g: "1" }, "loopy.gate": { n: 4, next: 5 } } });
   await go(bad);
   await answer(bad, true);
