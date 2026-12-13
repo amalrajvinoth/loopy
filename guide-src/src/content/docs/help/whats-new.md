@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 13 December 2026
+
+- **The age follows the family.** A device that joins Family sync now takes each child's age from the family. Change the age on one device, and the others follow.
+
 ## 12 December 2026
 
 - **Sentence Builder says what to do.** A line under the picture now reads "Make a sentence and tap the words in the right order."
