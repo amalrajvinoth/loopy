@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 13. Dezember 2026
+
+- **Das Alter folgt der Familie.** Ein Gerät, das dem Familien-Sync beitritt, übernimmt jetzt das Alter jedes Kindes aus der Familie. Änderst du das Alter auf einem Gerät, folgen die anderen.
+
 ## 12. Dezember 2026
 
 - **Satzbau sagt, was zu tun ist.** Unter dem Bild steht jetzt „Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an.“
