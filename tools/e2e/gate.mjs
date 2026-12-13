@@ -75,8 +75,8 @@ function site(ctx, origin, mode, block) {
 }
 
 // What the faked Google start and sync server saw.
-// tester: the faked family copy answers with X-Loopy-Tester: 1 (a test family, issue #503).
-const seen = { starts: [], calls: [], stray: [], tester: false };
+// tester: the faked family copy answers with X-Loopy-Tester: 1 (a test family, issue #503). down: it answers 500 (says nothing about g).
+const seen = { starts: [], calls: [], stray: [], tester: false, down: false };
 function account() { return { p: "google", s: KEY43, m: "grown.up@example.com", t: Date.now(), f: "", k: "", kp: 0 }; }
 function server(ctx) {
   const cors = { "access-control-allow-origin": "*" };
@@ -91,6 +91,7 @@ function server(ctx) {
       return route.fulfill({ status: 302, headers: { location: HOST + "/#signin=" + (ok ? "done" : "from") } });
     }
     if (u.pathname.startsWith("/f/")) {
+      if (seen.down) return route.fulfill({ status: 500, headers: cors, body: "" });
       const h = { ...cors, "access-control-expose-headers": "X-Loopy-Tester", ...(seen.tester ? { "x-loopy-tester": "1" } : {}) };
       if (r.method() === "GET") return route.fulfill({ status: 204, headers: h });
       return route.fulfill({ status: 200, contentType: "application/json", headers: h, body: JSON.stringify({ e: "0123456789abcdef0123456789abcdef" }) });
@@ -384,6 +385,9 @@ console.log("4c. A test family is never asked");
   const a = await open({ seed: { "loopy.sync": SYNC } });
   await go(a, "");
   check(await synced(a), "two tabs: tab A reads the family copy (not a tester yet)");
+  // From here the server says nothing about g (500), so any sync either tab starts meanwhile cannot decide the result:
+  // a real answer with g: 0 would rightly win, and that race made this check flaky.
+  seen.down = true;
   const b = await a.ctx.newPage();
   await b.goto(HOST + "/privacy/", { waitUntil: "load" });
   await b.evaluate(() => { const s = JSON.parse(localStorage.getItem("loopy.sync")); s.g = 1; localStorage.setItem("loopy.sync", JSON.stringify(s)); });
@@ -391,6 +395,7 @@ console.log("4c. A test family is never asked");
   await a.page.waitForFunction(() => JSON.parse(localStorage.getItem("loopy.sync")).x === 1, null, { timeout: 5000 }).catch(() => {});
   const after = await syncKey(a);
   check(after.x === 1 && after.g === 1, "two tabs: a star saved in tab A keeps the g: 1 that tab B saved: " + JSON.stringify({ x: after.x, g: after.g }));
+  seen.down = false;
   await a.ctx.close();
   const bad = await open({ seed: { "loopy.sync": { ...SYNC, g: "1" }, "loopy.gate": { n: 4, next: 5 } } });
   await go(bad);
