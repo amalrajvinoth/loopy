@@ -24,9 +24,11 @@ Nothing is lost. The stars of both devices add up. Give each child the same name
 
 ## What syncs
 
-- **Every device:** children, stars, badges, streaks, answers, Try again.
-- **Only to a device that has none yet:** age, levels, game choices, colors, sound, language.
+- **Every device:** children, their ages, stars, badges, streaks, answers, Try again.
+- **Only to a device that has none yet:** levels, game choices, colors, sound, language.
 - **Never:** your email, and which child is playing right now.
+
+A device that joins takes the family's age for each child. Change an age on one device, and the others follow.
 
 ## When it syncs
 

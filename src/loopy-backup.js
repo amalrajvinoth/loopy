@@ -336,6 +336,10 @@
             if (name) Loopy.kids.edit(id, name, c.pic);
             if (cleanAge(c.age) !== null) put("age", String(cleanAge(c.age)), id);
             m.r[id] = Math.max(rev, m.r[id] || 0);
+          } else if (quiet && rev === (m.r[id] || 0) && cleanAge(c.age) !== null) {
+            // Family sync, same count (issue #507): the family copy's age wins, so a device that joins takes the family's
+            // age and every device ends up with the same one. A device that changed the age itself has a higher count.
+            put("age", String(cleanAge(c.age)), id);
           }
         }
       }
