@@ -24,9 +24,11 @@ Nichts geht verloren. Die Sterne beider Geräte zählen zusammen. Gib jedem Kind
 
 ## Was abgeglichen wird
 
-- **Auf jedes Gerät:** Kinder, Sterne, Abzeichen, Serien, Antworten, Nochmal versuchen.
-- **Nur auf ein Gerät, das noch keine hat:** Alter, Stufen, Wahlen in den Spielen, Farben, Ton, Sprache.
+- **Auf jedes Gerät:** Kinder, ihr Alter, Sterne, Abzeichen, Serien, Antworten, Nochmal versuchen.
+- **Nur auf ein Gerät, das noch keine hat:** Stufen, Wahlen in den Spielen, Farben, Ton, Sprache.
 - **Nie:** deine E-Mail, und welches Kind gerade spielt.
+
+Ein Gerät, das beitritt, übernimmt das Alter jedes Kindes aus der Familie. Änderst du ein Alter auf einem Gerät, folgen die anderen.
 
 ## Wann abgeglichen wird
 

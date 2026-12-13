@@ -1051,7 +1051,28 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   skew += 11000;
   await home(D2.page);
   check("A rename on one phone becomes the name on the other, no second player", (await view(D2.page)) === "*Dioni=9", await view(D2.page));
-  for (const d of [C1, C2, D1, D2]) await d.ctx.close();
+  // The age follows the family (issue #507): Mia is 5 on the first phone and 9 on a new one that joins. Both counts are 0,
+  // so the family copy's age wins and both phones say 5. A change on either phone after that reaches the other.
+  const age = p => p.evaluate(() => Loopy.getAge());
+  const E1 = await device("E1"), E2 = await device("E2");
+  skew += 11000;
+  await E1.page.goto(BASE); await E1.page.evaluate(() => { Loopy.kids.edit(Loopy.kids.current().id, "Mia", "🐰"); Loopy.setAge(5); });
+  await E2.page.goto(BASE); await E2.page.evaluate(() => { Loopy.kids.edit(Loopy.kids.current().id, "Mia", "🐰"); Loopy.setAge(9); });
+  const ec = await turnOn(E1.page);
+  skew += 11000;
+  await joinWith(E2.page, ec);
+  await home(E2.page);
+  check("A phone that joins takes the family's age for the same child", await age(E2.page) === 5, String(await age(E2.page)));
+  skew += 11000;
+  await home(E1.page);
+  check("and the first phone keeps it", await age(E1.page) === 5, String(await age(E1.page)));
+  skew += 11000;
+  await E2.page.evaluate(() => Loopy.setAge(7));
+  await E2.page.evaluate(() => Loopy.sync.now()); await wait(1500);
+  skew += 11000;
+  await home(E1.page);
+  check("An age changed on the new phone reaches the first phone", await age(E1.page) === 7, String(await age(E1.page)));
+  for (const d of [C1, C2, D1, D2, E1, E2]) await d.ctx.close();
 }
 
 // 14. Report a problem by mail (issue #410). The flag opens a box in two steps. Nothing goes to the sync server until Send is
