@@ -22,6 +22,7 @@ Der Besitzer will innerhalb von 7 Tagen antworten, und dankt dir mit Namen, wenn
 - **Strenge Sicherheitsregeln.** Jede Seite lädt nur loopys Dateien und führt nur eigenen Code aus.
 - **Kein fremder Code.** Keine Bibliotheken oder Pakete in den Spielen.
 - **Geprüfte Daten.** Gespeicherte Einstellungen und Sterne-Codes werden geprüft. Nichts in einem Code wird je ausgeführt.
+- **Nur was die Spiele brauchen, ist online.** Werkzeuge, Notizen und Einstellungen für die Macher von loopy bleiben draußen.
 - **Nur HTTPS.**
 - **Geprüfte Änderungen.** Der Besitzer prüft jede Änderung, bevor sie live geht.
 

@@ -34,9 +34,6 @@ export function fakeD1() {
       return { first: { f, a7, a30, bytes } };
     }
     if (/^INSERT INTO stats .* ON CONFLICT\(day\) DO UPDATE/.test(sql)) { stats.set(a[0], { day: a[0], families: a[1], active7: a[2], active30: a[3], bytes: a[4] }); return { changes: 1 }; }
-    if (/^SELECT day, families, active7, active30, bytes FROM stats ORDER BY day DESC LIMIT \?$/.test(sql)) {
-      return { all: [...stats.values()].sort((x, y) => (x.day < y.day ? 1 : -1)).slice(0, a[0]) };
-    }
     if (/^SELECT k, t FROM grownups WHERE m = \?$/.test(sql)) { const r = grownups.get(a[0]); return { first: r ? { k: r.k, t: r.t } : null }; }
     if (/^DELETE FROM grownups WHERE m = \? AND k = \?$/.test(sql)) { const r = grownups.get(a[0]); const hit = r && r.k === a[1]; if (hit) grownups.delete(a[0]); return { changes: hit ? 1 : 0 }; }
     if (/^UPDATE grownups SET l = \?, t = \?, f = \? WHERE m = \? AND k = \?$/.test(sql)) { const r = grownups.get(a[3]); if (!r || r.k !== a[4]) return { changes: 0 }; Object.assign(r, { l: a[0], t: a[1], f: a[2] }); return { changes: 1 }; }

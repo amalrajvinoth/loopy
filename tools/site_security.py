@@ -234,6 +234,8 @@ def check_site(site, r, repo_sw=None):
         return
     r.add(PASS, "Home page", f"{site}/ answers 200 ({h.get('server', '?')})")
     header_rows(h, r)
+    acao = h.get("access-control-allow-origin")
+    r.add(PASS if not acao else FAIL, "Other websites cannot read loopy's files", "no Access-Control-Allow-Origin" if not acao else f"Access-Control-Allow-Origin: {acao}. tools/cloudflare/_headers takes it away (issue #518); deploy again")
     r.add(PASS if "http-equiv=\"Content-Security-Policy\"" in body else FAIL, "Page policy (meta tag)", "the strict policy with a hash per script is in the page" if "http-equiv=\"Content-Security-Policy\"" in body else "missing from the home page")
     for k in ("server", "x-powered-by", "via"):
         if re.search(r"/\d", h.get(k, "")):
@@ -290,6 +292,18 @@ def check_site(site, r, repo_sw=None):
         for what in added_by_cloudflare(b):
             if what not in added:
                 added.append(what)
+    # What is only for people working on loopy is not deployed (tools/site.py, issue #518). Cloudflare Pages answers an
+    # unknown address with the home page, so a file is served only when its own text comes back.
+    leaks = []
+    for p, mark in (("/README.md", "# "), ("/AGENTS.md", "# "), ("/src/loopy.js", "(function"), ("/tools/build.py", "#!/usr/bin/env"),
+                    ("/sync/wrangler.toml", "name ="), ("/.github/workflows/pages.yml", "name:"), ("/.nojekyll", ""), ("/_headers", "/*")):
+        st, hp, b = get(site + p)
+        if st == 200 and "text/html" not in hp.get("content-type", "") and (not mark or b.lstrip().startswith(mark)):
+            leaks.append(p)
+    r.add(PASS if not leaks else FAIL, "Files for people working on loopy are not served", "README, AGENTS.md, src/, tools/, sync/, .github/ and _headers answer the home page" if not leaks else "served: " + ", ".join(leaks))
+    st, _, b = get(site + "/guide/")
+    gen = re.findall(r'<meta name="generator"[^>]*>', b)
+    r.add(PASS if not gen else FAIL, "The guide names no build tool", "no generator tag" if not gen else ", ".join(gen))
     r.add(PASS if not bad else FAIL, "No mixed content, no outside loads", f"{len(pages)} pages read" if not bad else "; ".join(bad[:6]))
     r.add(PASS if not added else FAIL, "Cloudflare adds nothing to the pages",
           "the pages are the files the build made" if not added else
@@ -376,6 +390,10 @@ def check_pages_dev(host, r):
     r.add(INFO, "Owner click: preview addresses", "Previews (<id>.<project>.pages.dev) are public by default. Cloudflare dashboard, Workers & Pages, loopy, Settings, General, 'Enable Cloudflare Access' under Preview access, if you want them private. They get the same _headers and are refused by the sync Worker (CORS), so they are not a way round the checks.")
 
 
+# Any address the Worker does not know: it answers 404 with its usual headers and reads no database.
+PROBE = "/cors-probe"
+
+
 def check_worker(worker, r, pages_dev=None):
     cfg = wrangler_origins(ROOT / "sync" / "wrangler.toml")
     origins, homes = cfg["ORIGINS"], cfg["HOMES"]
@@ -387,7 +405,7 @@ def check_worker(worker, r, pages_dev=None):
     r.add(INFO, "Owner click: rate limit for the new address",
           "The Worker's own limit counts per caller address and works on every address. A zone rule in Cloudflare (Security, WAF, Rate limiting rules) only sees traffic that goes through the loopykids.de zone, which is only the route loopykids.de/g/bye*. The sync calls go to workers.dev, which a zone rule cannot reach (it would need the Worker on a name of its own, such as sync.loopykids.de). Nothing to do unless the free Worker allowance of 100,000 requests a day is ever used up by a flood.")
     for o in origins:
-        st, h, _ = get(worker + "/stats", headers={"Origin": o})
+        st, h, _ = get(worker + PROBE, headers={"Origin": o})
         lv, n, d = cors_rows(o, st, h.get("access-control-allow-origin"), o, True)
         r.add(lv, n, d)
     nope = ["https://evil.example", "https://loopykids.de.evil.example", "https://evilloopykids.de", "http://loopykids.de", "https://www.loopykids.de",
@@ -395,11 +413,13 @@ def check_worker(worker, r, pages_dev=None):
     if pages_dev:   # the project's own pages.dev address shows the same pages but is not one of the two addresses
         nope += [f"https://{pages_dev}", f"https://preview.{pages_dev}"]
     for o in nope:
-        st, h, _ = get(worker + "/stats", headers={"Origin": o})
+        st, h, _ = get(worker + PROBE, headers={"Origin": o})
         lv, n, d = cors_rows(o, st, h.get("access-control-allow-origin"), o, False)
         r.add(lv, n, d)
-    st, h, _ = get(worker + "/stats")
+    st, h, _ = get(worker + PROBE)
     r.add(PASS if h.get("x-content-type-options") == "nosniff" and "no-store" in h.get("cache-control", "") else FAIL, "Worker answers are not cached or sniffed", f"Cache-Control {h.get('cache-control')}, nosniff {h.get('x-content-type-options')}")
+    st, _, _ = get(worker + "/stats")
+    r.add(PASS if st == 404 else FAIL, "Worker keeps its counts to itself", f"/stats answers {st}" + ("" if st == 404 else ": the counts are for the owner only (issue #518); deploy the Worker again"))
     # The sign-in start must refuse a link from anywhere but loopy's own pages. Only the refused paths are asked.
     key = "A" * 43
     for ref in ("https://evil.example/", ""):
