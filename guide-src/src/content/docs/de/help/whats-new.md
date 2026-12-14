@@ -14,6 +14,10 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 - **Sterne sichern.** Ein Erwachsener meldet sich einmal mit Google an. loopy schaltet den [Familien-Sync](/loopy/guide/de/stars/family-sync/) ein und speichert den Familien-Code beim Konto, damit die Sterne auf einem neuen Gerät zurückkommen.
 - **Eine kürzere Datenschutzerklärung.** Die [Datenschutzerklärung](/loopy/privacy/) beginnt jetzt mit **Kurz gesagt**. Danach steht jeder Teil in ein paar kurzen Punkten: was gespeichert wird, wozu, wie lange und wie du es löschst. Sie sagt auch, was jeder Webhoster beim Besuch sieht.
 
+## 13. Dezember 2026
+
+- **Das Alter folgt der Familie.** Ein Gerät, das dem Familien-Sync beitritt, übernimmt jetzt das Alter jedes Kindes aus der Familie. Änderst du das Alter auf einem Gerät, folgen die anderen.
+
 ## 12. Dezember 2026
 
 - **Satzbau sagt, was zu tun ist.** Unter dem Bild steht jetzt „Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an.“
