@@ -151,7 +151,7 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 ## Cloudflare Pages step is red in the Pages run
 - Looks like: CI "Pages" run, step "The site on Cloudflare Pages" in the build job is red: "secrets or the CF_PAGES_PROJECT variable are missing", or wrangler says "Authentication error" or "Project not found", or "still serves an older sw.js".
 - Cause: the `CLOUDFLARE_API_TOKEN` secret has no **Cloudflare Pages: Edit** permission, the `CF_PAGES_PROJECT` variable names a project that could not be made, or the project's public address (read from Cloudflare, e.g. loopy-6au.pages.dev) took longer than two minutes, or its production branch is not `main` (the deploy is then only a preview).
-- Fix: this is the only deploy since issue #516, so nothing goes live until it is green. For missing secrets or a token error ask the owner to add the permission (sync/README.md, step 3). For a slow copy run the workflow again (Actions → Pages → Run workflow). (2 Nov 2026)
+- Fix: this is the only deploy since issue #516. A red step does not always mean nothing went out: wrangler may have deployed before a later check failed, so compare `sw.js` on loopykids.de with the run's first. Missing secrets or variable: ask the owner to set them (docs/developers.md, "The address"). A token error: ask the owner to add **Cloudflare Pages: Edit** (sync/README.md, step 3). For a slow copy run the workflow again (Actions → Pages → Run workflow). (2 Nov 2026)
 
 ## A Dependabot pull request did not merge by itself
 - Looks like: a green Dependabot pull request stays open; or the "Dependabot merge" run says "nothing to merge".

@@ -4,7 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
-| 2026-12-14 | loopy has one address now: **loopykids.de**. The old address, amalrajvinoth.github.io/loopy, gets no updates and will close soon. If your child played there, open it once more to take the stars along. | [Home](https://loopykids.de/), [Help](https://loopykids.de/help/) | |
+| 2026-12-14 | loopy has one address now, **loopykids.de**, and the old address (amalrajvinoth.github.io/loopy) gets no updates and will close soon. If your child played there, open it once more to take the stars along. | [Home](https://loopykids.de/), [Help](https://loopykids.de/help/) | |
 | 2026-12-14 | No more sign-in pop-up while children play. Instead, at most once a day and only after 20 stars, a small strip says the stars live only in this browser, with **Save my stars** and ✕. It never stops a game. The home page shows **Not saved** next to My stars. **Save my stars** lets a grown-up sign in with Google once: loopy turns on Family sync and keeps the family code with the account, so the stars come back on a new device. | [Home](https://loopykids.de/), [Privacy note](https://loopykids.de/privacy/) | #512 |
 | 2026-12-14 | The privacy note is now short and easy to scan. It starts with **In short**, then a few bullets for each part (what is kept, why, how long, how to delete it, and what the web host sees), in English and German. | [Privacy note](https://loopykids.de/privacy/) | |
 | 2026-12-13 | A child's age now follows the family: a device that joins Family sync takes the family's age. Change the age on one device, and every device follows. | [Family sync](https://loopykids.de/guide/stars/family-sync/) | #507 |

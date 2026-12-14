@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 14 December 2026
 
+- **Only loopykids.de now.** The old address gets no updates and closes soon. If your child played there, open it once more to take the stars along.
 - **No more sign-in pop-up.** On loopykids.de a small strip may say the stars live only in this browser, at most once a day and only after 20 stars. It never stops a game: tap ✕ or just keep playing. The home page shows **Not saved** next to My stars.
 - **Save my stars.** A grown-up signs in with Google once. loopy turns on [Family sync](/loopy/guide/stars/family-sync/) and keeps the family code with the account, so the stars come back on a new device.
 - **A shorter privacy note.** The [privacy note](/loopy/privacy/) now starts with **In short**, then gives each part in a few short bullets: what is kept, why, how long and how to delete it. It also says what any web host sees when you visit.
