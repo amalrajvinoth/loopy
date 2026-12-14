@@ -1293,9 +1293,9 @@ document.documentElement.classList.add("loopy-building");
   function updateChips() {
     document.querySelectorAll("[data-loopy-stars]").forEach(function (n) { n.textContent = String(data.stars); });
     // The counter's name for screen readers says whose stars and how many: "Dio's stars: 12".
-    // The ring around the star fills toward the next badge; the small number on it is the star level.
+    // The ring around the star fills toward the next badge; the small number on it is the star level (not on the Little home's own counter).
     var lv = level(data.stars);
-    document.querySelectorAll(".star-chip[data-stars-label]").forEach(function (c) { c.setAttribute("aria-label", c.getAttribute("data-stars-label") + ": " + data.stars + ", " + Loopy.t("starLevel", { n: lv.n })); });
+    document.querySelectorAll(".star-chip[data-stars-label]").forEach(function (c) { c.setAttribute("aria-label", c.getAttribute("data-stars-label") + ": " + data.stars + (c.querySelector("[data-loopy-level]") ? ", " + Loopy.t("starLevel", { n: lv.n }) : "")); });
     // The number is drawn by CSS (attr), so the chip's visible text stays the star count its name starts with.
     document.querySelectorAll("[data-loopy-level]").forEach(function (n) { n.setAttribute("data-lv", String(lv.n)); });
     document.querySelectorAll(".ring-fill").forEach(function (r) { r.setAttribute("stroke-dasharray", Math.round(lv.p * 100) + " 100"); });
