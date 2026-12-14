@@ -21,7 +21,7 @@ class Picks(unittest.TestCase):
             self.assertEqual(pages(p[job]), ["math/plus-minus/"], job)
         # Sync and switch open Plus and Minus, the taskbar test every game; the offline test reads the built sw.js.
         # The sign-in card test opens it too. Levels does not.
-        self.assertEqual(json.loads(p["extras"]), ["offline", "sync", "switch", "taskbar", "tabs", "gate", "move"])
+        self.assertEqual(json.loads(p["extras"]), ["offline", "sync", "switch", "taskbar", "tabs", "gate"])
         self.assertTrue(p["lighthouse"])
 
     def test_a_game_off_the_picture_list_has_no_picture_test(self):
@@ -70,8 +70,6 @@ class Picks(unittest.TestCase):
         self.assertEqual(json.loads(plan("tools/e2e/taskbar.mjs")["extras"]), ["taskbar"])
         self.assertEqual(json.loads(plan("tools/e2e/tabs.mjs")["extras"]), ["tabs"])
         self.assertEqual(json.loads(plan("tools/e2e/gate.mjs")["extras"]), ["gate"])
-        for path in ("tools/e2e/move.mjs", "tools/github_io.py", "tools/github_io/move.js", "tools/github_io/sw.js"):
-            self.assertEqual(json.loads(plan(path)["extras"]), ["move"], path)
         self.assertEqual(json.loads(plan("tools/e2e/little.mjs")["extras"]), ["little"])
         self.assertEqual(plan("tools/e2e/pictures/home-en-390x844.png")["pictures"], "all")
 

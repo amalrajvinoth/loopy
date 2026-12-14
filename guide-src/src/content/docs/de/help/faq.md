@@ -50,7 +50,7 @@ Ja, mit dem [Familien-Sync](/loopy/guide/de/stars/family-sync/). Tippe unter **M
 
 ## loopy hat eine neue Adresse. Sind die Sterne sicher?
 
-Ja. Die alte Adresse führt jetzt nur noch zu loopykids.de und nimmt deine Sterne mit. loopykids.de fragt, ob es sie laden soll. Tippe auf **Laden**, dann kommt die Seite, die du geöffnet hast. **Nicht jetzt** fragt beim nächsten Mal wieder. Wer dort mit Google angemeldet war, meldet sich auf loopykids.de neu an.
+Ja. Die alte Adresse bekommt keine Neuerungen mehr und schließt bald. Wenn dein Kind dort gespielt hat, öffne sie noch einmal: Sie nimmt deine Sterne mit, und loopykids.de fragt, ob es sie laden soll. Tippe auf **Laden**. Dann nutze nur noch loopykids.de. Wer dort mit Google angemeldet war, meldet sich auf loopykids.de neu an.
 
 ## Kann ich von neuen Spielen hören?
 

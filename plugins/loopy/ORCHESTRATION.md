@@ -2,7 +2,7 @@
 
 The main session is the orchestrator. It reads the task, picks a level, chooses the helpers it needs, checks their work and reports. Helpers are the subagents in `.claude/agents/`. They have no Agent tool, so they never start helpers of their own.
 
-The stack: plain HTML, CSS and JavaScript pages built by `tools/build.py`, the guide in `guide-src/` (Astro and Starlight), the family sync Worker with Cloudflare D1 in `sync/`. GitHub Pages serves the site. Add no framework, dependency or config file without the owner's yes.
+The stack: plain HTML, CSS and JavaScript pages built by `tools/build.py`, the guide in `guide-src/` (Astro and Starlight), the family sync Worker with Cloudflare D1 in `sync/`. Cloudflare Pages serves the site (loopykids.de). Add no framework, dependency or config file without the owner's yes.
 
 ## 1. Pick the level
 
