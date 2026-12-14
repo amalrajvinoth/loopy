@@ -247,13 +247,15 @@ interface LoopySync {
   share(): void;
   touch(box: HTMLElement): void;
   /** The tick, the Google button and a line. back: true returns to the game on screen; tick: a checkbox the page has already. null when no way to sign in is on. */
-  signinPart(o?: { back?: boolean; tick?: HTMLInputElement; why?: "report" }): HTMLElement | null;
+  signinPart(o?: { back?: boolean; tick?: HTMLInputElement; why?: "report" | "save" }): HTMLElement | null;
   /** The signed-in grown-up of this device ({ m: email, s: session }), or null. */
   account(): { m: string; s: string } | null;
   /** The sync server said 401 for session s: this device forgets it. */
   forget(s: string): void;
-  /** The sign-in card of loopykids.de (loopy.js calls it when one is due). Signed in: it only moves the next ask 40 answers on. Nothing returned. */
+  /** The nudge of loopykids.de (loopy.js calls it when one is due): soft, the "Save my stars" strip (none with Family sync on); hard, the sign-in card. Nothing returned. */
   gate(mode: "soft" | "hard"): void;
+  /** "Save my stars" (issue #512): opens the sheet. back: a game folder to come back to after Google, or "". */
+  save(back?: string): void;
   [member: string]: any;
 }
 

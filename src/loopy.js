@@ -1322,7 +1322,7 @@ document.documentElement.classList.add("loopy-building");
     setTimeout(function () { el.remove(); bump(chip); }, 750);
   }
 
-  // The sign-in card on loopykids.de (issue #415). GATE: "off", "soft" (Not now keeps playing) or "hard" (no way past it). GATE_HOST:
+  // The sign-in nudge on loopykids.de (issues #415, #512). GATE: "off", "soft" (the "Save my stars" strip, never blocks) or "hard" (a card, no way past it). GATE_HOST:
   // where it runs (that one name, not www). "loopy.gate" = { n: answers, next: ask at this many } is for the device (not per child, never synced) and is written
   // straight back, so two tabs need no watch. The card is in loopy-sync.js, which loads only when it is due; its gate() checks the
   // sign-in, whether the page is busy and whether the card is up, and does nothing if so (the next answer tries again).

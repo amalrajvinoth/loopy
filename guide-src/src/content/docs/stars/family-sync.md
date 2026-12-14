@@ -47,6 +47,8 @@ By itself: when the home page opens, after a game, and every few minutes when le
 
 Signed in with Google, you can tick **Keep our family code with my account**. A new device then joins after sign-in, with one tap. **But loopy's server can then open your family copy.** Untick to delete it at once.
 
+**Save my stars** (the strip in a game, or **Not saved** next to My stars) does all of this in one go: sign in, Family sync on, and the code kept with the account. So the same is true then: loopy's server can open your family copy.
+
 ## One child on every device
 
 If loopy finds two children who are one child, it joins them and the stars add up. If unsure, it asks **Same child?** **Undo join** in **Settings**, **Kids** works for up to 7 days.

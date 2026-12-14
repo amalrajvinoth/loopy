@@ -139,9 +139,9 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Fix: fix the page, never the test. A child who cannot read must never meet the normal page, and taps stay 64px or more (`--tap-little`). Then `python3 tools/build.py` and `node tools/e2e/little.mjs`. (10 Dec 2026, issue #442)
 
 ## Sign-in card test fails
-- Looks like: `node tools/e2e/gate.mjs` fails, or CI "On loopykids.de a card asks a grown-up to sign in". It names the check: the counter, the card at 5, 10 or 15, Not now, offline, signed in, hard, a busy page, the way back, or a screen size.
+- Looks like: `node tools/e2e/gate.mjs` fails, or CI "On loopykids.de a Save my stars strip shows". It names the check: the counter, the strip at 5, once a day, offline, sync on, signed in, Save my stars, the Not saved chip, hard, a busy page, the way back, or a screen size.
 - Cause: `src/loopy.js` (`gate()`, the `GATE` and `GATE_HOST` switch) or `src/loopy-sync.js` (`gate()`, `startSignin`, `returned`) changed; a card taller than the screen at a size; or the switch line no longer reads `var GATE = "soft", GATE_HOST = "loopykids.de";` (the test stops and says so).
-- Fix: fix the page, never the test. A child must never be stuck on the soft card (Not now and Esc always close it). Then `python3 tools/build.py` and `node tools/e2e/gate.mjs`. (7 Dec 2026, issue #415)
+- Fix: fix the page, never the test. A child must never be blocked by the soft strip (✕, a tap on it or anywhere else closes it; it takes no focus). Then `python3 tools/build.py` and `node tools/e2e/gate.mjs`. (7 Dec 2026, issue #415)
 
 ## Move test fails
 - Looks like: `node tools/e2e/move.mjs` fails, or CI "The github.io copy opens the same page on loopykids.de". It names the step: nothing saved, the question, Load, the next visit, Not now, an old #load= link.
