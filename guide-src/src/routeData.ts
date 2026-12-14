@@ -11,6 +11,9 @@ let known: Set<string> | undefined;
 
 export const onRequest = defineRouteMiddleware(async (context, next) => {
   const route = context.locals.starlightRoute;
+  // No <meta name="generator">: Astro and Starlight each add one with their version, which only tells a
+  // stranger which tools (and which versions) build the guide (issue #518).
+  route.head = route.head.filter((t) => !(t.tag === "meta" && t.attrs?.name === "generator"));
   if (route.id !== "404") {
     known ??= new Set((await getCollection("docs")).filter((e) => !e.data.draft).map((e) => slugOf(e.id)));
     const slug = slugOf(route.id);

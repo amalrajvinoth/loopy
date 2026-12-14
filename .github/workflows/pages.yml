@@ -66,17 +66,11 @@ jobs:
       - name: Put the site together
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          # The games: every file a visitor's browser can load. Left out: what is only for people working on
-          # loopy (the same folders tools/build.py keeps out of the offline list): the sources in src/, the
-          # tools and their saved pictures, the pull request screenshots in docs/, the Claude Code plugins,
-          # the workflows, the Markdown files and the tool configs. sync/ is Family sync's server code (it
-          # runs on Cloudflare, see sync/README.md). Before this (20 November 2026) every deploy carried the
-          # whole repo, about 92 MB, of which 71 MB were screenshots no page loads.
-          tar --exclude=./.git --exclude=./.github --exclude=./.claude --exclude=./.claude-plugin --exclude=./.ralph \
-              --exclude=./docs --exclude=./plugins --exclude=./src --exclude=./sync --exclude=./tools \
-              --exclude=./guide-src --exclude=./node_modules --exclude='./*.md' --exclude=./.coderabbit.yaml \
-              --exclude=./.mcp.json --exclude=./.talismanrc --exclude=./.gitignore \
-              -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
+          # The games: only the files a visitor's browser loads, from a list (tools/site.py, issue #518). Everything
+          # else stays out: the sources in src/, the tools, docs/, sync/ (Family sync's server code), the Claude
+          # Code plugins, the workflows, the Markdown files and the tool configs. A new file stays out unless it is
+          # on the list, and one that looks like it is for visitors but is on no list stops the deploy.
+          python3 tools/site.py "$RUNNER_TEMP/site"
           # The guide.
           cp -R guide-src/dist "$RUNNER_TEMP/site/guide"
       - name: Nothing a visitor loads was left out
@@ -89,7 +83,7 @@ jobs:
           import build
           site = pathlib.Path(sys.argv[1])
           want = [p.relative_to(build.ROOT) for p in build.offline_files().values()]
-          want += [pathlib.Path(x) for x in ("sw.js", "manifest.webmanifest", ".well-known/security.txt", ".nojekyll", "guide/index.html")]
+          want += [pathlib.Path(x) for x in ("sw.js", "manifest.webmanifest", ".well-known/security.txt", "guide/index.html")]
           missing = [str(w) for w in want if not (site / w).is_file()]
           print(f"{len(want) - len(missing)} of {len(want)} files are in the site.")
           if missing:

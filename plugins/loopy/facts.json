@@ -4,6 +4,7 @@
     "checks.yml: Which long checks this change needs, and on which pages",
     "checks.yml: Every page's security policy matches its code",
     "checks.yml: Nothing is loaded from other websites",
+    "checks.yml: Only the files visitors need go live (tools/site.py)",
     "checks.yml: Every game has a page in the guide, in English and German",
     "checks.yml: The Family sync server answers right (sync/, with a stand-in database)",
     "checks.yml: The Family sync usage report prints counts only (tools/sync-usage.mjs)",
@@ -176,6 +177,7 @@
     "tools/review.py",
     "tools/seo.py",
     "tools/seo_de.py",
+    "tools/site.py",
     "tools/site_security.py"
   ],
   "repo_skills": [
@@ -224,5 +226,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "3cdba5c"
+  "learned_at": "7628b9d"
 }

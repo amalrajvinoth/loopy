@@ -70,12 +70,13 @@ await call("POST", `/f/${ID}`, { k: KEY, b: copy(6) });
 await call("POST", `/f/${ID2}`, { k: KEY, b: copy(7) });
 env.DB.rows.get(ID2).t = Date.now() - 10 * 86400000;
 await worker.scheduled({}, env);
-r = await call("GET", "/stats");
-ok(r.n === 200 && r.j.length === 1 && r.j[0].families === 2 && r.j[0].active7 === 1 && r.j[0].active30 === 2 && r.j[0].bytes > 0, "the daily job writes today's counts, and GET /stats shows them");
-ok(/^\d{4}-\d\d-\d\d$/.test(r.j[0].day) && Object.keys(r.j[0]).join() === "day,families,active7,active30,bytes", "a stats row holds the day and counts, nothing else");
+let st = [...db.stats.values()];
+ok(st.length === 1 && st[0].families === 2 && st[0].active7 === 1 && st[0].active30 === 2 && st[0].bytes > 0, "the daily job writes today's counts");
+ok(/^\d{4}-\d\d-\d\d$/.test(st[0].day) && Object.keys(st[0]).join() === "day,families,active7,active30,bytes", "a stats row holds the day and counts, nothing else");
 await worker.scheduled({}, env);
-ok((await call("GET", "/stats")).j.length === 1, "running the job twice in a day keeps one row");
-ok((await call("POST", "/stats")).n === 405, "POST /stats is not allowed");
+ok(db.stats.size === 1, "running the job twice in a day keeps one row");
+// The counts are read in the database only (issue #518): the server does not show them to anyone who asks.
+ok((await call("GET", "/stats")).n === 404 && (await call("POST", "/stats")).n === 404, "GET /stats is gone: 404");
 
 // Test families (issue #503): a row in testers marks the family's good answers, so its devices skip the sign-in card.
 ok(!(await call("GET", `/f/${ID}?e=`)).h.get("X-Loopy-Tester"), "an ordinary family gets no tester header");
@@ -115,7 +116,7 @@ db.testers.off = true;
 r = await call("GET", `/f/${ID2}?e=`);
 ok(r.n === 200 && !r.h.get("X-Loopy-Tester"), "without the testers table a sync still works, as an ordinary family");
 await worker.scheduled({}, env);
-ok((await call("GET", "/stats")).j.length === 1, "without the testers table the nightly job still runs");
+ok(db.stats.size === 1, "without the testers table the nightly job still runs");
 db.testers.off = false;
 db.testers.off = true;
 ok((await call("POST", `/f/${ID2}?del=1`, { k: KEY })).n === 200 && !env.DB.rows.has(ID2), "without the testers table a family copy can still be deleted");
@@ -193,7 +194,7 @@ let codes = [];
 for (let i = 0; i < 4; i++) codes.push(await from("1.2.3.4", "GET", `/f/${ID}?e=`));
 ok(codes.join() === "200,200,200,429", "the 4th request in a minute from one address: 429 (" + codes.join() + ")");
 ok((await from("5.6.7.8", "GET", `/f/${ID}?e=`)) === 200, "another address is not limited");
-ok((await from("1.2.3.4", "GET", "/stats")) === 429, "/stats counts under the same limit");
+ok((await from("1.2.3.4", "GET", "/nope")) === 429, "any other address counts under the same limit");
 codes = [];
 for (let i = 0; i < 4; i++) codes.push(await from("1.2.3.4", "POST", "/g", { m: `p${i}@example.com`, l: "en", k: RK }));
 ok(codes.join() === "200,200,200,429", "Stay in touch has its own limit: the 4th in a minute from one address is 429 (" + codes.join() + ")");

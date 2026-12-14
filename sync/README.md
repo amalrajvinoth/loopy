@@ -12,7 +12,7 @@ The plan and the options it was picked from: [docs/plans/remote-sync/](../docs/p
 - **The pages never wait.** Stars are saved in the browser first, as always. The home page reads the family copy after it has loaded, adds what is new (the same merge as a stars code: nothing is taken away, and stars are counted per device, so stars earned on two devices at the same time add up; see `join` in `src/loopy.js`) and sends this device's copy back. It reloads once if the copy brought something new. A game page sends its new stars 20 seconds after a change, at most every 2 minutes, and when the game is left.
 - **A device left open catches up.** After 5 minutes with no tap, click or key, any page reads the family copy and reloads once if something new came. While nobody touches it, it checks again every 15 minutes, for up to an hour. It never does this while loopy is hidden, while a box is open, or while Settings is in use (a tap or key in the last 5 minutes, or a focused field with text in it). Settings left open and untouched does not hold a page back: a sign-in opens it by itself, and a grown-up may walk away from it. A sign-in on a device that syncs reads the copy at once. That is at most 4 reads an idle hour, and a read with nothing new is a few bytes.
 - **Old copies go.** A family copy not saved for 400 days is deleted every night.
-- **Counts, no names.** The same nightly job writes one row into a `stats` table: the day, how many families there are, how many saved in the last 7 and 30 days, and the size of all copies together. `GET /stats` answers the last 90 rows. No ids, no names, no emails.
+- **Counts, no names.** The same nightly job writes one row into a `stats` table: the day, how many families there are, how many saved in the last 7 and 30 days, and the size of all copies together. Only the owner reads it, in the database (below); the server does not show it to anyone who asks (issue #518). No ids, no names, no emails.
 
 ## Stay in touch
 
@@ -145,8 +145,7 @@ Four ways, all counts only on GitHub. Nobody can see who: the server has no name
    ```
 
    There is no column for children, stars or games, on purpose: the server cannot open a locked copy (unless the family code is kept with an account; the report never reads that).
-3. **In a browser.** `https://loopy-sync.loopy-1e2.workers.dev/stats` lists the nightly rows.
-4. **In the Cloudflare dashboard.** The SQL queries above, in the D1 Console.
+3. **In the Cloudflare dashboard.** The SQL queries above, in the D1 Console.
 
 ## What the server answers
 
@@ -155,7 +154,6 @@ Four ways, all counts only on GitHub. Nobody can see who: the server has no name
 | `GET /f/<id>?e=<hash>` | `200 {e, b}` the locked copy and its hash, `204` when it has not changed since `<hash>`, `404` when there is none |
 | `POST /f/<id>?e=<hash>` with `{k, b}` | `200 {e}` saved. `412 {e}` another device saved first: read again, merge, try again. `403` wrong write key. `429` less than 10 seconds since the last save. `413` too big. `400` not a locked copy |
 | `POST /f/<id>?del=1` with `{k}` | Deletes the family copy. A Stay in touch email linked to it loses the link (its `f` is set to NULL), and a family code kept with an account for it is deleted |
-| `GET /stats` | The last 90 nightly rows of counts: `[{day, families, active7, active30, bytes}]` |
 | any, too often | `429` after 60 requests a minute from one address (6 a minute for `POST /g`). A family copy keeps everything on the device and tries again later. A Stay in touch save is not kept; the page says to wait a moment and tap Save again. See **Free plan limits** |
 | `POST /g` with `{m, l, k, f?, w?}` | Saves a grown-up's email `m` with language `l` and remove key `k`; `f` (the family id, 32 hex) with `w` (the family's write key) only when the grown-up ticked **Also link my email to our Family sync**, and a save without `f` drops an earlier link. `200 {}`. `400` not an email or not a family id. `403` no family with that id, or `w` is not its write key. `429` the same device saved it less than 10 seconds ago. `503` no emails database. An email already on the list keeps its first key: a save with another key changes nothing and still answers `200`, so nobody can take a row over or find out who is on the list |
 | `GET /auth/google/start?c=&r=&l=` | `302` to Google (and the short cookie). `400` when `c` is not 43 characters or `r` is not in `HOMES`. `404` unknown provider. `302` to `#signin=from` when the `Referer` is missing or is not from `ORIGINS`. `302` to `#signin=off` when the client id or secret is missing or there is no accounts database, `#signin=wait` when the limit is hit (the callback too). The page also knows `done`, `no`, `mail`, `err`, `off`, `wait` and `from` |
