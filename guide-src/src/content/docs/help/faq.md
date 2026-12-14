@@ -32,6 +32,10 @@ Yes. In the grown-up view, under **Little home**, pick **10**, **15** or **20 mi
 
 Each game has levels from easy to hard. The age picks the start, and the game moves up when your child is ready. See [Levels](/loopy/guide/playing/levels/).
 
+## What is the star level?
+
+Every star badge is one star level. Your child starts on level 1. First Steps (10 stars) is level 2, and the top is level 17 at 5,000 stars. The small blue number on the star at the top is the star level. The ring around the star fills up toward the next badge. All star levels and badges are in **My stars** on the home page. See [Stars and badges](/loopy/guide/playing/stars-and-badges/#star-level).
+
 ## Can brothers and sisters share one device?
 
 Yes. In **Settings**, tap **Add a child**. Each child has their own stars and levels. See [Kids and ages](/loopy/guide/setup/kids-and-ages/).
