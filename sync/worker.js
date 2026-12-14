@@ -14,8 +14,6 @@
 //                           this family (below) loses its link, and a family code kept with an account for it is deleted
 //                           A test family (the testers table in GROWNUPS, issue #503) gets the header X-Loopy-Tester: 1 on
 //                           a 200 or 204 read and a 200 save, so its devices skip the "Sign in with Google" card
-//   GET  /stats             the last 90 nightly rows of counts (families, active in 7 and 30 days, size).
-//                           Counts only: no ids, no names, no emails
 //   POST /g                 body { m: email, l: language, k: remove key, f: family id and w: its write key
 //                           (both only when the grown-up ticked "Also link my email to our Family sync") }:
 //                           "Stay in touch", a grown-up's email, kept in the GROWNUPS database (EU). 200 {},
@@ -38,7 +36,7 @@
 //                           (above) and the nightly job also clear an account's family link
 //
 // All are "simple" requests (GET, or POST with text/plain), so browsers send no extra preflight request.
-// Too many requests from one address answer 429: 60 a minute for the copies and /stats, 6 a minute for /g
+// Too many requests from one address answer 429: 60 a minute for the copies, 6 a minute for /g
 // 20 for /auth, 6 for /auth/<p>/start and 6 for /report (wrangler.toml, [[ratelimits]]). A family's devices on one Wi-Fi make a few a
 // minute. A flood from one address then reaches neither database: no reads or writes of the copies (D1's daily
 // allowance), no junk rows in the Stay in touch list. The check runs inside this Worker, so each 429 still counts as one of the
@@ -62,7 +60,6 @@ const KEEP_MAIL_DAYS = 730;   // an email is deleted 2 years after it was saved 
 const MAX_MAIL = 254;
 const MAX_GROWNUPS = 50000;   // more emails than loopy will ever get; stops a flood
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const STATS_DAYS = 90;
 const DAY = 86400000;
 
 // A test family (issue #503): a row in the testers table of GROWNUPS that has not expired. Its last seen time (s) moves
@@ -113,11 +110,6 @@ export default {
     if (await tooMany(url.pathname === "/g" ? env.LIMIT_MAIL : isAuth ? (/^\/auth\/[^/]+\/start$/.test(url.pathname) ? env.LIMIT_AUTH_START : env.LIMIT_AUTH) : isReport ? env.LIMIT_REPORT : env.LIMIT, req)) return isAuth ? busy(env, url, head, send) : send(429);
     if (isAuth) return auth(req, url, env, head, send);
 
-    if (url.pathname === "/stats") {
-      if (req.method !== "GET") return send(405);
-      const r = await env.DB.prepare("SELECT day, families, active7, active30, bytes FROM stats ORDER BY day DESC LIMIT ?").bind(STATS_DAYS).all();
-      return send(200, r.results || []);
-    }
     if (url.pathname === "/g") return grownup(req, url, env, send);
     if (isReport) return report(req, url, env, head, send);   // before /f/; they fall under LIMIT_REPORT
     if (url.pathname === "/g/send" || url.pathname === "/g/bye") return news(req, url, env, head, send);   // before /f/; they fall under LIMIT

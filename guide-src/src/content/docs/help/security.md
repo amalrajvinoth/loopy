@@ -22,6 +22,7 @@ The owner aims to reply within 7 days, and thanks you by name if you want.
 - **A strict security policy.** Each page loads only loopy's files and runs only its own code.
 - **No outside code.** No libraries or packages in the games.
 - **Checked data.** Saved settings and stars codes are checked. Nothing in a code is ever run.
+- **Only what the games need goes online.** Build tools, notes and settings for the people who make loopy stay out.
 - **HTTPS only.**
 - **Reviewed changes.** The owner reviews every change before it goes live.
 

@@ -38,6 +38,11 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: a font, picture, script or style pointing at another website.
 - Fix: put the file in the repo (fonts go in `src/fonts/` and `python3 tools/build.py --fonts`) or remove it. Plain links to github.com/amalrajvinoth/loopy are fine.
 
+## A file is on no deploy list
+- Looks like: `tools/site.py --check` (or the Pages run) says "On no list: <file>".
+- Cause: a new file outside the dev folders that is neither something visitors load nor a known dev file. The deploy only takes files from a list (issue #518).
+- Fix: a page loads it, so give it a type in `SAVE` (tools/build.py) or add it to `EXTRA` in tools/site.py. Only for people working on loopy: add its name or type to `DEV_NAMES` / `DEV_TYPES` in tools/site.py.
+
 ## Merge conflict in built files
 - Looks like: conflicts in `loopy.js`, `loopy.css`, `sw.js` or a page's `Content-Security-Policy` line.
 - Fix: `python3 plugins/loopy/scripts/resolve_built.py` (the after_merge hook runs it), then resolve the rest by hand.
