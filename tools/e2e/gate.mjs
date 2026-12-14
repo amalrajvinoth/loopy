@@ -80,8 +80,9 @@ function site(ctx, origin, mode, block) {
 // What the faked Google start and sync server saw.
 // tester: the faked family copy answers with X-Loopy-Tester: 1 (a test family, issue #503). down: it answers 500 (says nothing about g).
 // kp: the server keeps family codes (KEEP_KEY set); keeps: the bodies of POST /auth/keep.
-const seen = { starts: [], calls: [], stray: [], tester: false, down: false, kp: 0, keeps: [] };
-function account() { return { p: "google", s: KEY43, m: "grown.up@example.com", t: Date.now(), f: "", k: "", kp: seen.kp }; }
+// k: the family the account keeps on the server (what /auth/session and /auth/me answer).
+const seen = { starts: [], calls: [], stray: [], tester: false, down: false, kp: 0, k: "", keeps: [] };
+function account() { return { p: "google", s: KEY43, m: "grown.up@example.com", t: Date.now(), f: "", k: seen.k, kp: seen.kp }; }
 function server(ctx) {
   const cors = { "access-control-allow-origin": "*" };
   ctx.route(u => !["https://loopykids.de", "http://127.0.0.1:4173", "https://www.loopykids.de"].includes(u.origin) && u.origin !== WORKER, route => { seen.stray.push(route.request().url()); return route.abort(); });
@@ -217,14 +218,16 @@ console.log("2. The strip at 5: once a day, 20 stars");
   check(!(await strip(w).count()), "✕ puts it away");
   await answers(w, 10);
   await sleep(w);
-  check(!(await strip(w).count()) && (await gateKey(w)).next === 20, "the same day: no strip again, the counter goes on: " + JSON.stringify(await gateKey(w)));
-  await w.page.evaluate(() => localStorage.setItem("loopy.nudge", JSON.stringify({ d: "2000-01-01" })));
+  check(!(await strip(w).count()) && (await gateKey(w)).next >= 50,   // 40 on from the answer it looked at (the 1.5 s timer can land a few answers late)
+     "the same day: no strip again, the next look 40 answers on: " + JSON.stringify(await gateKey(w)));
+  await w.page.evaluate(() => { localStorage.setItem("loopy.nudge", JSON.stringify({ d: "2000-01-01" })); localStorage.setItem("loopy.gate", JSON.stringify({ n: 4, next: 5 })); });
   await w.page.reload();
   await rich(w);
   await answers(w, 5);
   check(await stripShows(w), "another day: the strip comes again");
   await w.page.click('#pad [data-d="1"]');
   check(!(await strip(w).count()), "a tap on the game puts it away");
+  // (a tap on the strip's words closes it too: checked in section 8)
   check(await w.page.evaluate(() => /1/.test(document.getElementById("ans").textContent)), "and the tap still worked: " + await w.page.evaluate(() => document.getElementById("ans").textContent));
   await w.ctx.close();
 }
@@ -568,12 +571,32 @@ seen.kp = 0;
   await w.page.locator("#save-chip").click();
   await sheet(w).waitFor({ state: "visible" });
   await sheet(w).getByRole("button", { name: "Save my stars" }).click();
+  check(/tick/i.test(await sheet(w).innerText()) && !(await w.page.evaluate(() => localStorage.getItem("loopy.sync"))), "signed in: Save without the grown-up tick asks for it and saves nothing");
+  await sheet(w).locator("input[type=checkbox]").check();
+  await sheet(w).getByRole("button", { name: "Save my stars" }).click();
   await sheet(w).getByText("Saved.", { exact: false }).waitFor({ timeout: 10000 }).catch(() => {});
   const st = await w.page.evaluate(() => ({ acc: JSON.parse(localStorage.getItem("loopy.account")), sync: JSON.parse(localStorage.getItem("loopy.sync")) }));
   check(!seen.starts.length && st.sync && seen.keeps.length === 1 && st.acc.k === st.sync.i, "signed in: Save turns sync on and keeps the code, with no Google");
   check(await sheet(w).getByRole("button", { name: "Close" }).count() === 1 && await w.page.locator("#save-chip").isHidden(), "the sheet says Close, and the chip is gone");
   await w.ctx.close();
   seen.kp = 0;
+}
+{
+  // This device's copy says the account keeps no family, but the server says it keeps one now (another device kept it):
+  // no new family and nothing kept over it; the sheet goes the Google way (the join needs a fresh sign-in).
+  seen.kp = 1; seen.k = "fedcba9876543210fedcba9876543210"; seen.keeps.length = 0;
+  const w = await open({ seed: { "loopy.account": { ...account(), k: "", t: Date.now() - DAY } } });
+  await go(w, "");
+  await w.page.evaluate(() => Loopy.rewards.correct("plus-minus", 1, null));
+  await w.page.reload();
+  await w.page.locator("#save-chip").click();
+  await sheet(w).waitFor({ state: "visible" });
+  await sheet(w).locator("input[type=checkbox]").check();
+  await sheet(w).getByRole("button", { name: "Save my stars" }).click();
+  const g = await sheet(w).locator("button.gbtn").waitFor({ timeout: 8000 }).then(() => true, () => false);
+  check(g && !seen.keeps.length && !(await w.page.evaluate(() => localStorage.getItem("loopy.sync"))), "an old copy of the kept family: no new family, nothing kept over it, Google instead");
+  await w.ctx.close();
+  seen.kp = 0; seen.k = "";
 }
 {
   // The home page's "Not saved" chip: only with stars, not with sync on, not in Little mode. A tap opens the sheet.
@@ -670,6 +693,13 @@ for (const lang of ["en", "de"]) {
     const m = await fits(strip(w));
     check(m.inside && !m.scroll && !m.page && !m.small.length, fitText(where, m, "strip"));
     check(m.sum, `${where}: the strip leaves the sum free`);
+    if (size[0] === 390) {
+      await strip(w).locator("p").click();
+      check(!(await strip(w).count()), `${where}: a tap on the strip's words closes it`);
+      await w.page.evaluate(() => { localStorage.removeItem("loopy.nudge"); localStorage.setItem("loopy.gate", JSON.stringify({ n: 4, next: 5 })); });
+      await answer(w, true);
+      await stripShows(w);
+    }
     await strip(w).locator(".kid-btn").click();
     await sheet(w).waitFor({ state: "visible" });
     const s2 = await fits(sheet(w));

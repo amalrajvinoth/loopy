@@ -1213,44 +1213,62 @@
   // Soft mode shows no card any more: a strip over the title says the stars live only in this browser, with Save my stars and ✕.
   // Nothing is blocked and nothing takes the focus. Save my stars opens the sheet; the home page's "Not saved" chip opens it too.
   var NUDGE = "loopy.nudge", STRIP_MIN = 20;
+  // A Lucide line icon (DESIGN.md "Icons"), text-sized by the shared class lu: the strip's x and the sheet's shield.
+  function lucide(paths) {
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "lu"); svg.setAttribute("aria-hidden", "true");
+    paths.forEach(function (d) { var p = document.createElementNS(ns, "path"); p.setAttribute("d", d); svg.appendChild(p); });
+    return svg;
+  }
   function strip(stars) {
     var t = Loopy.t, el = Loopy.el, box = el("div", "save-strip"), row = el("div", "save-row");
-    var go = el("button", "kid-btn", t("svSave")), x = el("button", "save-x", "✕");
+    var go = el("button", "kid-btn", t("svSave")), x = el("button", "save-x");
+    x.appendChild(lucide(["M18 6 6 18", "m6 6 12 12"]));
     box.setAttribute("role", "status");
     go.type = x.type = "button";
     x.setAttribute("aria-label", t("svClose"));
     row.append(go, el("span", "kid-note", t("svAsk")));
     box.append(el("p", "", t("svStrip", { n: Loopy.num(stars) })), x, row);
     // A tap anywhere else (the next key of the game) puts it away too, so it never stays over the game; the tap still works.
+    // A tap on its words closes it too, so a tap meant for the top row under it is never dead.
     function away(e) { if (!box.contains(/** @type {Node} */ (e.target))) shut(); }
-    function shut() { box.remove(); document.removeEventListener("pointerdown", away, true); }
+    function shut() { box.remove(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", away, true); }
     x.addEventListener("click", shut);
+    box.addEventListener("click", function (e) { if (!(/** @type {Element} */ (e.target)).closest("button")) shut(); });
     go.addEventListener("click", function () { shut(); saveSheet(here()); });
     document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", away, true);   // a keyboard player's next key, outside the strip
     document.body.appendChild(box);
   }
   // Sync on (with a new family code when it is off), then its code kept with the account (POST /auth/keep). An account that
   // already keeps a family, on a device with sync off, is asked to join it instead (keptAsk, the home page only).
   // A promise of "svDone", "svSync" (on, but the server keeps no codes: KEEP_KEY is not set), "keAsk" or an error key.
+  // a must be fresh from the server (/auth/session or /auth/me): its k says which family the account keeps now.
+  // One save at a time; another tab that turned sync on meanwhile (st is this page's copy) is not overwritten.
+  var saving = null;
   function saveStars(a) {
+    if (saving) return saving;
     if (!st && a.k && a.kp) { keptAsk(a); return Promise.resolve("keAsk"); }
+    if (!st && read()) return Promise.resolve("svSync");
     var on = st ? Promise.resolve(true) : Loopy.load("backup").then(function () { return Loopy.sync.create(); });
-    return on.then(function (ok) {
+    saving = on.then(function (ok) {
       if (!ok || !st) return navigator.onLine === false ? "syNoNet" : "syError";
       if (!a.kp) return "svSync";
       if (a.k === st.i) return "svDone";
+      if (a.k) return "keOther";   // the account keeps another family: never replace it here (Settings offers the move)
       var fam = st;
       return send("/auth/keep", { s: a.s, f: fam.i, w: fam.w, c: fam.c }).then(function (r) {
         if (sessionOf() !== a.s) return "svSync";
         if (r.n === 401) { writeAccount(null); if (refreshTouch) refreshTouch(); return "acGone"; }
-        if (r.n !== 200) return r.n === 0 ? "syNoNet" : r.n === 429 ? "stWait" : "svSync";
+        if (r.n !== 200) return "svSync";   // sync is on; the Keep tick in Settings can try again
         var cur = readAccount();
         if (cur && r.j && /^[0-9a-f]{32}$/.test(r.j.k)) { cur.k = r.j.k; writeAccount(cur); }
         if (redrawSync) redrawSync();
         if (refreshTouch) refreshTouch(true);
         return "svDone";
       });
-    }, function () { return "syError"; });
+    }, function () { return "syError"; }).then(function (key) { saving = null; return key; });
+    return saving;
   }
   // The sheet: why to save, what Save does to the family copy, then Google (the tick first) or, signed in, Save at once.
   // back: the game folder to come back to after Google ("" on the home page).
@@ -1259,27 +1277,47 @@
     var t = Loopy.t, el = Loopy.el, a = readAccount(), focus = document.activeElement;
     // Signed in, and not an account that keeps another family (joining it needs a fresh sign-in): no Google needed.
     var direct = !!a && Date.now() - (a.n || a.t) < SESSION_MS && !(a.k && a.kp && !st);
-    var dlg = el("dialog", "kid-dialog gate save-sheet"), form = el("form"), h = el("h2", "", t("svHead")), pic = el("span", "kid-pic", "🛡️");
+    var dlg = el("dialog", "kid-dialog gate save-sheet"), form = el("form"), h = el("h2", "", t("svHead")), pic = lucide(["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z", "M8.5 12l2.5 2.5 4.5-5"]);   // the shield of the family code row
     var text = el("div"), right = el("div", "report-part"), foot = el("div", "kid-foot"), later = el("button", "kid-btn quiet", t("svLater")), part;
     h.id = "save-head";
     dlg.setAttribute("aria-labelledby", "save-head");
-    pic.setAttribute("aria-hidden", "true");
     h.prepend(pic, " ");
     text.append(el("p", "", t("svText")), el("p", "kid-note", t("svHow")));
     if (direct) {
-      var go = el("button", "kid-btn", t("svSave")), msg = el("div", "kid-note");
+      // The grown-up tick still comes first (keeping the code lets the server open the family copy), and the account is asked
+      // again (/auth/me) which family it keeps now: this device's copy of k may be old. One that keeps a family, with sync off
+      // here, goes the Google way after all (the join needs a fresh sign-in).
+      var go = el("button", "kid-btn", t("svSave")), msg = el("div", "kid-note"), lab = el("label", "touch-agree"), tick = el("input"), link = el("a", "", t("stNote")), words = el("span");
       part = el("div", "report-part");
+      tick.type = "checkbox"; link.href = Loopy.root + "privacy/"; link.target = "_blank"; link.rel = "noopener";
+      words.append(t("stAgree"), link, t("stAgreeEnd"));
+      lab.append(tick, words);
       go.type = "button";
       msg.setAttribute("aria-live", "polite"); msg.hidden = true;
+      var say = function (key) { msg.textContent = key ? t(key) : ""; msg.hidden = !key; };
       go.addEventListener("click", function () {
-        go.disabled = true; msg.hidden = false; msg.textContent = t("acWait");
-        saveStars(/** @type {any} */ (readAccount() || a)).then(function (key) {
-          msg.textContent = key === "keAsk" ? "" : t(key);
+        if (!tick.checked) { say("stTick"); tick.focus(); return; }
+        go.disabled = true; say("acWait");
+        var was = readAccount();
+        if (!was) { go.disabled = false; say("acGone"); return; }
+        send("/auth/me", { s: was.s }).then(function (r) {
+          var cur = readAccount();
+          if (!cur || cur.s !== was.s) { go.disabled = false; say("syError"); return null; }
+          if (r.n === 401) { writeAccount(null); if (refreshTouch) refreshTouch(); go.disabled = false; say("acGone"); return null; }
+          if (r.n !== 200 || !r.j) { go.disabled = false; say(r.n === 0 ? "syNoNet" : "syError"); return null; }
+          var fresh = acctOf({ p: cur.p, s: cur.s, m: r.j.m, t: r.j.t, f: r.j.f || "", k: r.j.k || "", kp: r.j.kp, n: cur.n });
+          if (!fresh) { go.disabled = false; say("syError"); return null; }
+          writeAccount(fresh);
+          if (!st && fresh.k && fresh.kp) { part.replaceWith(signinPart(back, null, "save")); return null; }
+          return saveStars(fresh);
+        }).then(function (key) {
+          if (key === null) return;
+          say(key === "keAsk" ? "" : key);
           if (key === "svDone" || key === "svSync") { go.hidden = true; later.textContent = t("svClose"); }
           else go.disabled = false;
         });
       });
-      part.append(go, msg);
+      part.append(lab, go, msg);
     } else part = signinPart(back, null, "save");
     later.type = "button";
     later.addEventListener("click", function () { dlg.close(); });
@@ -1314,11 +1352,13 @@
       if (document.querySelector("dialog[open], .loopy-cheer, .loopy-hint") || document.visibilityState === "hidden") { setTimeout(function () { gate(mode); }, 1500); return; }
     } else {
       if (document.querySelector("dialog[open], .loopy-cheer, .loopy-hint, .save-strip") || (sp && !sp.hidden) || document.visibilityState === "hidden") return;
-      save(n, n + EVERY);
       // At most once a day ("loopy.nudge" = { d: the day it showed }, for the device), and only with STRIP_MIN stars or more.
+      // Shown today already: look again in 40 answers, so loopy-sync.js does not load every 5.
       var day = Loopy.dayKey(), seen = null, stars = Loopy.rewards ? Loopy.whole(Loopy.rewards.get().stars, 1e9) : 0;
       try { seen = JSON.parse(localStorage.getItem(NUDGE)); } catch (e) {}
-      if (stars < STRIP_MIN || (seen && seen.d === day)) return;
+      var today = !!seen && seen.d === day;
+      save(n, n + (today ? 40 : EVERY));
+      if (stars < STRIP_MIN || today) return;
       try { localStorage.setItem(NUDGE, JSON.stringify({ d: day })); } catch (e) { return; }
       strip(stars);
       return;
@@ -1424,7 +1464,7 @@
     share: share,
     // Fills the "Grown-ups" part (sign in, or leave an email) of ⚙ Settings on the home page (box: an empty element).
     touch: touchPart,
-    // The sign-in card of loopykids.de (see above). loopy.js calls it; true: done for this visit, false: busy, ask again later.
+    // The strip or the sign-in card of loopykids.de (see above). loopy.js calls it when one is due.
     gate: gate,
     // "Save my stars" (issue #512): the sheet, for the home page's "Not saved" chip. back: a game folder to return to, or "".
     save: function (back) { saveSheet(back || ""); }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bJ/5p8HiI87cbvHaV1cjDrADbhh8y98MnuhkPZ6vaT0='; style-src 'self' 'sha256-ybWsU4EHykl/J/xS79wH/+Ae/d5BWPAK3J8MTZQV3Ro='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bJ/5p8HiI87cbvHaV1cjDrADbhh8y98MnuhkPZ6vaT0='; style-src 'self' 'sha256-EyG4Vnk9ep4KPTiGkOdFKVPrvGM29/YtFZTPYXgDVTg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -380,10 +380,10 @@ footer p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* "Not saved" (issue #512): right after the My stars title; a tap opens the "Save my stars" sheet of loopy-sync.js. */
 .save-chip {
-  margin-right: auto; min-height: 44px; padding: 0 14px; border: 2px solid var(--c5); border-radius: 999px;
+  margin-right: auto; min-height: 44px; padding: 0 14px; border: 2px solid var(--c2); border-radius: 999px;
   background: none; color: var(--ink); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
 }
-.save-chip::before { content: "⚠ "; color: var(--c5); }
+.save-chip .lu { color: var(--c2); }
 </style>
 <link rel="stylesheet" href="loopy.css">
 <script src="loopy.js"></script>
@@ -424,7 +424,7 @@ footer p { margin: 0; }
   <section class="shelf" id="stars" aria-labelledby="shelf-title">
     <div class="shelf-top">
       <h2 id="shelf-title" data-t="myStars">My stars</h2>
-      <button type="button" class="save-chip" id="save-chip" data-t="notSaved" hidden>Not saved</button>
+      <button type="button" class="save-chip" id="save-chip" hidden><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> <span data-t="notSaved">Not saved</span></button>
       <span id="star-chip"></span>
     </div>
     <p class="shelf-next" id="shelf-next"></p>

@@ -8,6 +8,11 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 14 December 2026
+
+- **No more sign-in pop-up.** On loopykids.de a small strip may say the stars live only in this browser, at most once a day and only after 20 stars. It never stops a game: tap ✕ or just keep playing. The home page shows **Not saved** next to My stars.
+- **Save my stars.** A grown-up signs in with Google once. loopy turns on [Family sync](/loopy/guide/stars/family-sync/) and keeps the family code with the account, so the stars come back on a new device.
+
 ## 12 December 2026
 
 - **Sentence Builder says what to do.** A line under the picture now reads "Make a sentence and tap the words in the right order."

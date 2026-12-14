@@ -8,6 +8,11 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 14. Dezember 2026
+
+- **Kein Anmelde-Fenster mehr.** Auf loopykids.de sagt vielleicht ein kleiner Streifen, dass die Sterne nur in diesem Browser sind, höchstens einmal am Tag und erst ab 20 Sternen. Er hält kein Spiel an: Tippe auf ✕ oder spiel einfach weiter. Die Startseite zeigt **Nicht gesichert** neben Meine Sterne.
+- **Sterne sichern.** Ein Erwachsener meldet sich einmal mit Google an. loopy schaltet den [Familien-Sync](/loopy/guide/de/stars/family-sync/) ein und speichert den Familien-Code beim Konto, damit die Sterne auf einem neuen Gerät zurückkommen.
+
 ## 12. Dezember 2026
 
 - **Satzbau sagt, was zu tun ist.** Unter dem Bild steht jetzt „Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an.“

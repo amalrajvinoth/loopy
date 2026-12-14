@@ -252,7 +252,7 @@ interface LoopySync {
   account(): { m: string; s: string } | null;
   /** The sync server said 401 for session s: this device forgets it. */
   forget(s: string): void;
-  /** The sign-in card of loopykids.de (loopy.js calls it when one is due). Signed in: it only moves the next ask 40 answers on. Nothing returned. */
+  /** The nudge of loopykids.de (loopy.js calls it when one is due): soft, the "Save my stars" strip (none with Family sync on); hard, the sign-in card. Nothing returned. */
   gate(mode: "soft" | "hard"): void;
   /** "Save my stars" (issue #512): opens the sheet. back: a game folder to come back to after Google, or "". */
   save(back?: string): void;

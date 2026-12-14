@@ -19,7 +19,7 @@ loopy keeps your stars on your device. Nobody else can see them.
 Nothing leaves the device unless a grown-up turns it on:
 
 - **[Family sync](/loopy/guide/stars/family-sync/):** a locked copy of the stars. The server can't read it.
-- **Keep the family code with my account** (off by default): then loopy's server can open the family copy.
+- **Keep the family code with my account** or **Save my stars** (off until a grown-up chooses it): then loopy's server can open the family copy.
 - **Your own email**, or **Sign in with Google**, to hear about new games. Nothing about the child.
 - **A problem report**, sent with the flag. The child's name is taken out first.
 

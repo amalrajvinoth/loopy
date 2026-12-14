@@ -47,6 +47,8 @@ Von selbst: wenn die Startseite aufgeht, nach einem Spiel, und alle paar Minuten
 
 Mit Google angemeldet, kannst du **Unseren Familien-Code bei meinem Konto speichern** ankreuzen. Ein neues Gerät tritt dann nach der Anmeldung mit einem Tipp bei. **Aber dann kann loopys Server deine Familien-Kopie öffnen.** Nimm das Häkchen weg, und er ist sofort gelöscht.
 
+**Sterne sichern** (der Streifen im Spiel, oder **Nicht gesichert** neben Meine Sterne) macht das alles auf einmal: anmelden, Familien-Sync an, und der Code wird beim Konto gespeichert. Dann gilt also auch: Der Server von loopy kann eure Familien-Kopie öffnen.
+
 ## Ein Kind auf jedem Gerät
 
 Findet loopy zwei Kinder, die ein Kind sind, fügt es sie zusammen, und die Sterne zählen zusammen. Ist es unsicher, fragt es **Dasselbe Kind?** **Zusammenfügen rückgängig machen** in **Einstellungen**, **Kinder** geht bis zu 7 Tage lang.
