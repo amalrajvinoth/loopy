@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 14 December 2026
+
+- **A shorter privacy note.** The [privacy note](/loopy/privacy/) now starts with **In short**, then gives each part in a few short bullets: what is kept, why, how long and how to delete it. It also says what any web host sees when you visit.
+
 ## 12 December 2026
 
 - **Sentence Builder says what to do.** A line under the picture now reads "Make a sentence and tap the words in the right order."
