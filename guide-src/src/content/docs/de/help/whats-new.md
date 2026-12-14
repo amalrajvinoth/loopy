@@ -12,6 +12,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 - **Kein Anmelde-Fenster mehr.** Auf loopykids.de sagt vielleicht ein kleiner Streifen, dass die Sterne nur in diesem Browser sind, höchstens einmal am Tag und erst ab 20 Sternen. Er hält kein Spiel an: Tippe auf ✕ oder spiel einfach weiter. Die Startseite zeigt **Nicht gesichert** neben Meine Sterne.
 - **Sterne sichern.** Ein Erwachsener meldet sich einmal mit Google an. loopy schaltet den [Familien-Sync](/loopy/guide/de/stars/family-sync/) ein und speichert den Familien-Code beim Konto, damit die Sterne auf einem neuen Gerät zurückkommen.
+- **Eine kürzere Datenschutzerklärung.** Die [Datenschutzerklärung](/loopy/privacy/) beginnt jetzt mit **Kurz gesagt**. Danach steht jeder Teil in ein paar kurzen Punkten: was gespeichert wird, wozu, wie lange und wie du es löschst. Sie sagt auch, was jeder Webhoster beim Besuch sieht.
 
 ## 12. Dezember 2026
 
