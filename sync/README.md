@@ -69,7 +69,7 @@ SELECT * FROM stats ORDER BY day DESC;
 
 ## Test families (issue #503)
 
-Friends who test loopy with their kids should not get the "Sign in with Google" card every 5 answers. A family on the test list never gets it.
+Friends who test loopy with their kids should not get the "Sign in with Google" card (hard mode). A family on the test list never gets it. (The soft "Save my stars" strip, issue #512, never comes once Family sync is on anyway.)
 
 - **The list.** The table `testers` in **loopy-grownups** (EU), made by `testers.sql` (the deploy job runs it). One row per family: `f` the family id (never the code), `n` a name you choose, `a` added, `s` last seen, `e` end date or NULL. All times in milliseconds.
 - **How a device knows.** A good answer to a family read or save (`200` or `204`) carries `X-Loopy-Tester: 1` for a family on the list. `loopy-sync.js` keeps it as `g: 1` in `loopy.sync`, and the card then waits 40 answers, as for a signed-in grown-up. A good answer without the header, and a `404` or `403` (the copy is gone), set `g` back to 0. Other failed answers change nothing. The card reads `loopy.sync` again when it is due, and only a save that follows a server answer writes this tab's `g`; any other save keeps the stored one, so a game tab opened earlier never undoes it. Deleting the copy deletes the tester row first; if that fails, the copy stays and the delete can be tried again.

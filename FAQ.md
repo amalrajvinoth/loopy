@@ -8,7 +8,7 @@ Yes. The loopy guide at https://loopykids.de/guide/ explains every game, setup, 
 
 ## Is Loopy free?
 
-Yes. Loopy is free. There are no ads, no sign-up to play and nothing to buy. On loopykids.de a card may ask a grown-up to sign in. It is optional: tap **Not now, keep playing** and your child plays on.
+Yes. Loopy is free. There are no ads, no sign-up to play and nothing to buy. On loopykids.de a small strip may suggest saving the stars. It never stops play: tap ✕ and your child plays on.
 
 ## Does Loopy collect data about my child?
 
@@ -76,7 +76,7 @@ Yes, but only if you want to, and only grown-ups. On the home page, open ⚙ Set
 
 ## Why does loopy ask for a grown-up?
 
-On loopykids.de, after about 5 questions, a card may ask a grown-up to sign in with Google. It comes back after every 5 more questions. Signing in is optional. Tap **Not now, keep playing**, or close the card, and your child plays on. Loopy stays free, and the stars stay on this device. Once a grown-up has signed in, the card does not come back, unless they sign out or 90 days pass. To count the questions, Loopy keeps one number on this device. It is never sent and never part of a stars code. Other addresses, like the old one, never ask. The [privacy note](https://loopykids.de/privacy/) has the details.
+On loopykids.de, at most once a day and only after 20 stars, a small strip at the top of a game may say: "Your 40 stars live only in this browser. If it is cleared, they are gone." It never stops play. Tap ✕, or just keep playing, and it goes away. **Save my stars** is for a grown-up: tick the box and sign in with Google. Loopy then turns on Family sync and keeps the family code with your account, so the stars come back when you sign in on a new device. Once Family sync is on, the strip does not come back. Until then the home page shows **Not saved** next to My stars. To know when to show the strip, Loopy keeps two small things on this device: a count of questions and the day it last showed. They are never sent and never part of a stars code. Other addresses, like the old one, never show it. The [privacy note](https://loopykids.de/privacy/) has the details.
 
 ## Can I use Loopy like an app?
 
@@ -135,9 +135,9 @@ Mostly yes. The voice is your device's own, so loopy downloads no recordings. On
 
 loopy uses your device's own voice, so how it sounds depends on the device and the browser. loopy now prefers a normal voice over joke and robot voices when the device has one. If it still sounds wrong, try another browser, or change the voice in your device's speech settings (on a Mac: Accessibility, Spoken Content). In Brave, try turning Shields off for loopykids.de: tap the lion next to the address bar. Then reload the page.
 
-## Does a little child see the sign-in card?
+## Does a little child see the sign-in strip?
 
-No. In Little mode there is no sign-in card, no banner, no Today's 10 and no family code row. Those are for grown-ups, and they are behind the lock.
+No. In Little mode there is no Save my stars strip, no banner, no Today's 10 and no family code row. Those are for grown-ups, and they are behind the lock.
 
 ## Can Loopy be easier to see or read?
 

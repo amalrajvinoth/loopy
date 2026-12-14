@@ -383,14 +383,22 @@ Each game has a top bar with the back button on the left, and the star counter, 
 
 A page never ships a full contact address in its HTML. It shows "hello [at] loopykids.de" (also on screen in German), so simple address harvesters find nothing. The link is `<a href="#..." data-mail="hello">`, with `data-subject` when the mail needs one. It has no `aria-label`: a label without the visible "[at]" fails the label-in-name check. `loopy.js` makes the real mailto only when someone taps or long-presses it, and leaves it on that link afterwards. It looks like any other link on the page: `c1`, 44px tall on the privacy note, a `links` card on Help. `security.txt` keeps the plain address, because machines read it.
 
-### Sign-in card (loopykids.de)
+### Save my stars strip, Not saved chip and sheet (loopykids.de)
 
-On loopykids.de only, a dialog asks a grown-up to sign in (issue #415). It is the children's box card (3px `c1` border, radius 24px) with the class `gate`, over the dimmed game.
+On loopykids.de the soft mode shows no pop-up any more (issue #512). It reminds a grown-up that the stars live only in this browser, and never stops play.
 
-- **Soft (shipped):** a small picture and the Fredoka heading "Ask a grown-up to sign in?". Then two short lines: signing in is optional and loopy stays free, and the new-games mail. Then the grown-up tick ("I am a grown-up and I agree to the privacy note", the same as in Settings). Then the full-width Sign in with Google button, a quiet button with Google's own "G" whose four colours stay the same in every theme. Then a quiet "Not now, keep playing" button on its own row, and a muted line "We ask again after 5 more questions." A message line under the Google button says "One moment…", "No internet" or "Please tick the box first". It takes no room while empty.
-- **Hard (one word in `src/loopy.js`):** "Time for a grown-up", the same tick and button, no Not now and no ask-again line. The Escape key does not close it, and it opens over Settings and the first-time hint, which it closes first.
-- **Rules:** it comes at answer 5 and then after every 5 more answers, on the same page too (a busy page can move it to the next answer). One card at a time. A signed-in grown-up is looked at again only every 40 answers. Soft never comes while a box, a big cheer, the first-time hint or Settings is open. Every button is at least 44px. Colours and sizes come from the theme and size-class variables. Focus goes back to where it was.
-- **Short landscape screens (under 560px tall):** the card shares the Report a problem box's two columns. The heading and the words go across the top. The tick and the Google button stand in the left column. Not now and its note stand in the right.
+- **Strip** (`.save-strip`, in a game): fixed over the top row and the title, centred, at most `--col` wide. The card look (3px `c1` border, radius 20px, `card` background, a soft shadow). A 🛡️, the line "Your 40 stars live only in this browser. If it is cleared, they are gone.", a ✕ (44px, `muted`, named "Close") on the right, and under the words a solid "Save my stars" button with a muted "Ask a grown-up · 1 minute". It takes no focus, is a `status`, and goes away with ✕, Save my stars or any tap elsewhere (that tap still works). Short landscape screens: wider (70vw) and flatter. It must leave the sum and the keys free at the eight sizes.
+- **When:** loopy.js counts answers as before; at every 5th the strip shows only with 20 stars or more, once a day (`loopy.nudge` = `{ d: day }`), never with Family sync on (then the next look is 40 answers on), never while a box, a cheer, the hint or Settings is open, never in Little mode or off loopykids.de.
+- **Not saved chip** (`.save-chip`, home): right after the "My stars" title, a 44px outline pill with a `c5` border and a `c5` "⚠". Shown while the child has a star and Family sync is off. A tap loads loopy-sync.js and opens the sheet.
+- **Sheet** (`dialog.kid-dialog.gate.save-sheet`): on upright screens it sits at the bottom (radius 24px on top only, no bottom border, `--safe-bottom` padding); elsewhere it is the centred card, and on short landscape screens it takes the two columns below. A 🛡️ Fredoka heading "Keep the stars safe", the why line, a smaller `muted` line saying Save turns on Family sync and keeps its code with the account (so loopy's server can open the family copy). Then the grown-up tick and the quiet "Save with Google" button; signed in already, a solid "Save my stars" button instead. A quiet "Not now" (it says "Close" once saved). It fits every size without scrolling.
+
+### Sign-in card (hard mode, loopykids.de)
+
+The hard mode (one word in `src/loopy.js`) keeps the dialog of issue #415. It is the children's box card (3px `c1` border, radius 24px) with the class `gate`, over the dimmed game.
+
+- **Hard:** "Time for a grown-up", the grown-up tick, the full-width quiet Sign in with Google button (Google's own "G", its four colours the same in every theme), no Not now. The Escape key does not close it, and it opens over Settings and the first-time hint, which it closes first. A message line under the Google button says "One moment…", "No internet" or "Please tick the box first". It takes no room while empty.
+- **Rules:** it comes at answer 5 and stays until a grown-up signs in. A signed-in grown-up or a test family is looked at again only every 40 answers. Every button is at least 44px. Colours and sizes come from the theme and size-class variables.
+- **Short landscape screens (under 560px tall):** the card shares the Report a problem box's two columns. The heading and the words go across the top. The tick and the Google button stand in the left column, the rest in the right.
 
 ### Settings
 

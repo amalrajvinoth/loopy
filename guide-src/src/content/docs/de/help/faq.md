@@ -10,7 +10,7 @@ Dieselben Fragen stehen auf loopys **Hilfe**-Seite, unten auf der Startseite.
 
 ## Ist loopy kostenlos?
 
-Ja. Keine Werbung, keine Anmeldung zum Spielen, nichts zu kaufen. Auf loopykids.de fragt vielleicht eine Karte einen Erwachsenen nach der Anmeldung. **Jetzt nicht, weiterspielen** geht immer.
+Ja. Keine Werbung, keine Anmeldung zum Spielen, nichts zu kaufen. Auf loopykids.de schlägt vielleicht ein kleiner Streifen vor, die Sterne zu sichern. Er hält das Spiel nie an.
 
 ## Sammelt loopy Daten über mein Kind?
 
@@ -58,7 +58,7 @@ Ja. Kreuze in **Einstellungen**, **Für Erwachsene** das Kästchen an und melde 
 
 ## Warum fragt loopy nach einem Erwachsenen?
 
-Auf loopykids.de fragt nach ein paar Fragen vielleicht eine Karte einen Erwachsenen nach der Anmeldung. Das ist freiwillig. Tippe auf **Jetzt nicht, weiterspielen**. Im Kleinen-Modus kommt sie nie.
+Auf loopykids.de sagt höchstens einmal am Tag vielleicht ein kleiner Streifen, dass die Sterne nur in diesem Browser sind. Er hält das Spiel nie an: Tippe auf ✕. Mit **Sterne sichern** meldet sich ein Erwachsener mit Google an, dann hält der Familien-Sync die Sterne fest. Im Kleinen-Modus kommt er nie.
 
 ## Geht loopy wie eine App, und offline?
 

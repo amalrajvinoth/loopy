@@ -24,7 +24,7 @@ Nothing. No ads, no sign-up to play, nothing to buy.
 - No tracking and no ads.
 - No outside code. Stars stay on your device.
 
-A grown-up can sign in with Google if they want to. On loopykids.de a card may ask; **Not now, keep playing** always works. See [Is it safe?](/loopy/guide/start/is-it-safe/).
+A grown-up can sign in with Google if they want to. On loopykids.de a small strip may suggest **Save my stars**; it never stops play. See [Is it safe?](/loopy/guide/start/is-it-safe/).
 
 ## Where it works
 
