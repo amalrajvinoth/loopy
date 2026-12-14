@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XIXfIg8WzgAGqWMQL3QHmuG0utnGMyaxv3yhjLtb5Pw='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WO2TTgEL5YVOIKkU8tUYErQxPn0Sosjm9aczKxAuV1k='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -117,7 +117,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   <section aria-labelledby="sync-title">
     <h2 id="sync-title" data-t="syncTitle">Family sync</h2>
     <ul>
-      <li data-t="sync1">Off until a grown-up taps Turn on in ⚙ Settings.</li>
+      <li data-t="sync1">Off until a grown-up taps Turn on in ⚙ Settings, or Save my stars.</li>
       <li><b data-t="lbWhat">What is kept:</b> <span data-t="sync2">a locked copy of the stars, a random family id, the time of the last save and two check values.</span></li>
       <li data-t="sync3">The copy is locked on your device with your family code. The server cannot read it, unless you choose to keep the family code with your account (see below). It keeps no IP addresses or logs.</li>
       <li><b data-t="lbLong">How long:</b> <span data-t="sync4">deleted after 400 days without a save, or at once with Turn off everywhere.</span></li>
@@ -131,10 +131,10 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <h2 id="mail-title" data-t="mailTitle">Your email and Sign in with Google</h2>
     <ul>
       <li data-t="ac1">Optional and for grown-ups only. loopy stays free without it.</li>
-      <li data-t="ac2">loopy may ask a grown-up to sign in now and then. Saying no is always fine, and your child keeps playing. A counter on this device decides when to ask. It is never sent.</li>
+      <li data-t="ac2">At most once a day, after 20 stars, a small strip says the stars live only in this browser, with Save my stars. It never stops play: ✕ or any tap closes it, and it stops once Family sync is on. Two things on this device decide when: a counter of answers (loopy.gate) and the day it last showed (loopy.nudge). They are never sent.</li>
       <li><b data-t="lbWhat">What is kept:</b> <span data-t="ac3">your email, your language and when you saved it. With Google also Google's id for you and when you first and last signed in. No name, no picture, no password, nothing about your child.</span></li>
       <li data-t="ac4">Only if you tick Also link my email to our Family sync: your family id too, so the owner can help when sync goes wrong.</li>
-      <li data-t="ac5">Only if you tick Keep our family code with my account: your family code too, so a new device can join in one tap. Then loopy's server can open your family copy, with names and stars. Untick it to delete the code at once.</li>
+      <li data-t="ac5">Only if you tick Keep our family code with my account, or tap Save my stars (with the grown-up tick; it also turns on Family sync): your family code too, so a new device can join in one tap. Then loopy's server can open your family copy, with names and stars. Untick it to delete the code at once.</li>
       <li data-t="ac6">Signing in opens Google's own page. Google sees that you sign in to loopy. For up to 10 minutes one small cookie checks the way back from Google.</li>
       <li><b data-t="lbWhy">Why:</b> <span data-t="ac7">to tell you about new games (only when there is one) and to keep you signed in. Never sold. Every email has an unsubscribe link.</span></li>
       <li><b data-t="lbLong">How long:</b> <span data-t="ac8">2 years after you saved the email or last signed in, then deleted by itself. A device stays signed in for 90 days.</span></li>
@@ -210,7 +210,7 @@ Loopy.addStrings({
     host2: "loopy keeps no visitor logs and loads nothing from other sites. Even the fonts come from loopy.",
     host3: "it is needed to show you the website (legitimate interest, Art. 6(1)(f) GDPR).",
     syncTitle: "Family sync",
-    sync1: "Off until a grown-up taps Turn on in ⚙ Settings.",
+    sync1: "Off until a grown-up taps Turn on in ⚙ Settings, or Save my stars.",
     sync2: "a locked copy of the stars, a random family id, the time of the last save and two check values.",
     sync3: "The copy is locked on your device with your family code. The server cannot read it, unless you choose to keep the family code with your account (see below). It keeps no IP addresses or logs.",
     sync4: "deleted after 400 days without a save, or at once with Turn off everywhere.",
@@ -219,10 +219,10 @@ Loopy.addStrings({
     sync7: "you asked for it by turning it on (consent). Turn it off at any time.",
     mailTitle: "Your email and Sign in with Google",
     ac1: "Optional and for grown-ups only. loopy stays free without it.",
-    ac2: "loopy may ask a grown-up to sign in now and then. Saying no is always fine, and your child keeps playing. A counter on this device decides when to ask. It is never sent.",
+    ac2: "At most once a day, after 20 stars, a small strip says the stars live only in this browser, with Save my stars. It never stops play: ✕ or any tap closes it, and it stops once Family sync is on. Two things on this device decide when: a counter of answers (loopy.gate) and the day it last showed (loopy.nudge). They are never sent.",
     ac3: "your email, your language and when you saved it. With Google also Google's id for you and when you first and last signed in. No name, no picture, no password, nothing about your child.",
     ac4: "Only if you tick Also link my email to our Family sync: your family id too, so the owner can help when sync goes wrong.",
-    ac5: "Only if you tick Keep our family code with my account: your family code too, so a new device can join in one tap. Then loopy's server can open your family copy, with names and stars. Untick it to delete the code at once.",
+    ac5: "Only if you tick Keep our family code with my account, or tap Save my stars (with the grown-up tick; it also turns on Family sync): your family code too, so a new device can join in one tap. Then loopy's server can open your family copy, with names and stars. Untick it to delete the code at once.",
     ac6: "Signing in opens Google's own page. Google sees that you sign in to loopy. For up to 10 minutes one small cookie checks the way back from Google.",
     ac7: "to tell you about new games (only when there is one) and to keep you signed in. Never sold. Every email has an unsubscribe link.",
     ac8: "2 years after you saved the email or last signed in, then deleted by itself. A device stays signed in for 90 days.",
@@ -277,7 +277,7 @@ Loopy.addStrings({
     host2: "loopy speichert keine Besucher-Logs und lädt nichts von anderen Seiten. Sogar die Schriften kommen von loopy.",
     host3: "Das ist nötig, um dir die Webseite zu zeigen (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO).",
     syncTitle: "Familien-Sync",
-    sync1: "Aus, bis ein Erwachsener in ⚙ Einstellungen auf Einschalten tippt.",
+    sync1: "Aus, bis ein Erwachsener in ⚙ Einstellungen auf Einschalten oder auf Sterne sichern tippt.",
     sync2: "eine verschlossene Kopie der Sterne, eine zufällige Familien-Nummer, die Zeit der letzten Speicherung und zwei Prüfwerte.",
     sync3: "Die Kopie wird auf deinem Gerät mit eurem Familien-Code verschlossen. Der Server kann sie nicht lesen, außer du speicherst den Familien-Code bei deinem Konto (siehe unten). Er speichert keine IP-Adressen und keine Logs.",
     sync4: "gelöscht nach 400 Tagen ohne Speichern, oder sofort mit Überall ausschalten.",
@@ -286,10 +286,10 @@ Loopy.addStrings({
     sync7: "Du hast es mit Einschalten gewollt (Einwilligung). Du kannst es jederzeit ausschalten.",
     mailTitle: "Deine E-Mail und Mit Google anmelden",
     ac1: "Freiwillig und nur für Erwachsene. loopy bleibt auch ohne kostenlos.",
-    ac2: "loopy kann einen Erwachsenen ab und zu bitten, sich anzumelden. Nein sagen ist immer in Ordnung, und dein Kind spielt weiter. Ein Zähler auf diesem Gerät bestimmt, wann loopy fragt. Er wird nie gesendet.",
+    ac2: "Höchstens einmal am Tag, ab 20 Sternen, sagt ein kleiner Streifen, dass die Sterne nur in diesem Browser sind, mit Sterne sichern. Er hält das Spiel nie an: ✕ oder ein Tipp schließt ihn, und ist der Familien-Sync an, kommt er nicht mehr. Zwei Dinge auf diesem Gerät bestimmen, wann: ein Zähler der Antworten (loopy.gate) und der Tag, an dem er zuletzt kam (loopy.nudge). Sie werden nie gesendet.",
     ac3: "deine E-Mail, deine Sprache und wann du gespeichert hast. Mit Google auch Googles Nummer für dich und wann du dich zuerst und zuletzt angemeldet hast. Kein Name, kein Bild, kein Passwort, nichts über dein Kind.",
     ac4: "Nur wenn du Meine E-Mail auch mit unserem Familien-Sync verknüpfen ankreuzt: auch deine Familien-Nummer, damit der Besitzer helfen kann, wenn der Sync klemmt.",
-    ac5: "Nur wenn du Unseren Familien-Code bei meinem Konto speichern ankreuzt: auch euer Familien-Code, damit ein neues Gerät mit einem Tipp beitreten kann. Dann kann loopys Server eure Familien-Kopie öffnen, mit Namen und Sternen. Nimm das Kreuz weg, und der Code wird sofort gelöscht.",
+    ac5: "Nur wenn du Unseren Familien-Code bei meinem Konto speichern ankreuzt oder auf Sterne sichern tippst (mit dem Häkchen für Erwachsene; es schaltet auch den Familien-Sync ein): auch euer Familien-Code, damit ein neues Gerät mit einem Tipp beitreten kann. Dann kann loopys Server eure Familien-Kopie öffnen, mit Namen und Sternen. Nimm das Kreuz weg, und der Code wird sofort gelöscht.",
     ac6: "Die Anmeldung öffnet Googles eigene Seite. Google sieht, dass du dich bei loopy anmeldest. Bis zu 10 Minuten prüft ein kleines Cookie den Weg zurück von Google.",
     ac7: "um dir von neuen Spielen zu erzählen (nur wenn es eins gibt) und dich angemeldet zu halten. Nie verkauft. Jede E-Mail hat einen Abmelde-Link.",
     ac8: "2 Jahre nach dem Speichern der E-Mail oder der letzten Anmeldung, dann wird sie von selbst gelöscht. Ein Gerät bleibt 90 Tage angemeldet.",

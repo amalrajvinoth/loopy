@@ -305,7 +305,7 @@ jobs:
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
           PAGES: ${{ needs.changes.outputs.taskbar }}
-      - name: "On loopykids.de a card asks a grown-up to sign in: Not now always works, and nothing breaks anywhere else"
+      - name: "On loopykids.de a Save my stars strip shows at most once a day and never stops play, and nothing breaks anywhere else"
         if: contains(matrix.group.tests, 'gate')
         run: node tools/e2e/gate.mjs
         env:

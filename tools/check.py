@@ -146,7 +146,7 @@ CHECKS = [
      "Little mode test fails"),
     ("taskbar", "node tools/e2e/taskbar.mjs", "every game as a home screen app: nothing under a phone's or tablet's bottom bar",
      SITE, BROWSER, "Read var(--safe-bottom) from src/loopy.css, never raw env().", "Taskbar test fails"),
-    ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a card asks a grown-up to sign in (every 5 answers): Not now always works, nothing breaks anywhere else",
+    ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a \"Save my stars\" strip shows at most once a day and never stops play (hard mode: the sign-in card), nothing breaks anywhere else",
      SITE, BROWSER, "A child is never stuck on the soft card. Never loosen the test; change the switch in src/loopy.js only on purpose.", "Sign-in card test fails"),
     ("github-io", f"{PY} tools/github_io.py --self-test", "the github.io copy is made right: every page leads to loopykids.de, sw.js drops the old copy",
      paths(r"^(tools/github_io(\.py|/.*) | \.github/workflows/pages\.yml)$"), [],

@@ -10,7 +10,7 @@ The same questions are on loopy's **Help** page, at the bottom of the home page.
 
 ## Is loopy free?
 
-Yes. No ads, no sign-up to play, nothing to buy. On loopykids.de a card may ask a grown-up to sign in. **Not now, keep playing** always works.
+Yes. No ads, no sign-up to play, nothing to buy. On loopykids.de a small strip may suggest saving the stars. It never stops play.
 
 ## Does loopy collect data about my child?
 
@@ -58,7 +58,7 @@ Yes. In **Settings**, **For grown-ups**, tick the box and sign in with Google or
 
 ## Why does loopy ask for a grown-up?
 
-On loopykids.de, a card may ask a grown-up to sign in after a few questions. It is optional. Tap **Not now, keep playing**. Little mode never shows it.
+On loopykids.de, at most once a day, a small strip may say the stars live only in this browser. It never stops play: tap ✕. **Save my stars** lets a grown-up sign in with Google, and then the stars are kept with Family sync. Little mode never shows it.
 
 ## Can I use loopy like an app, and offline?
 
