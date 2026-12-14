@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LK0kY6fD8+0Mt96jB03DCTh86q4pEHUZkTDbkJQ27kw='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XIXfIg8WzgAGqWMQL3QHmuG0utnGMyaxv3yhjLtb5Pw='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -100,7 +100,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <h2 id="device-title" data-t="deviceTitle">On this device</h2>
     <ul>
       <li data-t="dev1">Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on, a locked copy also goes to the sync server (see below).</li>
-      <li data-t="dev2">A child's name is never sent anywhere.</li>
+      <li data-t="dev2">A child's name leaves the device only inside the locked Family sync copy. Problem reports leave it out.</li>
       <li data-t="dev3">Read aloud uses your device's voice. On some browsers that voice works online, and the words go to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and never says a child's name with an online voice.</li>
     </ul>
   </section>
@@ -203,7 +203,7 @@ Loopy.addStrings({
     who2: "Questions about your data: privacy [at] loopykids.de. Please do not write your child's name.",
     deviceTitle: "On this device",
     dev1: "Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on, a locked copy also goes to the sync server (see below).",
-    dev2: "A child's name is never sent anywhere.",
+    dev2: "A child's name leaves the device only inside the locked Family sync copy. Problem reports leave it out.",
     dev3: "Read aloud uses your device's voice. On some browsers that voice works online, and the words go to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and never says a child's name with an online voice.",
     hostTitle: "Visiting the website",
     host1: "Cloudflare delivers loopy's pages. Like every web host, it sees your IP address and browser to send the page and keep the site safe.",
@@ -270,7 +270,7 @@ Loopy.addStrings({
     who2: "Fragen zu deinen Daten: privacy [at] loopykids.de. Schreib bitte nicht den Namen deines Kindes.",
     deviceTitle: "Auf diesem Gerät",
     dev1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen und die Namen der Kinder liegen in diesem Browser. Mit Familien-Sync geht zusätzlich eine verschlossene Kopie an den Sync-Server (siehe unten).",
-    dev2: "Der Name eines Kindes wird nie irgendwohin gesendet.",
+    dev2: "Der Name eines Kindes verlässt das Gerät nur in der verschlossenen Kopie des Familien-Syncs. Problem-Meldungen lassen ihn weg.",
     dev3: "Vorlesen nutzt die Stimme deines Geräts. In manchen Browsern ist diese Stimme online, dann gehen die Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt, wenn es eine gibt, und sagt den Namen eines Kindes nie mit einer Online-Stimme.",
     hostTitle: "Beim Besuch der Webseite",
     host1: "Cloudflare liefert die Seiten von loopy aus. Wie jeder Webhoster sieht Cloudflare deine IP-Adresse und deinen Browser, um die Seite zu senden und sie zu schützen.",
