@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+oG5+IsccwKHsbjJrPfyDUyuV9P4/ZiJZWGMDlLad08='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LK0kY6fD8+0Mt96jB03DCTh86q4pEHUZkTDbkJQ27kw='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -84,7 +84,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <li data-t="short1">No ads, no tracking, no analytics.</li>
       <li data-t="short2">Children never need an account.</li>
       <li data-t="short3">Stars and progress stay in this browser, on this device.</li>
-      <li data-t="short4">Data leaves the device only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report.</li>
+      <li data-t="short4">Stars, names and emails are sent only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report.</li>
     </ul>
   </section>
 
@@ -99,7 +99,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   <section aria-labelledby="device-title">
     <h2 id="device-title" data-t="deviceTitle">On this device</h2>
     <ul>
-      <li data-t="dev1">Stars, badges, streaks, levels, settings and children's names are saved in this browser only.</li>
+      <li data-t="dev1">Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on, a locked copy also goes to the sync server (see below).</li>
       <li data-t="dev2">A child's name is never sent anywhere.</li>
       <li data-t="dev3">Read aloud uses your device's voice. On some browsers that voice works online, and the words go to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and never says a child's name with an online voice.</li>
     </ul>
@@ -119,7 +119,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <ul>
       <li data-t="sync1">Off until a grown-up taps Turn on in ⚙ Settings.</li>
       <li><b data-t="lbWhat">What is kept:</b> <span data-t="sync2">a locked copy of the stars, a random family id, the time of the last save and two check values.</span></li>
-      <li data-t="sync3">The copy is locked on your device with your family code. The server cannot read it and keeps no IP addresses or logs.</li>
+      <li data-t="sync3">The copy is locked on your device with your family code. The server cannot read it, unless you choose to keep the family code with your account (see below). It keeps no IP addresses or logs.</li>
       <li><b data-t="lbLong">How long:</b> <span data-t="sync4">deleted after 400 days without a save, or at once with Turn off everywhere.</span></li>
       <li data-t="sync5">Each night the server counts how many families use Family sync. Counts only: no ids, names or emails.</li>
       <li data-t="sync6">Test families (friends of the owner, only with their yes): their family id, a grown-up's name they agreed on, the dates and an end date. Removed at the end date, when asked, or with Turn off everywhere.</li>
@@ -138,7 +138,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <li data-t="ac6">Signing in opens Google's own page. Google sees that you sign in to loopy. For up to 10 minutes one small cookie checks the way back from Google.</li>
       <li><b data-t="lbWhy">Why:</b> <span data-t="ac7">to tell you about new games (only when there is one) and to keep you signed in. Never sold. Every email has an unsubscribe link.</span></li>
       <li><b data-t="lbLong">How long:</b> <span data-t="ac8">2 years after you saved the email or last signed in, then deleted by itself. A device stays signed in for 90 days.</span></li>
-      <li><b data-t="lbDel">Delete it:</b> <span data-t="ac9">tap Remove (typed email) or Delete my account (Google) in ⚙ Settings. Your Google account itself stays.</span></li>
+      <li><b data-t="lbDel">Delete it:</b> <span data-t="ac9">tap Remove (typed email, on the device that saved it) or Delete my account (Google, also removes a typed email with the same address) in ⚙ Settings. No longer have that device? Write to privacy [at] loopykids.de. Your Google account itself stays.</span></li>
       <li><b data-t="lbBasis">Legal basis:</b> <span data-t="ac10">your consent, given with the tick box. You can take it back at any time.</span></li>
     </ul>
   </section>
@@ -159,7 +159,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <h2 id="who-gets-title" data-t="svcTitle">Services loopy uses</h2>
     <ul>
       <li data-t="svc1">Cloudflare: delivers the pages and runs the sync server. Emails and accounts sit in its database in Europe.</li>
-      <li data-t="svc2">Resend (USA): delivers loopy's emails and problem reports, under its data processing terms. It keeps a delivery log for a short time.</li>
+      <li data-t="svc2">Resend (USA): delivers loopy's emails and problem reports, under its data processing terms. It keeps a copy of each mail for a short time (for a report: the note, the screenshot and your email).</li>
       <li data-t="svc3">Google: only when you choose Sign in with Google.</li>
       <li data-t="svc4">Nothing is ever sold or shared with anyone else.</li>
     </ul>
@@ -197,12 +197,12 @@ Loopy.addStrings({
     short1: "No ads, no tracking, no analytics.",
     short2: "Children never need an account.",
     short3: "Stars and progress stay in this browser, on this device.",
-    short4: "Data leaves the device only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report.",
+    short4: "Stars, names and emails are sent only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report.",
     whoTitle: "Who is responsible",
     who1: "loopy is a free, open source project by one parent in Germany. No company, no business.",
     who2: "Questions about your data: privacy [at] loopykids.de. Please do not write your child's name.",
     deviceTitle: "On this device",
-    dev1: "Stars, badges, streaks, levels, settings and children's names are saved in this browser only.",
+    dev1: "Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on, a locked copy also goes to the sync server (see below).",
     dev2: "A child's name is never sent anywhere.",
     dev3: "Read aloud uses your device's voice. On some browsers that voice works online, and the words go to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and never says a child's name with an online voice.",
     hostTitle: "Visiting the website",
@@ -212,7 +212,7 @@ Loopy.addStrings({
     syncTitle: "Family sync",
     sync1: "Off until a grown-up taps Turn on in ⚙ Settings.",
     sync2: "a locked copy of the stars, a random family id, the time of the last save and two check values.",
-    sync3: "The copy is locked on your device with your family code. The server cannot read it and keeps no IP addresses or logs.",
+    sync3: "The copy is locked on your device with your family code. The server cannot read it, unless you choose to keep the family code with your account (see below). It keeps no IP addresses or logs.",
     sync4: "deleted after 400 days without a save, or at once with Turn off everywhere.",
     sync5: "Each night the server counts how many families use Family sync. Counts only: no ids, names or emails.",
     sync6: "Test families (friends of the owner, only with their yes): their family id, a grown-up's name they agreed on, the dates and an end date. Removed at the end date, when asked, or with Turn off everywhere.",
@@ -226,7 +226,7 @@ Loopy.addStrings({
     ac6: "Signing in opens Google's own page. Google sees that you sign in to loopy. For up to 10 minutes one small cookie checks the way back from Google.",
     ac7: "to tell you about new games (only when there is one) and to keep you signed in. Never sold. Every email has an unsubscribe link.",
     ac8: "2 years after you saved the email or last signed in, then deleted by itself. A device stays signed in for 90 days.",
-    ac9: "tap Remove (typed email) or Delete my account (Google) in ⚙ Settings. Your Google account itself stays.",
+    ac9: "tap Remove (typed email, on the device that saved it) or Delete my account (Google, also removes a typed email with the same address) in ⚙ Settings. No longer have that device? Write to privacy [at] loopykids.de. Your Google account itself stays.",
     ac10: "your consent, given with the tick box. You can take it back at any time.",
     pbTitle: "Report a problem",
     pb1: "Sent only when a grown-up ticks the box and taps Send.",
@@ -237,7 +237,7 @@ Loopy.addStrings({
     pb6: "your consent. To delete a report, write to privacy [at] loopykids.de.",
     svcTitle: "Services loopy uses",
     svc1: "Cloudflare: delivers the pages and runs the sync server. Emails and accounts sit in its database in Europe.",
-    svc2: "Resend (USA): delivers loopy's emails and problem reports, under its data processing terms. It keeps a delivery log for a short time.",
+    svc2: "Resend (USA): delivers loopy's emails and problem reports, under its data processing terms. It keeps a copy of each mail for a short time (for a report: the note, the screenshot and your email).",
     svc3: "Google: only when you choose Sign in with Google.",
     svc4: "Nothing is ever sold or shared with anyone else.",
     rightsTitle: "Your rights",
@@ -264,12 +264,12 @@ Loopy.addStrings({
     short1: "Keine Werbung, kein Tracking, keine Analyse.",
     short2: "Kinder brauchen nie ein Konto.",
     short3: "Sterne und Fortschritt bleiben in diesem Browser, auf diesem Gerät.",
-    short4: "Daten verlassen das Gerät nur, wenn ein Erwachsener das will: Familien-Sync, eine E-Mail, Mit Google anmelden oder eine Problem-Meldung.",
+    short4: "Sterne, Namen und E-Mails werden nur gesendet, wenn ein Erwachsener das will: Familien-Sync, eine E-Mail, Mit Google anmelden oder eine Problem-Meldung.",
     whoTitle: "Wer verantwortlich ist",
     who1: "loopy ist ein kostenloses Open-Source-Projekt von einem Elternteil in Deutschland. Keine Firma, kein Geschäft.",
     who2: "Fragen zu deinen Daten: privacy [at] loopykids.de. Schreib bitte nicht den Namen deines Kindes.",
     deviceTitle: "Auf diesem Gerät",
-    dev1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen und die Namen der Kinder liegen nur in diesem Browser.",
+    dev1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen und die Namen der Kinder liegen in diesem Browser. Mit Familien-Sync geht zusätzlich eine verschlossene Kopie an den Sync-Server (siehe unten).",
     dev2: "Der Name eines Kindes wird nie irgendwohin gesendet.",
     dev3: "Vorlesen nutzt die Stimme deines Geräts. In manchen Browsern ist diese Stimme online, dann gehen die Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt, wenn es eine gibt, und sagt den Namen eines Kindes nie mit einer Online-Stimme.",
     hostTitle: "Beim Besuch der Webseite",
@@ -279,7 +279,7 @@ Loopy.addStrings({
     syncTitle: "Familien-Sync",
     sync1: "Aus, bis ein Erwachsener in ⚙ Einstellungen auf Einschalten tippt.",
     sync2: "eine verschlossene Kopie der Sterne, eine zufällige Familien-Nummer, die Zeit der letzten Speicherung und zwei Prüfwerte.",
-    sync3: "Die Kopie wird auf deinem Gerät mit eurem Familien-Code verschlossen. Der Server kann sie nicht lesen und speichert keine IP-Adressen und keine Logs.",
+    sync3: "Die Kopie wird auf deinem Gerät mit eurem Familien-Code verschlossen. Der Server kann sie nicht lesen, außer du speicherst den Familien-Code bei deinem Konto (siehe unten). Er speichert keine IP-Adressen und keine Logs.",
     sync4: "gelöscht nach 400 Tagen ohne Speichern, oder sofort mit Überall ausschalten.",
     sync5: "Jede Nacht zählt der Server, wie viele Familien den Familien-Sync nutzen. Nur Zahlen: keine Nummern, Namen oder E-Mails.",
     sync6: "Test-Familien (Freunde des Besitzers, nur mit ihrem Ja): ihre Familien-Nummer, ein abgesprochener Name eines Erwachsenen, die Daten und ein Enddatum. Gelöscht am Enddatum, auf Wunsch oder mit Überall ausschalten.",
@@ -293,7 +293,7 @@ Loopy.addStrings({
     ac6: "Die Anmeldung öffnet Googles eigene Seite. Google sieht, dass du dich bei loopy anmeldest. Bis zu 10 Minuten prüft ein kleines Cookie den Weg zurück von Google.",
     ac7: "um dir von neuen Spielen zu erzählen (nur wenn es eins gibt) und dich angemeldet zu halten. Nie verkauft. Jede E-Mail hat einen Abmelde-Link.",
     ac8: "2 Jahre nach dem Speichern der E-Mail oder der letzten Anmeldung, dann wird sie von selbst gelöscht. Ein Gerät bleibt 90 Tage angemeldet.",
-    ac9: "Tippe in ⚙ Einstellungen auf Löschen (getippte E-Mail) oder Mein Konto löschen (Google). Dein Google-Konto selbst bleibt.",
+    ac9: "Tippe in ⚙ Einstellungen auf Löschen (getippte E-Mail, auf dem Gerät, das sie gespeichert hat) oder Mein Konto löschen (Google, löscht auch eine getippte E-Mail mit derselben Adresse). Gerät nicht mehr da? Schreib an privacy [at] loopykids.de. Dein Google-Konto selbst bleibt.",
     ac10: "deine Einwilligung mit dem Kästchen. Du kannst sie jederzeit zurücknehmen.",
     pbTitle: "Ein Problem melden",
     pb1: "Wird nur gesendet, wenn ein Erwachsener das Kästchen ankreuzt und auf Senden tippt.",
@@ -304,7 +304,7 @@ Loopy.addStrings({
     pb6: "deine Einwilligung. Zum Löschen einer Meldung schreib an privacy [at] loopykids.de.",
     svcTitle: "Dienste, die loopy nutzt",
     svc1: "Cloudflare: liefert die Seiten aus und betreibt den Sync-Server. E-Mails und Konten liegen in seiner Datenbank in Europa.",
-    svc2: "Resend (USA): stellt die E-Mails und Problem-Meldungen von loopy zu, nach seinen Bedingungen zur Auftragsverarbeitung. Resend behält kurz ein Zustell-Protokoll.",
+    svc2: "Resend (USA): stellt die E-Mails und Problem-Meldungen von loopy zu, nach seinen Bedingungen zur Auftragsverarbeitung. Resend behält jede Mail kurz (bei einer Meldung: die Nachricht, das Bildschirmfoto und deine E-Mail).",
     svc3: "Google: nur wenn du Mit Google anmelden wählst.",
     svc4: "Nichts wird je verkauft oder an andere weitergegeben.",
     rightsTitle: "Deine Rechte",
