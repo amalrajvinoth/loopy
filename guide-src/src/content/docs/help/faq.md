@@ -34,7 +34,7 @@ Each game has levels from easy to hard. The age picks the start, and the game mo
 
 ## What is the star level?
 
-Every star badge is one star level. Your child starts on level 1. First Steps (10 stars) is level 2, and the top is level 17 at 5,000 stars. The small blue number on the star at the top is the star level. The ring around the star fills up toward the next badge. All star levels and badges are in **My stars** on the home page. See [Stars and badges](/loopy/guide/playing/stars-and-badges/#star-level).
+Every star badge is one star level. Your child starts on level 1. First Steps (10 stars) is level 2, and the top is level 20 at 15,000 stars. The small blue number on the star at the top is the star level. The ring around the star fills up toward the next badge. All star levels and badges are in **My stars** on the home page. See [Stars and badges](/loopy/guide/playing/stars-and-badges/#star-level).
 
 ## Can brothers and sisters share one device?
 

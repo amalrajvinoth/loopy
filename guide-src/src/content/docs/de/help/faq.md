@@ -34,7 +34,7 @@ Jedes Spiel hat Stufen von leicht bis schwer. Das Alter wählt den Anfang, und d
 
 ## Was ist die Sternenstufe?
 
-Jedes Sterne-Abzeichen ist eine Sternenstufe. Dein Kind startet auf Stufe 1. Erste Schritte (10 Sterne) ist Stufe 2, und ganz oben ist Stufe 17 bei 5.000 Sternen. Die kleine blaue Zahl am Stern oben ist die Sternenstufe. Der Ring um den Stern füllt sich bis zum nächsten Abzeichen. Alle Sternenstufen und Abzeichen stehen unter **Meine Sterne** auf der Startseite. Siehe [Sterne und Abzeichen](/loopy/guide/de/playing/stars-and-badges/#sternenstufe).
+Jedes Sterne-Abzeichen ist eine Sternenstufe. Dein Kind startet auf Stufe 1. Erste Schritte (10 Sterne) ist Stufe 2, und ganz oben ist Stufe 20 bei 15.000 Sternen. Die kleine blaue Zahl am Stern oben ist die Sternenstufe. Der Ring um den Stern füllt sich bis zum nächsten Abzeichen. Alle Sternenstufen und Abzeichen stehen unter **Meine Sterne** auf der Startseite. Siehe [Sterne und Abzeichen](/loopy/guide/de/playing/stars-and-badges/#sternenstufe).
 
 ## Können Geschwister ein Gerät teilen?
 
