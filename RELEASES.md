@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-14 | The privacy note is now short and easy to scan. It starts with **In short**, then a few bullets for each part (what is kept, why, how long, how to delete it, and what the web host sees), in English and German. | [Privacy note](https://loopykids.de/privacy/) | |
 | 2026-12-13 | A child's age now follows the family. A device that joins Family sync takes the age the family already has. That works with the family code, and with one tap after Sign in with Google. Change the age on one device, and every device follows. | [Family sync](https://loopykids.de/guide/stars/family-sync/) | #507 |
 | 2026-12-12 | Sentence Builder now says what to do in one line: "Make a sentence and tap the words in the right order." In German: "Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an." A tester with kids asked for it. | [Sentence Builder](https://loopykids.de/languages/sentence-builder/) | |
 | 2026-12-12 | Word Detective no longer gives the word away. The first clue now only says what the word means. The word's picture shows at the end, on the Case closed card, and the printed worksheet has no pictures next to the clues. Some pictures were wrong, like a swan for "Gans" or a potato for "Knödel". Those words now have no picture. | [Word Detective](https://loopykids.de/languages/word-detective/) | #500 |

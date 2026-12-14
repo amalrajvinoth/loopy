@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 14. Dezember 2026
+
+- **Eine kürzere Datenschutzerklärung.** Die [Datenschutzerklärung](/loopy/privacy/) beginnt jetzt mit **Kurz gesagt**. Danach steht jeder Teil in ein paar kurzen Punkten: was gespeichert wird, wozu, wie lange und wie du es löschst. Sie sagt auch, was jeder Webhoster beim Besuch sieht.
+
 ## 12. Dezember 2026
 
 - **Satzbau sagt, was zu tun ist.** Unter dem Bild steht jetzt „Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an.“
