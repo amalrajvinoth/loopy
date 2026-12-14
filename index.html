@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/YlrFTWTyDywoehUX0iz7qg46aY/320WvFugMiz6QT4='; style-src 'self' 'sha256-R/WsLQYr3rVA5rZXkChde/8xqYEknxi7/m2YpAj5Ews='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xfilkMjavfirZjLHtXVR29wjV0jHmP9y6WyJT6fZ8P8='; style-src 'self' 'sha256-D+yiRo78EGByAs6bYrzIwHg/SzPZyfAlePGBfq6JnFc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -295,6 +295,10 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
 .trail .you svg { width: 15px; height: 15px; fill: var(--c5); }
 @container (max-width: 400px) { .trail .first, .trail .first + .seg { display: none; } }
 .badge .medal { position: relative; }
+/* The badge pictures are Lucide line icons: the card colour on an earned medal, the line colour on one still to earn. */
+.badge .medal svg.lu, .badge.got .medal svg.lu, .trail .medal svg.lu, .trail .t-next .medal svg.lu { fill: none; stroke: var(--line); }
+.badge.got .medal svg.lu, .trail .t-got .medal svg.lu { stroke: var(--card); }
+.trail .t-next .medal svg.lu { stroke: var(--tone); }
 .badge .star-lv { right: -4px; bottom: -4px; }
 .days { display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--line); padding-top: 14px; }
 .days p { margin: 0; color: var(--muted); }
@@ -708,6 +712,13 @@ document.getElementById("guide-link").href = Loopy.lang === "de" ? "guide/de/" :
 
 // The pictures on the game tiles, Carry on and Try again: Lucide icons (ISC, icons/LICENSE.txt), drawn in the tile's colour.
 const ICONS = {
+  "medal": '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
+  "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+  "crown": '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+  "gem": '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  "zap": '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
+  "compass": '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  "shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   "apple": '<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
   "sprout": '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
   "triangle": '<path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>',
@@ -763,6 +774,10 @@ const ICONS = {
   "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
 };
 const icon = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || "") + "</svg>";
+// Badge pictures (issue #524): star badges grow with the star level, a medal (levels 2 to 7), a trophy (8 to 13),
+// a crown (14 to 19) and a gem (20); streaks a lightning bolt, explorers a compass, Brave a shield, days a flame.
+const badgeIcon = lv => '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[lv < 8 ? "medal" : lv < 14 ? "trophy" : lv < 20 ? "crown" : "gem"] + "</svg>";
+const kindIcon = key => '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key[0] === "s" ? "zap" : key[0] === "e" ? "compass" : key === "brave" ? "shield" : "flame"] + "</svg>";
 
 document.getElementById("again-pic").innerHTML = icon("repeat");
 document.getElementById("moved-pic").innerHTML = icon("house");
@@ -894,7 +909,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const li = document.createElement("li");
     li.className = "node " + cls;
     li.style.setProperty("--tone", "var(" + b.color + ")");
-    li.innerHTML = '<span class="medal">' + star + '</span><span></span>';
+    li.innerHTML = '<span class="medal">' + badgeIcon(R.BADGES.indexOf(b) + 2) + '</span><span></span>';
     li.lastChild.textContent = b.name;
     return li;
   };
@@ -1112,7 +1127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     d.className = "badge" + (got ? " got" : "");
     d.style.setProperty("--tone", "var(" + b.color + ")");
     // Each star badge is a star level (the number on the star chip): First Steps is level 2. (issue #520)
-    d.innerHTML = '<span class="medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + R.STAR_PATH + '"/></svg><i class="star-lv" aria-hidden="true"></i></span><span></span><small></small>';
+    d.innerHTML = '<span class="medal">' + badgeIcon(i + 2) + '<i class="star-lv" aria-hidden="true"></i></span><span></span><small></small>';
     d.querySelector(".star-lv").setAttribute("data-lv", String(i + 2));
     d.children[1].textContent = b.name;
     d.children[2].append(t("lvName", { n: i + 2 }), document.createElement("br"), got ? t("earned") : t("nStars", { n: Loopy.num(b.stars) }));
@@ -1124,7 +1139,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const d = document.createElement("div");
     d.className = "badge" + (b.got ? " got" : "");
     d.style.setProperty("--tone", "var(" + b.color + ")");
-    d.innerHTML = '<span class="medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + R.STAR_PATH + '"/></svg></span><span></span><small></small>';
+    d.innerHTML = '<span class="medal">' + kindIcon(b.key) + '</span><span></span><small></small>';
     d.children[1].textContent = b.name;
     d.children[2].textContent = b.got ? t("earned") : b.text;
     more.appendChild(d);
@@ -1144,7 +1159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const d = document.createElement("div");
     d.className = "badge" + (got ? " got" : "");
     d.style.setProperty("--tone", "var(" + b.color + ")");
-    d.innerHTML = '<span class="medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></span><span></span><small></small>';
+    d.innerHTML = '<span class="medal">' + kindIcon("d") + '</span><span></span><small></small>';
     d.children[1].textContent = b.name;
     d.children[2].textContent = got ? t("earned") : t("nDays", { n: b.days });
     days.appendChild(d);
