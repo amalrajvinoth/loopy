@@ -127,7 +127,7 @@ loopy lives at one address, `loopykids.de`, served by Cloudflare Pages. GitHub P
 - `.github/workflows/pages.yml` builds the site and puts it on Cloudflare Pages. It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and a `CF_PAGES_PROJECT` repository variable; the token is the Family sync one with **Cloudflare Pages: Edit** added. Without them the run goes red. The custom address is attached to that project in the Cloudflare dashboard.
 - The live site check opens loopykids.de: it must serve this version's `sw.js`, the home page and the guide.
 - The guide is built once, for `/loopy/guide/`. On `loopykids.de` it is at `/guide/`: the deploy lets `tools/guide_root.py` move the guide's paths to the root and checks every link, and adds the headers file `tools/cloudflare/_headers` (`frame-ancestors`, `nosniff`, Referrer-Policy, Permissions-Policy, HSTS). `python3 tools/guide_root_test.py` tests the script.
-- The home page still reads `?to=<page>#load=<code>` (the old address sent it). Drop it once GitHub Pages is switched off.
+- The home page still reads `?to=<page>#load=<code>` (the old address sent it); `node tools/e2e/move.mjs` tests it. Drop `?to=` once GitHub Pages is switched off.
 - `sync/wrangler.toml` still lists github.io in `ORIGINS` and `HOMES`. Drop it in a sync change once GitHub Pages is switched off.
 - The home page still has the "loopy has a new home" card (`NEW_HOME` in `index.html`). It shows on any address but loopykids.de, such as a preview.
 

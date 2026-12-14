@@ -148,6 +148,8 @@ CHECKS = [
      SITE, BROWSER, "Read var(--safe-bottom) from src/loopy.css, never raw env().", "Taskbar test fails"),
     ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a \"Save my stars\" strip shows at most once a day and never stops play (hard mode: the sign-in card), nothing breaks anywhere else",
      SITE, BROWSER, "A child is never stuck on the soft card. Never loosen the test; change the switch in src/loopy.js only on purpose.", "Sign-in card test fails"),
+    ("move", "node tools/e2e/move.mjs", "a stars link (?to= and #load=) asks once, loads the stars and opens the same game; Not now loads nothing",
+     SITE, BROWSER, "A child's stars are never left behind. Never loosen the test.", "Move test fails"),
     ("offline", "node tools/e2e/offline.mjs", "after an update the offline copy saves the new pages, never an old one",
      SITE, BROWSER, "See the recipe.", "Offline copy keeps an old page"),
     ("sync", "node tools/e2e/sync.mjs", "Family sync keeps two devices in step and sends nothing when off; Report a problem sends only when Send is tapped",

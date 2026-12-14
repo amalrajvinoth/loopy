@@ -143,6 +143,11 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: `src/loopy.js` (`gate()`, the `GATE` and `GATE_HOST` switch) or `src/loopy-sync.js` (`gate()`, `startSignin`, `returned`) changed; a card taller than the screen at a size; or the switch line no longer reads `var GATE = "soft", GATE_HOST = "loopykids.de";` (the test stops and says so).
 - Fix: fix the page, never the test. A child must never be blocked by the soft strip (✕, a tap on it or anywhere else closes it; it takes no focus). Then `python3 tools/build.py` and `node tools/e2e/gate.mjs`. (7 Dec 2026, issue #415)
 
+## Move test fails
+- Looks like: `node tools/e2e/move.mjs` fails, or CI "A stars link asks once". It names the step: the question, Load, the same link again, Not now.
+- Cause: the `?to=`/`#load=` part of `fromLink`/`ask` in `index.html`, or the stars code (`src/loopy-backup.js`) changed.
+- Fix: fix the page, never the test. Stars are never left behind. Then `python3 tools/build.py` and `node tools/e2e/move.mjs`. (14 Dec 2026, issue #516)
+
 ## Live site check fails after a deploy
 - Looks like: CI "Pages" run, job "Live site check": "loopykids.de still serves an older version or a page does not answer".
 - Cause: Cloudflare took longer than ten minutes (rare), the Cloudflare step failed before it, or the guide folder is missing from the site. The check reads loopykids.de only (issue #516).
