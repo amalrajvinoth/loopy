@@ -69,6 +69,8 @@ interface LoopyRewards {
   last(): any;
   badgeFor(stars: number): any;
   nextBadge(stars: number): any;
+  /** Star level (1 + star badges earned) and how far to the next badge, 0 to 1. */
+  level(stars: number): { n: number; p: number };
   confetti(amount?: number): void;
   /** The big cheer card: a title, a line under it, big or small, and its buttons [{label, fn}]. */
   celebrate(title: string, text?: string, big?: boolean, buttons?: { label: string; fn?: () => void }[], calm?: boolean): void;

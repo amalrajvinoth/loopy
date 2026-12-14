@@ -90,7 +90,7 @@ document.documentElement.classList.add("loopy-building");
       easyRead: "Easier to read", easyOn: "On", easyOff: "Off",
       ageGroup: "Age", ageLabel: "Age {n}", ageTop: "Age {n}+", younger: "Younger", older: "Older",
       soundOn: "Sound on", soundOff: "Sound off", settings: "Settings", language: "Language",
-      starsEarned: "Stars earned",
+      starsEarned: "Stars earned", starLevel: "star level {n}", levelUp: "You are on star level {n} now!",
       b10: "First Steps", b25: "Rising Star", b50: "Super Learner", b100: "Brain Builder", b150: "Star Collector", b200: "Bright Spark", b250: "Champion",
       b300: "Quick Thinker", b400: "Puzzle Pro", b500: "Legend", b750: "Hero", b1000: "loopy Master", b1500: "Grand Master", b2000: "Wizard", b3000: "Superstar", b5000: "Shooting Star",
       s10: "Hot Streak", s20: "On Fire", s50: "Unstoppable", e5: "Explorer", e10: "Adventurer", eAll: "World Traveller", brave: "Brave",
@@ -112,7 +112,7 @@ document.documentElement.classList.add("loopy-building");
       easyRead: "Leichter lesen", easyOn: "An", easyOff: "Aus",
       ageGroup: "Alter", ageLabel: "Alter {n}", ageTop: "Alter {n}+", younger: "Jünger", older: "Älter",
       soundOn: "Ton an", soundOff: "Ton aus", settings: "Einstellungen", language: "Sprache",
-      starsEarned: "Gesammelte Sterne",
+      starsEarned: "Gesammelte Sterne", starLevel: "Sternenstufe {n}", levelUp: "Du bist jetzt auf Sternenstufe {n}!",
       b10: "Erste Schritte", b25: "Aufsteiger", b50: "Super-Lerner", b100: "Denk-Profi", b150: "Sternesammler", b200: "Helles Köpfchen", b250: "Champion",
       b300: "Schnelldenker", b400: "Rätsel-Profi", b500: "Legende", b750: "Held", b1000: "loopy-Meister", b1500: "Großmeister", b2000: "Zauberer", b3000: "Superstar", b5000: "Sternschnuppe",
       s10: "Heiße Serie", s20: "Feuer und Flamme", s50: "Nicht zu stoppen", e5: "Entdecker", e10: "Abenteurer", eAll: "Weltenbummler", brave: "Mutig",
@@ -1266,6 +1266,11 @@ document.documentElement.classList.add("loopy-building");
   });
   function badgeFor(stars) { var got = null; BADGES.forEach(function (b) { if (stars >= b.stars) got = b; }); return got; }
   function nextBadge(stars) { for (var i = 0; i < BADGES.length; i++) if (stars < BADGES[i].stars) return BADGES[i]; return null; }
+  // Star level: 1 + the star badges earned (137 stars = level 5). p is how far it is to the next badge, 0 to 1.
+  function level(stars) {
+    var got = BADGES.filter(function (b) { return stars >= b.stars; }), next = BADGES[got.length], from = got.length ? got[got.length - 1].stars : 0;
+    return { n: got.length + 1, p: next ? (stars - from) / (next.stars - from) : 1 };
+  }
   function bestStreak() { var m = 0; Object.keys(data.best).forEach(function (g) { m = Math.max(m, data.best[g]); }); return m; }
   // The games this child has played. A device from before this list had one fills it from the answer log once.
   function played() {
@@ -1288,7 +1293,12 @@ document.documentElement.classList.add("loopy-building");
   function updateChips() {
     document.querySelectorAll("[data-loopy-stars]").forEach(function (n) { n.textContent = String(data.stars); });
     // The counter's name for screen readers says whose stars and how many: "Dio's stars: 12".
-    document.querySelectorAll(".star-chip[data-stars-label]").forEach(function (c) { c.setAttribute("aria-label", c.getAttribute("data-stars-label") + ": " + data.stars); });
+    // The ring around the star fills toward the next badge; the small number on it is the star level (not on the Little home's own counter).
+    var lv = level(data.stars);
+    document.querySelectorAll(".star-chip[data-stars-label]").forEach(function (c) { c.setAttribute("aria-label", c.getAttribute("data-stars-label") + ": " + data.stars + (c.querySelector("[data-loopy-level]") ? ", " + Loopy.t("starLevel", { n: lv.n }) : "")); });
+    // The number is drawn by CSS (attr), so the chip's visible text stays the star count its name starts with.
+    document.querySelectorAll("[data-loopy-level]").forEach(function (n) { n.setAttribute("data-lv", String(lv.n)); });
+    document.querySelectorAll(".ring-fill").forEach(function (r) { r.setAttribute("stroke-dasharray", Math.round(lv.p * 100) + " 100"); });
   }
 
   // "+1" star: flies from where the child tapped (or the feedback line) to the star counter,
@@ -1352,7 +1362,7 @@ document.documentElement.classList.add("loopy-building");
     clean: clean, join: join, // used by Loopy.backup and Family sync
     // The last answer on this page: { ok: true } or { ok: false, d: { q, a, y, k } }, or null before the first one.
     last: function () { return last; },
-    badgeFor: badgeFor, nextBadge: nextBadge, confetti: confetti, celebrate: celebrate,
+    badgeFor: badgeFor, nextBadge: nextBadge, level: level, confetti: confetti, celebrate: celebrate,
     // The streak, games and brave badges, each with got: true when earned.
     extra: function () { return EXTRA.map(function (b) { return { key: b.key, name: b.name, text: b.text, color: b.color, got: hasExtra(b) }; }); },
     bestStreak: bestStreak, played: played,
@@ -1396,7 +1406,7 @@ document.documentElement.classList.add("loopy-building");
       announce(true);
       if (Loopy.hint) Loopy.hint.done();
       var after = badgeFor(data.stars);
-      if (after && after !== before) owed.push([after.name, Loopy.t("badgeText", { n: data.stars })]);
+      if (after && after !== before) owed.push([after.name, Loopy.t("badgeText", { n: data.stars }) + " " + Loopy.t("levelUp", { n: level(data.stars).n })]);
       EXTRA.forEach(function (b, i) { if (!had[i] && hasExtra(b)) owed.push([b.name, b.text]); });
       // Ready for the next level: 10 in a row, or 18 of the last 20 right across visits (ripe, read once here).
       // A badge card that is showing at that moment (upOwed) only puts it off to the next right answer.
@@ -1425,7 +1435,8 @@ document.documentElement.classList.add("loopy-building");
     }
   };
 
-  // Star counter chip: <span id="star-chip"></span> becomes a star with the total. The home page has
+  // Star counter chip: <span id="star-chip"></span> becomes a star with the total, a ring around the star that fills
+  // toward the next badge, and the star level on the ring (issue #520). The home page has
   // two: a link in the top row (<a class="star-chip" href="#stars">, next to the child chip) that jumps
   // to the My stars shelf, and the one on the shelf. Every chip shows the same number.
   function build() {
@@ -1435,7 +1446,8 @@ document.documentElement.classList.add("loopy-building");
     document.querySelectorAll("#star-chip, .star-chip").forEach(function (chip) {
       chip.classList.add("star-chip");
       chip.setAttribute("data-stars-label", Loopy.t("starsEarned"));
-      chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg><b data-loopy-stars></b>';
+      chip.innerHTML = '<span class="star-ring" aria-hidden="true"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/><circle class="ring-fill" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="0 100"/></svg>' +
+        '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg><i class="star-lv" data-loopy-level></i></span><b data-loopy-stars></b>';
       // With more than one child, the chip shows whose stars they are. In the top bar the child's
       // picture is already on the name chip next to Settings, so only the name for screen readers.
       // (The home page's own style hides the picture on phones for the same reason.)
