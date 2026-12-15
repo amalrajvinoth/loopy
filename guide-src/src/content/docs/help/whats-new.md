@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 15 December 2026
+
+- **Easier to find in search.** Search engines now see which school grades each game is for and when a page last changed. In the German guide, **Spielen** opens the game in German.
+
 ## 14 December 2026
 
 - **Every badge has its own picture.** Star badges grow with your level: a medal, a trophy, a crown and a gem at the top. Streaks have a lightning bolt, explorers a compass, Brave a shield. Star levels now go up to 20, with 3 new badges at 7,500, 10,000 and 15,000 stars.

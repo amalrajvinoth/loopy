@@ -249,10 +249,11 @@ def sitemap(found):
 
 
 def changed_dates():
-    """{repo file: the day it last changed (YYYY-MM-DD)}, from one walk through git history. Empty without history."""
+    """{repo file: the day it last changed (YYYY-MM-DD)}, from one walk through git history. Empty without history.
+    A merge counts with what it brought in (first parent), so a page dates from the day its change reached main."""
     import subprocess
     try:
-        log = subprocess.run(["git", "log", "--format=%x00%cs", "--name-only", "--no-renames", "HEAD"], cwd=ROOT,
+        log = subprocess.run(["git", "log", "--format=%x00%cs", "--name-only", "--no-renames", "--diff-merges=first-parent", "HEAD"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return {}
@@ -268,7 +269,7 @@ def add_lastmod(site):
     """Write <lastmod> into the deployed copy of sitemap.xml: the day the page's own files last changed in git.
     Only the deploy does this (it has the history); the sitemap.xml in git stays without dates, so --check is the same
     everywhere. A page is its folder's own files (index.html, words.js, data.js), the German home page is the English
-    one's words, a guide page its .md or .mdx file."""
+    one's words, a guide page its .md or .mdx file (its text; a change to the guide's shared parts does not move it)."""
     dates = changed_dates()
     if not dates:
         sys.exit("No git history here: check out with fetch-depth: 0 to date the sitemap.")

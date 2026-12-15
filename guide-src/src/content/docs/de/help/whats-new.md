@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 15. Dezember 2026
+
+- **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann eine Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
+
 ## 14. Dezember 2026
 
 - **Jedes Abzeichen hat sein eigenes Bild.** Sterne-Abzeichen wachsen mit deiner Stufe: Medaille, Pokal, Krone und ganz oben ein Edelstein. Serien haben einen Blitz, Entdecker einen Kompass, Mutig ein Schild. Sternenstufen gehen jetzt bis 20, mit 3 neuen Abzeichen bei 7.500, 10.000 und 15.000 Sternen.
