@@ -31,7 +31,7 @@ class Picks(unittest.TestCase):
 
     def test_a_file_another_page_loads_tests_both(self):
         self.assertEqual(pages(plan("languages/spelling-quiz/words.js")["play"]), ["languages/my-words/", "languages/spelling-quiz/"])
-        self.assertEqual(pages(plan("languages/words.js")["play"]), ["languages/word-match/", "languages/word-trail/"])
+        self.assertEqual(pages(plan("languages/words.js")["play"]), ["languages/word-match/", "languages/word-trail/", "mix/daily-mix/"])  # Today's 10 loads it for Word Match problems
 
     def test_today_10_is_left_out_of_try_again(self):
         p = plan("mix/daily-mix/index.html")

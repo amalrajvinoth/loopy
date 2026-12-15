@@ -9,7 +9,8 @@
 //   3. Birthday: a child who reached level 5 at age 8 opens the game at age 9 and is still on level 5, and the
 //      grown-ups' levels list says so too. A record without an age (from before) carries nothing.
 //   4. The Last 5 pill shows five dots at most, and old 5-long lists still load.
-//   5. Today's 10 asks each game at the level the child reached there, and the chip says the level.
+//   5. Today's 10 asks each game at the level the child reached there, draws 10 different games at age 8, and the
+//      chip says the level.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -170,23 +171,24 @@ console.log("4. Last 5 pill");
 
 console.log("5. Today's 10 at the child's levels");
 {
-  // Plus and Minus on level 5 (to 1,000 with carrying) and Times and Share on level 5 (all tables to 12) at age 8.
-  const { ctx, page, errors } = await open("mix/daily-mix/", { "pm100.max.a8": "1000", "pm100.rg.a8": '"yes"', "ts.lv.a8": "4" });
+  // Plus and Minus on level 5 (to 1,000 with carrying), Times and Share on level 5 (all tables to 12) and Make 10 on
+  // level 4 (to 100) at age 8. Today's 10 draws 10 different games, so the sets below ask for these games by name.
+  const { ctx, page, errors } = await open("mix/daily-mix/", { "pm100.max.a8": "1000", "pm100.rg.a8": '"yes"', "ts.lv.a8": "4", "mk.lv.a8": '"100"' });
   await page.waitForTimeout(500);
-  const chips = [], sums = [];
-  for (let i = 0; i < 10; i++) {
-    chips.push(await page.locator("#kind").innerText());
-    sums.push((await page.locator("#stage").innerText()).replace(/\s+/g, " "));
-    await page.locator("#choices button").first().click(); await page.waitForTimeout(80);
-    const big = page.locator(".loopy-cheer.big button"); if (await big.count()) await big.first().click();
-    if (i < 9) { await page.click("#next"); await page.waitForTimeout(80); }
-  }
-  const pm = chips.map((c, i) => [c, sums[i]]).filter(x => /Plus and Minus/i.test(x[0]));
-  check(pm.length > 0 && pm.every(x => /Level 5\/7/i.test(x[0])), "Plus and Minus problems say Level 5/7: " + pm.map(x => x[0]).join(", "));
-  check(pm.some(x => /\d{3}/.test(x[1])), "the sums have three-digit numbers: " + pm.map(x => x[1]).join(" | "));
-  const ts = chips.filter(c => /Times and Share/i.test(c));
-  check(ts.length > 0 && ts.every(c => /Level 5\/7/i.test(c)), "Times and Share problems say Level 5/7");
-  check(chips.filter(c => /What Time/i.test(c)).every(c => /Level 3\/5/i.test(c)), "What Time Is It? stays at the age's level 3/5");
+  const got = await page.evaluate(() => {
+    const set = makeSet(["pm", "pm", "pm", "ts", "ts", "ts", "cl", "mk", "mk", "np"], 8, "en");
+    return { set: set.map(p => ({ kind: p.kind, level: p.level.n + "/" + p.level.m, a: p.a, b: p.b, big: p.big })), picked: pickKinds(8) };
+  });
+  const of = (kind) => got.set.filter(p => p.kind === kind);
+  check(of("pm").every(p => p.level === "5/7") && of("pm").some(p => p.a >= 100 || p.b >= 100), "Plus and Minus problems are on level 5/7, with three-digit numbers");
+  check(of("ts").every(p => p.level === "5/7"), "Times and Share problems are on level 5/7");
+  check(of("cl").every(p => p.level === "3/5"), "What Time Is It? stays at the age's level 3/5");
+  check(of("mk").every(p => p.level === "4/5" && /= 100$/.test(p.big)), "Make 10 problems are on level 4/5, making 100: " + of("mk").map(p => p.big).join(", "));
+  check(of("np").every(p => p.level === "2/5"), "Number Patterns starts at the age's level 2/5");
+  check(new Set(got.picked).size === 10, "at age 8, a set has 10 different games: " + got.picked.join(", "));
+  // The chip above each problem in the page says the game and its level.
+  const chip = await page.locator("#kind").innerText();
+  check(/Level \d\/\d/i.test(chip), "the chip says the level: " + chip);
   check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
   await ctx.close();
 }
