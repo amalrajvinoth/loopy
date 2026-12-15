@@ -163,6 +163,10 @@ Tap the small flag at the top of the game (or **Report a problem** in **Settings
 
 Tap the **Grown-ups** button at the bottom of the home page. The first card says how the week went: how many answers, how many percent right, and up or down from last week. **Practise next** shows the three kinds of question your child got wrong most this week, like the 7 times table or clock times in fives. Tap **Practise** and the game opens set to just that kind for this visit. The child's saved level does not change. **Level up** opens a game that is going well, with its Settings showing, so you can pick a harder level. Nothing here leaves your device.
 
+## Which games are in Today's 10?
+
+The games that fit your child's age, each problem at the level your child has reached in that game. When 10 or more games fit, the ten problems come from 10 different games, so each day brings a new mix. A five-year-old gets 6 games, a child of 6 to 12 gets 11 to 14, and a teenager 5 to 7. Games that need their own picture or several steps, like Pizza Fractions or Chess Puzzles, are not in the mix. The full list by age is in the [guide](https://loopykids.de/guide/games/todays-10/).
+
 ## What is "Try again" on the home page?
 
 A wrong answer is not lost. When a child gets something wrong, the home page shows a **Try again** card with this week's mistakes, like "3 from this week, 52 − 17, 7 × 8". Tap it and the game starts with those exact problems. Inside any game, every fifth question can be an old mistake too. Once a mistake is answered right twice, it goes off the list. Mistakes from Today's 10 come back in the game they belong to. Nothing is sent anywhere; the list lives on your device, and the stars code carries it to another device.
