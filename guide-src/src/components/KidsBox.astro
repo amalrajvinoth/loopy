@@ -1,6 +1,6 @@
 ---
 // The "For kids" box at the top of every game page: 3 big steps, a picture of the game,
-// a Play it button, and Read this to me (the device's own voice, nothing is downloaded).
+// a Play it button (on a German page it opens the game in German), and Read this to me (the device's own voice, nothing is downloaded).
 //   <KidsBox game="math/box-multiply" steps={["…", "…", "…"]} />
 // The picture comes from src/assets/screens/<en|de>/<subject>-<game>.jpg (npm run screens makes them).
 import { Image } from "astro:assets";
@@ -23,7 +23,7 @@ const T = de
       {steps.map((s) => <li>{s}</li>)}
     </ol>
     <div class="kids-actions">
-      <a class="kids-play" href={`/loopy/${game}/`}>▶ {T.play}</a>
+      <a class="kids-play" href={`/loopy/${game}/${de ? "#lang=de" : ""}`}>▶ {T.play}</a>
       <button type="button" class="kids-say" hidden data-say={T.say} data-stop={T.stop}>🔊 {T.say}</button>
     </div>
   </div>
