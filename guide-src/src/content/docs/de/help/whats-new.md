@@ -10,7 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 15. Dezember 2026
 
-- **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann eine Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
+- **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann der Text einer Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
 
 ## 14. Dezember 2026
 

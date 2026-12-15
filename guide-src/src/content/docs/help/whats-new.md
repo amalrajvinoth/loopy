@@ -10,7 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 15 December 2026
 
-- **Easier to find in search.** Search engines now see which school grades each game is for and when a page last changed. In the German guide, **Spielen** opens the game in German.
+- **Easier to find in search.** Search engines now see which school grades each game is for and when the text on a page last changed. In the German guide, **Spielen** opens the game in German.
 
 ## 14 December 2026
 
