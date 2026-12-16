@@ -224,7 +224,12 @@ interface LoopyBackup {
   /** light: true or 1 leaves out old history for a shorter code, 2 leaves out more (the QR code). */
   exportCode(only?: any, light?: boolean | 1 | 2, bare?: boolean): any;
   importCode(code: string, opts?: any): any;
-  peek(code: string): any;
+  /** withStars: [{ n, s }] with each child's stars instead of names. */
+  peek(code: string, withStars?: boolean): any;
+  /** Family merge: bring the children of another family's copy in (a child in both keeps the bigger stars). key: the merged family id, first 10 hex. A promise of true, "full" or false. */
+  mergeCode?(code: string, key: string): any;
+  movedTo?(code: string): any;
+  markMoved?(code: string, to: string): any;
   joinKids?(from: number, to: number): any;
   reconcile?(opts?: { sync?: boolean }): any;
   apart?(a: number, b: number): any;
@@ -242,6 +247,8 @@ interface LoopySync {
   clean(raw: any): any;
   create(): Promise<any>;
   join(code: string): Promise<any>;
+  /** Merge another family into this one (issue #536). A promise of "bad", "same", "none", "offline", "moved" or "ask" (the box that asks is open). */
+  merge(code: string): Promise<string>;
   off(forget?: boolean): Promise<any>;
   now(): Promise<any>;
   settings(box: HTMLElement): void;

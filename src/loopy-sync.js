@@ -17,10 +17,14 @@
 // Kept in this browser's localStorage "loopy.sync", for the whole device and never in a stars code, as
 // { c: family code, i: id, w: write key, k: lock key, e: hash of the copy last read or saved,
 //   h: hash of the stars code last sent or got, t: time of the last sync, x: 1 when changes wait to be saved,
-//   g: 1 when the server says this is a test family (issue #503): then the "Sign in with Google" card is not shown }.
+//   g: 1 when the server says this is a test family (issue #503): then the "Sign in with Google" card is not shown,
+//   f: the id of the family this device moved from (it followed a merge, issue #536),
+//   mv: { i, w, k, e, u } the family this one swallowed in a merge (its keys, the copy last read, and when to stop looking, 30 days) }.
+// Merge families (issue #536): the other family's copy gets "to": this family's code, so its devices follow to this family on
+// their next sync. A child in both families keeps the bigger star count (rewards.m takes off what the join counted twice).
 (function () {
   var Loopy = window.Loopy, KEY = "loopy.sync", ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  var WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
+  var MOVE_DAYS = 30, WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
   // ending: the pending "Turn off everywhere" delete; no round starts while it runs (a late save would make the copy again).
   /** @type {Promise<boolean> | null} */
   var ending = null;
@@ -33,7 +37,14 @@
     if (!s || typeof s !== "object" || !/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/.test(s.c) || !/^[0-9a-f]{32}$/.test(s.i)
       || !/^[A-Za-z0-9_-]{43}$/.test(s.w) || !/^[A-Za-z0-9+/]{43}=$/.test(s.k)) return null;
     return { c: s.c, i: s.i, w: s.w, k: s.k, e: /^[0-9a-f]{32}$/.test(s.e) ? s.e : "", h: /^[0-9a-f]{32}$/.test(s.h) ? s.h : "",
-      t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0, g: s.g === 1 ? 1 : 0 };
+      t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0, g: s.g === 1 ? 1 : 0,
+      f: /^[0-9a-f]{32}$/.test(s.f) ? s.f : "", mv: moved(s.mv) };
+  }
+  // The family merged into this one, kept for 30 days (see the top), or null.
+  function moved(m) {
+    if (!m || typeof m !== "object" || !/^[0-9a-f]{32}$/.test(m.i) || !/^[A-Za-z0-9_-]{43}$/.test(m.w) || !/^[A-Za-z0-9+/]{43}=$/.test(m.k)
+      || typeof m.u !== "number" || !isFinite(m.u) || m.u < Date.now()) return null;
+    return { i: m.i, w: m.w, k: m.k, e: /^[0-9a-f]{32}$/.test(m.e) ? m.e : "", u: m.u };
   }
   // who(): the home page hides "Move my stars to another device" while signed in with sync on, so it hears each change.
   function who() { try { window.dispatchEvent(new CustomEvent("loopy:who")); } catch (e) {} }
@@ -44,7 +55,9 @@
     var was = !!st;
     try {
       was = localStorage.getItem(KEY) !== null;
-      if (st && !gNew) { var old = read(); if (old && old.i === st.i) st.g = old.g; }
+      var old = st && read();
+      if (old && old.f === st.i) return;   // another window of this family already followed a merge: its state stays
+      if (st && !gNew && old && old.i === st.i) st.g = old.g;
       gNew = false;
       if (st) localStorage.setItem(KEY, JSON.stringify(st)); else localStorage.removeItem(KEY);
     } catch (e) {}
@@ -120,13 +133,33 @@
   // ---- one round: maybe read and merge, then save if this device has something new ----
   // A promise of { changed: true } when the copy brought something new to this device.
   var busyPull = false;   // the running round includes a read
+  // The backup part, loaded.
+  /** @returns {Promise<any>} */
+  function bk() { return Loopy.load("backup").then(function () { return Loopy.backup; }); }
+  // A code from the family copy added here: a promise of true when it changed anything this device has.
+  function take(code) {
+    return Loopy.backup.exportCode(undefined, undefined, true).then(function (before) {
+      return Loopy.backup.importCode(code, { quiet: true }).then(function () { return Loopy.backup.exportCode(undefined, undefined, true); }).then(function (after) { return after !== before; });
+    });
+  }
+  // This family was merged into d (a derived family, already known to exist): this device moves there and reads it.
+  function follow(d, s) {
+    if (st !== s || ending) return Promise.resolve(false);
+    d.h = ""; d.t = 0; d.x = 1; d.f = s.i;
+    st = d; write();
+    return round(true).then(function (r) { return !!r.changed; });
+  }
   function round(pull) {
     // A read asked for while a write-only round runs waits for it and then reads (sharing a round that already reads).
     if (busy) return pull && !busyPull ? busy.then(function () { return round(pull); }) : busy;
-    var s = st, changed = false, refused = false;
+    var s = st, changed = false, refused = false, moveTo = null;
     if (!s || ending) return Promise.resolve({});
     say("busy");
     busyPull = !!pull;
+    // A copy read in a round: add it here, and remember which copy it was.
+    function got(code, r) {
+      return take(code).then(function (ch) { changed = ch; s.e = r.j.e; return hash(code).then(function (h) { if (!ch) s.h = h; }); });
+    }
     busy = (pull ? get(s).then(function (r) {
       if (r.n === 0) throw new Error("offline");
       if (r.n === 404 && s.e) throw new Error("gone");
@@ -134,15 +167,21 @@
       if (r.n !== 200) { if (r.n === 429) later(); throw new Error("error"); }   // too many, or a server error: no sync time
       pulled = Date.now();
       return unlock(s, r.j.b).then(function (code) {
-        return Loopy.backup.exportCode(undefined, undefined, true).then(function (before) {
-          return Loopy.backup.importCode(code, { quiet: true }).then(function () { return Loopy.backup.exportCode(undefined, undefined, true); }).then(function (after) {
-            changed = after !== before;
-            s.e = r.j.e;
-            return hash(code).then(function (h) { if (!changed) s.h = h; });
+        // A copy that says "to": the family was merged into another one (issue #536). Follow it, unless it is gone, or this device already followed once.
+        return bk().then(function (b) { return b.movedTo(code); }).then(function (to) {
+          if (!to || to === s.c || s.f) return got(code, r);
+          return derive(to).then(function (/** @type {any} */ d) {
+            d.e = "";
+            return get(d).then(function (g) {
+              if (g.n === 200) { moveTo = d; return; }       // do not update e or h: the copy is read again after the move
+              if (g.n === 404) return got(code, r);           // the new family is gone: ignore the marker
+              throw new Error("offline");
+            });
           });
         });
       });
     }) : Promise.resolve()).then(function () {
+      if (moveTo) return;
       return Loopy.backup.exportCode().then(function (code) {
         return hash(code).then(function (h) {
           dirty = false;
@@ -170,6 +209,7 @@
       return { changed: changed, again: why === "again" };
     }).then(function (res) {
       busy = null;
+      if (moveTo) return follow(moveTo, s).then(function (ch) { return { changed: res.changed || ch }; });
       // Another device saved in between: read once more and try again.
       if (/** @type {any} */ (res).again && pull !== 2) return round(2).then(function (r2) { return { changed: res.changed || r2.changed }; });
       return res;
@@ -233,7 +273,7 @@
   // Read the copy; a change from another device reloads the page once, unless a box is open. asked: a grown-up
   // tapped Sync now, so the page reloads even with Settings open (it is the answer they asked for).
   function home(asked) {
-    return round(true).then(function (r) {
+    return round(true).then(function (r0) { return reassert().then(function (ch) { return ch ? { changed: true } : r0; }); }).then(function (r) {
       var again = false;
       try { again = Date.now() - Number(sessionStorage.getItem("loopy.syncReload") || 0) < 30000; } catch (e) {}
       if (r.changed) owed = true;
@@ -245,6 +285,66 @@
       }
       return tidy(asked).then(function () { return r; });
     });
+  }
+
+  // ---- Merge families (issue #536) ----
+  // Puts "to" (this family's code) into the other family's copy, kept as it was: a promise of the status (200 when it was saved).
+  // b: the other family { i, w, k, e }; its e is kept up to date. A copy saved by another device meanwhile (412) is read again, once.
+  function mark(b, to, again) {
+    b.e = "";
+    return get(b).then(function (r) {
+      if (r.n !== 200) return r.n;
+      return unlock(b, r.j.b).then(function (code) { return bk().then(function (x) { return x.markMoved(code, to); }); })
+        .then(function (code) { return lock(b, code); })
+        .then(function (body) { b.e = r.j.e; return post(b, body); }).then(function (p) {
+          if (p.n === 200) { b.e = p.j.e; return 200; }
+          if (p.n === 412 && !again) return mark(b, to, true);
+          b.e = "";
+          return p.n;
+        });
+    }).catch(function () { b.e = ""; return 0; });
+  }
+  // On the family that swallowed another (for 30 days), when the home page opens: if a device saved over the marker (it had not
+  // moved yet), take what that copy has (new stars add), save, and put the marker back. 404: the other family is gone, so stop.
+  // A promise of true when it changed what this device has.
+  function reassert() {
+    var s = st, v = s && s.mv;
+    if (!s || !v) return Promise.resolve(false);
+    if (v.u < Date.now()) { s.mv = null; write(); return Promise.resolve(false); }
+    return get(v).then(function (r) {
+      if (r.n === 404) { if (st === s) { s.mv = null; write(); } return false; }
+      if (r.n !== 200) return false;   // 204: nothing saved over it; offline: next time
+      return unlock(v, r.j.b).then(function (code) {
+        return bk().then(function (x) { return x.movedTo(code); }).then(function (to) {
+          if (to === s.c) { v.e = r.j.e; if (st === s) write(); return false; }
+          return take(code).then(function (ch) {
+            return round(false).then(function () { return mark(v, s.c); }).then(function () { if (st === s) write(); return ch; });
+          });
+        });
+      });
+    }).catch(function () { return false; });
+  }
+  // The box "Merge the two families?" and what its yes does. b: the other family (derived keys), bcode: its copy.
+  function mergeAsk(s, b, bcode, kids) {
+    var t = Loopy.t, list = kids.map(function (k, i) { return (k.n || t("kidN", { n: i + 1 })) + " (" + Loopy.num(k.s) + " \u2605)"; }).join(", ");
+    ask(t("syMergeTitle"), function () {
+      if (st !== s) return Promise.resolve("syError");
+      // This family first (it posts anything new), then the children come in, then it is saved, and only then the other family is told.
+      return round(true).then(function () { return bk(); }).then(function (x) { return st === s ? x.mergeCode(bcode, b.i.slice(0, 10)) : false; }).then(function (ok) {
+        if (ok === "full") return "syMergeFull";
+        if (!ok) return "syError";
+        return round(true).then(function () {
+          if (st !== s || s.x) return "syNoNet";
+          return mark(b, s.c).then(function (n) {
+            s.mv = { i: b.i, w: b.w, k: b.k, e: n === 200 ? b.e : "", u: Date.now() + MOVE_DAYS * 86400000 };
+            write();
+            try { sessionStorage.setItem("loopy.syncMerged", "1"); } catch (e) {}
+            location.reload();
+            return "stay";
+          });
+        });
+      });
+    }, "", { text: t("syMergeText", { tag: clean(b.c).slice(0, 4), kids: list }), yes: "syMergeGo" });
   }
 
   // Two children that are one child (found by their ids, or asked about): joined here, on the home page, when nothing is open.
@@ -325,6 +425,10 @@
       syNoNet: "loopy can't reach the sync server. Try again with internet.",
       syAskTitle: "Join this family?", syAskText: "Stars from the family's other devices are added here, and stars here are added there. Nothing is taken away.",
       syAskNo: "Not now", syAskYes: "Join",
+      syMerge: "Merge families", syMergeLabel: "Family code of the other family", syMergeGo: "Merge", syMergeTitle: "Merge the two families?",
+      syMergeText: "Family {tag} comes into this family: {kids}. A child in both keeps the bigger star count. Stars are not added up. The other family's devices move here when they next sync. This can't be undone.",
+      syMergeSame: "That is this family's own code.", syMergeMoved: "That family is already merged into another one.",
+      syMergeFull: "Together that is more than 6 children. Remove a child first.", syMergeDone: "Merged.",
       syShare: "Share the link", syShareText: "Open this link on your other device and the stars are there too:",
       syShared: "Link copied! Send it to the other device.", syShareNo: "Copying did not work. Scan the QR code instead." },
     de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen Geräten deiner Familie gleich, ganz von selbst. Alles wird auf diesem Gerät verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
@@ -346,6 +450,10 @@
       syNoNet: "loopy erreicht den Sync-Server nicht. Versuche es mit Internet noch einmal.",
       syAskTitle: "Dieser Familie beitreten?", syAskText: "Sterne von den anderen Geräten der Familie kommen hierher, und Sterne von hier kommen dorthin. Nichts geht verloren.",
       syAskNo: "Nicht jetzt", syAskYes: "Beitreten",
+      syMerge: "Familien zusammenführen", syMergeLabel: "Familien-Code der anderen Familie", syMergeGo: "Zusammenführen", syMergeTitle: "Die zwei Familien zusammenführen?",
+      syMergeText: "Die Familie {tag} kommt in diese Familie: {kids}. Ein Kind, das in beiden ist, behält die größere Sternzahl. Die Sterne werden nicht zusammengezählt. Die Geräte der anderen Familie wechseln beim nächsten Abgleich hierher. Das lässt sich nicht rückgängig machen.",
+      syMergeSame: "Das ist der Code dieser Familie.", syMergeMoved: "Diese Familie ist schon mit einer anderen zusammengeführt.",
+      syMergeFull: "Zusammen sind das mehr als 6 Kinder. Entferne zuerst ein Kind.", syMergeDone: "Zusammengeführt.",
       syShare: "Link teilen", syShareText: "Öffne diesen Link auf deinem anderen Gerät, dann sind die Sterne auch dort:",
       syShared: "Link kopiert! Schicke ihn an das andere Gerät.", syShareNo: "Kopieren ging nicht. Scanne stattdessen den QR-Code." }
   });
@@ -487,8 +595,12 @@
       else if (s === "offline") msg.textContent = t("syOffline");
       else if (s === "gone") msg.textContent = t("syGone");
       else if (s === "error") msg.textContent = t("syError");
-      else if (s === "idle") msg.textContent = st && st.t ? t("syWhen", { time: new Date(st.t).toLocaleTimeString(Loopy.lang, { hour: "2-digit", minute: "2-digit" }) }) + " " + t("syFam", { tag: famTag() }) : "";
+      else if (s === "idle") msg.textContent = (merged ? t("syMergeDone") + " " : "") + (st && st.t ? t("syWhen", { time: new Date(st.t).toLocaleTimeString(Loopy.lang, { hour: "2-digit", minute: "2-digit" }) }) + " " + t("syFam", { tag: famTag() }) : "");
     }
+    // After a merge the page reloaded: say so once.
+    var merged = false;
+    try { merged = sessionStorage.getItem("loopy.syncMerged") === "1"; sessionStorage.removeItem("loopy.syncMerged"); } catch (e) {}
+    if (merged) openUp();
     tell.push(shown);
 
     // The Kids part of Settings: when two children may be one (Family sync on), "Join them as <name>" with two taps, and after
@@ -563,7 +675,20 @@
       var end = el("div", "kid-foot");
       // Share sends the family link to the other device (the share sheet, or the clipboard).
       row.append(stop, sharePill(msg), now);
-      end.append(forget);
+      var merge = btn(t("syMerge"), "kid-btn quiet");
+      end.append(merge, forget);
+      merge.addEventListener("click", function () {
+        var line = el("div", "sync-join"), input = el("input"), ok = btn(t("syMergeGo"));
+        input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("autocapitalize", "characters");
+        input.placeholder = "XXXX-XXXX-XXXX-XXXX";
+        input.setAttribute("aria-label", t("syMergeLabel"));
+        line.append(input, ok);
+        merge.disabled = true;
+        end.before(line);
+        input.focus();
+        ok.addEventListener("click", function () { mergeWith(input.value, ok); });
+        input.addEventListener("keydown", function (e) { if (e.key === "Enter") mergeWith(input.value, ok); });
+      });
       // Signed in and this family's code is kept with the account: a new device needs only the sign-in, so the code and its QR
       // code sit in a fold (still there for a device that does not sign in).
       var acc = readAccount();
@@ -606,12 +731,25 @@
       });
     }
 
+    // The code line of Merge families: the box that asks opens, or a line says what is wrong.
+    function mergeWith(text, button) {
+      if (button) button.disabled = true;
+      msg.textContent = t("syBusy");
+      return loaded.then(function () { return Loopy.sync.merge(text); }).then(function (r) {
+        if (button) button.disabled = false;
+        var key = { bad: "syBad", same: "syMergeSame", none: "syNone", offline: "syNoNet", moved: "syMergeMoved" }[r];
+        msg.textContent = key ? t(key) : "";
+        return r;
+      });
+    }
+
     // A link from the QR code (loopy/#family=7K2MQX9D4HPTW3RA): ask first, then join.
     function fromLink() {
       var m = /^#family=([0-9A-Za-z-]{16,19})$/.exec(location.hash);
       if (!m) return;
       history.replaceState(null, "", location.pathname + location.search);
-      if (st || typeof HTMLDialogElement !== "function") return;
+      if (typeof HTMLDialogElement !== "function") return;
+      if (st) { if (clean(m[1]) && clean(m[1]) !== st.c) { openUp(); mergeWith(m[1]); } return; }   // sync is on: another family's link merges
       ask(t("syAskTitle"), function () {
         return joinWith(m[1]).then(function (r) {
           if (r === "changed") return "stay";
@@ -1445,6 +1583,26 @@
         return true;
       });
       return ending;
+    },
+    // Merge another family into this one (issue #536). A promise of "bad", "same", "none", "offline", "moved" or "ask" (the box that asks is open).
+    merge: function (code) {
+      var c = clean(code), s = st;
+      if (!s || !c) return Promise.resolve("bad");
+      if (c === s.c) return Promise.resolve("same");
+      return derive(c).then(function (/** @type {any} */ b) {
+        b.e = "";
+        return get(b).then(function (r) {
+          if (r.n === 404) return "none";
+          if (r.n !== 200) return "offline";
+          return unlock(b, r.j.b).then(function (bcode) {
+            return bk().then(function (x) { return x.movedTo(bcode).then(function (to) { return to ? "moved" : x.peek(bcode, true).then(function (kids) {
+              if (!kids || st !== s) return "bad";
+              mergeAsk(s, b, bcode, kids);
+              return "ask";
+            }); }); });
+          }, function () { return "bad"; });
+        });
+      });
     },
     // Sync now (the home page's "Sync now"): a promise of { changed }.
     now: function () { return Loopy.syncPage === "home" ? home(true) : round(true); },
