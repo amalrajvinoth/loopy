@@ -9,11 +9,11 @@ real and fake the same way without knowing which is which. A question that score
 than fakes measures something real. One that does not is rewritten or dropped.
 
     python3 tools/rubric_stats.py fakes <rubric> <out-dir> <file>...  [--n 39] [--seed 1]
-        Real documents and N fakes, as doc-01.md, doc-02.md ... in a mixed order. key.json (real or fake for
+        Real documents and N fakes, as doc-01.md, doc-02.md ... in a mixed order. labels.json (real or fake for
         each) is for this tool only: never show it to whoever scores. A .html file gives its English
         Loopy.addStrings strings, one per line. Also writes scores.json, every score empty.
     python3 tools/rubric_stats.py judge <rubric> <out-dir> [--record]
-        Reads scores.json and key.json. Per question: real and fake mean, the fakes' 95% range, the one-sided
+        Reads scores.json and labels.json. Per question: real and fake mean, the fakes' 95% range, the one-sided
         p-value, Holm-corrected for the number of questions. "trusted" when the corrected p is under 0.05 and real
         scores higher. --record writes the result into the rubric's "validated" field.
     python3 tools/rubric_stats.py kappa <scores-a.json> <scores-b.json>
@@ -92,16 +92,16 @@ def cmd_fakes(args):
     items = [("real", f, d) for f, d in zip(files, real)] + [("fake", None, d) for d in make_fakes(real, n, rng)]
     rng.shuffle(items)
     out.mkdir(parents=True, exist_ok=True)
-    key, scores = {}, {}
+    labels, scores = {}, {}
     for i, (kind, source, doc) in enumerate(items, 1):
         name = f"doc-{i:02d}.md"
         (out / name).write_text("\n".join(doc) + "\n", encoding="utf-8")
-        key[name] = {"kind": kind, "source": source}
+        labels[name] = {"kind": kind, "source": source}
         scores[name] = {q: None for q in ids}
-    (out / "key.json").write_text(json.dumps({"rubric": str(rubric_path), "docs": key}, indent=1), encoding="utf-8")
+    (out / "labels.json").write_text(json.dumps({"rubric": str(rubric_path), "docs": labels}, indent=1), encoding="utf-8")
     (out / "scores.json").write_text(json.dumps(scores, indent=1), encoding="utf-8")
     print(f"{len(files)} real and {n} fake documents in {out}. Score every doc-*.md with rubric {rubric_path.name} "
-          f"into scores.json (1 to 10), never opening key.json. Then: python3 tools/rubric_stats.py judge {args[0]} {out}")
+          f"into scores.json (1 to 10), never opening labels.json. Then: python3 tools/rubric_stats.py judge {args[0]} {out}")
 
 
 # ---------- Statistics ----------
@@ -166,11 +166,11 @@ def score(v, where):
     return float(v)
 
 
-def judge(ids, key, scores, rng):
+def judge(ids, labels, scores, rng):
     rows = []
     for q in ids:
-        real = [score(scores[d][q], f"{d} {q}") for d, k in key.items() if k["kind"] == "real"]
-        fake = [score(scores[d][q], f"{d} {q}") for d, k in key.items() if k["kind"] == "fake"]
+        real = [score(scores[d][q], f"{d} {q}") for d, k in labels.items() if k["kind"] == "real"]
+        fake = [score(scores[d][q], f"{d} {q}") for d, k in labels.items() if k["kind"] == "fake"]
         rows.append({"id": q, "real": mean(real), "fake": mean(fake), "low": percentile(fake, 2.5),
                      "high": percentile(fake, 97.5), "p": p_value(real, fake, rng)})
     for row, adj in zip(rows, holm([r["p"] for r in rows])):
@@ -182,14 +182,14 @@ def judge(ids, key, scores, rng):
 def cmd_judge(args):
     rubric_path, rubric, ids = load_rubric(args[0])
     out = pathlib.Path(args[1])
-    key = json.loads((out / "key.json").read_text(encoding="utf-8"))["docs"]
+    labels = json.loads((out / "labels.json").read_text(encoding="utf-8"))["docs"]
     scores = json.loads((out / "scores.json").read_text(encoding="utf-8"))
-    missing = [f"{d} {q}" for d in key for q in ids if scores.get(d, {}).get(q) is None]
+    missing = [f"{d} {q}" for d in labels for q in ids if scores.get(d, {}).get(q) is None]
     if missing:
         sys.exit(f"{len(missing)} scores are still empty, like {missing[0]}. Score every document first.")
-    n_real = sum(1 for k in key.values() if k["kind"] == "real")
-    n_fake = len(key) - n_real
-    rows = judge(ids, key, scores, random.Random(1))
+    n_real = sum(1 for k in labels.values() if k["kind"] == "real")
+    n_fake = len(labels) - n_real
+    rows = judge(ids, labels, scores, random.Random(1))
     print(f"Rubric {rubric['name']}: {n_real} real, {n_fake} fake documents.\n")
     print("| Question | Real | Fake | Fakes' 95% range | p | Holm p | Beats chance |")
     print("| --- | --- | --- | --- | --- | --- | --- |")
@@ -255,11 +255,11 @@ def self_test():
     expect("fakes use only real sentences", all(s in sum(docs, []) for f in fakes for s in f), True)
     expect("sentences", sentences("# Title\n\nTap a card. Then tap another!\n- a list item. Two."),
            ["# Title", "Tap a card.", "Then tap another!", "- a list item. Two."])
-    key = {f"d{i}": {"kind": "real" if i == 0 else "fake"} for i in range(40)}
-    good = {d: {"q": 9 if k["kind"] == "real" else 4 + (i % 3)} for i, (d, k) in enumerate(key.items())}
-    flat = {d: {"q": 5} for d in key}
-    expect("judge trusts a question that tells real from fake", judge(["q"], key, good, random.Random(1))[0]["trusted"], True)
-    expect("judge does not trust one that cannot", judge(["q"], key, flat, random.Random(1))[0]["trusted"], False)
+    labels = {f"d{i}": {"kind": "real" if i == 0 else "fake"} for i in range(40)}
+    good = {d: {"q": 9 if k["kind"] == "real" else 4 + (i % 3)} for i, (d, k) in enumerate(labels.items())}
+    flat = {d: {"q": 5} for d in labels}
+    expect("judge trusts a question that tells real from fake", judge(["q"], labels, good, random.Random(1))[0]["trusted"], True)
+    expect("judge does not trust one that cannot", judge(["q"], labels, flat, random.Random(1))[0]["trusted"], False)
     for name in ("docs", "kid-text", "pr-review"):
         _, rubric, ids = load_rubric(name)
         expect(f"rubric {name} has 4 to 6 questions with a weight and an ask",
