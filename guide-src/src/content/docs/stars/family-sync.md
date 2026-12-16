@@ -63,6 +63,7 @@ There is no scanner in the box. To scan, use the device camera to open the QR li
 - Kids who are only in one family are kept.
 - The box shows each pair, like "Mia: 40 here, 25 there → 40".
 - The other family can still see and change these stars.
+- If the other family keeps its code with an account, loopy's server can then open this family too.
 - The other family's devices move over by themselves the next time they sync.
 - Up to 6 kids fit together. If it is more, remove a child first. Back up both families before you do. Removing a child deletes that child's stars on this device.
 - Signed in with Family sync on, the backup box is hidden. Sign out to show it. Family sync stays on.

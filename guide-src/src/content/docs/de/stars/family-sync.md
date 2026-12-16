@@ -63,6 +63,7 @@ Im Fenster gibt es keinen Scanner. Zum Scannen öffne mit der Gerätekamera den 
 - Kinder, die nur in einer Familie sind, bleiben.
 - Das Fenster zeigt jedes Paar, zum Beispiel "Mia: 40 hier, 25 dort → 40".
 - Die andere Familie kann diese Sterne weiter sehen und ändern.
+- Speichert die andere Familie ihren Code bei einem Konto, kann der loopy-Server dann auch diese Familie öffnen.
 - Die Geräte der anderen Familie wechseln beim nächsten Abgleich von selbst hierher.
 - Bis zu 6 Kinder passen zusammen. Sind es mehr, entferne zuerst ein Kind. Sichere vorher beide Familien. Wenn du ein Kind entfernst, werden seine Sterne auf diesem Gerät gelöscht.
 - Angemeldet und mit Familien-Sync an ist das Sicherungsfeld versteckt. Melde dich ab, um es zu zeigen. Der Familien-Sync bleibt an.
