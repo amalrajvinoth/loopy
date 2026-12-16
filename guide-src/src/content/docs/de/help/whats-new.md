@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 16. Dezember 2026
+
+- **Familien zusammenführen.** Zwei Familien können jetzt eine werden. Tippe unter **Einstellungen**, **Für Erwachsene**, **Familien-Sync** auf **Familien zusammenführen** und gib den Code der anderen Familie ein oder scanne ihn. Ein Kind in beiden behält die größere Sternzahl. Kinder, die nur in einer Familie sind, bleiben. Es lässt sich nicht rückgängig machen, speichere also vorher eine Sicherung. Siehe [Familien-Sync](/loopy/guide/de/stars/family-sync/).
+
 ## 15. Dezember 2026
 
 - **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann der Text einer Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
