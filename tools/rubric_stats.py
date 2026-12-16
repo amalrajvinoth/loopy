@@ -237,7 +237,8 @@ def self_test():
         nonlocal ok
         if got != want:
             ok = False
-            print(f"FAIL {what}: got {got!r}, want {want!r}")
+            # Only the name: CodeQL reads some test values as secrets, and the line names what to rerun by hand.
+            print(f"FAIL {what}")
 
     expect("percentile", (percentile([1, 2, 3, 4, 5], 50), percentile([1, 2, 3, 4, 5], 0)), (3.0, 1.0))
     expect("p one real, above all 39 fakes", p_value([9.0], [5.0] * 39, random.Random(1)), 0.025)
