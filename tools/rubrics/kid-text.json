@@ -1,7 +1,7 @@
 {
   "name": "kid-text",
-  "about": "The English on-screen strings of one game (its Loopy.addStrings en block), read by a child of the game's youngest age.",
-  "applies_to": "<subject>/<game>/index.html, the en strings",
+  "about": "The English on-screen text of one game, read by a child of the game's youngest age: its Loopy.addStrings en block, the shared strings it shows (Correct!, Not quite., hints from src/loopy.js and src/loopy-little.js) and the code that draws its pictures, so the help and picture questions can quote what the child sees.",
+  "applies_to": "<subject>/<game>/index.html: the en strings, the shared strings it uses and its drawing code",
   "language": "en",
   "bands": {
     "1-3": "No: a child would be stuck or confused.",

@@ -6,7 +6,7 @@ Scores are hints, not verdicts. A low score asks a question; the person decides.
 
 ## Two steps, never one
 
-1. **Answer.** For each question, read only the document. Write a short answer, one improvement tip, and a quote from the document that backs the answer (or "no quote: missing"). Use nothing outside the document.
+1. **Answer.** For each question, read only the document (for `kid-text`, also the shared strings and the drawing code the game uses: its `about` says which). Write a short answer, one improvement tip, and a quote from the document that backs the answer (or "no quote: missing"). Use nothing outside the document.
 2. **Score.** Score each answer from 1 to 10 with the rubric's bands. Do this in a fresh helper that sees only the question, the answer and the tip, never the document. That keeps the score from copying the first read.
 
 Keep the answers and scores as JSON (`{"doc": {"question-id": score}}`), so `tools/rubric_stats.py` can read them.
@@ -19,7 +19,7 @@ A rubric's `validated` field lists the questions that beat chance. In a review, 
 
 Run this when a rubric is new, when its questions or bands change, and when the model changes.
 
-1. `python3 tools/rubric_stats.py fakes <rubric> <scratch> <real files>`: the real documents and 39 fakes made of their sentences shuffled, all as `doc-NN.md` in a mixed order. More real documents give a stronger test: use 10 or more game READMEs for `docs`.
+1. `python3 tools/rubric_stats.py fakes <rubric> <scratch> <real files>`: the real documents and fakes made of their sentences shuffled, all as `doc-NN.md` in a mixed order. Name 10 or more real documents (game READMEs for `docs`, game pages for `kid-text`): then 39 fakes are enough, 49 to score. One real document needs 100 fakes for a 5-question rubric, because the Holm correction multiplies its p by 5.
 2. Score every `doc-NN.md` with the two steps above into `<scratch>/scores.json`. Never open `labels.json` and never guess which is real: whoever scores must not know.
 3. `python3 tools/rubric_stats.py judge <rubric> <scratch> --record`. A question is trusted when its Holm-corrected p is under 0.05 and real scores higher than fake.
 4. A question that does not beat chance: make it more specific (one thing, answerable from the text), or drop it. Then run again.

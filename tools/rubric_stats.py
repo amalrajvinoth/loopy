@@ -8,8 +8,8 @@ documents from the real ones: the same sentences, shuffled and mixed, the same l
 real and fake the same way without knowing which is which. A question that scores real documents clearly higher
 than fakes measures something real. One that does not is rewritten or dropped.
 
-    python3 tools/rubric_stats.py fakes <rubric> <out-dir> <file>...  [--n 39] [--seed 1]
-        Real documents and N fakes, as doc-01.md, doc-02.md ... in a mixed order. labels.json (real or fake for
+    python3 tools/rubric_stats.py fakes <rubric> <out-dir> <file>...  [--n N] [--seed 1]
+        Real documents and N fakes (39 by default, more for one real document: see below), as doc-01.md, doc-02.md ... in a mixed order. labels.json (real or fake for
         each) is for this tool only: never show it to whoever scores. A .html file gives its English
         Loopy.addStrings strings, one per line. Also writes scores.json, every score empty.
     python3 tools/rubric_stats.py judge <rubric> <out-dir> [--record]
@@ -21,18 +21,25 @@ than fakes measures something real. One that does not is rewritten or dropped.
         quadratic-weighted Cohen's kappa. 0.61 to 0.80 is good, above 0.80 very good (Landis and Koch, a rough guide).
     python3 tools/rubric_stats.py --self-test
 
-The p-value: one real document is compared with the fakes, p = (fakes scoring at or above it + 1) / (fakes + 1),
-so 39 fakes are the fewest that can reach p < 0.05 (the article used 1000; each fake costs Claude time). With
-several real documents the real and fake labels are shuffled 9,999 times instead (a permutation test on the
-difference of the means). Passing shows the scores are not random. It does not prove they are right: only
+The p-value: one real document is compared with the fakes, p = (fakes scoring at or above it + 1) / (fakes + 1).
+Holm then multiplies the smallest p by the number of questions, so a 5-question rubric needs at least 100 fakes
+before any question can pass (min_fakes; the article used 1000). With several real documents the real and fake
+labels are shuffled 9,999 times instead (a permutation test on the difference of the means), and 39 fakes are
+plenty. That is the cheaper way: 10 real documents and 39 fakes is 49 to score, one and 100 is 101. Passing shows the scores are not random. It does not prove they are right: only
 agreement with a person (kappa) shows that.
 """
-import datetime, json, pathlib, random, re, sys
+import datetime, json, math, pathlib, random, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RUBRICS = ROOT / "tools" / "rubrics"
 ALPHA = 0.05
 PERMUTATIONS = 9999
+FAKES = 39  # with several real documents
+
+
+def min_fakes(questions):
+    """Fewest fakes that let one real document pass for every question after Holm: questions / (fakes + 1) < ALPHA."""
+    return math.floor(questions / ALPHA)
 
 
 # ---------- Rubrics ----------
@@ -82,13 +89,22 @@ def make_fakes(docs, n, rng):
 
 
 def cmd_fakes(args):
-    n = int(opt(args, "--n", 39))
+    asked = opt(args, "--n", None)
     rng = random.Random(int(opt(args, "--seed", 1)))
     rubric_path, _, ids = load_rubric(args[0])
     out, files = pathlib.Path(args[1]), args[2:]
     if not files:
         sys.exit("name at least one real document")
+    least = min_fakes(len(ids)) if len(files) == 1 else 2
+    n = int(asked) if asked else (least if len(files) == 1 else FAKES)
+    if n < least:
+        sys.exit(f"one real document and {len(ids)} questions need at least {least} fakes before any question can "
+                 f"pass the Holm correction. Use --n {least}, or name more real documents (10 or more is best).")
     real = [read_doc(f) for f in files]
+    empty = [f for f, d in zip(files, real) if not d]
+    if empty:
+        sys.exit(f"no text found in {', '.join(empty)}. A page's text must be in its own Loopy.addStrings "
+                 "block; for a page whose words live elsewhere, name that file instead.")
     items = [("real", f, d) for f, d in zip(files, real)] + [("fake", None, d) for d in make_fakes(real, n, rng)]
     rng.shuffle(items)
     out.mkdir(parents=True, exist_ok=True)
@@ -157,7 +173,8 @@ def kappa(a, b, lo=1, hi=10):
             w = (i - j) ** 2 / (k - 1) ** 2
             num += w * obs[i][j]
             den += w * ra[i] * rb[j] / n
-    return 1.0 if den == 0 else 1 - num / den
+    # Both sides gave one and the same score every time: no spread, so agreement cannot be told from chance.
+    return None if den == 0 else 1 - num / den
 
 
 def score(v, where):
@@ -196,8 +213,9 @@ def cmd_judge(args):
     for r in rows:
         print(f"| {r['id']} | {r['real']:.1f} | {r['fake']:.1f} | {r['low']:.1f} to {r['high']:.1f} | {r['p']:.3f} | "
               f"{r['holm']:.3f} | {'yes' if r['trusted'] else 'NO: rewrite or drop'} |")
-    if n_real == 1 and n_fake < 39:
-        print(f"\nOnly {n_fake} fakes: one real document can never reach p < 0.05 with fewer than 39.")
+    if n_real == 1 and n_fake < min_fakes(len(ids)):
+        print(f"\nOnly {n_fake} fakes: one real document can never pass all {len(ids)} questions after the Holm "
+              f"correction with fewer than {min_fakes(len(ids))}.")
     if "--record" in args:
         rubric["validated"] = {"date": datetime.date.today().isoformat(), "real": n_real, "fakes": n_fake,
                                "trusted": [r["id"] for r in rows if r["trusted"]],
@@ -221,6 +239,9 @@ def cmd_kappa(args):
         xa = [round(score(a[d][q], f"{d} {q}")) for d in docs]
         xb = [round(score(b[d][q], f"{d} {q}")) for d in docs]
         k = kappa(xa, xb)
+        if k is None:
+            print(f"| {q} | - | cannot tell: every score was the same |")
+            continue
         word = "very good" if k > 0.8 else "good" if k > 0.6 else "fair" if k > 0.4 else "weak"
         print(f"| {q} | {k:.2f} | {word} |")
     if len(docs) < 30:
@@ -246,6 +267,13 @@ def self_test():
     expect("holm", [round(p, 3) for p in holm([0.01, 0.04, 0.03])], [0.03, 0.06, 0.06])
     expect("kappa same", kappa([1, 5, 9, 3], [1, 5, 9, 3]), 1.0)
     expect("kappa near", round(kappa([2, 4, 6, 8], [3, 4, 6, 7]), 2), 0.93)  # same as 1 - mean squared gap over mean squared gap of all pairs
+    expect("kappa with no spread is unknown", kappa([5, 5, 5], [5, 5, 5]), None)
+    expect("min fakes for 5 questions", (min_fakes(5), 5 / (min_fakes(5) + 1) < ALPHA, 5 / min_fakes(5) < ALPHA), (100, True, False))
+    labels1 = {f"d{i}": {"kind": "real" if i == 0 else "fake"} for i in range(101)}
+    best = {d: {q: 10 if k["kind"] == "real" else 3 for q in "abcde"} for d, k in labels1.items()}
+    expect("one real and 100 fakes can pass 5 questions", all(r["trusted"] for r in judge(list("abcde"), labels1, best, random.Random(1))), True)
+    labels39 = dict(list(labels1.items())[:40])
+    expect("one real and 39 fakes cannot", any(r["trusted"] for r in judge(list("abcde"), labels39, best, random.Random(1))), False)
     expect("kappa opposite below 0", kappa([1, 2, 9, 10], [10, 9, 2, 1]) < 0, True)
     rng = random.Random(3)
     expect("permutation finds a real gap", p_value([8.0, 9.0, 8.0, 9.0], [4.0, 5.0, 4.0, 5.0, 4.0, 5.0], rng) < 0.05, True)
