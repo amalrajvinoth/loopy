@@ -107,6 +107,8 @@ def cmd_fakes(args):
                  "block; for a page whose words live elsewhere, name that file instead.")
     items = [("real", f, d) for f, d in zip(files, real)] + [("fake", None, d) for d in make_fakes(real, n, rng)]
     rng.shuffle(items)
+    if out.exists() and (any(out.glob("doc-*.md")) or (out / "labels.json").exists()):
+        sys.exit(f"{out} already holds a batch. Use a new, empty folder, so no old document gets scored.")
     out.mkdir(parents=True, exist_ok=True)
     labels, scores = {}, {}
     for i, (kind, source, doc) in enumerate(items, 1):
@@ -217,6 +219,8 @@ def cmd_judge(args):
         print(f"\nOnly {n_fake} fakes: one real document can never pass all {len(ids)} questions after the Holm "
               f"correction with fewer than {min_fakes(len(ids))}.")
     if "--record" in args:
+        # Read the rubric again just before writing, so an edit made while scoring is kept; only "validated" changes.
+        rubric = json.loads(rubric_path.read_text(encoding="utf-8"))
         rubric["validated"] = {"date": datetime.date.today().isoformat(), "real": n_real, "fakes": n_fake,
                                "trusted": [r["id"] for r in rows if r["trusted"]],
                                "not_trusted": [r["id"] for r in rows if not r["trusted"]]}

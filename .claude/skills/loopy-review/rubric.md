@@ -19,7 +19,7 @@ A rubric's `validated` field lists the questions that beat chance. In a review, 
 
 Run this when a rubric is new, when its questions or bands change, and when the model changes.
 
-1. `python3 tools/rubric_stats.py fakes <rubric> <scratch> <real files>`: the real documents and fakes made of their sentences shuffled, all as `doc-NN.md` in a mixed order. Name 10 or more real documents (game READMEs for `docs`, game pages for `kid-text`): then 39 fakes are enough, 49 to score. One real document needs 100 fakes for a 5-question rubric, because the Holm correction multiplies its p by 5.
+1. `python3 tools/rubric_stats.py fakes <rubric> <scratch> <real files>`: the real documents and fakes made of their sentences shuffled, all as `doc-NN.md` in a mixed order. Name 10 or more real documents (game READMEs for `docs`; for `kid-text`, one `.md` per game holding exactly what a live review reads: its English strings, the shared strings it shows, and a line on what each picture shows. A game page alone gives only its own strings): then 39 fakes are enough, 49 to score. One real document needs 100 fakes for a 5-question rubric, because the Holm correction multiplies its p by 5.
 2. Score every `doc-NN.md` with the two steps above into `<scratch>/scores.json`. Never open `labels.json` and never guess which is real: whoever scores must not know.
 3. `python3 tools/rubric_stats.py judge <rubric> <scratch> --record`. A question is trusted when its Holm-corrected p is under 0.05 and real scores higher than fake.
 4. A question that does not beat chance: make it more specific (one thing, answerable from the text), or drop it. Then run again.
