@@ -64,7 +64,7 @@ interface LoopyRewards {
   /** { stars, best: {game: streak}, played, brave, ... } as saved for the child. */
   get(): any;
   clean(raw: any): any;
-  /** Two copies of a child's rewards made one: stars add up device by device, nothing is counted twice. */
+  /** Two copies of a child's rewards made one: stars add up device by device, nothing is counted twice. Rewards may carry m ({first 10 hex of a merged family id: stars taken off}) so a family merge never counts a child twice. */
   join(mine: any, got: any): any;
   last(): any;
   badgeFor(stars: number): any;
