@@ -19,7 +19,7 @@
 //   h: hash of the stars code last sent or got, t: time of the last sync, x: 1 when changes wait to be saved,
 //   g: 1 when the server says this is a test family (issue #503): then the "Sign in with Google" card is not shown,
 //   f: the id of the family this device moved from (it followed a merge, issue #536),
-//   mv: { i, w, k, e, u } the family this one swallowed in a merge (its keys, the copy last read, and when to stop looking, 30 days) }.
+//   mv: a list (up to 4) of { i, w, k, e, u }: the families this one swallowed in merges (their keys, the copy last read, and when to stop looking, 30 days) }.
 // Merge families (issue #536): the other family's copy gets "to": this family's code, so its devices follow to this family on
 // their next sync. A child in both families keeps the bigger star count (rewards.m takes off what the join counted twice).
 (function () {
@@ -38,9 +38,10 @@
       || !/^[A-Za-z0-9_-]{43}$/.test(s.w) || !/^[A-Za-z0-9+/]{43}=$/.test(s.k)) return null;
     return { c: s.c, i: s.i, w: s.w, k: s.k, e: /^[0-9a-f]{32}$/.test(s.e) ? s.e : "", h: /^[0-9a-f]{32}$/.test(s.h) ? s.h : "",
       t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0, g: s.g === 1 ? 1 : 0,
-      f: /^[0-9a-f]{32}$/.test(s.f) ? s.f : "", mv: moved(s.mv) };
+      f: /^[0-9a-f]{32}$/.test(s.f) ? s.f : "", mv: movedList(s.mv) };
   }
-  // The family merged into this one, kept for 30 days (see the top), or null.
+  // The families merged into this one, kept for 30 days (see the top): a list; the old single record is read too.
+  function movedList(l) { return (Array.isArray(l) ? l : l ? [l] : []).map(moved).filter(Boolean).slice(-4); }
   function moved(m) {
     if (!m || typeof m !== "object" || !/^[0-9a-f]{32}$/.test(m.i) || !/^[A-Za-z0-9_-]{43}$/.test(m.w) || !/^[A-Za-z0-9+/]{43}=$/.test(m.k)
       || typeof m.u !== "number" || !isFinite(m.u) || m.u < Date.now()) return null;
@@ -58,7 +59,7 @@
       var old = st && read();
       if (old && old.f === st.i) return;   // another window of this family already followed a merge: its state stays
       if (st && !gNew && old && old.i === st.i) st.g = old.g;
-      if (st && !mvNew && !st.mv && old && old.i === st.i) st.mv = old.mv;
+      if (st && !mvNew && !(st.mv && st.mv.length) && old && old.i === st.i) st.mv = old.mv;
       gNew = false; mvNew = false;
       if (st) localStorage.setItem(KEY, JSON.stringify(st)); else localStorage.removeItem(KEY);
     } catch (e) {}
@@ -149,7 +150,7 @@
     if (st !== s || ending || ++follows > 3) return Promise.resolve(false);
     d.h = ""; d.t = 0; d.x = 1; d.f = s.i;
     st = d; write();
-    return round(true).then(function (r) { return !!r.changed; });
+    return round(true).then(function () { return true; });   // the family changed, so the page reloads (Settings shows the new code)
   }
   function round(pull) {
     // A read asked for while a write-only round runs waits for it and then reads (sharing a round that already reads).
@@ -290,41 +291,66 @@
   }
 
   // ---- Merge families (issue #536) ----
-  // Puts "to" (this family's code) into the other family's copy, kept as it was: a promise of the status (200 when it was saved).
-  // b: the other family { i, w, k, e }; its e is kept up to date. A copy saved by another device meanwhile (412) is read again, once.
-  function mark(b, to, again) {
+  // Puts "to" (this family's code) into the other family's copy, kept as it was: a promise of the status (200 when it was saved),
+  // or "moved" (the copy already points at another family), "full" (the fresh copy has more children than fit here).
+  // b: the other family { i, w, k, e }. The copy is read fresh, taken in and saved here first (a failed save, 429 too, marks nothing: reassert
+  // tries again later); the marker is then written on the revision that was taken in. A copy saved by another device meanwhile (412) is read again, once.
+  function mark(s, b, again) {
     b.e = "";
     return get(b).then(function (r) {
       if (r.n !== 200) return r.n;
-      return unlock(b, r.j.b).then(function (code) { return take(code).then(function () { return bk(); }).then(function (x) { return x.markMoved(code, to); }); })
-        .then(function (code) { return lock(b, code); })
-        .then(function (body) { b.e = r.j.e; return post(b, body); }).then(function (p) {
-          if (p.n === 200) { b.e = p.j.e; return 200; }
-          if (p.n === 412 && !again) return mark(b, to, true);
-          b.e = "";
-          return p.n;
+      var rev = r.j.e;
+      return unlock(b, r.j.b).then(function (code) {
+        return bk().then(function (x) {
+          return x.movedTo(code).then(function (t) {
+            if (t === s.c) { b.e = rev; return 200; }   // already marked
+            if (t) return "moved";
+            return x.fitsCode(code).then(function (ok) {
+              if (!ok) return "full";
+              return take(code).then(function () { return Promise.resolve(busy).then(function () { return round(false); }); }).then(function () {
+                if (st !== s || s.x) return s.x ? 429 : 0;
+                return x.markMoved(code, s.c).then(function (m) { return lock(b, m); }).then(function (body) {
+                  b.e = rev;
+                  return post(b, body).then(function (p) {
+                    if (p.n === 200) { b.e = p.j.e; return 200; }
+                    if (p.n === 412 && !again) return mark(s, b, true);
+                    b.e = "";
+                    return p.n;
+                  });
+                });
+              });
+            });
+          });
         });
+      });
     }).catch(function () { b.e = ""; return 0; });
   }
   // On the family that swallowed another (for 30 days), when the home page opens: if a device saved over the marker (it had not
   // moved yet), take what that copy has (new stars add), save, and put the marker back. 404: the other family is gone, so stop.
   // A promise of true when it changed what this device has.
   function reassert() {
-    var s = st, v = s && s.mv;
-    if (!s || !v) return Promise.resolve(false);
-    if (v.u < Date.now()) { s.mv = null; mvNew = true; write(); return Promise.resolve(false); }
-    return get(v).then(function (r) {
-      if (r.n === 404) { if (st === s) { s.mv = null; mvNew = true; write(); } return false; }
-      if (r.n !== 200) return false;   // 204: nothing saved over it; offline: next time
-      return unlock(v, r.j.b).then(function (code) {
-        return bk().then(function (x) { return x.movedTo(code); }).then(function (to) {
-          if (to === s.c) { v.e = r.j.e; if (st === s) write(); return false; }
-          return take(code).then(function (ch) {
-            return round(false).then(function () { return mark(v, s.c); }).then(function () { if (st === s) write(); return ch; });
+    var s = st, list = s && s.mv;
+    if (!s || !list || !list.length) return Promise.resolve(false);
+    var drop = function (v) { if (st === s) { s.mv = s.mv.filter(function (x) { return x !== v; }); mvNew = true; write(); } };
+    var any = false;
+    return list.slice().reduce(function (p, v) {
+      return p.then(function () {
+        if (v.u < Date.now()) { drop(v); return; }
+        return get(v).then(function (r) {
+          if (r.n === 404) { drop(v); return; }
+          if (r.n !== 200) return;   // 204: nothing saved over it; offline: next time
+          return unlock(v, r.j.b).then(function (code) {
+            return bk().then(function (x) { return x.movedTo(code); }).then(function (to) {
+              if (to === s.c) { v.e = r.j.e; if (st === s) write(); return; }
+              return take(code).then(function (ch) {
+                any = any || ch;
+                return mark(s, v).then(function () { if (st === s) write(); });
+              });
+            });
           });
-        });
+        }).catch(function () {});
       });
-    }).catch(function () { return false; });
+    }, Promise.resolve()).then(function () { return any; });
   }
   // The box "Merge the two families?" and what its yes does. b: the other family (derived keys), bcode: its copy.
   function mergeAsk(s, b, bcode, kids) {
@@ -335,20 +361,26 @@
     ask(t("syMergeTitle"), function () {
       if (st !== s) return Promise.resolve("syError");
       // This family first (it posts anything new), then the children come in, then it is saved, and only then the other family is told.
-      return round(true).then(function () { return bk(); }).then(function (x) { return st === s ? x.mergeCode(bcode, (s.i < b.i ? s.i : b.i).slice(0, 10)) : false; }).then(function (ok) {
+      // The key comes from the pair (both directions of A and B share it), so a third family never shares it.
+      return round(true).then(function () { return Promise.all([bk(), hash([s.i, b.i].sort().join(":"))]); }).then(function (a) { return st === s ? a[0].mergeCode(bcode, a[1].slice(0, 10)) : false; }).then(function (ok) {
         if (ok === "full") return "syMergeFull";
         if (!ok) return "syError";
         return round(true).then(function () {
           if (st !== s || s.x) return "syNoNet";
-          return mark(b, s.c).then(function (n) {
+          return mark(s, b).then(function (n) {
+            if (n === "moved") return "syMergeMoved";
+            if (n === "full") return "syMergeFull";
             if (n === 429) later();
-            return round(false).then(function () { return n; });
-          }).then(function (n) {
-            s.mv = { i: b.i, w: b.w, k: b.k, e: n === 200 ? b.e : "", u: Date.now() + MOVE_DAYS * 86400000 };
+            // The record is kept either way: a marker that was not written is put there later (reassert).
+            var rec = { i: b.i, w: b.w, k: b.k, e: n === 200 ? b.e : "", u: Date.now() + MOVE_DAYS * 86400000 };
+            s.mv = (s.mv || []).filter(function (x) { return x.i !== b.i; }).concat(rec).slice(-4);
             mvNew = true; write();
-            try { sessionStorage.setItem("loopy.syncMerged", "1"); } catch (e) {}
-            location.reload();
-            return "stay";
+            if (n !== 200) { stale = true; return "syMergePending"; }
+            return round(false).then(function () {
+              try { sessionStorage.setItem("loopy.syncMerged", "1"); } catch (e) {}
+              location.reload();
+              return "stay";
+            });
           });
         });
       }).catch(function () { return "syError"; });
@@ -436,7 +468,7 @@
       syMerge: "Merge families", syMergeLabel: "Family code of the other family", syMergeGo: "Merge", syMergeTitle: "Merge the two families?",
       syMergeText: "Family {tag} comes into this family: {kids}. A child in both keeps the bigger star count. Stars are not added up. The other family can see and change these stars. The other family's devices move here when they next sync. This can't be undone.",
       syMergeSame: "That is this family's own code.", syMergeMoved: "That family is already merged into another one.",
-      syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePair: "{n}: {a} here, {b} there \u2192 {c}",
+      syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePending: "Merged here. The other family's devices will move over soon.", syMergePair: "{n}: {a} here, {b} there \u2192 {c}",
       syShare: "Share the link", syShareText: "Open this link on your other device and the stars are there too:",
       syShared: "Link copied! Send it to the other device.", syShareNo: "Copying did not work. Scan the QR code instead." },
     de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen Geräten deiner Familie gleich, ganz von selbst. Alles wird auf diesem Gerät verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
@@ -461,7 +493,7 @@
       syMerge: "Familien zusammenführen", syMergeLabel: "Familien-Code der anderen Familie", syMergeGo: "Zusammenführen", syMergeTitle: "Die zwei Familien zusammenführen?",
       syMergeText: "Die Familie {tag} kommt in diese Familie: {kids}. Ein Kind, das in beiden ist, behält die größere Sternzahl. Die Sterne werden nicht zusammengezählt. Die andere Familie kann diese Sterne sehen und ändern. Die Geräte der anderen Familie wechseln beim nächsten Abgleich hierher. Das lässt sich nicht rückgängig machen.",
       syMergeSame: "Das ist der Code dieser Familie.", syMergeMoved: "Diese Familie ist schon mit einer anderen zusammengeführt.",
-      syMergeFull: "Zusammen sind das mehr als {n} Kinder. Entferne zuerst ein Kind.", syMergeDone: "Zusammengeführt.", syMergePair: "{n}: {a} hier, {b} dort \u2192 {c}",
+      syMergeFull: "Zusammen sind das mehr als {n} Kinder. Entferne zuerst ein Kind.", syMergeDone: "Zusammengeführt.", syMergePending: "Hier zusammengeführt. Die Geräte der anderen Familie wechseln bald hierher.", syMergePair: "{n}: {a} hier, {b} dort \u2192 {c}",
       syShare: "Link teilen", syShareText: "Öffne diesen Link auf deinem anderen Gerät, dann sind die Sterne auch dort:",
       syShared: "Link kopiert! Schicke ihn an das andere Gerät.", syShareNo: "Kopieren ging nicht. Scanne stattdessen den QR-Code." }
   });

@@ -462,11 +462,24 @@
       return decode(code).then(function (got) {
         if (!got.v2 || !kidsOf(got.v2) || !/^[0-9a-f]{10}$/.test(key)) return false;
         if (!fits(got.v2)) return "full";
+        // A matched child that already keeps 16 deductions from other merges has no room for one more: refuse, so clean never drops a live one.
+        var R = Loopy.rewards, want = {};
+        var stuck = mergePairs(got.v2).some(function (p) {
+          if (!p.k) return false;
+          var mine = R.clean(read("rewards", p.k.id));
+          want[p.k.id] = Math.max(mine.stars, R.clean(p.c.rewards).stars);
+          return !mine.m[key] && Object.keys(mine.m).length >= 16;
+        });
+        if (stuck) return false;
         var ok = load(got.v2, true, key);
+        // A full storage makes put() quiet: check the matched children's stars were really saved before saying yes.
+        if (ok) Object.keys(want).forEach(function (id) { if (want[id] > 0 && R.clean(read("rewards", id)).stars < want[id]) ok = false; });
         if (ok && Loopy.keep) Loopy.keep.soon();
         return ok;
       }).catch(function () { return false; });
     },
+    // Would a copy's children fit here (a promise of true or false)? For the other family's fresh copy, before it is taken in.
+    fitsCode: function (code) { return decode(code).then(function (got) { return !!got.v2 && !!kidsOf(got.v2) && fits(got.v2); }).catch(function () { return false; }); },
     // The family code a copy says its family moved to ("" when it does not say), and the same copy saying so. Both promises.
     movedTo: function (code) {
       return decode(code).then(function (got) { return got.v2 && typeof got.v2.to === "string" && FAMILY.test(got.v2.to) ? got.v2.to : ""; }).catch(function () { return ""; });

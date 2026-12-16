@@ -1134,9 +1134,12 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   await openSettings(P1.page);
   check("and says Merged. after the reload", await said(P1, /Merged\./), await syncText(P1.page));
   const code40 = await P1.page.evaluate(() => Loopy.backup.exportCode());
-  const mv = await P1.page.evaluate(() => { const s = JSON.parse(localStorage.getItem("loopy.sync")); return s.mv && s.mv.i; });
+  const mv = await P1.page.evaluate(() => { const s = JSON.parse(localStorage.getItem("loopy.sync")); return s.mv && s.mv[0] && s.mv[0].i; });
   check("P1 keeps the merged family for 30 days", mv === qId, String(mv));
   check("The other family's copy now says where it went (its locked copy changed)", env.DB.rows.get(qId).b !== qBefore.b, "");
+  const mKeys = await P1.page.evaluate(() => { const k = Loopy.kids.list().filter(x => x.name === "Mia")[0]; return Object.keys(JSON.parse(localStorage.getItem(Loopy.kids.key(k.id, "loopy.rewards"))).m || {}); });
+  const pairKey = createHash("sha256").update([pId, qId].sort().join(":")).digest("hex").slice(0, 10);
+  check("The merge key comes from the pair of families (not the smaller id)", mKeys.length === 1 && mKeys[0] === pairKey && mKeys[0] !== [pId, qId].sort()[0].slice(0, 10), JSON.stringify([mKeys, pairKey]));
   await tryMerge(P1, qCode);
   check("Merging the merged family again says it is already merged", await said(P1, /already merged into another one/), await syncText(P1.page));
 
@@ -1195,6 +1198,20 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   check("A mutual merge (the same key both ways) takes stars off once", units.first === units.afterHostile && units.second === units.afterHostile, JSON.stringify([units.afterHostile, units.first, units.second]));
   check("A stars code with a huge m never lowers the stars here", units.after >= units.before, `${units.before} -> ${units.after}`);
 
+  const guard = await P1.page.evaluate(async () => {
+    const pack = d => "LOOPY2-J" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d))));
+    const many = { v: 2, p: Array.from({ length: 7 }, (_, i) => ({ n: "Nobody" + (i + 1), pic: "🦊", rewards: { stars: 1 } })) };
+    const tooMany = await Loopy.backup.fitsCode(pack(many)), mine = await Loopy.backup.fitsCode(pack({ v: 2, p: [{ n: "Mia", pic: "🐰", rewards: { stars: 1 } }] }));
+    const key = Loopy.kids.key(Loopy.kids.list().filter(k => k.name === "Mia")[0].id, "loopy.rewards"), before = localStorage.getItem(key);
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (String(k).indexOf("rewards") >= 0) throw new Error("full"); return set.call(this, k, v); };
+    let full;
+    try { full = await Loopy.backup.mergeCode(pack({ v: 2, p: [{ n: "Mia", pic: "🐰", rewards: { stars: 900, b: 0, c: { zzzzzzzz: 900 } } }] }), "1212121212"); } finally { Storage.prototype.setItem = set; }
+    return { tooMany, mine, full, same: localStorage.getItem(key) === before };
+  });
+  check("The fresh copy of the other family is checked: seven new children do not fit, a child already here does", guard.tooMany === false && guard.mine === true, JSON.stringify(guard));
+  check("A merge whose stars could not be saved (full storage) says no", guard.full === false && guard.same, JSON.stringify(guard));
+
   // An old copy saved over P's family copy (no m): the merge heals back to 40.
   skew += 11000; await home(P2.page);   // P2 has the newest copy, so its save is not refused
   skew += 11000;
@@ -1234,6 +1251,31 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   skew += 11000; await home(Q3.page);
   check("and the late phone Q3 follows, with Mia 45", await until(async () => await famOf(Q3.page) === pId && await view(Q3.page) === "*Mia=45 | Ben=7"), `${await famOf(Q3.page) === pId} ${await view(Q3.page)}`);
   void wasQ;
+
+  // Another family Z (Zed, 12) merged into P while the marker write is refused (429): P saves first, the marker comes second, "Merged." waits,
+  // and the marker is put there on the next visit.
+  const Z = await device("Z");
+  await gamePage(Z.page); await earn(Z.page, 12); await name(Z.page, "Zed", "🦊");
+  const zCode = await turnOn(Z.page), zId = await famOf(Z.page), zBefore = env.DB.rows.get(zId).b;
+  const posts = [];
+  P1.page.on("request", q => { if (q.method() === "POST" && q.url().startsWith(`https://${HOST}/f/`)) posts.push(q.url().split("/f/")[1].slice(0, 32)); });
+  let refuse = true;
+  await P1.page.route(new RegExp("/f/" + zId), r => refuse && r.request().method() === "POST" ? r.fulfill({ status: 429, headers: { "Access-Control-Allow-Origin": ORIGIN, "Content-Type": "application/json" }, body: "{}" }) : r.fallback());
+  skew += 11000;
+  await tryMerge(P1, zCode);
+  const zBox = ask(P1);
+  await until(async () => /Merge the two families\?/.test(await zBox.innerText().catch(() => "")));
+  skew += 11000;
+  await zBox.getByRole("button", { name: "Merge", exact: true }).click();
+  check("A marker the server refuses says the merge is here and the others follow soon", await until(async () => /will move over soon/.test(await zBox.innerText().catch(() => ""))), (await zBox.innerText().catch(() => "")).slice(-120));
+  const early = await P1.page.evaluate(() => ({ merged: sessionStorage.getItem("loopy.syncMerged"), mv: JSON.parse(localStorage.getItem("loopy.sync")).mv.filter(m => m.e === "").length }));
+  check("and sets no Merged. flag, does not touch the other copy, and keeps the record to try again", early.merged === null && early.mv === 1 && env.DB.rows.get(zId).b === zBefore, JSON.stringify(early));
+  check("This family was saved before the marker was tried", posts.indexOf(pId) >= 0 && posts.indexOf(pId) < posts.indexOf(zId), JSON.stringify(posts.map(x => x.slice(0, 4))));
+  refuse = false;
+  skew += 11000; await home(P1.page);
+  check("On the next visit the marker is put there", await until(() => env.DB.rows.get(zId).b !== zBefore), "");
+  check("P keeps both merged families", await P1.page.evaluate(() => JSON.parse(localStorage.getItem("loopy.sync")).mv.length) === 2, "");
+  await Z.ctx.close();
 
   // German, and the box on small screens with six children.
   const H = await device("H"), G = await device("G"), R = await device("R");

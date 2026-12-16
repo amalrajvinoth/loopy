@@ -228,6 +228,7 @@ interface LoopyBackup {
   peek(code: string, withStars?: boolean): any;
   /** Family merge: bring the children of another family's copy in (a child in both keeps the bigger stars). key: the merged family id, first 10 hex. A promise of true, "full" or false. */
   mergeCode?(code: string, key: string): any;
+  fitsCode?(code: string): Promise<boolean>;
   movedTo?(code: string): any;
   markMoved?(code: string, to: string): any;
   joinKids?(from: number, to: number): any;

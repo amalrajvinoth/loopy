@@ -55,14 +55,17 @@ If loopy finds two children who are one child, it joins them and the stars add u
 
 ## Merge two families
 
-Two families, one set of kids? Open **Settings**, **For grown-ups**, **Family sync** (it must be on) and tap **Merge families**. Type or scan the other family's code, then tap **Merge**.
+Two families, one set of kids? Open **Settings**, **For grown-ups**, **Family sync** (it must be on) and tap **Merge families**. Type the other family's code and tap **Merge**. A box opens. Tap **Merge** again to finish.
+
+There is no scanner in the box. To scan, use the device camera to open the QR link shown on the other family's device.
 
 - A child in both families (same name, or a join loopy knows) keeps the **bigger** star count. Stars are not added up.
 - Kids who are only in one family are kept.
 - The box shows each pair, like "Mia: 40 here, 25 there → 40".
 - The other family can still see and change these stars.
 - The other family's devices move over by themselves the next time they sync.
-- Up to 6 kids fit together. If it is more, remove a child first.
+- Up to 6 kids fit together. If it is more, remove a child first. Back up both families before you do. Removing a child deletes that child's stars on this device.
+- Signed in with Family sync on, the backup box is hidden. Sign out to show it. Family sync stays on.
 - **It can't be undone.** Save a [backup file](/loopy/guide/stars/backup-file/) first.
 
 ## Turn it off
