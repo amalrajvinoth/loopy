@@ -1075,6 +1075,190 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   for (const d of [C1, C2, D1, D2, E1, E2]) await d.ctx.close();
 }
 
+// 15. Merge families (issue #536): two families become one. A child in both keeps the bigger star count (stars are not added up),
+// the other family's devices follow by themselves, and stars earned after the merge add up as always.
+{
+  const view = page => page.evaluate(() => Loopy.kids.list().map(k => (Loopy.kids.current().id === k.id ? "*" : "") + (k.name || "-") + "=" + (JSON.parse(localStorage.getItem(Loopy.kids.key(k.id, "loopy.rewards")) || "{}").stars || 0)).join(" | "));
+  const famOf = p => p.evaluate(() => (JSON.parse(localStorage.getItem("loopy.sync")) || {}).i || "");
+  const turnOn = async p => { await p.goto(BASE); await openSettings(p); await p.locator(".set-sync").getByRole("button", { name: /^(Turn on|Einschalten)$/ }).click(); await until(async () => /^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/.test((await p.locator(".sync-code").innerText()).trim())); return (await p.locator(".sync-code").innerText()).trim(); };
+  const joinWith = async (p, c) => { await p.goto(BASE + "#family=" + c.replace(/-/g, "")); await p.getByRole("dialog").getByRole("button", { name: "Join" }).click(); await wait(2500); };
+  const home = async p => { await p.goto(BASE); await until(() => p.evaluate(() => !!(window.Loopy && Loopy.sync))); await wait(2000); };
+  const gamePage = async p => { await p.goto(BASE + "math/plus-minus/"); await until(() => p.evaluate(() => !!(window.Loopy && Loopy.sync))); };
+  const leave = p => p.evaluate(() => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  const name = (p, who, pic) => p.evaluate(([w, c]) => Loopy.kids.edit(Loopy.kids.current().id, w, c), [who, pic]);
+  const addKid = (p, who, n) => p.evaluate(([w, n]) => { const id = Loopy.kids.create(w, "🦊"); localStorage.setItem(Loopy.kids.key(id, "loopy.rewards"), JSON.stringify({ stars: n, best: {}, played: [], brave: false, b: n, c: {} })); }, [who, n]);
+  const PILL = /^(Merge families|Familien zusammenführen)$/;
+  const tryMerge = async (d, code) => {   // the code line, then Merge
+    await openSettings(d.page);
+    const set = d.page.locator(".set-sync");
+    if (!(await set.locator(".sync-join").count())) await set.getByRole("button", { name: PILL }).click();
+    await set.locator(".sync-join input").fill(code);
+    await set.locator(".sync-join button").click();
+  };
+  const said = (d, re) => until(async () => re.test(await syncText(d.page)));
+  const ask = d => d.page.getByRole("dialog");
+
+  // Two families. P: Mia 40 on two phones. Q: Mia 25 and Ben 7 on three phones (Q3 stays quiet, a late device).
+  const P1 = await device("P1"), P2 = await device("P2"), Q1 = await device("Q1"), Q2 = await device("Q2"), Q3 = await device("Q3");
+  skew += 11000;
+  await gamePage(P1.page); await earn(P1.page, 40); await name(P1.page, "Mia", "🐰");
+  const pCode = await turnOn(P1.page);
+  skew += 11000; await joinWith(P2.page, pCode); await home(P2.page);
+  await gamePage(Q1.page); await earn(Q1.page, 25); await name(Q1.page, "Mia", "🐰"); await addKid(Q1.page, "Ben", 7);
+  const qCode = await turnOn(Q1.page);
+  skew += 11000; await joinWith(Q2.page, qCode); await home(Q2.page);
+  skew += 11000; await joinWith(Q3.page, qCode); await home(Q3.page);
+  const pId = await famOf(P1.page), qId = await famOf(Q1.page), qBefore = { ...env.DB.rows.get(qId) };
+  check("(setup) P has Mia 40 on both phones, Q has Mia 25 and Ben 7", await view(P2.page) === "*Mia=40" && await view(Q1.page) === "*Mia=25 | Ben=7" && await view(Q3.page) === "*Mia=25 | Ben=7", [await view(P2.page), await view(Q1.page), await view(Q3.page)].join(" ; "));
+
+  // Errors first: the box that asks is not reached.
+  await openSettings(P1.page);
+  check("Merge families sits in Family sync, before Turn off everywhere", await P1.page.locator(".set-sync .kid-foot").last().getByRole("button").evaluateAll(bs => bs.map(b => b.textContent).join("|")) === "Merge families|Turn off everywhere", "");
+  await tryMerge(P1, pCode);
+  check("A family's own code is said so", await said(P1, /That is this family's own code\./), await syncText(P1.page));
+  await tryMerge(P1, "ABC");
+  check("A code that is not a family code is said so", await said(P1, /That is not a family code/), await syncText(P1.page));
+  await tryMerge(P1, "0000-0000-0000-0000");
+  check("A code no family has is said so", await said(P1, /No family has this code/), await syncText(P1.page));
+  check("(no box opened for any of them)", await ask(P1).count() === 0, "");
+
+  // The merge, from Settings on P1.
+  skew += 11000;
+  await tryMerge(P1, qCode);
+  const box = ask(P1);
+  check("The box asks first, names the other family and lists its children with their stars", await until(async () => /Merge the two families\?/.test(await box.innerText().catch(() => ""))) && /Mia \(25 ★\)/.test(await box.innerText()) && /Ben \(7 ★\)/.test(await box.innerText()) && /can't be undone/.test(await box.innerText()), (await box.innerText().catch(() => "")).slice(0, 120));
+  check("Nothing changed before Merge was tapped", await view(P1.page) === "*Mia=40", await view(P1.page));
+  skew += 11000;
+  await box.getByRole("button", { name: "Merge", exact: true }).click();
+  check("P1 shows Mia 40 (the bigger count, not 65) and Ben 7", await until(async () => await view(P1.page) === "*Mia=40 | Ben=7"), await view(P1.page).catch(() => "?"));
+  await openSettings(P1.page);
+  check("and says Merged. after the reload", await said(P1, /Merged\./), await syncText(P1.page));
+  const code40 = await P1.page.evaluate(() => Loopy.backup.exportCode());
+  const mv = await P1.page.evaluate(() => { const s = JSON.parse(localStorage.getItem("loopy.sync")); return s.mv && s.mv.i; });
+  check("P1 keeps the merged family for 30 days", mv === qId, String(mv));
+  check("The other family's copy now says where it went (its locked copy changed)", env.DB.rows.get(qId).b !== qBefore.b, "");
+  await tryMerge(P1, qCode);
+  check("Merging the merged family again says it is already merged", await said(P1, /already merged into another one/), await syncText(P1.page));
+
+  // The other devices.
+  skew += 11000; await home(P2.page);
+  check("P2 has the same: Mia 40, Ben 7", await until(async () => await view(P2.page) === "*Mia=40 | Ben=7"), await view(P2.page));
+  skew += 11000; await home(Q1.page);
+  check("Q1 follows on its home page: it is in P's family now, with Mia 40", await until(async () => await famOf(Q1.page) === pId && await view(Q1.page) === "*Mia=40 | Ben=7"), `${await famOf(Q1.page) === pId} ${await view(Q1.page)}`);
+  skew += 11000;
+  await gamePage(Q2.page); await Q2.page.evaluate(() => Loopy.setAge(Loopy.getAge() === 6 ? 7 : 6)); await leave(Q2.page);
+  check("Q2 saving from a game page (the server says someone saved first) follows too", await until(async () => await famOf(Q2.page) === pId && /Mia=40/.test(await view(Q2.page))), `${await famOf(Q2.page) === pId} ${await view(Q2.page)}`);
+
+  // Codes: the merge travels with the stars (m), and nothing old breaks.
+  const X = await device("X"), Y = await device("Y");
+  await X.page.goto(BASE);
+  await X.page.evaluate(c => Loopy.backup.importCode(c), code40);
+  await X.page.goto(BASE);
+  check("A stars code of the merged child, on a new device, says 40 and 7", /Mia=40/.test(await view(X.page)) && /Ben=7/.test(await view(X.page)), await view(X.page));
+  await Y.page.goto(BASE);
+  await Y.page.evaluate(c => Loopy.backup.importCode(c), "LOOPY-" + Buffer.from(JSON.stringify({ s: 12, b: {} })).toString("base64"));
+  await Y.page.goto(BASE);
+  check("An old LOOPY- code still imports", /=12$/.test(await view(Y.page)), await view(Y.page));
+  const units = await P1.page.evaluate(async () => {
+    const R = Loopy.rewards, K1 = "0123456789", K2 = "abcdef0123";
+    const mine = { stars: 40, b: 0, c: { aaaaaaaa: 40, bbbbbbbb: 25 }, m: { [K1]: 25 } };
+    const once = R.join(mine, mine), twice = R.join(once, mine);
+    const two = R.clean({ stars: 40, b: 0, c: { aaaaaaaa: 40, bbbbbbbb: 25, cccccccc: 10 }, m: { [K1]: 25, [K2]: 10 } });
+    const noM = R.join(mine, { stars: 65, b: 0, c: { aaaaaaaa: 40, bbbbbbbb: 25 } });
+    const noC = R.join(mine, { stars: 50 });
+    const bad = R.clean({ stars: 5, b: 0, c: { aaaaaaaa: 5 }, m: { nothex: 9, "ABCDEF0123": 9, [K1]: -4 } });
+    const key = Loopy.kids.list().filter(k => k.name === "Mia").map(k => Loopy.kids.key(k.id, "loopy.rewards"))[0];
+    const before = JSON.parse(localStorage.getItem(key)).stars;
+    const d = { v: 2, p: [{ n: "Mia", pic: "🐰", rewards: { stars: 0, b: 0, c: { zzzzzzzz: 30 }, m: { [K2]: 900000 } } }] };
+    const bytes = new TextEncoder().encode(JSON.stringify(d));
+    await Loopy.backup.importCode("LOOPY2-J" + btoa(String.fromCharCode(...bytes)));
+    const after = JSON.parse(localStorage.getItem(key)).stars;
+    return { once: once.stars, twice: twice.stars, two: two.stars, noM: noM.stars, noC: noC.stars, bad: bad.stars, badKeys: Object.keys(bad.m).length, before, after };
+  });
+  check("Joining the same copy twice changes nothing", units.once === 40 && units.twice === 40, JSON.stringify(units));
+  check("Two merged families (two m keys) both come off", units.two === 40, String(units.two));
+  check("A copy with counts but no m does not lift the total back to 65", units.noM === 40, String(units.noM));
+  check("A copy without counts still lifts the total", units.noC === 50, String(units.noC));
+  check("m keeps only 10-hex keys and whole numbers", units.badKeys === 0 || units.bad === 5, JSON.stringify([units.bad, units.badKeys]));
+  check("A stars code with a huge m never lowers the stars here", units.after >= units.before, `${units.before} -> ${units.after}`);
+
+  // An old copy saved over P's family copy (no m): the merge heals back to 40.
+  skew += 11000; await home(P2.page);   // P2 has the newest copy, so its save is not refused
+  skew += 11000;
+  await gamePage(P2.page);
+  await P2.page.evaluate(() => {
+    const id = Loopy.kids.list().filter(k => k.name === "Mia")[0].id, key = Loopy.kids.key(id, "loopy.rewards"), r = JSON.parse(localStorage.getItem(key));
+    delete r.m; r.stars = r.b + Object.values(r.c).reduce((a, b) => a + b, 0);
+    localStorage.setItem(key, JSON.stringify(r)); Loopy.keep.soon();
+  });
+  const wasP = env.DB.rows.get(pId).e;
+  await leave(P2.page);
+  check("(setup) a device without m saves 65 into P's copy", await until(() => env.DB.rows.get(pId).e !== wasP) && (await view(P2.page)).startsWith("*Mia=65"), await view(P2.page));
+  skew += 11000; await home(P1.page);
+  check("P1 reads it and Mia stays at 40", await view(P1.page) === "*Mia=40 | Ben=7", await view(P1.page));
+  skew += 11000; await home(P2.page);
+  check("and P2 heals back to 40", await until(async () => /^\*Mia=40/.test(await view(P2.page))), await view(P2.page));
+
+  // Three more rounds on every phone: still 40.
+  for (let i = 0; i < 3; i++) for (const d of [P1, P2, Q1, Q2]) { skew += 11000; await home(d.page); }
+  const seen40 = [];
+  for (const d of [P1, P2, Q1, Q2]) seen40.push(await view(d.page));
+  check("Three more rounds on all four phones: still Mia 40, Ben 7", seen40.every(v => /Mia=40 \| Ben=7$/.test(v)), seen40.join(" ; "));
+
+  // Stars earned after the merge add up as always: 3 on Q1, 2 on P2.
+  skew += 11000; await gamePage(Q1.page); await earn(Q1.page, 3); await leave(Q1.page); await wait(2000);
+  skew += 11000; await gamePage(P2.page); await earn(P2.page, 2); await leave(P2.page); await wait(2000);
+  for (let i = 0; i < 2; i++) for (const d of [P1, P2, Q1, Q2]) { skew += 11000; await home(d.page); }
+  const seen45 = [];
+  for (const d of [P1, P2, Q1, Q2]) seen45.push(await view(d.page));
+  check("3 earned on Q1 and 2 on P2 after the merge: 45 on every phone", seen45.every(v => /Mia=45 \| Ben=7$/.test(v)), seen45.join(" ; "));
+
+  // A late phone of the merged family, and a copy saved over without the marker: P1 puts the marker back, Q3 follows.
+  const wasQ = env.DB.rows.get(qId).b;
+  Object.assign(env.DB.rows.get(qId), { b: qBefore.b, e: "f".repeat(32) });
+  skew += 11000; await home(P1.page);
+  check("A copy of the merged family saved over without the marker: P1 puts the marker back", await until(() => env.DB.rows.get(qId).b !== qBefore.b), "");
+  skew += 11000; await home(Q3.page);
+  check("and the late phone Q3 follows, with Mia 45", await until(async () => await famOf(Q3.page) === pId && await view(Q3.page) === "*Mia=45 | Ben=7"), `${await famOf(Q3.page) === pId} ${await view(Q3.page)}`);
+  void wasQ;
+
+  // German, and the box on small screens with six children.
+  const H = await device("H"), G = await device("G"), R = await device("R");
+  await gamePage(H.page);
+  await H.page.evaluate(() => { Loopy.kids.edit(Loopy.kids.current().id, "Kind1", "🐰"); for (let i = 2; i <= 6; i++) Loopy.kids.create("Kind" + i, "🦊"); });
+  const hCode = await turnOn(H.page);
+  await G.ctx.addInitScript(() => localStorage.setItem("loopy.lang", "de"));
+  const gCode = await turnOn(G.page); await turnOn(R.page);
+  await tryMerge(G, gCode);
+  check("In German: the own-code line", await said(G, /Das ist der Code dieser Familie\./), await syncText(G.page));
+  await tryMerge(G, "ABC");
+  check("In German: the bad-code line", await said(G, /Das ist kein Familien-Code/), await syncText(G.page));
+  check("In German the Merge families button is Familien zusammenführen", await G.page.locator(".set-sync").getByRole("button", { name: "Familien zusammenführen" }).count() === 1, "");
+  await tryMerge(G, pCode);
+  const gBox = ask(G);
+  await until(async () => /Die zwei Familien zusammenführen\?/.test(await gBox.innerText().catch(() => "")));
+  const gText = await gBox.innerText().catch(() => "");
+  check("In German the box says everything in German, with the children and their stars", /Mia \(45 ★\)/.test(gText) && /Das lässt sich nicht rückgängig machen/.test(gText) && !/\b(Merge|Family|stars|children)\b/.test(gText) && await gBox.getByRole("button", { name: "Zusammenführen" }).count() === 1 && await gBox.getByRole("button", { name: "Nicht jetzt" }).count() === 1, gText.slice(0, 100));
+  await gBox.getByRole("button", { name: "Nicht jetzt" }).click();
+  check("Not now merges nothing", await view(G.page) === "*-=0" || !/Mia/.test(await view(G.page)), await view(G.page));
+  const fitBad = [];
+  for (const [d, lang] of [[G, "de"], [R, "en"]]) {
+    await d.page.goto(BASE); await openSettings(d.page);
+    await tryMerge(d, hCode);
+    const b = ask(d);
+    await until(async () => (await b.count()) === 1 && /Kind6/.test(await b.innerText().catch(() => "")));
+    for (const [w, h] of [[360, 640], [844, 390], [390, 844], [1280, 800]]) {
+      await d.page.setViewportSize({ width: w, height: h });
+      await wait(150);
+      const f = await d.page.evaluate(() => { const e = document.querySelector("dialog[open]"), r = e.getBoundingClientRect(), form = e.querySelector("form"); return { y: e.scrollHeight - e.clientHeight, x: e.scrollWidth - e.clientWidth, top: r.top, bottom: innerHeight - r.bottom, left: r.left, right: innerWidth - r.right, btn: [...e.querySelectorAll("button")].every(x => { const q = x.getBoundingClientRect(); return q.top >= r.top && q.bottom <= r.bottom + 0.5; }), form: form.scrollHeight - form.clientHeight }; });
+      if (f.y > 0 || f.x > 0 || f.top < 0 || f.bottom < 0 || f.left < 0 || f.right < 0 || !f.btn) fitBad.push(`${lang} ${w}x${h} ${JSON.stringify(f)}`);
+    }
+    await b.getByRole("button", { name: /^(Not now|Nicht jetzt)$/ }).click();
+  }
+  check("The box with six children fits 360x640, 844x390, 390x844 and 1280x800 without scrolling, English and German", fitBad.length === 0, fitBad.slice(0, 2).join("; "));
+  for (const d of [P1, P2, Q1, Q2, Q3, X, Y, H, G, R]) await d.ctx.close();
+}
+
 // 14. Report a problem by mail (issue #410). The flag opens a box in two steps. Nothing goes to the sync server until Send is
 // tapped; Send makes one puzzle request and one report request, and the Worker (this process) mails the owner through the
 // stand-in above. The Worker is on for this part only.
