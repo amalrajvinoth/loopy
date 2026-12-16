@@ -28,7 +28,7 @@ import os, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.dont_write_bytecode = True
-from review import strings, find_base, base_text  # noqa: E402  (one parser for Loopy.addStrings)
+from review import block, find_base, base_text  # noqa: E402  (the same brace matcher review.py uses)
 
 KID_WORDS = 20      # words in one sentence a child reads (p99 on main in Dec 2026 is 21 across all pages)
 GROWN_WORDS = 30    # words in one sentence a grown-up reads
@@ -37,9 +37,29 @@ GROWN = re.compile(r"^(help|progress|privacy|parents?|family|impressum|about)/")
 
 
 def files():
+    """Every file that can hold on-screen text: the pages, src/ and the scripts that sit next to a page
+    (data.js, words.js, little/door.js). The built copies at the root are not read: src/ is their source."""
     out = sorted(ROOT.glob("*/*/index.html")) + sorted(ROOT.glob("*/index.html")) + [ROOT / "index.html"]
-    out += sorted(ROOT.glob("src/*.js")) + sorted(ROOT.glob("*/*/data.js"))
-    return [p for p in out if p.exists()]
+    out += sorted(ROOT.glob("src/*.js")) + sorted(ROOT.glob("*/*.js")) + sorted(ROOT.glob("*/*/*.js"))
+    skip = {"src", "tools", "sync", "plugins", "guide-src", "docs", "node_modules"}
+    return sorted({p for p in out if p.exists() and not (skip & set(p.relative_to(ROOT).parts[:-1]) - {"src"})})
+
+
+VALUE = re.compile(r"""(\w+)\s*:\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\$]|\\.)*)`)""")
+
+
+def strings(text):
+    """{lang: {key: value}} from every Loopy.addStrings({ en: {...}, de: {...} }), in "double", 'single' or
+    `backtick` quotes (a backtick value with ${...} in it is not plain text and is left out)."""
+    out = {"en": {}, "de": {}}
+    for m in re.finditer(r"Loopy\.addStrings\(\s*\{", text):
+        body = block(text, m.end() - 1) or ""
+        for lang in out:
+            lm = re.search(r"\b" + lang + r"\s*:\s*\{", body)
+            if lm:
+                for k, *v in VALUE.findall(block(body, lm.end() - 1) or ""):
+                    out[lang][k] = next(x for x in v if x) if any(v) else ""
+    return out
 
 
 def rel(p):
@@ -169,6 +189,10 @@ def self_test():
     hard = ["Consequently, synchronisation functionality necessitates comprehensive authentication considerations."] * 3
     expect("easy text scores high", (ease(easy, "en") or 0) > 90, True)
     expect("hard text scores low", (ease(hard, "en") or 100) < 20, True)
+    expect("quotes", strings("""Loopy.addStrings({ en: { a: "Tap.", b: 'Tap two.', c: `Tap three.` },
+        de: { a: "Tippe.", b: 'Tippe zwei.', c: `Tippe drei.` } })"""),
+           {"en": {"a": "Tap.", "b": "Tap two.", "c": "Tap three."}, "de": {"a": "Tippe.", "b": "Tippe zwei.", "c": "Tippe drei."}})
+    expect("files next to a page", any(str(p).endswith("little/door.js") for p in files()), (ROOT / "little/door.js").exists())
     expect("kind", (kind("help/index.html"), kind("math/plus-minus/index.html"), kind("src/loopy.js")),
            ("grown-up", "kid", "kid"))
     print("plain_words self-test:", "ok" if ok else "FAILED")
@@ -180,7 +204,8 @@ def main():
         return self_test()
     if "--report" in sys.argv:
         return report()
-    asked = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv[:-1] else None
+    # tools/check.py --base REF passes its base on as CHECK_BASE.
+    asked = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv[:-1] else os.environ.get("CHECK_BASE")
     base = find_base(asked)
     if base is None:
         print(f"No `{asked or 'origin/main'}` to compare with: checking every string.")

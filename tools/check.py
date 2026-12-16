@@ -336,7 +336,7 @@ def main(argv):
             print(f"-  {name}: not run here. Get it with: {how}", flush=True)
             continue
         began = time.time()
-        p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, env={**os.environ, **env})
+        p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, env={**os.environ, "CHECK_BASE": base, **env})
         took = f"{time.time() - began:.0f}s"
         if p.returncode == 0:
             passed.append(name)
