@@ -53,6 +53,16 @@ Signed in with Google, you can tick **Keep our family code with my account**. A 
 
 If loopy finds two children who are one child, it joins them and the stars add up. If unsure, it asks **Same child?** **Undo join** in **Settings**, **Kids** works for up to 7 days.
 
+## Merge two families
+
+Two families, one set of kids? Open **Settings**, **For grown-ups**, **Family sync** (it must be on) and tap **Merge families**. Type or scan the other family's code, then tap **Merge**.
+
+- A child in both families (same name, or a join loopy knows) keeps the **bigger** star count. Stars are not added up.
+- Kids who are only in one family are kept.
+- The other family's devices move over by themselves the next time they sync.
+- Up to 6 kids fit together. If it is more, remove a child first.
+- **It can't be undone.** Save a [backup file](/loopy/guide/stars/backup-file/) first.
+
 ## Turn it off
 
 - **Turn off**: this device only.
