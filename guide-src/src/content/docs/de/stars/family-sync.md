@@ -53,6 +53,22 @@ Mit Google angemeldet, kannst du **Unseren Familien-Code bei meinem Konto speich
 
 Findet loopy zwei Kinder, die ein Kind sind, fügt es sie zusammen, und die Sterne zählen zusammen. Ist es unsicher, fragt es **Dasselbe Kind?** **Zusammenfügen rückgängig machen** in **Einstellungen**, **Kinder** geht bis zu 7 Tage lang.
 
+## Familien zusammenführen
+
+Zwei Familien, ein Satz Kinder? Öffne **Einstellungen**, **Für Erwachsene**, **Familien-Sync** (er muss an sein) und tippe auf **Familien zusammenführen**. Tippe den Code der anderen Familie ein und tippe auf **Zusammenführen**. Ein Fenster öffnet sich. Tippe noch einmal auf **Zusammenführen**, um fertig zu werden.
+
+Im Fenster gibt es keinen Scanner. Zum Scannen öffne mit der Gerätekamera den QR-Link, den das andere Gerät der anderen Familie zeigt.
+
+- Ein Kind in beiden Familien (gleicher Name, oder ein Beitritt, den loopy kennt) behält die **größere** Sternzahl. Die Sterne werden nicht zusammengezählt.
+- Kinder, die nur in einer Familie sind, bleiben.
+- Das Fenster zeigt jedes Paar, zum Beispiel "Mia: 40 hier, 25 dort → 40".
+- Die andere Familie kann diese Sterne weiter sehen und ändern.
+- Speichert die andere Familie ihren Code bei einem Konto, kann der loopy-Server dann auch diese Familie öffnen.
+- Die Geräte der anderen Familie wechseln beim nächsten Abgleich von selbst hierher.
+- Bis zu 6 Kinder passen zusammen. Sind es mehr, entferne zuerst ein Kind. Sichere vorher beide Familien. Wenn du ein Kind entfernst, werden seine Sterne auf diesem Gerät gelöscht.
+- Angemeldet und mit Familien-Sync an ist das Sicherungsfeld versteckt. Melde dich ab, um es zu zeigen. Der Familien-Sync bleibt an.
+- **Das lässt sich nicht rückgängig machen.** Speichere vorher eine [Sicherungsdatei](/loopy/guide/de/stars/backup-file/).
+
 ## Ausschalten
 
 - **Ausschalten**: nur dieses Gerät.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xfilkMjavfirZjLHtXVR29wjV0jHmP9y6WyJT6fZ8P8='; style-src 'self' 'sha256-D+yiRo78EGByAs6bYrzIwHg/SzPZyfAlePGBfq6JnFc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xfilkMjavfirZjLHtXVR29wjV0jHmP9y6WyJT6fZ8P8='; style-src 'self' 'sha256-EAGbMXLcvt8RZN0wAuKPAV5L2fpc9Z21/ks0cPcYeLY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -360,8 +360,8 @@ footer p { margin: 0; }
 .sync-more > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--c1); text-decoration: underline; cursor: pointer; }
 .sync-more > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .sync-more[open] { display: flex; flex-direction: column; gap: var(--row-gap); }
-.sync-join { display: flex; gap: 8px; }
-.sync-join input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-transform: uppercase; }
+.sync-join { display: flex; flex-wrap: wrap; gap: 8px; }
+.sync-join input { flex: 1 1 12em; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-transform: uppercase; }
 .sync-join input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 /* Add to home screen: the last part of Settings, and the box with the steps for this device. */
 .set-app { display: flex; flex-direction: column; gap: 10px; border-top: 2px dashed var(--line); padding-top: 12px; }

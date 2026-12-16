@@ -23,4 +23,4 @@ The file holds the children's names and stars. Keep it private, like a photo.
 
 Opening a backup only adds. Nothing is taken away.
 
-**Tip:** signed in with Family sync on, this box is hidden. Family sync already keeps a copy on every family device.
+**Tip:** signed in with Family sync on, this box is hidden. Family sync already keeps a copy on every family device. To show the box, sign out. Family sync stays on.
