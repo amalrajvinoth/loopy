@@ -23,4 +23,4 @@ Die Datei enthält die Namen und Sterne der Kinder. Behandle sie privat, wie ein
 
 Eine Sicherung fügt nur hinzu. Nichts geht verloren.
 
-**Tipp:** Angemeldet und Familien-Sync an? Dann ist dieses Feld versteckt. Der Familien-Sync hält schon eine Kopie auf jedem Gerät der Familie.
+**Tipp:** Angemeldet und Familien-Sync an? Dann ist dieses Feld versteckt. Der Familien-Sync hält schon eine Kopie auf jedem Gerät der Familie. Melde dich ab, um das Feld zu zeigen. Der Familien-Sync bleibt an.
