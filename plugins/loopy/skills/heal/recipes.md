@@ -230,6 +230,9 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Looks like: step "Every new or changed on-screen sentence is short" red; `FAIL math/x/index.html \`key\` (de): a sentence of 24 words (a kid page allows 20)`.
 - Only strings this change added or changed are checked (`tools/plain_words.py --base <ref>`); old text never turns it red. A FAIL for many old strings means it had nothing to compare with: the step must fetch the PR's base sha.
 - Fix: split the sentence into two or three short ones, in both languages. A list of games or units reads better as a short intro plus the list. When the long sentence is the point, add `Long text: <why>` to the pull request body. `--report` shows reading ease per page. (16 Dec 2026)
+## Rubric self-test fails
+- Looks like: step "The rubric shuffle test does its sums right" red; `FAIL kappa near: got ..., want ...` or `FAIL rubric docs has 4 to 6 questions ...`.
+- Fix: a sum line means `tools/rubric_stats.py` changed a formula: check it against a second way of working it out (the test names one), then fix the code. A rubric line means a file in `tools/rubrics/` lost a question's `id`, `weight` or `ask`, or has more than 6 questions. (16 Dec 2026)
 
 ## Lighthouse budgets are red
 - Looks like: job "Lighthouse budgets" red; `categories:performance failure for minScore assertion` or `cumulative-layout-shift failure` on one URL, with the artifact `lighthouse-pull-request` (the reports). A `resource-summary:total:size` line is a warning, not red: Lighthouse counts headers, icon, manifest and the lazy parts too (the progress page is 101 KB that way); the 100 KB gate is `review.py --budget`.

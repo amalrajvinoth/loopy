@@ -1,0 +1,21 @@
+{
+  "name": "docs",
+  "about": "A game's README.md, read by a parent or a teacher. One document is one README.",
+  "applies_to": "<subject>/<game>/README.md",
+  "language": "en",
+  "bands": {
+    "1-3": "No: the README does not do this.",
+    "4-5": "No, but with a small fix it would.",
+    "6-7": "Yes, but something is missing or unclear.",
+    "8-9": "Yes: clear and complete, could be a little better.",
+    "10": "Yes: a parent gets it at once."
+  },
+  "questions": [
+    {"id": "how-to-play", "weight": 2, "ask": "Does it tell a child or parent how to play, step by step, so they could start without trying the game first?"},
+    {"id": "age-levels", "weight": 2, "ask": "Does it say what gets harder with age, naming ages or grades and what changes at each?"},
+    {"id": "settings", "weight": 1, "ask": "Does it name each setting and say in a few words what it changes?"},
+    {"id": "help-example", "weight": 1, "ask": "Does it give a real example of the help a child sees after a wrong answer?"},
+    {"id": "plain-words", "weight": 1, "ask": "Is it written in plain, short sentences a parent can read in a minute, with no developer words?"}
+  ],
+  "validated": null
+}

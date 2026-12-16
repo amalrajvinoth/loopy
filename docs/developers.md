@@ -106,6 +106,7 @@ ENGINE=webkit node tools/e2e/play.mjs         # the same in WebKit, the engine b
 ENGINE=pinned node tools/e2e/pictures.mjs     # the home page and six games still look the same at the eight sizes (pictures in tools/e2e/pictures/; once: node tools/a11y/node_modules/playwright-core/cli.js install chromium-headless-shell)
 python3 tools/review.py --budget              # the size budgets as a check: 100 KB per page, loopy.js grows by at most 2 KB
 python3 tools/plain_words.py                  # every new or changed on-screen sentence is short: 20 words for a child, 30 on grown-up pages (--report: reading ease per page)
+python3 tools/rubric_stats.py --help         # rubrics in tools/rubrics/ and the shuffle test that proves a question beats chance (loopy-review skill, rubric.md)
 node tools/lint/check.mjs                     # the styles: Baseline CSS only (30 months in every browser), theme colours in pages, nothing broken or doubled (once: npm ci --prefix tools/lint --ignore-scripts)
 ```
 
