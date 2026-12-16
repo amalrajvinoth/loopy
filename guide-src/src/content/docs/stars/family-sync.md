@@ -59,6 +59,8 @@ Two families, one set of kids? Open **Settings**, **For grown-ups**, **Family sy
 
 - A child in both families (same name, or a join loopy knows) keeps the **bigger** star count. Stars are not added up.
 - Kids who are only in one family are kept.
+- The box shows each pair, like "Mia: 40 here, 25 there → 40".
+- The other family can still see and change these stars.
 - The other family's devices move over by themselves the next time they sync.
 - Up to 6 kids fit together. If it is more, remove a child first.
 - **It can't be undone.** Save a [backup file](/loopy/guide/stars/backup-file/) first.

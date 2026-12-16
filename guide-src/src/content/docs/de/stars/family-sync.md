@@ -59,6 +59,8 @@ Zwei Familien, ein Satz Kinder? Öffne **Einstellungen**, **Für Erwachsene**, *
 
 - Ein Kind in beiden Familien (gleicher Name, oder ein Beitritt, den loopy kennt) behält die **größere** Sternzahl. Die Sterne werden nicht zusammengezählt.
 - Kinder, die nur in einer Familie sind, bleiben.
+- Das Fenster zeigt jedes Paar, zum Beispiel "Mia: 40 hier, 25 dort → 40".
+- Die andere Familie kann diese Sterne weiter sehen und ändern.
 - Die Geräte der anderen Familie wechseln beim nächsten Abgleich von selbst hierher.
 - Bis zu 6 Kinder passen zusammen. Sind es mehr, entferne zuerst ein Kind.
 - **Das lässt sich nicht rückgängig machen.** Speichere vorher eine [Sicherungsdatei](/loopy/guide/de/stars/backup-file/).

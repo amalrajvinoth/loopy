@@ -236,16 +236,17 @@
 
   // Adds a checked child from a code to what this device has. Everything is cleaned again before it is saved.
   // mx: a family merge (Family sync): the first 10 hex of the merged family's id. A child in both keeps the bigger star count, so
-  // what the join counted twice goes into rewards.m[mx] and comes off again. strict: a stars code typed in by hand never lowers stars.
+  // what the join counted twice goes into rewards.m[mx] and comes off again (once: with m[mx] there, new stars stay). strict or mx: another
+  // copy's m never lowers stars here.
   function merge(got, id, mx, strict) {
     // Stars add up device by device, and a copy read twice adds nothing (Loopy.rewards.join).
     var R = Loopy.rewards, mine = R.clean(read("rewards", id)), g = R.clean(got.rewards), j = R.join(mine, got.rewards);
-    if (strict && got.rewards && got.rewards.m && j.stars < Math.max(mine.stars, g.stars)) {
+    if ((strict || mx) && got.rewards && got.rewards.m && j.stars < Math.max(mine.stars, g.stars)) {
       var plainR = Object.assign({}, got.rewards);
       delete plainR.m;   // codes only add: a code's m never takes stars away from this device
       j = R.join(mine, plainR);
     }
-    var over = mx ? j.stars - Math.max(mine.stars, g.stars) : 0;
+    var over = mx && !mine.m[mx] ? j.stars - Math.max(mine.stars, g.stars) : 0;
     if (over > 0) { j.m[mx] = (j.m[mx] || 0) + over; j.stars -= over; j = R.clean(j); }
     put("rewards", j, id);
 
@@ -325,14 +326,16 @@
       var free = function (k) { return !used[k.id] && !(m.u[k.id] && inCode[canon(m, m.u[k.id])] && canon(m, m.u[k.id]) !== cu); };
       var same = function (k) { return name && free(k) && k.name.toLowerCase() === name.toLowerCase(); };
       var byId = cu ? here.filter(function (k) { return m.u[k.id] && canon(m, m.u[k.id]) === cu; })[0] : null;
-      var id = byId ? byId.id : null, fresh = false;
+      var hit = mx ? pickMerge(m, here, c, inCode, used) : null;
+      if (hit === "gone") return;
+      var id = mx ? (hit ? hit.id : null) : byId ? byId.id : null, fresh = false;
       // A child removed here does not come back from Family sync, whatever its name now matches (a stars code typed in by hand still brings it).
       if (!id && quiet && cu && m.gone.indexOf(cu) >= 0) return;
       if (empty && id === empty.id) empty = null;   // the blank profile is this child's now
       // With an id, "the child playing" is only safe when this device has one child; without (an old code) it is as it always was.
-      if (!id) id = !name ? (cu && (kids.length > 1 || here.length > 1) ? null : now) : (here.filter(same)[0] || {}).id || null;
-      if (!id && empty && free(empty)) { id = empty.id; Loopy.kids.edit(id, name, c.pic); empty = null; }
-      if (!id && quiet && kids.length === 1 && unnamed.length === 1 && name && free(unnamed[0])) { id = unnamed[0].id; Loopy.kids.edit(id, name, c.pic); }
+      if (!id && !mx) id = !name ? (cu && (kids.length > 1 || here.length > 1) ? null : now) : (here.filter(same)[0] || {}).id || null;
+      if (!id && !mx && empty && free(empty)) { id = empty.id; Loopy.kids.edit(id, name, c.pic); empty = null; }
+      if (!id && !mx && quiet && kids.length === 1 && unnamed.length === 1 && name && free(unnamed[0])) { id = unnamed[0].id; Loopy.kids.edit(id, name, c.pic); }
       if (!id) { id = Loopy.kids.create(name, c.pic); fresh = true; }
       if (!id) return;
       used[id] = 1;
@@ -365,15 +368,32 @@
     ["theme", "font", "sound", "lang"].forEach(function (k) { var v = choice(k, d[k]); if (get(k) === null && v) put(k, v); });
     return true;
   }
-  // Would the children in this code fit with the ones here (at most Loopy.kids.MAX)? The same matching as load, without saving.
-  function fits(d) {
-    var m = look(meta()), here = Loopy.kids.list(), got = cleanSame(d.same), n = here.length;
+  // The child here that a child of another family's copy is, in a merge: by id, then by name; nothing else ("gone": removed here).
+  function pickMerge(m, here, c, inCode, used) {
+    var name = Loopy.kids.cleanName(c.n), cu = UID.test(c.u) ? canon(m, c.u) : "";
+    var of = function (k) { return m.u[k.id] ? canon(m, m.u[k.id]) : ""; };
+    var byId = cu ? here.filter(function (k) { return of(k) === cu; })[0] : null;
+    if (byId) return byId;
+    if (cu && m.gone.indexOf(cu) >= 0) return "gone";
+    return name ? here.filter(function (k) { return !used[k.id] && !(of(k) && inCode[of(k)] && of(k) !== cu) && k.name.toLowerCase() === name.toLowerCase(); })[0] || null : null;
+  }
+  // The children of a copy as a merge matches them: [{ c: child, k: the child here or null }] (removed ones left out), same rules as load.
+  function mergePairs(d) {
+    var m = look(meta()), here = Loopy.kids.list(), got = cleanSame(d.same), inCode = {}, used = {}, out = [];
     Object.keys(got).forEach(function (hi) { link(m, hi, got[hi]); });
-    kidsOf(d).forEach(function (c) {
-      var name = Loopy.kids.cleanName(c.n), cu = UID.test(c.u) ? canon(m, c.u) : "";
-      if (!here.some(function (k) { return (cu && m.u[k.id] && canon(m, m.u[k.id]) === cu) || (name && k.name.toLowerCase() === name.toLowerCase()); })) n++;
+    var kids = kidsOf(d);
+    kids.forEach(function (c) { if (UID.test(c.u)) inCode[canon(m, c.u)] = 1; });
+    kids.forEach(function (c) {
+      var k = pickMerge(m, here, c, inCode, used);
+      if (k === "gone") return;
+      if (k) used[k.id] = 1;
+      out.push({ c: c, k: k });
     });
-    return n <= Loopy.kids.MAX;
+    return out;
+  }
+  // Would the children in this code fit with the ones here (at most Loopy.kids.MAX)? The same matching as load in a merge, without saving.
+  function fits(d) {
+    return Loopy.kids.list().length + mergePairs(d).filter(function (p) { return !p.k; }).length <= Loopy.kids.MAX;
   }
   // Codes from before: { s: stars, b: { game: best } }.
   function loadOld(d) {
@@ -429,6 +449,9 @@
         var one = function (n, s) { return withStars ? { n: n, s: s } : n; };
         if (got.old) return got.old && typeof got.old === "object" && typeof got.old.s === "number" ? [one("", Loopy.rewards.clean({ stars: got.old.s }).stars)] : null;
         var kids = kidsOf(got.v2);
+        if (kids && withStars) return mergePairs(got.v2).map(function (p) {
+          return { n: Loopy.kids.cleanName(p.c.n), s: Loopy.rewards.clean(p.c.rewards).stars, h: p.k ? Loopy.rewards.clean(read("rewards", p.k.id)).stars : -1 };
+        });
         return kids ? kids.map(function (c) { return one(Loopy.kids.cleanName(c.n), Loopy.rewards.clean(c.rewards).stars); }) : null;
       }).catch(function () { return null; });
     },

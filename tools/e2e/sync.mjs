@@ -1126,7 +1126,7 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   skew += 11000;
   await tryMerge(P1, qCode);
   const box = ask(P1);
-  check("The box asks first, names the other family and lists its children with their stars", await until(async () => /Merge the two families\?/.test(await box.innerText().catch(() => ""))) && /Mia \(25 ★\)/.test(await box.innerText()) && /Ben \(7 ★\)/.test(await box.innerText()) && /can't be undone/.test(await box.innerText()), (await box.innerText().catch(() => "")).slice(0, 120));
+  check("The box asks first, names the other family and lists its children with their stars", await until(async () => /Merge the two families\?/.test(await box.innerText().catch(() => ""))) && /Mia: 40 here, 25 there → 40/.test(await box.innerText()) && /Ben \(7 ★\)/.test(await box.innerText()) && /can't be undone/.test(await box.innerText()), (await box.innerText().catch(() => "")).slice(0, 120));
   check("Nothing changed before Merge was tapped", await view(P1.page) === "*Mia=40", await view(P1.page));
   skew += 11000;
   await box.getByRole("button", { name: "Merge", exact: true }).click();
@@ -1173,13 +1173,26 @@ const U = await device("U"), V = await device("V"), T = await device("T");
     const bytes = new TextEncoder().encode(JSON.stringify(d));
     await Loopy.backup.importCode("LOOPY2-J" + btoa(String.fromCharCode(...bytes)));
     const after = JSON.parse(localStorage.getItem(key)).stars;
-    return { once: once.stars, twice: twice.stars, two: two.stars, noM: noM.stars, noC: noC.stars, bad: bad.stars, badKeys: Object.keys(bad.m).length, before, after };
+    // A merged copy with a hostile m and no counts must not lower the stars here.
+    const hostile = { v: 2, p: [{ n: "Mia", pic: "🐰", rewards: { stars: 0, b: 0, c: {}, m: { "1111111111": 900000 } } }] };
+    await Loopy.backup.mergeCode("LOOPY2-J" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(hostile)))), "abcdef0123");
+    const afterHostile = JSON.parse(localStorage.getItem(key)).stars;
+    // A mutual merge (A merges B, B merges A) uses one key, so the stars come off once.
+    const other = { v: 2, p: [{ n: "Mia", pic: "🐰", rewards: { stars: 15, b: 0, c: { yyyyyyyy: 15 } } }] };
+    const key2 = "0a0a0a0a0a";
+    await Loopy.backup.mergeCode("LOOPY2-J" + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(other)))), key2);
+    const first = JSON.parse(localStorage.getItem(key)).stars;
+    await Loopy.backup.mergeCode(await Loopy.backup.exportCode(), key2);
+    const second = JSON.parse(localStorage.getItem(key)).stars;
+    return { afterHostile, first, second, once: once.stars, twice: twice.stars, two: two.stars, noM: noM.stars, noC: noC.stars, bad: bad.stars, badKeys: Object.keys(bad.m).length, before, after };
   });
   check("Joining the same copy twice changes nothing", units.once === 40 && units.twice === 40, JSON.stringify(units));
   check("Two merged families (two m keys) both come off", units.two === 40, String(units.two));
   check("A copy with counts but no m does not lift the total back to 65", units.noM === 40, String(units.noM));
   check("A copy without counts still lifts the total", units.noC === 50, String(units.noC));
-  check("m keeps only 10-hex keys and whole numbers", units.badKeys === 0 || units.bad === 5, JSON.stringify([units.bad, units.badKeys]));
+  check("m keeps only 10-hex keys and whole numbers", units.badKeys === 0 && units.bad === 5, JSON.stringify([units.bad, units.badKeys]));
+  check("A merged copy with a hostile m never lowers the stars here", units.afterHostile >= units.before, `${units.before} -> ${units.afterHostile}`);
+  check("A mutual merge (the same key both ways) takes stars off once", units.first === units.afterHostile && units.second === units.afterHostile, JSON.stringify([units.afterHostile, units.first, units.second]));
   check("A stars code with a huge m never lowers the stars here", units.after >= units.before, `${units.before} -> ${units.after}`);
 
   // An old copy saved over P's family copy (no m): the merge heals back to 40.

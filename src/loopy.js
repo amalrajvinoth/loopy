@@ -1136,7 +1136,7 @@ document.documentElement.classList.add("loopy-building");
       .forEach(function (k) { out.c[k] = num(c[k]); sum += out.c[k]; });
     // m: stars taken off when two families were merged, by the merged family's id (first 10 hex). Not counted toward MAX_DEV.
     var m = perDevice(raw.m) ? raw.m : {}, msum = 0;
-    Object.keys(m).filter(function (k) { return /^[0-9a-f]{10}$/.test(k) && num(m[k]); }).slice(0, 16)
+    Object.keys(m).filter(function (k) { return /^[0-9a-f]{10}$/.test(k) && num(m[k]); }).sort().slice(0, 16)
       .forEach(function (k) { out.m[k] = num(m[k]); msum += out.m[k]; });
     // Saved before stars per device (no c): every star so far is the base. stars never drops below what was saved.
     out.b = Math.max(c ? num(raw.b) : 0, out.stars - (sum - msum));
