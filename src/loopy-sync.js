@@ -366,11 +366,12 @@
         if (ok === "full") return "syMergeFull";
         if (!ok) return "syError";
         return round(true).then(function () {
-          if (st !== s || s.x) return "syNoNet";
-          return mark(s, b).then(function (n) {
+          if (st !== s) return "syError";
+          // Saving here can wait (offline, or the server asks to wait): the children are in already, so the marker waits too (reassert).
+          return (s.x ? Promise.resolve(0) : mark(s, b)).then(function (n) {
             if (n === "moved") return "syMergeMoved";
             if (n === "full") return "syMergeFull";
-            if (n === 429) later();
+            if (n === 429 || s.x) later();
             // The record is kept either way: a marker that was not written is put there later (reassert).
             var rec = { i: b.i, w: b.w, k: b.k, e: n === 200 ? b.e : "", u: Date.now() + MOVE_DAYS * 86400000 };
             s.mv = (s.mv || []).filter(function (x) { return x.i !== b.i; }).concat(rec).slice(-4);

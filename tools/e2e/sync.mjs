@@ -1270,7 +1270,7 @@ const U = await device("U"), V = await device("V"), T = await device("T");
   check("A marker the server refuses says the merge is here and the others follow soon", await until(async () => /will move over soon/.test(await zBox.innerText().catch(() => ""))), (await zBox.innerText().catch(() => "")).slice(-120));
   const early = await P1.page.evaluate(() => ({ merged: sessionStorage.getItem("loopy.syncMerged"), mv: JSON.parse(localStorage.getItem("loopy.sync")).mv.filter(m => m.e === "").length }));
   check("and sets no Merged. flag, does not touch the other copy, and keeps the record to try again", early.merged === null && early.mv === 1 && env.DB.rows.get(zId).b === zBefore, JSON.stringify(early));
-  check("This family was saved before the marker was tried", posts.indexOf(pId) >= 0 && posts.indexOf(pId) < posts.indexOf(zId), JSON.stringify(posts.map(x => x.slice(0, 4))));
+  check("This family was saved before the marker was tried", posts.indexOf(pId) >= 0 && (posts.indexOf(zId) < 0 || posts.indexOf(pId) < posts.indexOf(zId)), JSON.stringify(posts.map(x => x.slice(0, 4))));
   refuse = false;
   skew += 11000; await home(P1.page);
   check("On the next visit the marker is put there", await until(() => env.DB.rows.get(zId).b !== zBefore), "");
