@@ -25,6 +25,7 @@
     "checks.yml: The Claude Code plugins match the repo",
     "checks.yml: The counting rules of the plain words check judge made-up text right",
     "checks.yml: Every new or changed on-screen sentence is short (20 words for a child, 30 for a grown-up, English and German)",
+    "checks.yml: The rubric shuffle test does its sums right and every rubric is well formed (tools/rubric_stats.py)",
     "checks.yml: Every page stays in its size budget (100 KB sent; loopy.js and loopy.css grow by at most 2 KB)",
     "checks.yml: accessibility (part ${{ matrix.part }} of ${{ needs.changes.outputs.a11y == 'all' && 2 || 1 }}, ${{ matrix.engine }})",
     "checks.yml: Install the minifier (exact versions from the lock file)",
@@ -178,6 +179,7 @@
     "tools/ralph/issue.py",
     "tools/ralph/status.py",
     "tools/review.py",
+    "tools/rubric_stats.py",
     "tools/seo.py",
     "tools/seo_de.py",
     "tools/site.py",
@@ -229,5 +231,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "32da7f0"
+  "learned_at": "2b34f52"
 }

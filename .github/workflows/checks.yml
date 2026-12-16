@@ -118,6 +118,8 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "$BASE"
           python3 tools/plain_words.py --base "$BASE"
+      - name: The rubric shuffle test does its sums right and every rubric is well formed (tools/rubric_stats.py)
+        run: python3 tools/rubric_stats.py --self-test
       # On a pull request the base is the commit the merge was made against (base.sha), not the branch, which may
       # have moved on. The run a picture refresh dispatches (refresh-pictures.yml) has no pull request in its
       # context, so it looks the pull request up by branch; without one (a push to main) there is nothing to gate.

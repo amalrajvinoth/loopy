@@ -1,0 +1,21 @@
+{
+  "name": "kid-text",
+  "about": "The English on-screen strings of one game (its Loopy.addStrings en block), read by a child of the game's youngest age.",
+  "applies_to": "<subject>/<game>/index.html, the en strings",
+  "language": "en",
+  "bands": {
+    "1-3": "No: a child would be stuck or confused.",
+    "4-5": "No, but one or two strings away from it.",
+    "6-7": "Yes, but some strings fall short.",
+    "8-9": "Yes: clear for a child, a few words could be simpler.",
+    "10": "Yes: a young child gets every line at once."
+  },
+  "questions": [
+    {"id": "clear-ask", "weight": 2, "ask": "Does every question or task tell the child exactly what to do (tap, type, pick), in words a young child knows?"},
+    {"id": "helps-after-wrong", "weight": 2, "ask": "After a wrong answer, does the explanation show how to reach the right answer, not only what it is?"},
+    {"id": "kind-tone", "weight": 1, "ask": "Is the tone kind and calm everywhere, never blaming the child?"},
+    {"id": "age-fit", "weight": 1, "ask": "Are the words fit for the youngest age the game serves (no long words where a short one works)?"},
+    {"id": "names-what-is-there", "weight": 1, "ask": "Does the help text name only things that are on the card (no coins, pieces or pictures the child cannot see)?"}
+  ],
+  "validated": null
+}
