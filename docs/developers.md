@@ -31,7 +31,7 @@ The site is plain HTML, CSS and JavaScript. One small build step makes the share
 | `RELEASES.md` | What's new: one line per big change, for parents |
 | `guide-src/` | The loopy guide, made with Astro and Starlight: a page for every game and every part of the site, in English and German. It goes live at `/loopy/guide/`. Nothing in it changes the games ([how](../guide-src/README.md)) |
 | `.github/workflows/pages.yml` | Puts the site live: the games as they are, plus the small files and `sw.js` it builds from `src/`, plus the built guide. Its last job opens the live site and checks it serves this very version, so nobody has to look by hand |
-| `.github/workflows/dependabot-merge.yml` | Merges a Dependabot update by itself once every check is green, then starts the deploy. A red one stays open for a person |
+| `.github/workflows/dependabot-merge.yml` | Merges a Dependabot update (security fixes too) by itself once every check is green, then starts the deploy. A red one or a major version stays open for a person |
 | `.github/workflows/lighthouse.yml` | Once a month, scores the live site on a phone (home page, a game, the guide; a warm-up run, then the median of three) and goes red under 90. The reports are kept with the run |
 | `.github/workflows/forks.yml` | Every Monday, lists new forks, says when the star count went up, and gives clone counts when a token allows it, in the run's Summary. The "Forks and stars" issue keeps the last counts and gets a comment when they go up, so the owner gets an email. GitHub has no notification of its own for forks or stars |
 | `.github/workflows/sync.yml` | Puts the Family sync server live on Cloudflare, once the owner has added the Cloudflare secrets ([how](../sync/README.md)) |

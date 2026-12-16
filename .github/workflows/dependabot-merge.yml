@@ -6,6 +6,9 @@
 # and one with a major version in it (1.x to 2.x), stays open for a person to look at: a major version can
 # change what a tool does, and two of these tools shape what visitors load (esbuild builds loopy.js, Astro
 # builds the guide). Dependabot also waits 7 days after a release before proposing it (.github/dependabot.yml).
+# Security fixes skip that wait and are merged here the same way. The main ruleset requires "All checks", so
+# GitHub itself also refuses a merge that is not green. That rule must not require the branch to be up to date
+# with main: a weekly batch would then stop after the first merge, because the rest fall behind.
 #
 # The merge uses the Actions token. GitHub starts no workflows for pushes made with that token, so the
 # last step starts the Pages deploy and the checks on main itself (starting a workflow is the one exception).
