@@ -15,6 +15,15 @@ A loop that says nothing when nothing needs a person. One message at most, one s
 - Open roadmap issues in #21: the next one in order, and any issue with no pull request for more than two weeks.
 - On a fresh clone of `main`: `python3 plugins/loopy/scripts/drift.py` and `python3 tools/review.py` (its `docs` rows). Nothing else runs; the browser tests ran on every merge.
 
+## Monthly: tidy the setup
+
+On the first Monday of the month, also look at what Claude reads every time, and cut what got old:
+- `AGENTS.md` and `CLAUDE.md`, line by line: could Claude find this by reading the code? Would it look for it? A line that fails both is a cut. A "never" or "always" rule a hook or a `permissions.deny` entry could hold instead is a hook.
+- Skills in `.claude/skills/`: two with near the same description (Claude may pick either), or one no ask has used in two months.
+- Scheduled tasks and loops: still needed, still green.
+
+Put what you found in the message as numbered options, one line each, the recommended one marked ⭐. Cutting a rule, skill or task is the owner's word.
+
 ## 2. Decide
 
 | Found | Do |
