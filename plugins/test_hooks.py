@@ -192,7 +192,6 @@ def fake_repo(tmp):
     (r / "other.html").write_text("<p>one</p>\n")
     (r / "loopy.js").write_text("built\n")
     git("init", "-q", "-b", "main"); git("config", "user.email", "t@t"); git("config", "user.name", "t")
-    git("config", "commit.gpgsign", "false")  # the owner signs every commit; a throwaway repo has no key
     git("add", "."); git("commit", "-qm", "base")
     git("checkout", "-qb", "side")
     (r / "page.html").write_text("<html>\n" + meta.format("side") + "<p>hi</p>\n")
