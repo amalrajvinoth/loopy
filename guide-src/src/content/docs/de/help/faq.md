@@ -58,7 +58,7 @@ Ja. Die alte Adresse bekommt keine Neuerungen mehr und schließt bald. Wenn dein
 
 ## Kann ich von neuen Spielen hören?
 
-Ja. Kreuze in **Einstellungen**, **Für Erwachsene** das Kästchen an und melde dich mit Google an oder tippe deine E-Mail ein. Du bekommst nur bei einem neuen Spiel eine Nachricht. Siehe [Einstellungen auf der Startseite](/loopy/guide/de/settings/home-settings/#erwachsene).
+Ja. Kreuze in **Einstellungen**, **Für Erwachsene** das Kästchen an und melde dich mit Google an oder tippe deine E-Mail ein. Du bekommst nur bei einem neuen Spiel eine Nachricht. Siehe [Einstellungen auf der Startseite](/loopy/guide/de/settings/home-settings/#e-mail).
 
 ## Warum fragt loopy nach einem Erwachsenen?
 

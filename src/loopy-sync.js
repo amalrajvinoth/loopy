@@ -466,7 +466,7 @@
   // Off: Turn on (a new family code) or Join with a code. On: the code, its QR code (scan it on the other
   // device to join), Sync now and Turn off. A link loopy/#family=CODE asks before joining.
   Loopy.addStrings({
-    en: { syHead: "Family sync", syOff: "Keep the stars the same on all your family's devices, by themselves. Everything is locked on this device before it is sent. The server can't read it, unless you keep the family code with your account. No account needed.",
+    en: { syHead: "Family sync", syOff: "Keep the same stars on all your devices. Everything is locked before it is sent. The server can't read it, unless you keep the family code with your account. No account needed.",
       syOn: "Turn on", syJoin: "Join with a code", syJoinGo: "Join", syCodeLabel: "Family code from your other device",
       syKept: "On, and kept with your account. On a new device, sign in and tap Join. You do not need the code.", syCodeShow: "Show the family code",
       syIs: "On. Your family code:", syScan: "On your other device, scan this or type the code under Family sync, Join with a code.",
@@ -493,7 +493,7 @@
       syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePending: "Merged here. The other family's devices will move over soon.",
       syShare: "Share the link", syShareText: "Open this link on your other device and the stars are there too:",
       syShared: "Link copied! Send it to the other device.", syShareNo: "Copying did not work. Scan the QR code instead." },
-    de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen Geräten deiner Familie gleich, ganz von selbst. Alles wird auf diesem Gerät verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
+    de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen deinen Geräten gleich. Alles wird verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
       syOn: "Einschalten", syJoin: "Mit Code beitreten", syJoinGo: "Beitreten", syCodeLabel: "Familien-Code von deinem anderen Gerät",
       syKept: "An, und bei deinem Konto gespeichert. Melde dich auf einem neuen Gerät an und tippe auf Beitreten. Den Code brauchst du nicht.", syCodeShow: "Familien-Code zeigen",
       syIs: "An. Euer Familien-Code:", syScan: "Scanne das auf deinem anderen Gerät oder tippe den Code dort unter Familien-Sync, Mit Code beitreten ein.",
@@ -650,7 +650,7 @@
     var t = Loopy.t, el = Loopy.el, body = el("div"), msg = el("p");
     function btn(text, cls) { var b = el("button", cls || "kid-btn", text); b.type = "button"; return b; }
     msg.setAttribute("aria-live", "polite");
-    box.replaceChildren(el("p", "set-head", t("syHead")), body, msg);
+    box.replaceChildren(head('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>', t("syHead")), body, msg);
     box.hidden = false;
     // Waits for the page to load, so a tap or a link never slows the first picture.
     /** @type {Promise<Event | void>} */
@@ -906,10 +906,10 @@
   var WAYS = ["google"];
   var KEYRE = /^[A-Za-z0-9_-]{43}$/, MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PROV = /^[a-z]{2,20}$/;
   Loopy.addStrings({
-    en: { acHead: "Grown-ups",
-      acText: "Optional. Sign in so your email is checked, and hear about new games, only when there is a new game, not for every change. Only grown-ups, please. Your child never sees this, and loopy stays free without it.",
+    en: { acHead: "Email",
+      acText: "Optional. Get one email when there is a new game, and nothing else. Only for grown-ups. loopy stays free without it.",
       acGoogle: "Sign in with Google",
-      acHow: "You go to Google's own page and come back. loopy's pages never load anything from Google. What loopy keeps is in the privacy note.",
+      acHow: "You go to Google's own page and come back. More in the privacy note.",
       acOr: "or leave your email without signing in", acIn: "Signed in with Google", acSince: "{mail} · since {date}",
       acKeeps: "loopy keeps your email, your language, when you signed in and Google's number for you. Nothing about your child, and, only if you tick “Keep our family code with my account”, your family code, sealed.",
       acOut: "Sign out", acDel: "Delete my account", acDelSure: "Tap again to delete your account and your email at loopy. Stars and the family code stay.",
@@ -928,10 +928,10 @@
       stTick: "Please tick the box first.", stWait: "Please wait a moment, then try again.", stElse: "Removed from this device. If you saved it on another device too, remove it there as well.",
       stLink: "Also link my email to our Family sync", stLinkWhy: "Then loopy's maker can see which family copy goes with your email, for example to help when sync goes wrong. The copy stays locked: the server still cannot read stars or names, unless you also keep the family code with your account.",
       stLinked: "Linked to your Family sync, unless this email was saved first on another device. Remove and save again to unlink." },
-    de: { acHead: "Für Erwachsene",
-      acText: "Freiwillig. Melde dich an, damit deine E-Mail geprüft ist, und höre von neuen Spielen, nur wenn es ein neues Spiel gibt, nicht bei jeder Änderung. Nur für Erwachsene. Dein Kind sieht das nie, und loopy bleibt auch ohne kostenlos.",
+    de: { acHead: "E-Mail",
+      acText: "Freiwillig. Eine E-Mail, wenn es ein neues Spiel gibt, sonst nichts. Nur für Erwachsene. loopy bleibt auch ohne kostenlos.",
       acGoogle: "Mit Google anmelden",
-      acHow: "Du gehst auf Googles eigene Seite und kommst zurück. Die Seiten von loopy laden nichts von Google. Was loopy speichert, steht in der Datenschutzerklärung.",
+      acHow: "Du gehst auf Googles eigene Seite und kommst zurück. Mehr in der Datenschutzerklärung.",
       acOr: "oder E-Mail ohne Anmeldung hinterlassen", acIn: "Mit Google angemeldet", acSince: "{mail} · seit {date}",
       acKeeps: "loopy speichert deine E-Mail, deine Sprache, wann du dich angemeldet hast und Googles Nummer für dich. Nichts über dein Kind, und nur wenn du „Unseren Familien-Code bei meinem Konto speichern“ ankreuzt, euren Familien-Code, verschlossen.",
       acOut: "Abmelden", acDel: "Mein Konto löschen", acDelSure: "Tippe noch einmal, um dein Konto und deine E-Mail bei loopy zu löschen. Sterne und Familien-Code bleiben.",
@@ -1123,6 +1123,14 @@
     return t ? new Date(t).toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   }
   // Google's "G" mark (a brand picture: its four colours are the same in every theme, so they are fill attributes here), for the Settings button and the gate card.
+  // A Settings heading with a small Lucide line icon in front (the Email and Family sync parts of the grown-ups' card).
+  function head(paths, text) {
+    var p = document.createElement("p");
+    p.className = "set-head";
+    p.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + "</svg>";
+    p.append(text);
+    return p;
+  }
   function gMark() {
     var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 48 48"); svg.setAttribute("width", "1.5em"); svg.setAttribute("height", "1.5em"); svg.setAttribute("aria-hidden", "true");   // 1.5em: a bit taller than the button words
@@ -1142,7 +1150,7 @@
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
     function btn(text, cls) { var b = el("button", cls || "kid-btn", text); b.type = "button"; return b; }
     msg.setAttribute("aria-live", "polite");
-    box.replaceChildren(el("p", "set-head", t("acHead")), body, msg);
+    box.replaceChildren(head('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>', t("acHead")), body, msg);
     box.hidden = false;
     refreshTouch = function (clear) {
       saved = readTouch(); draw();

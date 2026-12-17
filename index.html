@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5zEIDoxg5rkkZflVrhXvb5TXFTiSf3ahMAWLkVCacRE='; style-src 'self' 'sha256-x1wNRtIrD+Jxex17YAauPNT8DdOnCBS5w6m7Pj4KbkI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VHatFmJWyxo/QZWkK1759ZLrz2xbjq0L6vxmhWglLpM='; style-src 'self' 'sha256-73HxV5v2L9ATMpC3KTWO+8DaKDL2WiFTbow0NoVn290='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -320,14 +320,28 @@ footer p { margin: 0; }
 .foot-btn:active { transform: translateY(1px); }
 .foot-btn:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 :root[data-theme="contrast"] .foot-btn:not(:focus-visible) { outline: 2px solid var(--line); outline-offset: -2px; }
-/* The grown-up parts of Settings (Stay in touch, Family sync, Use like an app) fold under one line, closed by default, so a child who opens ⚙ for the colours does not scroll past an email form. */
-.grown { border-top: 2px dashed var(--line); padding-top: 4px; }
-.grown > summary { cursor: pointer; padding: 10px 0; font-weight: 600; min-height: 44px; }
-.grown > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
-.grown-parts { display: flex; flex-direction: column; gap: 12px; }
-.grown-parts > :first-child { border-top: 0; padding-top: 4px; }
+/* The grown-up parts of Settings (Email, Family sync, Use like an app) fold into one card, closed by default, so a child who opens ⚙ for the colours does not scroll past an email form. The closed card is one 44px+ row: a shield, "For grown-ups" with a muted line of what is inside, and a chevron that turns when it opens. */
+.grown { border: 2px solid var(--line); border-radius: 16px; background: var(--chip); }
+.grown > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px var(--card-pad); min-height: 44px; list-style: none; }
+.grown > summary::-webkit-details-marker { display: none; }
+.grown > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.grown-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.grown-t b { font-weight: 700; color: var(--ink); }
+.grown-t small { font-size: 0.85rem; color: var(--muted); }
+.grown > summary svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.grown > summary svg:first-child { color: var(--c1); }
+.grown > summary svg:last-child { color: var(--muted); transition: transform 0.2s; }
+.grown[open] > summary svg:last-child { transform: rotate(180deg); }
+.grown[open] > summary { border-bottom: 2px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .grown > summary svg:last-child { transition: none; } }
+.grown-parts { display: flex; flex-direction: column; gap: var(--row-gap); padding: 4px var(--card-pad) var(--card-pad); }
+.grown-parts > * { border-top: 2px solid var(--line); padding-top: var(--row-gap); }
+.grown-parts > :first-child { border-top: 0; }
+/* Each part starts with a small line icon and its heading, like the other Settings headings. */
+.grown .set-head { display: flex; align-items: center; gap: 8px; }
+.set-head svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Stay in touch (a grown-up's email) and Family sync: two parts of Settings, before Use like an app. */
-.set-sync, .set-touch { display: flex; flex-direction: column; gap: var(--row-gap); border-top: 2px dashed var(--line); padding-top: 12px; }
+.set-sync, .set-touch { display: flex; flex-direction: column; gap: var(--row-gap); }
 .sync-join input.touch-mail { text-transform: none; }
 .touch-form { display: flex; flex-direction: column; gap: var(--row-gap); }
 .touch-form .kid-foot { margin-top: 0; }
@@ -368,7 +382,7 @@ footer p { margin: 0; }
 .sync-join input { flex: 1 1 12em; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-transform: uppercase; }
 .sync-join input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 /* Add to home screen: the last part of Settings, and the box with the steps for this device. */
-.set-app { display: flex; flex-direction: column; gap: 10px; border-top: 2px dashed var(--line); padding-top: 12px; }
+.set-app { display: flex; flex-direction: column; gap: var(--row-gap); }
 .app-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .app-steps li { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
 .app-steps svg { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 12px; background: var(--chip); color: var(--c1); }
@@ -528,7 +542,7 @@ Loopy.addStrings({
     copied: "Copied!", copyByHand: "Select the code and copy it.", badCode: "That code didn't work. Check it was copied in full.",
     toNext: "{n} more stars to the {name} badge. Every right answer earns a star.", toNextOne: "1 more star to the {name} badge. Every right answer earns a star.",
     allBadges: "You have every badge. You're a loopy Master!", earned: "Earned", nStars: "{n} stars", lvName: "Star level {n}",
-    ages: "Ages {a}–{b}", games: "{n} games", game1: "1 game", older: "For older kids", olderNote: "Games for ages {n} and up. Try them any time.", younger: "For younger kids", youngerNote: "Easier games, good for a quick warm-up.", grownFold: "For grown-ups: email, family sync, install", noneForAge: "No games for age {n} yet. Try the ones below.",
+    ages: "Ages {a}–{b}", games: "{n} games", game1: "1 game", older: "For older kids", olderNote: "Games for ages {n} and up. Try them any time.", younger: "For younger kids", youngerNote: "Easier games, good for a quick warm-up.", grownFold: "For grown-ups", grownSub: "Email, family sync, install", noneForAge: "No games for age {n} yet. Try the ones below.",
     math: "Math", languages: "Languages", science: "Science", geography: "Geography", brain: "Brain games",
     pmTitle: "Plus and Minus", pmTag: "Adding and taking away", pmText: "Worksheet-style sums typed on a big number pad. The numbers grow with your age.",
     ttTitle: "Times Tables Sprint", ttTag: "Times tables against the clock", ttText: "60 seconds. Answer as many as you can, then beat your best.",
@@ -605,7 +619,7 @@ Loopy.addStrings({
     copied: "Kopiert!", copyByHand: "Markiere den Code und kopiere ihn.", badCode: "Der Code hat nicht geklappt. Prüfe, ob er ganz kopiert wurde.",
     toNext: "Noch {n} Sterne bis zum Abzeichen {name}. Jede richtige Antwort gibt einen Stern.", toNextOne: "Noch 1 Stern bis zum Abzeichen {name}. Jede richtige Antwort gibt einen Stern.",
     allBadges: "Du hast alle Abzeichen. Du bist ein loopy-Meister!", earned: "Geschafft", nStars: "{n} Sterne", lvName: "Sternenstufe {n}",
-    ages: "{a}–{b} Jahre", games: "{n} Spiele", game1: "1 Spiel", older: "Für ältere Kinder", olderNote: "Spiele ab {n} Jahren. Probier sie jederzeit.", younger: "Für jüngere Kinder", youngerNote: "Leichtere Spiele, gut zum Aufwärmen.", grownFold: "Für Erwachsene: E-Mail, Familien-Sync, App", noneForAge: "Noch keine Spiele für {n} Jahre. Probier die unten.",
+    ages: "{a}–{b} Jahre", games: "{n} Spiele", game1: "1 Spiel", older: "Für ältere Kinder", olderNote: "Spiele ab {n} Jahren. Probier sie jederzeit.", younger: "Für jüngere Kinder", youngerNote: "Leichtere Spiele, gut zum Aufwärmen.", grownFold: "Für Erwachsene", grownSub: "E-Mail, Familien-Sync, App", noneForAge: "Noch keine Spiele für {n} Jahre. Probier die unten.",
     math: "Mathe", languages: "Sprachen", science: "Naturwissenschaft", geography: "Erdkunde", brain: "Denkspiele",
     pmTitle: "Plus und Minus", pmTag: "Plus und Minus rechnen", pmText: "Aufgaben wie auf dem Arbeitsblatt, getippt auf einem großen Zahlenfeld. Die Zahlen wachsen mit deinem Alter.",
     ttTitle: "Einmaleins-Sprint", ttTag: "Einmaleins gegen die Uhr", ttText: "60 Sekunden. Löse so viele Aufgaben wie du kannst und knacke deinen Rekord.",
@@ -1217,13 +1231,20 @@ document.addEventListener("DOMContentLoaded", () => {
 // and Loopy.sync.settings), loaded when Settings opens or a link loopy/#family=CODE comes in, so the home
 // page stays as small as it was.
 // The grown-up parts of ⚙ Settings (Stay in touch, Family sync, Use like an app) sit in one fold,
-// "For grown-ups: email, family sync, install", closed by default. The first part to arrive makes it.
+// "For grown-ups" (with "Email, family sync, install" under it), closed by default. The first part to arrive makes it.
 function grownFold() {
   const panel = document.getElementById("settings-panel");
   let fold = document.getElementById("grown-fold");
   if (!fold) {
     fold = document.createElement("details"); fold.className = "grown"; fold.id = "grown-fold";
-    const sum = document.createElement("summary"); sum.textContent = t("grownFold");
+    const sum = document.createElement("summary"), words = document.createElement("span"), lead = document.createElement("b"), sub = document.createElement("small");
+    lead.textContent = t("grownFold"); sub.textContent = t("grownSub");
+    words.className = "grown-t"; words.append(lead, sub);
+    // A shield, the words, a chevron: Lucide line icons, drawn here so the closed card stays one row.
+    const ico = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
+    sum.innerHTML = ico('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>');
+    sum.append(words);
+    sum.insertAdjacentHTML("beforeend", ico('<path d="m6 9 6 6 6-6"/>'));
     const parts = document.createElement("div"); parts.className = "grown-parts";
     fold.append(sum, parts);
     panel.appendChild(fold);
@@ -1300,9 +1321,9 @@ function grownFold() {
 (function homeScreen() {
   Loopy.addStrings({
     en: { appHead: "Use like an app", appPhone: "Add loopy to the home screen", appPc: "Install loopy on this computer",
-      appNote: "It opens full screen, like an app, and works offline.", appDone: "Done! loopy is on your home screen." },
+      appNote: "Opens full screen and works offline.", appDone: "Done! loopy is on your home screen." },
     de: { appHead: "Wie eine App nutzen", appPhone: "loopy zum Home-Bildschirm hinzufügen", appPc: "loopy auf diesem Computer installieren",
-      appNote: "Es öffnet sich im Vollbild wie eine App und geht auch offline.", appDone: "Fertig! loopy ist auf deinem Home-Bildschirm." }
+      appNote: "Öffnet im Vollbild und geht auch offline.", appDone: "Fertig! loopy ist auf deinem Home-Bildschirm." }
   });
   const panel = document.getElementById("settings-panel");
   const own = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia("(display-mode: " + m + ")").matches);
@@ -1323,7 +1344,10 @@ function grownFold() {
   btn.appendChild(el("span", "", t(computer ? "appPc" : "appPhone")));
   btn.setAttribute("aria-haspopup", "dialog");
   row.append(btn, note);
-  box.append(el("p", "set-head", t("appHead")), row);
+  const head = el("p", "set-head");
+  head.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>';
+  head.append(t("appHead"));
+  box.append(head, row);
   // The browser's own install box, when it offers one. Kept so the button can open it later.
   let offer = null;
   const done = () => { offer = null; btn.hidden = true; note.textContent = t("appDone"); };
