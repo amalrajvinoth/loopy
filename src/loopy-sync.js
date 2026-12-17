@@ -459,7 +459,7 @@
   // Off: Turn on (a new family code) or Join with a code. On: the code, its QR code (scan it on the other
   // device to join), Sync now and Turn off. A link loopy/#family=CODE asks before joining.
   Loopy.addStrings({
-    en: { syHead: "Family sync", syOff: "Keep the same stars on all your devices. Everything is locked before it is sent, so the server can't read it. No account needed.",
+    en: { syHead: "Family sync", syOff: "Keep the same stars on all your devices. Everything is locked before it is sent. The server can't read it, unless you keep the family code with your account. No account needed.",
       syOn: "Turn on", syJoin: "Join with a code", syJoinGo: "Join", syCodeLabel: "Family code from your other device",
       syKept: "On, and kept with your account. On a new device, sign in and tap Join. You do not need the code.", syCodeShow: "Show the family code",
       syIs: "On. Your family code:", syScan: "On your other device, scan this or type the code under Family sync, Join with a code.",
@@ -484,7 +484,7 @@
       syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePending: "Merged here. The other family's devices will move over soon.", syMergePair: "{n}: {a} here, {b} there \u2192 {c}",
       syShare: "Share the link", syShareText: "Open this link on your other device and the stars are there too:",
       syShared: "Link copied! Send it to the other device.", syShareNo: "Copying did not work. Scan the QR code instead." },
-    de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen deinen Geräten gleich. Alles wird verschlossen, bevor es gesendet wird, der Server kann es nicht lesen. Kein Konto nötig.",
+    de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen deinen Geräten gleich. Alles wird verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
       syOn: "Einschalten", syJoin: "Mit Code beitreten", syJoinGo: "Beitreten", syCodeLabel: "Familien-Code von deinem anderen Gerät",
       syKept: "An, und bei deinem Konto gespeichert. Melde dich auf einem neuen Gerät an und tippe auf Beitreten. Den Code brauchst du nicht.", syCodeShow: "Familien-Code zeigen",
       syIs: "An. Euer Familien-Code:", syScan: "Scanne das auf deinem anderen Gerät oder tippe den Code dort unter Familien-Sync, Mit Code beitreten ein.",

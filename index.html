@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VHatFmJWyxo/QZWkK1759ZLrz2xbjq0L6vxmhWglLpM='; style-src 'self' 'sha256-4acUHPU8reoUjdLnUa9Qkj3c+G5XVwXGdBfr8S6BzLs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VHatFmJWyxo/QZWkK1759ZLrz2xbjq0L6vxmhWglLpM='; style-src 'self' 'sha256-73HxV5v2L9ATMpC3KTWO+8DaKDL2WiFTbow0NoVn290='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -322,7 +322,7 @@ footer p { margin: 0; }
 :root[data-theme="contrast"] .foot-btn:not(:focus-visible) { outline: 2px solid var(--line); outline-offset: -2px; }
 /* The grown-up parts of Settings (Email, Family sync, Use like an app) fold into one card, closed by default, so a child who opens ⚙ for the colours does not scroll past an email form. The closed card is one 44px+ row: a shield, "For grown-ups" with a muted line of what is inside, and a chevron that turns when it opens. */
 .grown { border: 2px solid var(--line); border-radius: 16px; background: var(--chip); }
-.grown > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px 14px; min-height: 44px; list-style: none; }
+.grown > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px var(--card-pad); min-height: 44px; list-style: none; }
 .grown > summary::-webkit-details-marker { display: none; }
 .grown > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .grown-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
@@ -334,7 +334,7 @@ footer p { margin: 0; }
 .grown[open] > summary svg:last-child { transform: rotate(180deg); }
 .grown[open] > summary { border-bottom: 2px solid var(--line); }
 @media (prefers-reduced-motion: reduce) { .grown > summary svg:last-child { transition: none; } }
-.grown-parts { display: flex; flex-direction: column; gap: var(--row-gap); padding: 4px 14px 14px; }
+.grown-parts { display: flex; flex-direction: column; gap: var(--row-gap); padding: 4px var(--card-pad) var(--card-pad); }
 .grown-parts > * { border-top: 2px solid var(--line); padding-top: var(--row-gap); }
 .grown-parts > :first-child { border-top: 0; }
 /* Each part starts with a small line icon and its heading, like the other Settings headings. */
