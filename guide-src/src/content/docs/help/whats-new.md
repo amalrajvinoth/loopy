@@ -18,6 +18,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 14 December 2026
 
+- **Only loopykids.de now.** The old address gets no updates and closes soon. If your child played there, open it once more to take the stars along.
 - **Every badge has its own picture.** Star badges grow with your level: a medal, a trophy, a crown and a gem at the top. Streaks have a lightning bolt, explorers a compass, Brave a shield. Star levels now go up to 20, with 3 new badges at 7,500, 10,000 and 15,000 stars.
 - **See how close the next badge is.** The star at the top of every game now has a ring that fills up toward the next badge. A small number on it is the [star level](/loopy/guide/playing/stars-and-badges/#star-level). **My stars** on the home page shows a badge trail with your stars on the road to the next badge. **See all star levels, badges and day streak** lists every level in one place.
 - **No more sign-in pop-up.** On loopykids.de a small strip may say the stars live only in this browser, at most once a day and only after 20 stars. It never stops a game: tap ✕ or just keep playing. The home page shows **Not saved** next to My stars.

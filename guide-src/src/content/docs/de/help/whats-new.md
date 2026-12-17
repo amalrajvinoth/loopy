@@ -18,6 +18,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 14. Dezember 2026
 
+- **Nur noch loopykids.de.** Die alte Adresse bekommt keine Neuerungen mehr und schließt bald. Wenn dein Kind dort gespielt hat, öffne sie noch einmal, damit die Sterne mitkommen.
 - **Jedes Abzeichen hat sein eigenes Bild.** Sterne-Abzeichen wachsen mit deiner Stufe: Medaille, Pokal, Krone und ganz oben ein Edelstein. Serien haben einen Blitz, Entdecker einen Kompass, Mutig ein Schild. Sternenstufen gehen jetzt bis 20, mit 3 neuen Abzeichen bei 7.500, 10.000 und 15.000 Sternen.
 - **Sieh, wie nah das nächste Abzeichen ist.** Der Stern oben in jedem Spiel hat jetzt einen Ring, der sich bis zum nächsten Abzeichen füllt. Eine kleine Zahl darauf ist die [Sternenstufe](/loopy/guide/de/playing/stars-and-badges/#sternenstufe). **Meine Sterne** auf der Startseite zeigt einen Abzeichen-Pfad mit deinen Sternen auf dem Weg zum nächsten Abzeichen. **Alle Sternenstufen, Abzeichen und die Tage-Serie zeigen** listet jede Stufe an einem Ort.
 - **Kein Anmelde-Fenster mehr.** Auf loopykids.de sagt vielleicht ein kleiner Streifen, dass die Sterne nur in diesem Browser sind, höchstens einmal am Tag und erst ab 20 Sternen. Er hält kein Spiel an: Tippe auf ✕ oder spiel einfach weiter. Die Startseite zeigt **Nicht gesichert** neben Meine Sterne.

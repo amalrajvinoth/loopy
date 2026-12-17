@@ -97,7 +97,7 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 
 ## Guide check for loopykids.de fails
 - Looks like: `tools/guide_root_test.py` is red, or the Cloudflare Pages job says "broken link" or "still has a /loopy path".
-- Why: the guide is built for `/loopy/guide/` (GitHub Pages). For loopykids.de the Pages workflow copies the site and `tools/guide_root.py` moves the guide's paths to `/guide/` and `/`, then fixes each page's policy and checks every link.
+- Why: the guide is built for `/loopy/guide/`. For loopykids.de the Pages workflow `tools/guide_root.py` moves the guide's paths to `/guide/` and `/`, then fixes each page's policy and checks every link.
 - Cause: a new kind of path in the guide that the script does not know (a path not starting with `/loopy/`, a path inside a script built from pieces), or a link to a file the games do not ship.
 - Fix: write guide links as `/loopy/...` (never `/guide/...`). Change the rewrite in `tools/guide_root.py`, add the case to `tools/guide_root_test.py`. To try it by hand: copy the site folder the workflow builds, run `python3 tools/guide_root.py <copy>`, serve the copy at its root. (5 Dec 2026)
 
@@ -149,24 +149,19 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Fix: fix the page, never the test. A child must never be blocked by the soft strip (✕, a tap on it or anywhere else closes it; it takes no focus). Then `python3 tools/build.py` and `node tools/e2e/gate.mjs`. (7 Dec 2026, issue #415)
 
 ## Move test fails
-- Looks like: `node tools/e2e/move.mjs` fails, or CI "The github.io copy opens the same page on loopykids.de". It names the step: nothing saved, the question, Load, the next visit, Not now, an old #load= link.
-- Cause: `tools/github_io/move.js` (the small page on github.io), the `?to=` part of `fromLink`/`ask` in `index.html`, or the stars code (`src/loopy-backup.js`) changed.
-- Fix: fix the page, never the test. Stars are never left behind, and Not now still opens the page. Then `python3 tools/build.py` and `node tools/e2e/move.mjs`. (11 Dec 2026, issue #481)
-
-## github.io copy check fails
-- Looks like: `python3 tools/github_io.py --self-test` fails, or the Pages run step "The github.io copy only leads to loopykids.de" is red.
-- Cause: `tools/github_io.py` or its two files changed, or the site folder has no `index.html`/`sw.js` (the build step before it failed).
-- Fix: fix the script; the self-test says which promise broke. `move.js` must not contain `</`. (11 Dec 2026, issue #481)
+- Looks like: `node tools/e2e/move.mjs` fails, or CI "A stars link asks once". It names the step: the question, Load, the same link again, Not now.
+- Cause: the `?to=`/`#load=` part of `fromLink`/`ask` in `index.html`, or the stars code (`src/loopy-backup.js`) changed.
+- Fix: fix the page, never the test. Stars are never left behind. Then `python3 tools/build.py` and `node tools/e2e/move.mjs`. (14 Dec 2026, issue #516)
 
 ## Live site check fails after a deploy
-- Looks like: CI "Pages" run, job "Live site check": "loopykids.de still serves an older version or a page does not answer, or github.io is not the copy that leads there".
-- Cause: Pages or Cloudflare took longer than ten minutes (rare), the deploy job or the Cloudflare step failed before it, or the guide folder is missing from the site. The check reads loopykids.de and github.io (issue #481).
-- Fix: open the Pages run; if the deploy job is green, run the workflow again (Actions → Pages → Run workflow) and the check passes once the new version is out. If it is red on the second run, compare `sw.js` on the live site with `sw.js` on `main`. (25 Oct 2026)
+- Looks like: CI "Pages" run, job "Live site check": "loopykids.de still serves an older version or a page does not answer".
+- Cause: Cloudflare took longer than ten minutes (rare), the Cloudflare step failed before it, or the guide folder is missing from the site. The check reads loopykids.de only (issue #516).
+- Fix: open the Pages run; if the build job is green, run the workflow again (Actions → Pages → Run workflow) and the check passes once the new version is out. If it is red on the second run, compare `sw.js` on the live site with `sw.js` on `main`. (25 Oct 2026)
 
 ## Cloudflare Pages step is red in the Pages run
-- Looks like: CI "Pages" run, job "Cloudflare Pages" red (the "build" job stays green, its step of the same name is marked failed): wrangler says "Authentication error" or "Project not found", or "still serves an older sw.js".
+- Looks like: CI "Pages" run, step "The site on Cloudflare Pages" in the build job is red: "secrets or the CF_PAGES_PROJECT variable are missing", or wrangler says "Authentication error" or "Project not found", or "still serves an older sw.js".
 - Cause: the `CLOUDFLARE_API_TOKEN` secret has no **Cloudflare Pages: Edit** permission, the `CF_PAGES_PROJECT` variable names a project that could not be made, or the project's public address (read from Cloudflare, e.g. loopy-6au.pages.dev) took longer than two minutes, or its production branch is not `main` (the deploy is then only a preview).
-- Fix: the step only runs when the secrets and the variable are set, and a failure never stops the GitHub Pages deploy. For a token error ask the owner to add the permission (sync/README.md, step 3). For a slow copy run the workflow again (Actions → Pages → Run workflow). (2 Nov 2026)
+- Fix: this is the only deploy since issue #516. A red step does not always mean nothing went out: wrangler may have deployed before a later check failed, so compare `sw.js` on loopykids.de with the run's first. Missing secrets or variable: ask the owner to set them (docs/developers.md, "The address"). A token error: ask the owner to add **Cloudflare Pages: Edit** (sync/README.md, step 3). For a slow copy run the workflow again (Actions → Pages → Run workflow). (2 Nov 2026)
 
 ## A Dependabot pull request did not merge by itself
 - Looks like: a green Dependabot pull request stays open; or the "Dependabot merge" run says "nothing to merge".

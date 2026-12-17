@@ -54,7 +54,7 @@ The code carries stars, badges, best scores, the day streak, the answers on the 
 
 ## loopy has a new address. Are my child's stars safe?
 
-Yes. loopy lives at loopykids.de now. The old address, amalrajvinoth.github.io/loopy, only leads there. When you open the old address, loopy takes your stars along: loopykids.de asks "Load Mia's stars here?". Tap **Load**, and the page you opened comes next. Tap **Not now** and loopy asks again next time. Nothing is deleted on the old address, and loading twice adds nothing twice. A home screen app from the old address still works: it opens loopykids.de. If you signed in with Google there, sign in again on loopykids.de. With Family sync on, you can also type your family code on loopykids.de.
+Yes. loopy lives at loopykids.de now. The old address, amalrajvinoth.github.io/loopy, gets no updates and will close soon. If your child played there, open the old address once more: it takes your stars along to loopykids.de, which asks "Load Mia's stars here?". Tap **Load**. Loading twice adds nothing twice. Then use loopykids.de only, and add it to your home screen again if you had the old app there. If you signed in with Google there, sign in again on loopykids.de. With Family sync on, you can also type your family code on loopykids.de.
 
 ## Can the stars stay the same on all our devices?
 
