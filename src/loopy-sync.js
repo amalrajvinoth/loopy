@@ -362,10 +362,17 @@
   }
   // The box "Merge the two families?" and what its yes does. b: the other family (derived keys), bcode: its copy.
   function mergeAsk(s, b, bcode, kids) {
-    var t = Loopy.t, list = kids.map(function (k, i) {
-      var n = k.n || t("kidN", { n: i + 1 });
-      return k.h < 0 ? n + " (" + Loopy.num(k.s) + " \u2605)" : t("syMergePair", { n: n, a: Loopy.num(k.h), b: Loopy.num(k.s), c: Loopy.num(Math.max(k.h, k.s)) });
-    }).join(", ");
+    var t = Loopy.t, el = Loopy.el;
+    // The box reads short: who joins, the children with the star count each keeps (bold names, one flowing line so six children still fit a phone
+    // turned sideways), then the plain facts. No new CSS: loopy.css is near the page budget.
+    var list = el("p", "kid-note", t("syMergeIntro", { tag: clean(b.c).slice(0, 4) }) + " ");
+    kids.forEach(function (k, i) {
+      if (i) list.append(" \u00b7 ");
+      list.append(el("b", "", k.n || t("kidN", { n: i + 1 })), " " + Loopy.num(k.h < 0 ? k.s : Math.max(k.h, k.s)) + " \u2605");
+    });
+    var warn = el("p", "kid-note");
+    warn.appendChild(el("b", "", t("syMergeNo")));
+    var body = [list, el("p", "kid-note", t("syMergeKeep") + " " + t("syMergeSee") + " " + t("syMergeMove")), warn];
     ask(t("syMergeTitle"), function () {
       if (st !== s) return Promise.resolve("syError");
       // This family first (it posts anything new), then the children come in, then it is saved, and only then the other family is told.
@@ -397,7 +404,7 @@
           });
         });
       }).catch(function () { return "syError"; });
-    }, "", { text: t("syMergeText", { tag: clean(b.c).slice(0, 4), kids: list }), yes: "syMergeGo" });
+    }, "", { body: body, yes: "syMergeGo" });
   }
 
   // Two children that are one child (found by their ids, or asked about): joined here, on the home page, when nothing is open.
@@ -479,9 +486,11 @@
       syAskTitle: "Join this family?", syAskText: "Stars from the family's other devices are added here, and stars here are added there. Nothing is taken away.",
       syAskNo: "Not now", syAskYes: "Join",
       syMerge: "Merge families", syMergeLabel: "Family code of the other family", syMergeGo: "Merge", syMergeTitle: "Merge the two families?",
-      syMergeText: "Family {tag} comes into this family: {kids}. A child in both keeps the bigger star count. The other family can see and change these stars. If it keeps its code with an account, loopy's server can open this family too. The other family's devices move here when they next sync. This can't be undone.",
+      syMergeIntro: "Family {tag} joins:", syMergeKeep: "Each child keeps the bigger star count.",
+      syMergeSee: "The other family can see and change these stars. If it keeps its code with an account, loopy's server can open this family too.",
+      syMergeMove: "Its devices move here on their next sync.", syMergeNo: "This can't be undone.",
       syMergeSame: "That is this family's own code.", syMergeMoved: "That family is already merged into another one.",
-      syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePending: "Merged here. The other family's devices will move over soon.", syMergePair: "{n}: {a} here, {b} there \u2192 {c}",
+      syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePending: "Merged here. The other family's devices will move over soon.",
       syShare: "Share the link", syShareText: "Open this link on your other device and the stars are there too:",
       syShared: "Link copied! Send it to the other device.", syShareNo: "Copying did not work. Scan the QR code instead." },
     de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen Geräten deiner Familie gleich, ganz von selbst. Alles wird auf diesem Gerät verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
@@ -503,10 +512,12 @@
       syNoNet: "loopy erreicht den Sync-Server nicht. Versuche es mit Internet noch einmal.",
       syAskTitle: "Dieser Familie beitreten?", syAskText: "Sterne von den anderen Geräten der Familie kommen hierher, und Sterne von hier kommen dorthin. Nichts geht verloren.",
       syAskNo: "Nicht jetzt", syAskYes: "Beitreten",
-      syMerge: "Familien zusammenführen", syMergeLabel: "Familien-Code der anderen Familie", syMergeGo: "Zusammenführen", syMergeTitle: "Die zwei Familien zusammenführen?",
-      syMergeText: "Die Familie {tag} kommt in diese Familie: {kids}. Ein Kind, das in beiden ist, behält die größere Sternzahl. Die andere Familie kann diese Sterne sehen und ändern. Speichert sie ihren Code bei einem Konto, kann der loopy-Server auch diese Familie öffnen. Die Geräte der anderen Familie wechseln beim nächsten Abgleich hierher. Das lässt sich nicht rückgängig machen.",
+      syMerge: "Familien zusammenführen", syMergeLabel: "Familien-Code der anderen Familie", syMergeGo: "Zusammenführen", syMergeTitle: "Familien zusammenführen?",
+      syMergeIntro: "Familie {tag} kommt hierher:", syMergeKeep: "Jedes Kind behält die größere Sternzahl.",
+      syMergeSee: "Die andere Familie sieht und ändert diese Sterne. Speichert sie ihren Code bei einem Konto, kann der loopy-Server auch diese Familie öffnen.",
+      syMergeMove: "Ihre Geräte wechseln beim nächsten Abgleich hierher.", syMergeNo: "Das lässt sich nicht rückgängig machen.",
       syMergeSame: "Das ist der Code dieser Familie.", syMergeMoved: "Diese Familie ist schon mit einer anderen zusammengeführt.",
-      syMergeFull: "Zusammen sind das mehr als {n} Kinder. Entferne zuerst ein Kind.", syMergeDone: "Zusammengeführt.", syMergePending: "Hier zusammengeführt. Die Geräte der anderen Familie wechseln bald hierher.", syMergePair: "{n}: {a} hier, {b} dort \u2192 {c}",
+      syMergeFull: "Zusammen sind das mehr als {n} Kinder. Entferne zuerst ein Kind.", syMergeDone: "Zusammengeführt.", syMergePending: "Hier zusammengeführt. Die Geräte der anderen Familie wechseln bald hierher.",
       syShare: "Link teilen", syShareText: "Öffne diesen Link auf deinem anderen Gerät, dann sind die Sterne auch dort:",
       syShared: "Link kopiert! Schicke ihn an das andere Gerät.", syShareNo: "Kopieren ging nicht. Scanne stattdessen den QR-Code." }
   });
@@ -586,7 +597,7 @@
       }, function () { say1.textContent = " " + t("syError"); go.disabled = false; });
     });
     foot.append(no, go);
-    var notes = [el("p", "kid-note", o && o.text || t("syAskText"))];
+    var notes = o && o.body ? o.body.slice() : [el("p", "kid-note", o && o.text || t("syAskText"))];
     if (extra) notes.push(el("p", "kid-note", extra));
     notes[notes.length - 1].appendChild(say1);
     form.append(h);
