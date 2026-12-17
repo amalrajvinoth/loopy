@@ -321,7 +321,7 @@ jobs:
         run: node tools/e2e/little.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
-      - name: "The github.io copy opens the same page on loopykids.de and takes the stars along"
+      - name: "A stars link asks once, loads the stars and opens the same game"
         if: contains(matrix.group.tests, 'move')
         run: node tools/e2e/move.mjs
         env:

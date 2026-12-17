@@ -77,8 +77,6 @@ RULES = [
     (re.compile(r"^tools/e2e/(play|retry)\.mjs$"), lambda m: {m.group(1): ALL}),
     (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little|move)\.mjs$"), lambda m: {m.group(1): True}),
     (re.compile(r"^tools/a11y/check\.mjs$"), {"a11y": ALL}),
-    # The github.io copy that leads to loopykids.de (issue #481): the move test builds it with these.
-    (re.compile(r"^tools/github_io(\.py|/.*)$"), {"move": True}),
     (re.compile(r"^tools/lighthouse/"), {"lighthouse": True}),
     # Run by the fast job only, or on the owner's Mac: lints, the build and policy scripts (a change in what they
     # write shows up in the files they write), review, the check list, the sync report scripts, the Ralph loop.

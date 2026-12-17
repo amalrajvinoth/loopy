@@ -1,7 +1,7 @@
 <!-- Written by plugins/sync.py from plugins/loopy/RULES.md and plugins/work-style/RULES.md. Do not edit: add a rule there (the add-rule skill), then run python3 plugins/sync.py. -->
 # loopy for coding agents
 
-loopy is a free learning games website for kids in grades 1 to 10 (ages 3 to 16), in English and German, live at https://loopykids.de/ (GitHub Pages from `main` of amalrajvinoth/loopy). It is plain HTML, CSS and JavaScript: one shared script and style sheet, no framework, no outside requests. `DESIGN.md` says how it looks. The README's "For developers" part says how a game is built. The rules below are the project's standing rules. The owner's words in the task win where they differ. Pull requests go against `main`, from a branch.
+loopy is a free learning games website for kids in grades 1 to 10 (ages 3 to 16), in English and German, live at https://loopykids.de/ (Cloudflare Pages, deployed from `main` of amalrajvinoth/loopy). It is plain HTML, CSS and JavaScript: one shared script and style sheet, no framework, no outside requests. `DESIGN.md` says how it looks. The README's "For developers" part says how a game is built. The rules below are the project's standing rules. The owner's words in the task win where they differ. Pull requests go against `main`, from a branch.
 
 ## Rules
 
@@ -34,7 +34,7 @@ Add a rule with the add-rule skill, in one or two lines; the how-to goes in the 
 - No outside requests. No `style=` attributes, no `on*=` handlers.
 - Saved data is never lost or reset: a changed key or format needs a migration, and old stars codes still import. Per-child data goes through `Loopy.store`; a part that keeps it in memory takes in another window's save (`.watch`). Validate what is read.
 - A merge (main is live; a `sync/` merge also changes the live databases), a deploy, a `--remote` Cloudflare command, a secret and a repo setting are the owner's steps (the approval_guard hook stops them).
-- GitHub Pages gets only the site: `src/`, `tools/`, `docs/`, `plugins/`, the workflows and the Markdown files are left out; a page never loads one from there.
+- Cloudflare Pages gets only the site: `src/`, `tools/`, `docs/`, `plugins/`, the workflows and the Markdown files are left out; a page never loads one from there.
 
 ### Every change
 - Run `python3 tools/check.py` before a pull request: the checks this change needs, with why a red one matters (`--list`, `--fast`). The GitHub check picks its jobs by the files changed too, runs the accessibility check and the play test in WebKit as well, and adds Lighthouse.

@@ -161,15 +161,13 @@ Known limit: when a grown-up signs in and loopy asks the kept-family-code questi
 
 ## Move test
 
-`move.mjs` checks the old address, which only leads to loopykids.de (issue #481):
+`move.mjs` checks a stars link on loopykids.de: `/?to=<page>#load=<code>`. The old github.io page sends one when a child played there (issue #481; no longer deployed since #516), and a plain `#load=` link comes from "Move my stars to another device".
 
-```sh
+```
 python3 tools/build.py && node tools/e2e/move.mjs     # ENGINE=webkit for Safari's engine
 ```
 
-It copies the built site, turns the copy into the github.io copy with `tools/github_io.py`, and serves it as `https://amalrajvinoth.github.io/loopy/`. The site itself is `https://loopykids.de/`. Nothing goes out.
-
-It checks that with nothing saved every page opens the same page on loopykids.de (games, German, the guide, an unknown path), with the query. With stars saved, loopykids.de asks once, **Load** brings the stars and then the same game opens, and the next visit opens the game with no question and adds nothing twice. **Not now** opens the page, loads nothing and asks again next time. The old address keeps the stars and drops only the Google sign-in. An old `#load=` link goes on as it is. No page error, blocked script or outside request.
+It makes Mia's stars code, opens the link in a new browser and checks: the home page asks "Load Mia's stars here?", Load brings the 42 stars and opens the same game, the same link again opens the game with no question and adds nothing twice, and Not now loads nothing. A bad `?to=` is ignored. CI runs it in the "little, levels, tabs, move" part.
 
 ## Switch test
 

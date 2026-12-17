@@ -1,5 +1,5 @@
 # HTTP headers for loopykids.de, the site on Cloudflare Pages. pages.yml copies this file into the
-# Cloudflare copy only, as _headers. GitHub Pages cannot send headers, so it never gets it.
+# site as _headers.
 #
 # The page policy (Content-Security-Policy) stays in a <meta> tag in every page, because it holds a
 # hash for each page's own small scripts. A <meta> tag cannot say frame-ancestors, so it is sent here:

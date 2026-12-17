@@ -54,7 +54,7 @@ Yes, with [Family sync](/loopy/guide/stars/family-sync/). Tap **Turn on** under 
 
 ## loopy has a new address. Are my stars safe?
 
-Yes. The old address now only leads to loopykids.de, and it takes your stars along. loopykids.de asks to load them. Tap **Load**, and the page you opened comes next. **Not now** asks again next time. If you signed in with Google there, sign in again on loopykids.de.
+Yes. The old address gets no updates and will close soon. If your child played there, open it once more: it takes your stars along, and loopykids.de asks to load them. Tap **Load**. Then use loopykids.de only. If you signed in with Google there, sign in again on loopykids.de.
 
 ## Can I hear about new games?
 
