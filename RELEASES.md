@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-17 | The **For grown-ups** part of Settings looks tidier. It is one card with a shield, three parts with small icons (**Email**, **Family sync**, **Use like an app**) and shorter words, in English and German. Nothing changes for children. | [Home](https://loopykids.de/) | |
 | 2026-12-17 | The home page now says what loopy is. A short **What is loopy?** sits above the footer, in English and German. Search engines and screen readers also read the logo as "loopy: free learning games for kids". Nothing changes for children. | [Home](https://loopykids.de/) | |
 | 2026-12-16 | Two families can now become one. A grown-up opens **Settings**, **For grown-ups**, **Family sync**, taps **Merge families** and enters or scans the other family's code. A child who is in both families keeps the bigger star count (stars are not added up). Kids who are in only one family are kept. The other family's devices move over by themselves the next time they sync. Up to 6 kids fit together. It can't be undone, so save a backup first. | [Family sync](https://loopykids.de/guide/stars/family-sync/) | |
 | 2026-12-15 | Easier to find in search: search engines now see when a page's text last changed, which school grades each game is for, and which pages are English or German. In the German guide, **Spielen** opens the game in German. | [Guide (Deutsch)](https://loopykids.de/guide/de/) | #529 |

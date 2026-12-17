@@ -58,7 +58,7 @@ Yes. The old address gets no updates and will close soon. If your child played t
 
 ## Can I hear about new games?
 
-Yes. In **Settings**, **For grown-ups**, tick the box and sign in with Google or type your email. You get a note only for a new game. See [Settings on the home page](/loopy/guide/settings/home-settings/#grown-ups).
+Yes. In **Settings**, **For grown-ups**, tick the box and sign in with Google or type your email. You get a note only for a new game. See [Settings on the home page](/loopy/guide/settings/home-settings/#email).
 
 ## Why does loopy ask for a grown-up?
 
