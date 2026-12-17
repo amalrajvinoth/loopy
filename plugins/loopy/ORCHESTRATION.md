@@ -28,18 +28,18 @@ A Low or Medium task that turns out bigger moves up a level; say so in the repor
 | Researcher | `researcher` | A browser feature, API or library the task depends on. The built-in `Explore` for a wide search of the repo |
 
 - Each helper's model and effort are set in its own file. Never pass a model to a helper. Pass `effort` only where the table above says so.
-- The session's own effort is the owner's (`/effort` or `claude --effort`). Never claim to have changed it.
+- The session's own effort is the owner's (`/effort` or `claude --effort`). Never claim to have changed it. When a task needs more, suggest one level up (medium to high, not to max). When it needs another model, suggest a new session and write a handoff prompt for it: switching mid-session rereads the whole talk.
 - Give a helper the branch, the issue, its goal, the files it owns and what to return. It returns a short result, not a log.
 - One helper owns a file at a time. Run helpers side by side only when they touch different things: `researcher` with `Explore`, `qa-engineer` with `screens`. Never two `developer` helpers on one branch.
 
 ## 3. The loop
 
-1. Goal and "Done when" in a line each. A short ask that hides a bigger goal, or "aim high": run `aim-high` first.
+1. Goal, why, and "Done when" (checks someone can see) in a line each. When the why or the "Done when" is unknown, ask the owner a few short questions first. A short ask that hides a bigger goal, or "aim high": run `aim-high` first.
 2. Level and helpers, in one line.
 3. Plan (Medium and up), then build.
 4. Test with `python3 tools/check.py`. A check passed only if it ran in this session; quote its result.
 5. Review, fix, test again: at most three tries (`development-loop`).
 6. Ship with `ship-pr`: a pull request with green checks is done.
-7. Report: what changed, what ran and how it ended, what is left and the risks.
+7. Report: what changed, what ran and how it ended, what is left and the risks. Show each "Done when" line as proved (with the proof: a check result, a screenshot, a link) or not proved yet. Finished code is not proof.
 
 Keep going until done, or blocked by a step that is the owner's or an outside service. A plan is not the end when the owner asked for the build. "Plan for X" stops at the options (`plan-options`).

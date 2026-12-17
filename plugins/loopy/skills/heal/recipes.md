@@ -272,7 +272,6 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Looks like: `python3 plugins/test_hooks.py` prints `Plugin hook tests failed:` with a line for each hook, or CI "The Claude Code plugins match the repo" is red after its sync and drift lines passed.
 - Cause: a hook in `plugins/*/hooks/` changed what it blocks or prints, or a file it reads moved.
 - Fix: fix the hook. Change the test only when the hook's new behaviour is what was asked for. Then `python3 plugins/sync.py`. (22 Nov 2026)
-- Looks like: `git commit -qm base` exits 128 in `fake_repo`. Cause: the global `commit.gpgsign` asks for a key no agent holds. Fix: the fake repo turns signing off. (17 Dec 2026)
 
 ## A skill, a description or AGENTS.md is too long
 - Looks like: `plugins/sync.py --check` prints "Too long" with a `SKILL.md is N bytes (limit 6144)`, `the description is N characters (limit 200)` or `AGENTS.md is N bytes (limit 10240)`.
