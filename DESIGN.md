@@ -222,7 +222,7 @@ Rules:
 
 ### Wordmark
 
-The "loopy" bunny logo sits at the top of the home page. Its letters hop one after the other (`hop`, 2.4s). Use `logo.svg` on light backgrounds and `logo-white.svg` on dark ones. Do not redraw it or change its colors.
+The "loopy" bunny logo sits at the top of the home page. It is the page's h1; the h1's words, "loopy: free learning games for kids", sit in a hidden `loopy-sr` span for search engines and screen readers. Its letters hop one after the other (`hop`, 2.4s). Use `logo.svg` on light backgrounds and `logo-white.svg` on dark ones. Do not redraw it or change its colors.
 
 ### Game cards (home page)
 
@@ -237,7 +237,7 @@ The "loopy" bunny logo sits at the top of the home page. Its letters hop one aft
 - **Tile styles** (the **Game tiles** row in Settings, `data-tiles` on `<html>`, saved per child as `loopy.tiles`, carried in the stars code). Chunky is the tile above and the default. Sticker fills the tile with its tone and puts the name and ages on a card-coloured band at the bottom; its solid shadow is the tone under a 35% black layer. Soft is a card with a 1px `line` border, a soft shadow and the picture on a round disc tinted with the tone; the name is ink at every size. List is one row per game, two columns from 600px: a 44px tinted square with the picture and the name at 1.05rem in ink (52px and 1.2rem from 600px), and the ages tag on the right. The rows and the Icons grid are `--row-gap` apart. Icons has no card: a 64px tone disc with the picture (84px from 600px) and the name under it; the ages show from 600px. Every style takes its colours from the theme and works in all seven. Today's 10, Carry on and Try again are not game tiles and keep their look.
 - On a phone on its side (landscape under 500px tall, such as 844 × 390) the home page uses the phone's one-row top and a 14px column gap. Carry on and Try again sit side by side in one short row, and Today's 10 is one row (tag, title and Start on one line, the sentence under it), so Math and its first tiles are on the first screen.
 - The first Tab stop on the home page is a "Skip to games" link that shows only while it has focus (a `c1` pill at the top left) and jumps to the games.
-- Order on the home page: the logo, then "Who is playing?" (or, with one child, the child chip next to Settings). Then the star counter of the child playing and the ⚙ Settings button (age, colors, sound, language). Then **Today's 10**, the games by subject, then **My stars**, then "More games are on the way!" and three footer buttons: Grown-ups, Help and Guide.
+- Order on the home page: the logo, then "Who is playing?" (or, with one child, the child chip next to Settings). Then the star counter of the child playing and the ⚙ Settings button (age, colors, sound, language). Then **Today's 10**, the games by subject, then **My stars**, then a short **What is loopy?** (a Fredoka `ink` heading at 1.1rem and three `muted` lines for grown-ups, centred, up to 40rem wide), then "More games are on the way!" and three footer buttons: Grown-ups, Help and Guide.
 - **Today's 10** is one wide card in yellow (`c5`) with a "go" pill, and its title is an `h2` like the subject headings. It is not in the GAMES list.
 
 ### Buttons
