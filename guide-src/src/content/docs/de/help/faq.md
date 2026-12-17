@@ -32,6 +32,10 @@ Ja. In der Ansicht für Erwachsene wählst du unter **Start für die Kleinen** *
 
 Jedes Spiel hat Stufen von leicht bis schwer. Das Alter wählt den Anfang, und das Spiel geht hoch, wenn dein Kind so weit ist. Siehe [Stufen](/loopy/guide/de/playing/levels/).
 
+## Was ist die Sternenstufe?
+
+Jedes Sterne-Abzeichen ist eine Sternenstufe. Dein Kind startet auf Stufe 1. Erste Schritte (10 Sterne) ist Stufe 2, und ganz oben ist Stufe 20 bei 15.000 Sternen. Die kleine blaue Zahl am Stern oben ist die Sternenstufe. Der Ring um den Stern füllt sich bis zum nächsten Abzeichen. Alle Sternenstufen und Abzeichen stehen unter **Meine Sterne** auf der Startseite. Siehe [Sterne und Abzeichen](/loopy/guide/de/playing/stars-and-badges/#sternenstufe).
+
 ## Können Geschwister ein Gerät teilen?
 
 Ja. Tippe in **Einstellungen** auf **Kind hinzufügen**. Jedes Kind hat eigene Sterne und Stufen. Siehe [Kinder und Alter](/loopy/guide/de/setup/kids-and-ages/).

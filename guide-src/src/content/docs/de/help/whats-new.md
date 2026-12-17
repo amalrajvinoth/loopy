@@ -8,9 +8,19 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 16. Dezember 2026
+
+- **Familien zusammenführen.** Zwei Familien können jetzt eine werden. Tippe unter **Einstellungen**, **Für Erwachsene**, **Familien-Sync** auf **Familien zusammenführen** und gib den Code der anderen Familie ein oder scanne ihn. Ein Kind in beiden behält die größere Sternzahl. Kinder, die nur in einer Familie sind, bleiben. Es lässt sich nicht rückgängig machen, speichere also vorher eine Sicherung. Siehe [Familien-Sync](/loopy/guide/de/stars/family-sync/).
+
+## 15. Dezember 2026
+
+- **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann der Text einer Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
+
 ## 14. Dezember 2026
 
 - **Nur noch loopykids.de.** Die alte Adresse bekommt keine Neuerungen mehr und schließt bald. Wenn dein Kind dort gespielt hat, öffne sie noch einmal, damit die Sterne mitkommen.
+- **Jedes Abzeichen hat sein eigenes Bild.** Sterne-Abzeichen wachsen mit deiner Stufe: Medaille, Pokal, Krone und ganz oben ein Edelstein. Serien haben einen Blitz, Entdecker einen Kompass, Mutig ein Schild. Sternenstufen gehen jetzt bis 20, mit 3 neuen Abzeichen bei 7.500, 10.000 und 15.000 Sternen.
+- **Sieh, wie nah das nächste Abzeichen ist.** Der Stern oben in jedem Spiel hat jetzt einen Ring, der sich bis zum nächsten Abzeichen füllt. Eine kleine Zahl darauf ist die [Sternenstufe](/loopy/guide/de/playing/stars-and-badges/#sternenstufe). **Meine Sterne** auf der Startseite zeigt einen Abzeichen-Pfad mit deinen Sternen auf dem Weg zum nächsten Abzeichen. **Alle Sternenstufen, Abzeichen und die Tage-Serie zeigen** listet jede Stufe an einem Ort.
 - **Kein Anmelde-Fenster mehr.** Auf loopykids.de sagt vielleicht ein kleiner Streifen, dass die Sterne nur in diesem Browser sind, höchstens einmal am Tag und erst ab 20 Sternen. Er hält kein Spiel an: Tippe auf ✕ oder spiel einfach weiter. Die Startseite zeigt **Nicht gesichert** neben Meine Sterne.
 - **Sterne sichern.** Ein Erwachsener meldet sich einmal mit Google an. loopy schaltet den [Familien-Sync](/loopy/guide/de/stars/family-sync/) ein und speichert den Familien-Code beim Konto, damit die Sterne auf einem neuen Gerät zurückkommen.
 - **Eine kürzere Datenschutzerklärung.** Die [Datenschutzerklärung](/loopy/privacy/) beginnt jetzt mit **Kurz gesagt**. Danach steht jeder Teil in ein paar kurzen Punkten: was gespeichert wird, wozu, wie lange und wie du es löschst. Sie sagt auch, was jeder Webhoster beim Besuch sieht.

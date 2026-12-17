@@ -22,4 +22,4 @@ Green patch and minor Dependabot pull requests merge by themselves (`.github/wor
 
 - Never skip or loosen a check to get a bump green; a bump that needs that is "not ready" (step 4).
 - One pull request at a time: two pushes a minute apart make the CodeQL uploads collide and go red for no reason.
-- `GET .../dependabot/alerts` answers 403 outside the owner's own session; the pull requests are the list.
+- `GET .../dependabot/alerts` answers 403 outside the owner's own session; the pull requests are the list (security updates are on, so each alert with a fix gets one). To see alerts anyway, run `npm audit --package-lock-only` in each folder of `.github/dependabot.yml`.

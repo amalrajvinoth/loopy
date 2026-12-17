@@ -7,16 +7,20 @@ Add a case here whenever a hook learns a new rule.
 """
 import json, os, pathlib, subprocess, sys, tempfile
 
+# The tests read and write UTF-8 (⭐, ü). On Windows the default code page cannot hold it, so run in UTF-8 mode.
+if os.name == "nt" and not sys.flags.utf8_mode:
+    sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.orig_argv[1:]]).returncode)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WS, LP = ROOT / "plugins/work-style/hooks", ROOT / "plugins/loopy/hooks"
 failed = []
 
 
 def hook(script, payload, project=ROOT):
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project)}
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project), "PYTHONIOENCODING": "utf-8"}  # UTF-8 on Windows too
     env.pop("CLAUDE_PLUGIN_ROOT", None)
     env.pop("LOOPY_OWNER_APPROVED", None)
-    p = subprocess.run([sys.executable, str(script)], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=project)
+    p = subprocess.run([sys.executable, str(script)], input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", env=env, cwd=project)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -188,6 +192,7 @@ def fake_repo(tmp):
     (r / "other.html").write_text("<p>one</p>\n")
     (r / "loopy.js").write_text("built\n")
     git("init", "-q", "-b", "main"); git("config", "user.email", "t@t"); git("config", "user.name", "t")
+    git("config", "commit.gpgsign", "false")  # a signing setup on the Mac must not break the throwaway repo
     git("add", "."); git("commit", "-qm", "base")
     git("checkout", "-qb", "side")
     (r / "page.html").write_text("<html>\n" + meta.format("side") + "<p>hi</p>\n")

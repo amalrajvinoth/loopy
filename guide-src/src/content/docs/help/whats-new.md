@@ -8,9 +8,19 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 16 December 2026
+
+- **Merge families.** Two families can now become one. In **Settings**, **For grown-ups**, **Family sync**, tap **Merge families** and enter or scan the other family's code. A child in both keeps the bigger star count. Kids only in one family are kept. It can't be undone, so save a backup first. See [Family sync](/loopy/guide/stars/family-sync/).
+
+## 15 December 2026
+
+- **Easier to find in search.** Search engines now see which school grades each game is for and when the text on a page last changed. In the German guide, **Spielen** opens the game in German.
+
 ## 14 December 2026
 
 - **Only loopykids.de now.** The old address gets no updates and closes soon. If your child played there, open it once more to take the stars along.
+- **Every badge has its own picture.** Star badges grow with your level: a medal, a trophy, a crown and a gem at the top. Streaks have a lightning bolt, explorers a compass, Brave a shield. Star levels now go up to 20, with 3 new badges at 7,500, 10,000 and 15,000 stars.
+- **See how close the next badge is.** The star at the top of every game now has a ring that fills up toward the next badge. A small number on it is the [star level](/loopy/guide/playing/stars-and-badges/#star-level). **My stars** on the home page shows a badge trail with your stars on the road to the next badge. **See all star levels, badges and day streak** lists every level in one place.
 - **No more sign-in pop-up.** On loopykids.de a small strip may say the stars live only in this browser, at most once a day and only after 20 stars. It never stops a game: tap ✕ or just keep playing. The home page shows **Not saved** next to My stars.
 - **Save my stars.** A grown-up signs in with Google once. loopy turns on [Family sync](/loopy/guide/stars/family-sync/) and keeps the family code with the account, so the stars come back on a new device.
 - **A shorter privacy note.** The [privacy note](/loopy/privacy/) now starts with **In short**, then gives each part in a few short bullets: what is kept, why, how long and how to delete it. It also says what any web host sees when you visit.

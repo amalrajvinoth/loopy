@@ -93,6 +93,13 @@ CHECKS = [
      "Add the missing guide page in both languages.", "Guide page missing for a game"),
     ("review", f"{PY} tools/review.py", "the loopy rules, saved data, sizes and docs, against main", ALWAYS, [],
      "A `must` this change added must be fixed. `docs` rows are docs the change may have missed.", 'review.py "must"'),
+    ("plain-words", f"{PY} tools/plain_words.py --self-test && {PY} tools/plain_words.py",
+     "every new or changed on-screen sentence is short: 20 words for a child, 30 on grown-up pages, in English and German", ALWAYS, [],
+     "Split the sentence. When a long one is the point, a line `Long text: <why>` in the pull request body allows it. "
+     "`python3 tools/plain_words.py --report` shows reading ease per page.", "Plain words check is red"),
+    ("rubrics", f"{PY} tools/rubric_stats.py --self-test", "the rubric shuffle test does its sums right and every rubric in tools/rubrics/ is well formed",
+     paths(r"^tools/(rubric_stats\.py | rubrics/)"), [],
+     "A wrong sum would trust a rubric question that measures nothing. Fix the sum, never the test.", "Rubric self-test fails"),
     ("budget", f"{PY} tools/review.py --budget", "the size budgets: 100 KB a page, loopy.js and loopy.css grow by at most 2 KB", ALWAYS, [],
      "Make it smaller. When the growth is the point, a line `Size budget: <why>` in the pull request body allows it.",
      "Size budget is red"),
@@ -328,7 +335,7 @@ def main(argv):
             print(f"-  {name}: not run here. Get it with: {how}", flush=True)
             continue
         began = time.time()
-        p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, env={**os.environ, **env})
+        p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, env={**os.environ, "CHECK_BASE": base, **env})
         took = f"{time.time() - began:.0f}s"
         if p.returncode == 0:
             passed.append(name)

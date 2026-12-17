@@ -37,6 +37,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history without old file contents: tools/seo.py --lastmod dates each page in the sitemap.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -66,6 +69,8 @@ jobs:
           # Code plugins, the workflows, the Markdown files and the tool configs. A new file stays out unless it is
           # on the list, and one that looks like it is for visitors but is on no list stops the deploy.
           python3 tools/site.py "$RUNNER_TEMP/site"
+          # The day each page last changed, in the live sitemap only (the one in git has no dates).
+          python3 tools/seo.py --lastmod "$RUNNER_TEMP/site"
           # The guide.
           cp -R guide-src/dist "$RUNNER_TEMP/site/guide"
       - name: Nothing a visitor loads was left out
