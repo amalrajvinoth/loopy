@@ -24,7 +24,7 @@
 // their next sync. A child in both families keeps the bigger star count (rewards.m takes off what the join counted twice).
 (function () {
   var Loopy = window.Loopy, KEY = "loopy.sync", ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  var MOVE_DAYS = 30, WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
+  var MOVE_DAYS = 30, MIN_GAP = 11000, WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
   // ending: the pending "Turn off everywhere" delete; no round starts while it runs (a late save would make the copy again).
   /** @type {Promise<boolean> | null} */
   var ending = null;
@@ -227,6 +227,14 @@
     var wait = Math.max(WAIT, GAP - (Date.now() - pushed));
     timer = setTimeout(function () { timer = null; round(false); }, wait);
   }
+  // Save now. The server takes one save per family every 10 seconds (429), and a merge saves twice in a row:
+  // then wait out the gap and try again, at most twice. A promise of nothing; s.x is still 1 when it did not work.
+  function saveNow(s, tries) {
+    return round(false).then(function () {
+      if (st !== s || !s.x || (tries || 0) >= 2) return;
+      return new Promise(function (ok) { setTimeout(ok, MIN_GAP); }).then(function () { return saveNow(s, (tries || 0) + 1); });
+    });
+  }
   function changedHere() {
     if (!st || dirty) return;
     dirty = true;
@@ -307,7 +315,7 @@
             if (t) return "moved";
             return x.fitsCode(code).then(function (ok) {
               if (!ok) return "full";
-              return take(code).then(function () { return Promise.resolve(busy).then(function () { return round(false); }); }).then(function () {
+              return take(code).then(function () { return Promise.resolve(busy).then(function () { return saveNow(s); }); }).then(function () {
                 if (st !== s || s.x) return s.x ? 429 : 0;
                 return x.markMoved(code, s.c).then(function (m) { return lock(b, m); }).then(function (body) {
                   b.e = rev;
@@ -365,7 +373,7 @@
       return round(true).then(function () { return Promise.all([bk(), hash([s.i, b.i].sort().join(":"))]); }).then(function (a) { return st === s ? a[0].mergeCode(bcode, a[1].slice(0, 10)) : false; }).then(function (ok) {
         if (ok === "full") return "syMergeFull";
         if (!ok) return "syError";
-        return round(true).then(function () {
+        return round(true).then(function () { return s.x ? saveNow(s) : null; }).then(function () {
           if (st !== s) return "syError";
           // Saving here can wait (offline, or the server asks to wait): the children are in already, so the marker waits too (reassert).
           return (s.x ? Promise.resolve(0) : mark(s, b)).then(function (n) {
@@ -376,7 +384,11 @@
             var rec = { i: b.i, w: b.w, k: b.k, e: n === 200 ? b.e : "", u: Date.now() + MOVE_DAYS * 86400000 };
             s.mv = (s.mv || []).filter(function (x) { return x.i !== b.i; }).concat(rec).slice(-4);
             mvNew = true; write();
-            if (n !== 200) { stale = true; return "syMergePending"; }
+            if (n !== 200) {
+              try { sessionStorage.setItem("loopy.syncMerged", "p"); } catch (e) {}
+              location.reload();
+              return "stay";
+            }
             return round(false).then(function () {
               try { sessionStorage.setItem("loopy.syncMerged", "1"); } catch (e) {}
               location.reload();
@@ -565,6 +577,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       go.disabled = true;
+      say1.textContent = " " + t("syBusy");
       yes().then(function (r) {
         if (r === "stay") return;
         // keGone, acGone and keAgain are final answers: Join would only ask again, so it goes.
@@ -636,11 +649,11 @@
       else if (s === "offline") msg.textContent = t("syOffline");
       else if (s === "gone") msg.textContent = t("syGone");
       else if (s === "error") msg.textContent = t("syError");
-      else if (s === "idle") msg.textContent = (merged ? t("syMergeDone") + " " : "") + (st && st.t ? t("syWhen", { time: new Date(st.t).toLocaleTimeString(Loopy.lang, { hour: "2-digit", minute: "2-digit" }) }) + " " + t("syFam", { tag: famTag() }) : "");
+      else if (s === "idle") msg.textContent = (merged ? t(merged === "p" ? "syMergePending" : "syMergeDone") + " " : "") + (st && st.t ? t("syWhen", { time: new Date(st.t).toLocaleTimeString(Loopy.lang, { hour: "2-digit", minute: "2-digit" }) }) + " " + t("syFam", { tag: famTag() }) : "");
     }
     // After a merge the page reloaded: say so once.
-    var merged = false;
-    try { merged = sessionStorage.getItem("loopy.syncMerged") === "1"; sessionStorage.removeItem("loopy.syncMerged"); } catch (e) {}
+    var merged = "";
+    try { merged = sessionStorage.getItem("loopy.syncMerged") || ""; sessionStorage.removeItem("loopy.syncMerged"); } catch (e) {}
     if (merged) openUp();
     tell.push(shown);
 
