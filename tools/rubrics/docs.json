@@ -17,5 +17,5 @@
     {"id": "help-example", "weight": 1, "ask": "Does it give a real example of the help a child sees after a wrong answer?"},
     {"id": "plain-words", "weight": 1, "ask": "Is it written in plain, short sentences a parent can read in a minute, with no developer words?"}
   ],
-  "validated": null
+  "validated": {"date": "2026-12-16", "real": 10, "fakes": 39, "trusted": ["how-to-play", "age-levels", "settings", "help-example", "plain-words"], "not_trusted": []}
 }
