@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 18. Dezember 2026
+
+- **Neues Spiel: Zahlenlabor.** Vier große Themen in einem Spiel, für 9 bis 15 Jahre. Es sind Primzahlen und Teiler, Potenzen und Wurzeln, die Rechenreihenfolge wie 4 + 3 · 5 und negative Zahlen. Fünf Stufen. Die ersten sind klein: „Ist 17 eine Primzahl?“, Quadratzahlen und ein Thermometer unter null. Die letzte mischt alles, zum Beispiel (−3 + 5)² · 2 − 7. Wähle die Antwort, oder tippe sie auf dem Zahlenfeld mit der neuen **−**-Taste. In den Einstellungen wählst du ein Thema, oder du spielst alle vier. [So wird gespielt](/loopy/guide/de/games/math/number-lab/).
+
 ## 16. Dezember 2026
 
 - **Familien zusammenführen.** Zwei Familien können jetzt eine werden. Tippe unter **Einstellungen**, **Für Erwachsene**, **Familien-Sync** auf **Familien zusammenführen** und gib den Code der anderen Familie ein oder scanne ihn. Ein Kind in beiden behält die größere Sternzahl. Kinder, die nur in einer Familie sind, bleiben. Es lässt sich nicht rückgängig machen, speichere also vorher eine Sicherung. Siehe [Familien-Sync](/loopy/guide/de/stars/family-sync/).
