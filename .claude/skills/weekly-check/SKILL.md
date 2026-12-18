@@ -23,6 +23,7 @@ On the first Monday of the month, also look at what Claude reads every time, and
 - `AGENTS.md` and `CLAUDE.md`, line by line: could Claude find this by reading the code? Would it look for it? A line that fails both is a cut. A "never" or "always" rule a hook or a `permissions.deny` entry could hold instead is a hook.
 - Skills in `.claude/skills/`: two with near the same description (Claude may pick either), or one no ask has used in two months.
 - Scheduled tasks and loops: still needed, still green.
+- Project memory, when this task can reach it: read `status-active.md`. List files past their review date, and `owner` or `check` lines older than a month. A file whose work merged moves to `status-done.md`; moving, not deleting.
 
 Put what you found in the message as numbered options, one line each, the recommended one marked ⭐. Cutting a rule, skill or task is the owner's word.
 
