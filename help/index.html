@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5oxfUCgnUbeFiwUchSH6urHSyebMnPWjWAeGSMZRSOk='; style-src 'self' 'sha256-gkawO0x0BIUoQR8aOuIE8gnSeW2qoqv0T/rvdcs6NeI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5oxfUCgnUbeFiwUchSH6urHSyebMnPWjWAeGSMZRSOk='; style-src 'self' 'sha256-ikIu31sBGUbu0DkJ0GfjLl8xY4G+5jop3yo20a6MaLg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -62,13 +62,18 @@ section { background: var(--card); border: 2px solid var(--line); border-radius:
 .links a span { color: var(--muted); font-size: 0.9rem; }
 .links a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .note { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--chip); font-size: 0.95rem; }
-details { border-top: 2px solid var(--line); }
-details:first-of-type, h3 + details { border-top: 0; }
+/* Each question is a card like For grown-ups on the home page: a chip card, a 44px row with a chevron that turns when it opens. */
+details { margin-top: 8px; border: 2px solid var(--line); border-radius: 16px; background: var(--chip); }
+details[open] > summary { border-bottom: 2px solid var(--line); }
 /* The questions sit in four groups, so the first ones a parent asks come first. */
 #faq h3 { margin: 22px 0 2px; font-family: var(--display); font-size: 1.25rem; font-weight: 700; color: var(--c1); }
 #faq h3:first-child { margin-top: 6px; }
-summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 1.05rem; min-height: 44px; }
-details p { padding: 0 0 14px; color: var(--muted); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; list-style: none; cursor: pointer; padding: 10px 14px; font-weight: 600; font-size: 1.05rem; min-height: 44px; box-sizing: border-box; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 3px 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+@media (prefers-reduced-motion: reduce) { summary::after { transition: none; } }
+details p { padding: 10px 14px 14px; color: var(--muted); }
 </style>
 <link rel="stylesheet" href="../loopy.css">
 <script src="../loopy.js"></script>

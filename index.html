@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rH9q9wnPOJ74cFU63wDmGCRY43u20kfOiCVKu449Djo='; style-src 'self' 'sha256-73HxV5v2L9ATMpC3KTWO+8DaKDL2WiFTbow0NoVn290='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rH9q9wnPOJ74cFU63wDmGCRY43u20kfOiCVKu449Djo='; style-src 'self' 'sha256-PLi1FNyUzBJGqIQLJuNLGNmgl6PraKmkb0Gn3iQWrCU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -281,9 +281,11 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
 .today .go { margin-top: 0; }
 .day-streak { font-weight: 700; }
 /* The badge grid and the day streak fold away under one line, so the shelf stays short. */
-.fold { border-top: 2px dashed var(--line); padding-top: 12px; }
-.fold summary { cursor: pointer; font-weight: 600; color: var(--muted); min-height: 44px; padding: 10px 0; box-sizing: border-box; }
 .fold .badges, .fold .days { margin-top: 12px; }
+/* The badges are small cards: an earned one takes the badge's colour as its border, one still to earn stays quiet. */
+.fold .badges { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.fold .badge { padding: 10px 4px 8px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); hyphens: auto; overflow-wrap: anywhere; }
+.fold .badge.got { border-color: var(--tone); }
 /* The badge trail under My stars (issue #520): earned medals, a road with the stars on it, the next badge (dashed) and the one after (grey). */
 .trail { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; max-width: 640px; }
 .trail .node { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 0.75rem; font-weight: 600; line-height: 1.15; color: var(--muted); hyphens: auto; overflow-wrap: anywhere; }
@@ -415,9 +417,29 @@ footer p { margin: 0; }
 .family-row h3 { margin: 0; font-family: var(--display); font-size: 1.15rem; font-weight: 700; text-wrap: balance; }
 .family-row p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
 .family-row .hello-row-foot { margin: 0; }
-.all-games { color: var(--muted); font-size: 0.95rem; }
-.all-games summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
-.all-games ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 18px; }
+/* On a phone the title and the star counter share the first line and "Not saved" drops under them, so the counter is never alone on a line. */
+@media (max-width: 599px) {
+  .shelf-top > h2 { order: 1; margin-right: auto; }
+  .shelf-top > #star-chip { order: 2; }
+  .shelf-top > .save-chip { order: 3; flex: 1 0 100%; margin-right: 0; }
+}
+/* The three pills are one set: the same height and the same width. On a phone they stack across the card (Not now and Join with a code outlined, Turn on solid); on a wider screen they sit in a row of equal columns on the right. */
+.family-row .hello-row-foot:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; margin-left: auto; }
+.family-row .hello-row-foot .kid-btn { padding: 0 16px; }
+@media (max-width: 599px) { .family-row .hello-row-foot:not([hidden]) { grid-auto-flow: row; grid-auto-columns: auto; width: auto; } }
+/* Every fold on the home page (All games, the badges, Move my stars) is a card like For grown-ups: a bordered chip card, a 44px row with a chevron that turns when it opens, and the content padded inside. */
+.all-games, .shelf .fold, .shelf .transfer { border: 2px solid var(--line); border-radius: 16px; background: var(--chip); padding: 0; color: var(--muted); font-size: 0.95rem; }
+.all-games > summary, .shelf .fold > summary, .shelf .transfer > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; min-height: 44px; padding: 10px var(--card-pad); box-sizing: border-box; list-style: none; font-weight: 700; color: var(--ink); }
+.all-games > summary::-webkit-details-marker, .shelf .fold > summary::-webkit-details-marker, .shelf .transfer > summary::-webkit-details-marker { display: none; }
+.all-games > summary::after, .shelf .fold > summary::after, .shelf .transfer > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px 3px 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s; }
+.all-games[open] > summary::after, .shelf .fold[open] > summary::after, .shelf .transfer[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.all-games[open] > summary, .shelf .fold[open] > summary, .shelf .transfer[open] > summary { border-bottom: 2px solid var(--line); }
+.all-games > summary:focus-visible, .shelf .fold > summary:focus-visible, .shelf .transfer > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.all-games[open], .shelf .fold[open], .shelf .transfer[open] { padding-bottom: var(--card-pad); }
+.fold > :not(summary), .transfer-body, .all-games ul { margin-inline: var(--card-pad); }
+.all-games ul { margin-block: 4px 0; }
+@media (prefers-reduced-motion: reduce) { .all-games > summary::after, .shelf .fold > summary::after, .shelf .transfer > summary::after { transition: none; } }
+.all-games ul { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 18px; }
 .all-games a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c1); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* "Not saved" (issue #512): right after the My stars title; a tap opens the "Save my stars" sheet of loopy-sync.js. */
