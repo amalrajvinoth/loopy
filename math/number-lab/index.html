@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xJ0GYlLKpO5LrzEGdU7rtpMF1vmg3Mf+xqUzx19TF28='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-Ba2dPoDVGQK8jzpheng+7ggNYJL9IUP5OILgK1ICFD8=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-GzT33RFTktg+L1AJrLxkHT0tedUL3vmZMysH/Njdt+M='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aDxpN5MYMIqeBdPFzkrP/aQ56nhbAC9rdzY0A7iPQxk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-Ba2dPoDVGQK8jzpheng+7ggNYJL9IUP5OILgK1ICFD8=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-GzT33RFTktg+L1AJrLxkHT0tedUL3vmZMysH/Njdt+M='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -337,6 +337,20 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 </div>
 
 <script>
+// Lucide icons (ISC, icons/LICENSE.txt) in place of the emoji in the topic tag. luText() swaps a leading
+// emoji it knows for its icon, in the label's own colour, and keeps the words.
+const LU = {
+  "🔢": '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+  "🚀": '<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',
+  "🧪": '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h0"/><path d="M12 10h0"/><path d="M8 10h0"/><path d="M12 14h0"/><path d="M8 14h0"/><path d="M12 18h0"/><path d="M8 18h0"/>',
+  "🌡️": '<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0"/>'
+};
+function luText(node, s) {
+  const w = String(s).split(" "), head = LU[w[0]] ? w.shift() : "";
+  node.textContent = "";
+  if (head) node.insertAdjacentHTML("beforeend", '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">' + LU[head] + "</svg> ");
+  node.append(w.join(" "));
+}
 Loopy.addStrings({
   en: {
     nlName: "Number Lab", nlLevel: "Level", nlTopic: "Topic",
@@ -369,7 +383,7 @@ Loopy.addStrings({
     nlWhyMinusNeg: "Taking away {b} is the same as adding {c}: {a} + {c} = {r}.",
     nlWhyDiff: "Different signs make a minus: {s}, so {e} = {r}.", nlWhySame: "Same signs make a plus: {s}, so {e} = {r}.",
     nlWhyUp: "Count {n} steps up from {a}: {list}.", nlWhyDown: "Count {n} steps down from {a}: {list}.",
-    nlSay: "minus=minus;times=times;by=divided by;plus=plus;open=open bracket;close=close bracket;root=square root of;sq=squared;cu=cubed;pow=to the power of;eq=equals what;deg=degrees",
+    nlSay: "minus=minus; times=times; by=divided by; plus=plus; open=open bracket; close=close bracket; root=square root of; sq=squared; cu=cubed; pow=to the power of; eq=equals what; deg=degrees",
     nlHow: "Work out each answer and write it on the line, or circle the right one."
   },
   de: {
@@ -403,7 +417,7 @@ Loopy.addStrings({
     nlWhyMinusNeg: "{b} abziehen ist dasselbe wie {c} addieren: {a} + {c} = {r}.",
     nlWhyDiff: "Verschiedene Vorzeichen ergeben minus: {s}, also {e} = {r}.", nlWhySame: "Gleiche Vorzeichen ergeben plus: {s}, also {e} = {r}.",
     nlWhyUp: "Zähle von {a} aus {n} Schritte nach oben: {list}.", nlWhyDown: "Zähle von {a} aus {n} Schritte nach unten: {list}.",
-    nlSay: "minus=minus;times=mal;by=geteilt durch;plus=plus;open=Klammer auf;close=Klammer zu;root=Wurzel aus;sq=hoch 2;cu=hoch 3;pow=hoch;eq=ergibt was;deg=Grad",
+    nlSay: "minus=minus; times=mal; by=geteilt durch; plus=plus; open=Klammer auf; close=Klammer zu; root=Wurzel aus; sq=hoch 2; cu=hoch 3; pow=hoch; eq=ergibt was; deg=Grad",
     nlHow: "Rechne jede Aufgabe aus und schreib die Antwort auf die Linie, oder kreise die richtige ein."
   }
 });
@@ -757,7 +771,7 @@ Loopy.addStrings({
   function newRound() {
     current = Loopy.retry.fresh("number-lab", recent, makeProblem, rebuild, 12);
     typed = ""; neg = false; answered = false;
-    tagEl.textContent = EMOJI[current.topic] + " " + t(TOPIC_KEY[current.topic]);
+    luText(tagEl, EMOJI[current.topic] + " " + t(TOPIC_KEY[current.topic]));
     picEl.textContent = "";
     if (current.pic !== undefined) picEl.appendChild(drawThermo(current.pic));
     drawExpr(exprEl, current);
@@ -853,7 +867,7 @@ Loopy.addStrings({
   });
 
   // Read aloud: the sum in words ("open bracket minus 3 plus 5 close bracket squared"), then the question and the answers.
-  const SAY = Object.fromEntries(t("nlSay").split(";").map(x => x.split("=")));
+  const SAY = Object.fromEntries(t("nlSay").split(";").map(x => x.trim().split("=")));
   function say(s) {
     return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => { const e = parseInt([...m].map(c => SUP.indexOf(c)).join(""), 10); return " " + (e === 2 ? SAY.sq : e === 3 ? SAY.cu : SAY.pow + " " + e) + " "; })
       .replace(/\(/g, " " + SAY.open + " ").replace(/\)/g, " " + SAY.close + " ").replace(/√/g, " " + SAY.root + " ")
