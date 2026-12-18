@@ -16,10 +16,15 @@
 // the last 5 minutes, or a field being typed in): Settings left open and untouched does not hold a page back.
 // Kept in this browser's localStorage "loopy.sync", for the whole device and never in a stars code, as
 // { c: family code, i: id, w: write key, k: lock key, e: hash of the copy last read or saved,
-//   h: hash of the stars code last sent or got, t: time of the last sync, x: 1 when changes wait to be saved }.
+//   h: hash of the stars code last sent or got, t: time of the last sync, x: 1 when changes wait to be saved,
+//   g: 1 when the server says this is a test family (issue #503): then the "Sign in with Google" card is not shown,
+//   f: the id of the family this device moved from (it followed a merge, issue #536),
+//   mv: a list (up to 4) of { i, w, k, e, u }: the families this one swallowed in merges (their keys, the copy last read, and when to stop looking, 30 days) }.
+// Merge families (issue #536): the other family's copy gets "to": this family's code, so its devices follow to this family on
+// their next sync. A child in both families keeps the bigger star count (rewards.m takes off what the join counted twice).
 (function () {
   var Loopy = window.Loopy, KEY = "loopy.sync", ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  var WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
+  var MOVE_DAYS = 30, MIN_GAP = 11000, WAIT = 20000, GAP = 120000, TIME = 15000, IDLE = 300000, AGAIN = 900000, IDLE_MAX = 3600000;
   // ending: the pending "Turn off everywhere" delete; no round starts while it runs (a late save would make the copy again).
   /** @type {Promise<boolean> | null} */
   var ending = null;
@@ -32,11 +37,34 @@
     if (!s || typeof s !== "object" || !/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/.test(s.c) || !/^[0-9a-f]{32}$/.test(s.i)
       || !/^[A-Za-z0-9_-]{43}$/.test(s.w) || !/^[A-Za-z0-9+/]{43}=$/.test(s.k)) return null;
     return { c: s.c, i: s.i, w: s.w, k: s.k, e: /^[0-9a-f]{32}$/.test(s.e) ? s.e : "", h: /^[0-9a-f]{32}$/.test(s.h) ? s.h : "",
-      t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0 };
+      t: typeof s.t === "number" && isFinite(s.t) ? s.t : 0, x: s.x === 1 ? 1 : 0, g: s.g === 1 ? 1 : 0,
+      f: /^[0-9a-f]{32}$/.test(s.f) ? s.f : "", mv: movedList(s.mv) };
+  }
+  // The families merged into this one, kept for 30 days (see the top): a list; the old single record is read too.
+  function movedList(l) { return (Array.isArray(l) ? l : l ? [l] : []).map(moved).filter(Boolean).slice(-4); }
+  function moved(m) {
+    if (!m || typeof m !== "object" || !/^[0-9a-f]{32}$/.test(m.i) || !/^[A-Za-z0-9_-]{43}$/.test(m.w) || !/^[A-Za-z0-9+/]{43}=$/.test(m.k)
+      || typeof m.u !== "number" || !isFinite(m.u) || m.u < Date.now()) return null;
+    return { i: m.i, w: m.w, k: m.k, e: /^[0-9a-f]{32}$/.test(m.e) ? m.e : "", u: m.u };
   }
   // who(): the home page hides "Move my stars to another device" while signed in with sync on, so it hears each change.
   function who() { try { window.dispatchEvent(new CustomEvent("loopy:who")); } catch (e) {} }
-  function write() { var was = !!st; try { was = localStorage.getItem(KEY) !== null; if (st) localStorage.setItem(KEY, JSON.stringify(st)); else localStorage.removeItem(KEY); } catch (e) {} if (was !== !!st) who(); }
+  // gNew: a server answer about g (a test family, issue #503) waits to be saved. Only that save writes this page's g; every
+  // other save keeps the g that is stored for the same family, so a star saved here never writes an old g over a newer one.
+  var gNew = false, mvNew = false;   // mvNew: this save sets or clears mv on purpose; any other save keeps the stored mv of the same family
+  function write() {
+    var was = !!st;
+    try {
+      was = localStorage.getItem(KEY) !== null;
+      var old = st && read();
+      if (old && old.f === st.i) return;   // another window of this family already followed a merge: its state stays
+      if (st && !gNew && old && old.i === st.i) st.g = old.g;
+      if (st && !mvNew && !(st.mv && st.mv.length) && old && old.i === st.i) st.mv = old.mv;
+      gNew = false; mvNew = false;
+      if (st) localStorage.setItem(KEY, JSON.stringify(st)); else localStorage.removeItem(KEY);
+    } catch (e) {}
+    if (was !== !!st) who();
+  }
   function say(s) { status = s; tell.slice().forEach(function (f) { try { f(s); } catch (e) {} }); }
 
   // ---- the family code and the keys made from it ----
@@ -84,8 +112,8 @@
   }
 
   // ---- the server: GET and text/plain POST only, so the browser sends no extra request first ----
-  // send(path, body): a promise of { n: status (0 when the server can't be reached), j: the answer }.
-  /** @returns {Promise<{n: number, j?: any}>} */
+  // send(path, body): a promise of { n: status (0 when the server can't be reached), j: the answer, g: true for a test family }.
+  /** @returns {Promise<{n: number, j?: any, g?: boolean}>} */
   function send(path, body) {
     var ctl = typeof AbortController === "function" ? new AbortController() : null, stop = setTimeout(function () { if (ctl) ctl.abort(); }, TIME);
     var opt = /** @type {RequestInit} */ ({ cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl ? ctl.signal : undefined });
@@ -93,24 +121,48 @@
     // A dropped connection, a timeout or an answer that is not JSON all count as "could not reach" (n: 0).
     // The timer runs until the body is read too, so a stalled answer cannot hold a request open for good.
     return fetch("https://" + Loopy.syncHost + path, opt).then(function (r) {
-      if (r.status !== 200 && r.status !== 412) return { n: r.status };
-      return r.json().then(function (j) { return { n: r.status, j: j || {} }; });
+      var g = r.headers.get("X-Loopy-Tester") === "1";
+      if (r.status !== 200 && r.status !== 412) return { n: r.status, g: g };
+      return r.json().then(function (j) { return { n: r.status, j: j || {}, g: g }; });
     }).then(function (out) { clearTimeout(stop); return out; }, function () { clearTimeout(stop); return { n: 0 }; });
   }
-  function call(s, query, body) { return send("/f/" + s.i + query, body); }
+  // A good answer (200 or 204) says whether this is a test family; the round saves s with it. 404 or 403 (the copy is gone,
+  // and its tester row with it) mean not a test family any more. Others (offline, 412, 429, 5xx) change nothing.
+  function call(s, query, body) { return send("/f/" + s.i + query, body).then(function (r) { if (r.n === 200 || r.n === 204 || r.n === 404 || r.n === 403) { s.g = r.n < 300 && r.g ? 1 : 0; if (s === st) gNew = true; } return r; }); }
   var get = function (s) { return call(s, "?e=" + s.e); };
   var post = function (s, b) { return call(s, "?e=" + s.e, { k: s.w, b: b }); };
 
   // ---- one round: maybe read and merge, then save if this device has something new ----
   // A promise of { changed: true } when the copy brought something new to this device.
   var busyPull = false;   // the running round includes a read
+  // The backup part, loaded.
+  /** @returns {Promise<any>} */
+  function bk() { return Loopy.load("backup").then(function () { return Loopy.backup; }); }
+  // A code from the family copy added here: a promise of true when it changed anything this device has.
+  function take(code) {
+    return Loopy.backup.exportCode(undefined, undefined, true).then(function (before) {
+      return Loopy.backup.importCode(code, { quiet: true }).then(function () { return Loopy.backup.exportCode(undefined, undefined, true); }).then(function (after) { return after !== before; });
+    });
+  }
+  // This family was merged into d (a derived family, already known to exist): this device moves there and reads it.
+  var follows = 0;   // follows in this page load: at most 3, so two families that point at each other do not loop
+  function follow(d, s) {
+    if (st !== s || ending || ++follows > 3) return Promise.resolve(false);
+    d.h = ""; d.t = 0; d.x = 1; d.f = s.i;
+    st = d; write();
+    return round(true).then(function () { return true; });   // the family changed, so the page reloads (Settings shows the new code)
+  }
   function round(pull) {
     // A read asked for while a write-only round runs waits for it and then reads (sharing a round that already reads).
     if (busy) return pull && !busyPull ? busy.then(function () { return round(pull); }) : busy;
-    var s = st, changed = false, refused = false;
+    var s = st, changed = false, refused = false, moveTo = null;
     if (!s || ending) return Promise.resolve({});
     say("busy");
     busyPull = !!pull;
+    // A copy read in a round: add it here, and remember which copy it was.
+    function got(code, r) {
+      return take(code).then(function (ch) { changed = ch; s.e = r.j.e; return hash(code).then(function (h) { if (!ch) s.h = h; }); });
+    }
     busy = (pull ? get(s).then(function (r) {
       if (r.n === 0) throw new Error("offline");
       if (r.n === 404 && s.e) throw new Error("gone");
@@ -118,15 +170,21 @@
       if (r.n !== 200) { if (r.n === 429) later(); throw new Error("error"); }   // too many, or a server error: no sync time
       pulled = Date.now();
       return unlock(s, r.j.b).then(function (code) {
-        return Loopy.backup.exportCode(undefined, undefined, true).then(function (before) {
-          return Loopy.backup.importCode(code, { quiet: true }).then(function () { return Loopy.backup.exportCode(undefined, undefined, true); }).then(function (after) {
-            changed = after !== before;
-            s.e = r.j.e;
-            return hash(code).then(function (h) { if (!changed) s.h = h; });
+        // A copy that says "to": the family was merged into another one (issue #536). Follow it, unless it is gone, or this device already followed once.
+        return bk().then(function (b) { return b.movedTo(code); }).then(function (to) {
+          if (!to || to === s.c || to === s.f || follows >= 3) return got(code, r);
+          return derive(to).then(function (/** @type {any} */ d) {
+            d.e = "";
+            return get(d).then(function (g) {
+              if (g.n === 200) { moveTo = d; return; }       // do not update e or h: the copy is read again after the move
+              if (g.n === 404) return got(code, r);           // the new family is gone: ignore the marker
+              throw new Error("offline");
+            });
           });
         });
       });
     }) : Promise.resolve()).then(function () {
+      if (moveTo) return;
       return Loopy.backup.exportCode().then(function (code) {
         return hash(code).then(function (h) {
           dirty = false;
@@ -154,6 +212,7 @@
       return { changed: changed, again: why === "again" };
     }).then(function (res) {
       busy = null;
+      if (moveTo) return follow(moveTo, s).then(function (ch) { return { changed: res.changed || ch }; });
       // Another device saved in between: read once more and try again.
       if (/** @type {any} */ (res).again && pull !== 2) return round(2).then(function (r2) { return { changed: res.changed || r2.changed }; });
       return res;
@@ -167,6 +226,14 @@
     clearTimeout(timer);
     var wait = Math.max(WAIT, GAP - (Date.now() - pushed));
     timer = setTimeout(function () { timer = null; round(false); }, wait);
+  }
+  // Save now. The server takes one save per family every 10 seconds (429), and a merge saves twice in a row:
+  // then wait out the gap and try again, at most twice. A promise of nothing; s.x is still 1 when it did not work.
+  function saveNow(s, tries) {
+    return round(false).then(function () {
+      if (st !== s || !s.x || (tries || 0) >= 2) return;
+      return new Promise(function (ok) { setTimeout(ok, MIN_GAP); }).then(function () { return saveNow(s, (tries || 0) + 1); });
+    });
   }
   function changedHere() {
     if (!st || dirty) return;
@@ -217,7 +284,7 @@
   // Read the copy; a change from another device reloads the page once, unless a box is open. asked: a grown-up
   // tapped Sync now, so the page reloads even with Settings open (it is the answer they asked for).
   function home(asked) {
-    return round(true).then(function (r) {
+    return round(true).then(function (r0) { return reassert().then(function (ch) { return ch ? { changed: true } : r0; }); }).then(function (r) {
       var again = false;
       try { again = Date.now() - Number(sessionStorage.getItem("loopy.syncReload") || 0) < 30000; } catch (e) {}
       if (r.changed) owed = true;
@@ -229,6 +296,115 @@
       }
       return tidy(asked).then(function () { return r; });
     });
+  }
+
+  // ---- Merge families (issue #536) ----
+  // Puts "to" (this family's code) into the other family's copy, kept as it was: a promise of the status (200 when it was saved),
+  // or "moved" (the copy already points at another family), "full" (the fresh copy has more children than fit here).
+  // b: the other family { i, w, k, e }. The copy is read fresh, taken in and saved here first (a failed save, 429 too, marks nothing: reassert
+  // tries again later); the marker is then written on the revision that was taken in. A copy saved by another device meanwhile (412) is read again, once.
+  function mark(s, b, again) {
+    b.e = "";
+    return get(b).then(function (r) {
+      if (r.n !== 200) return r.n;
+      var rev = r.j.e;
+      return unlock(b, r.j.b).then(function (code) {
+        return bk().then(function (x) {
+          return x.movedTo(code).then(function (t) {
+            if (t === s.c) { b.e = rev; return 200; }   // already marked
+            if (t) return "moved";
+            return x.fitsCode(code).then(function (ok) {
+              if (!ok) return "full";
+              return take(code).then(function () { return Promise.resolve(busy).then(function () { return saveNow(s); }); }).then(function () {
+                if (st !== s || s.x) return s.x ? 429 : 0;
+                return x.markMoved(code, s.c).then(function (m) { return lock(b, m); }).then(function (body) {
+                  b.e = rev;
+                  return post(b, body).then(function (p) {
+                    if (p.n === 200) { b.e = p.j.e; return 200; }
+                    if (p.n === 412 && !again) return mark(s, b, true);
+                    b.e = "";
+                    return p.n;
+                  });
+                });
+              });
+            });
+          });
+        });
+      });
+    }).catch(function () { b.e = ""; return 0; });
+  }
+  // On the family that swallowed another (for 30 days), when the home page opens: if a device saved over the marker (it had not
+  // moved yet), take what that copy has (new stars add), save, and put the marker back. 404: the other family is gone, so stop.
+  // A promise of true when it changed what this device has.
+  function reassert() {
+    var s = st, list = s && s.mv;
+    if (!s || !list || !list.length) return Promise.resolve(false);
+    var drop = function (v) { if (st === s) { s.mv = s.mv.filter(function (x) { return x !== v; }); mvNew = true; write(); } };
+    var any = false;
+    return list.slice().reduce(function (p, v) {
+      return p.then(function () {
+        if (v.u < Date.now()) { drop(v); return; }
+        return get(v).then(function (r) {
+          if (r.n === 404) { drop(v); return; }
+          if (r.n !== 200) return;   // 204: nothing saved over it; offline: next time
+          return unlock(v, r.j.b).then(function (code) {
+            return bk().then(function (x) { return x.movedTo(code); }).then(function (to) {
+              if (to === s.c) { v.e = r.j.e; if (st === s) write(); return; }
+              return take(code).then(function (ch) {
+                any = any || ch;
+                return mark(s, v).then(function () { if (st === s) write(); });
+              });
+            });
+          });
+        }).catch(function () {});
+      });
+    }, Promise.resolve()).then(function () { return any; });
+  }
+  // The box "Merge the two families?" and what its yes does. b: the other family (derived keys), bcode: its copy.
+  function mergeAsk(s, b, bcode, kids) {
+    var t = Loopy.t, el = Loopy.el;
+    // The box reads short: who joins, the children with the star count each keeps (bold names, one flowing line so six children still fit a phone
+    // turned sideways), then the plain facts. No new CSS: loopy.css is near the page budget.
+    var list = el("p", "kid-note", t("syMergeIntro", { tag: clean(b.c).slice(0, 4) }) + " ");
+    kids.forEach(function (k, i) {
+      if (i) list.append(" \u00b7 ");
+      list.append(el("b", "", k.n || t("kidN", { n: i + 1 })), " " + Loopy.num(k.h < 0 ? k.s : Math.max(k.h, k.s)) + " \u2605");
+    });
+    var warn = el("p", "kid-note");
+    warn.appendChild(el("b", "", t("syMergeNo")));
+    var body = [list, el("p", "kid-note", t("syMergeKeep") + " " + t("syMergeSee") + " " + t("syMergeMove")), warn];
+    ask(t("syMergeTitle"), function () {
+      if (st !== s) return Promise.resolve("syError");
+      // This family first (it posts anything new), then the children come in, then it is saved, and only then the other family is told.
+      // The key comes from the pair (both directions of A and B share it), so a third family never shares it.
+      return round(true).then(function () { return Promise.all([bk(), hash([s.i, b.i].sort().join(":"))]); }).then(function (a) { return st === s ? a[0].mergeCode(bcode, a[1].slice(0, 10)) : false; }).then(function (ok) {
+        if (ok === "full") return "syMergeFull";
+        if (!ok) return "syError";
+        return round(true).then(function () { return s.x ? saveNow(s) : null; }).then(function () {
+          if (st !== s) return "syError";
+          // Saving here can wait (offline, or the server asks to wait): the children are in already, so the marker waits too (reassert).
+          return (s.x ? Promise.resolve(0) : mark(s, b)).then(function (n) {
+            if (n === "moved") return "syMergeMoved";
+            if (n === "full") return "syMergeFull";
+            if (n === 429 || s.x) later();
+            // The record is kept either way: a marker that was not written is put there later (reassert).
+            var rec = { i: b.i, w: b.w, k: b.k, e: n === 200 ? b.e : "", u: Date.now() + MOVE_DAYS * 86400000 };
+            s.mv = (s.mv || []).filter(function (x) { return x.i !== b.i; }).concat(rec).slice(-4);
+            mvNew = true; write();
+            if (n !== 200) {
+              try { sessionStorage.setItem("loopy.syncMerged", "p"); } catch (e) {}
+              location.reload();
+              return "stay";
+            }
+            return round(false).then(function () {
+              try { sessionStorage.setItem("loopy.syncMerged", "1"); } catch (e) {}
+              location.reload();
+              return "stay";
+            });
+          });
+        });
+      }).catch(function () { return "syError"; });
+    }, "", { body: body, yes: "syMergeGo" });
   }
 
   // Two children that are one child (found by their ids, or asked about): joined here, on the home page, when nothing is open.
@@ -290,7 +466,7 @@
   // Off: Turn on (a new family code) or Join with a code. On: the code, its QR code (scan it on the other
   // device to join), Sync now and Turn off. A link loopy/#family=CODE asks before joining.
   Loopy.addStrings({
-    en: { syHead: "Family sync", syOff: "Keep the stars the same on all your family's devices, by themselves. Everything is locked on this device before it is sent. The server can't read it, unless you keep the family code with your account. No account needed.",
+    en: { syHead: "Family sync", syOff: "Keep the same stars on all your devices. Everything is locked before it is sent. The server can't read it, unless you keep the family code with your account. No account needed.",
       syOn: "Turn on", syJoin: "Join with a code", syJoinGo: "Join", syCodeLabel: "Family code from your other device",
       syKept: "On, and kept with your account. On a new device, sign in and tap Join. You do not need the code.", syCodeShow: "Show the family code",
       syIs: "On. Your family code:", syScan: "On your other device, scan this or type the code under Family sync, Join with a code.",
@@ -309,9 +485,15 @@
       syNoNet: "loopy can't reach the sync server. Try again with internet.",
       syAskTitle: "Join this family?", syAskText: "Stars from the family's other devices are added here, and stars here are added there. Nothing is taken away.",
       syAskNo: "Not now", syAskYes: "Join",
+      syMerge: "Merge families", syMergeLabel: "Family code of the other family", syMergeGo: "Merge", syMergeTitle: "Merge the two families?",
+      syMergeIntro: "Family {tag} joins:", syMergeKeep: "Each child keeps the bigger star count.",
+      syMergeSee: "The other family can see and change these stars. If it keeps its code with an account, loopy's server can open this family too.",
+      syMergeMove: "Its devices move here on their next sync.", syMergeNo: "This can't be undone.",
+      syMergeSame: "That is this family's own code.", syMergeMoved: "That family is already merged into another one.",
+      syMergeFull: "Together that is more than {n} children. Remove a child first.", syMergeDone: "Merged.", syMergePending: "Merged here. The other family's devices will move over soon.",
       syShare: "Share the link", syShareText: "Open this link on your other device and the stars are there too:",
       syShared: "Link copied! Send it to the other device.", syShareNo: "Copying did not work. Scan the QR code instead." },
-    de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen Geräten deiner Familie gleich, ganz von selbst. Alles wird auf diesem Gerät verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
+    de: { syHead: "Familien-Sync", syOff: "Halte die Sterne auf allen deinen Geräten gleich. Alles wird verschlossen, bevor es gesendet wird. Der Server kann es nicht lesen, außer du speicherst den Familien-Code bei deinem Konto. Kein Konto nötig.",
       syOn: "Einschalten", syJoin: "Mit Code beitreten", syJoinGo: "Beitreten", syCodeLabel: "Familien-Code von deinem anderen Gerät",
       syKept: "An, und bei deinem Konto gespeichert. Melde dich auf einem neuen Gerät an und tippe auf Beitreten. Den Code brauchst du nicht.", syCodeShow: "Familien-Code zeigen",
       syIs: "An. Euer Familien-Code:", syScan: "Scanne das auf deinem anderen Gerät oder tippe den Code dort unter Familien-Sync, Mit Code beitreten ein.",
@@ -330,6 +512,12 @@
       syNoNet: "loopy erreicht den Sync-Server nicht. Versuche es mit Internet noch einmal.",
       syAskTitle: "Dieser Familie beitreten?", syAskText: "Sterne von den anderen Geräten der Familie kommen hierher, und Sterne von hier kommen dorthin. Nichts geht verloren.",
       syAskNo: "Nicht jetzt", syAskYes: "Beitreten",
+      syMerge: "Familien zusammenführen", syMergeLabel: "Familien-Code der anderen Familie", syMergeGo: "Zusammenführen", syMergeTitle: "Familien zusammenführen?",
+      syMergeIntro: "Familie {tag} kommt hierher:", syMergeKeep: "Jedes Kind behält die größere Sternzahl.",
+      syMergeSee: "Die andere Familie sieht und ändert diese Sterne. Speichert sie ihren Code bei einem Konto, kann der loopy-Server auch diese Familie öffnen.",
+      syMergeMove: "Ihre Geräte wechseln beim nächsten Abgleich hierher.", syMergeNo: "Das lässt sich nicht rückgängig machen.",
+      syMergeSame: "Das ist der Code dieser Familie.", syMergeMoved: "Diese Familie ist schon mit einer anderen zusammengeführt.",
+      syMergeFull: "Zusammen sind das mehr als {n} Kinder. Entferne zuerst ein Kind.", syMergeDone: "Zusammengeführt.", syMergePending: "Hier zusammengeführt. Die Geräte der anderen Familie wechseln bald hierher.",
       syShare: "Link teilen", syShareText: "Öffne diesen Link auf deinem anderen Gerät, dann sind die Sterne auch dort:",
       syShared: "Link kopiert! Schicke ihn an das andere Gerät.", syShareNo: "Kopieren ging nicht. Scanne stattdessen den QR-Code." }
   });
@@ -400,15 +588,16 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       go.disabled = true;
+      say1.textContent = " " + t("syBusy");
       yes().then(function (r) {
         if (r === "stay") return;
         // keGone, acGone and keAgain are final answers: Join would only ask again, so it goes.
-        if (r) { say1.textContent = " " + t(r); if (r === "keGone" || r === "acGone" || r === "keAgain") go.hidden = true; else go.disabled = false; return; }
+        if (r) { say1.textContent = " " + t(r, { n: Loopy.kids.MAX }); if (r === "keGone" || r === "acGone" || r === "keAgain") go.hidden = true; else go.disabled = false; return; }
         dlg.close();
       }, function () { say1.textContent = " " + t("syError"); go.disabled = false; });
     });
     foot.append(no, go);
-    var notes = [el("p", "kid-note", o && o.text || t("syAskText"))];
+    var notes = o && o.body ? o.body.slice() : [el("p", "kid-note", o && o.text || t("syAskText"))];
     if (extra) notes.push(el("p", "kid-note", extra));
     notes[notes.length - 1].appendChild(say1);
     form.append(h);
@@ -461,7 +650,7 @@
     var t = Loopy.t, el = Loopy.el, body = el("div"), msg = el("p");
     function btn(text, cls) { var b = el("button", cls || "kid-btn", text); b.type = "button"; return b; }
     msg.setAttribute("aria-live", "polite");
-    box.replaceChildren(el("p", "set-head", t("syHead")), body, msg);
+    box.replaceChildren(head('<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>', t("syHead")), body, msg);
     box.hidden = false;
     // Waits for the page to load, so a tap or a link never slows the first picture.
     /** @type {Promise<Event | void>} */
@@ -471,8 +660,12 @@
       else if (s === "offline") msg.textContent = t("syOffline");
       else if (s === "gone") msg.textContent = t("syGone");
       else if (s === "error") msg.textContent = t("syError");
-      else if (s === "idle") msg.textContent = st && st.t ? t("syWhen", { time: new Date(st.t).toLocaleTimeString(Loopy.lang, { hour: "2-digit", minute: "2-digit" }) }) + " " + t("syFam", { tag: famTag() }) : "";
+      else if (s === "idle") msg.textContent = (merged ? t(merged === "p" ? "syMergePending" : "syMergeDone") + " " : "") + (st && st.t ? t("syWhen", { time: new Date(st.t).toLocaleTimeString(Loopy.lang, { hour: "2-digit", minute: "2-digit" }) }) + " " + t("syFam", { tag: famTag() }) : "");
     }
+    // After a merge the page reloaded: say so once.
+    var merged = "";
+    try { merged = sessionStorage.getItem("loopy.syncMerged") || ""; sessionStorage.removeItem("loopy.syncMerged"); } catch (e) {}
+    if (merged) openUp();
     tell.push(shown);
 
     // The Kids part of Settings: when two children may be one (Family sync on), "Join them as <name>" with two taps, and after
@@ -547,7 +740,20 @@
       var end = el("div", "kid-foot");
       // Share sends the family link to the other device (the share sheet, or the clipboard).
       row.append(stop, sharePill(msg), now);
-      end.append(forget);
+      var merge = btn(t("syMerge"), "kid-btn quiet");
+      end.append(merge, forget);
+      merge.addEventListener("click", function () {
+        var line = el("div", "sync-join"), input = el("input"), ok = btn(t("syMergeGo"));
+        input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("autocapitalize", "characters");
+        input.placeholder = "XXXX-XXXX-XXXX-XXXX";
+        input.setAttribute("aria-label", t("syMergeLabel"));
+        line.append(input, ok);
+        merge.disabled = true;
+        end.before(line);
+        input.focus();
+        ok.addEventListener("click", function () { mergeWith(input.value, ok); });
+        input.addEventListener("keydown", function (e) { if (e.key === "Enter") mergeWith(input.value, ok); });
+      });
       // Signed in and this family's code is kept with the account: a new device needs only the sign-in, so the code and its QR
       // code sit in a fold (still there for a device that does not sign in).
       var acc = readAccount();
@@ -590,12 +796,25 @@
       });
     }
 
+    // The code line of Merge families: the box that asks opens, or a line says what is wrong.
+    function mergeWith(text, button) {
+      if (button) button.disabled = true;
+      msg.textContent = t("syBusy");
+      return loaded.then(function () { return Loopy.sync.merge(text); }).then(function (r) {
+        if (button) button.disabled = false;
+        var key = { bad: "syBad", same: "syMergeSame", none: "syNone", offline: "syNoNet", moved: "syMergeMoved" }[r];
+        msg.textContent = key ? t(key) : "";
+        return r;
+      });
+    }
+
     // A link from the QR code (loopy/#family=7K2MQX9D4HPTW3RA): ask first, then join.
     function fromLink() {
       var m = /^#family=([0-9A-Za-z-]{16,19})$/.exec(location.hash);
       if (!m) return;
       history.replaceState(null, "", location.pathname + location.search);
-      if (st || typeof HTMLDialogElement !== "function") return;
+      if (typeof HTMLDialogElement !== "function") return;
+      if (st) { if (clean(m[1]) && clean(m[1]) !== st.c) { openUp(); mergeWith(m[1]); } return; }   // sync is on: another family's link merges
       ask(t("syAskTitle"), function () {
         return joinWith(m[1]).then(function (r) {
           if (r === "changed") return "stay";
@@ -687,10 +906,10 @@
   var WAYS = ["google"];
   var KEYRE = /^[A-Za-z0-9_-]{43}$/, MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PROV = /^[a-z]{2,20}$/;
   Loopy.addStrings({
-    en: { acHead: "Grown-ups",
-      acText: "Optional. Sign in so your email is checked, and hear about new games, only when there is a new game, not for every change. Only grown-ups, please. Your child never sees this, and loopy stays free without it.",
+    en: { acHead: "Email",
+      acText: "Optional. Get one email when there is a new game, and nothing else. Only for grown-ups. loopy stays free without it.",
       acGoogle: "Sign in with Google",
-      acHow: "You go to Google's own page and come back. loopy's pages never load anything from Google. What loopy keeps is in the privacy note.",
+      acHow: "You go to Google's own page and come back. More in the privacy note.",
       acOr: "or leave your email without signing in", acIn: "Signed in with Google", acSince: "{mail} · since {date}",
       acKeeps: "loopy keeps your email, your language, when you signed in and Google's number for you. Nothing about your child, and, only if you tick “Keep our family code with my account”, your family code, sealed.",
       acOut: "Sign out", acDel: "Delete my account", acDelSure: "Tap again to delete your account and your email at loopy. Stars and the family code stay.",
@@ -709,10 +928,10 @@
       stTick: "Please tick the box first.", stWait: "Please wait a moment, then try again.", stElse: "Removed from this device. If you saved it on another device too, remove it there as well.",
       stLink: "Also link my email to our Family sync", stLinkWhy: "Then loopy's maker can see which family copy goes with your email, for example to help when sync goes wrong. The copy stays locked: the server still cannot read stars or names, unless you also keep the family code with your account.",
       stLinked: "Linked to your Family sync, unless this email was saved first on another device. Remove and save again to unlink." },
-    de: { acHead: "Für Erwachsene",
-      acText: "Freiwillig. Melde dich an, damit deine E-Mail geprüft ist, und höre von neuen Spielen, nur wenn es ein neues Spiel gibt, nicht bei jeder Änderung. Nur für Erwachsene. Dein Kind sieht das nie, und loopy bleibt auch ohne kostenlos.",
+    de: { acHead: "E-Mail",
+      acText: "Freiwillig. Eine E-Mail, wenn es ein neues Spiel gibt, sonst nichts. Nur für Erwachsene. loopy bleibt auch ohne kostenlos.",
       acGoogle: "Mit Google anmelden",
-      acHow: "Du gehst auf Googles eigene Seite und kommst zurück. Die Seiten von loopy laden nichts von Google. Was loopy speichert, steht in der Datenschutzerklärung.",
+      acHow: "Du gehst auf Googles eigene Seite und kommst zurück. Mehr in der Datenschutzerklärung.",
       acOr: "oder E-Mail ohne Anmeldung hinterlassen", acIn: "Mit Google angemeldet", acSince: "{mail} · seit {date}",
       acKeeps: "loopy speichert deine E-Mail, deine Sprache, wann du dich angemeldet hast und Googles Nummer für dich. Nichts über dein Kind, und nur wenn du „Unseren Familien-Code bei meinem Konto speichern“ ankreuzt, euren Familien-Code, verschlossen.",
       acOut: "Abmelden", acDel: "Mein Konto löschen", acDelSure: "Tippe noch einmal, um dein Konto und deine E-Mail bei loopy zu löschen. Sterne und Familien-Code bleiben.",
@@ -734,12 +953,21 @@
   });
   // The sign-in card on loopykids.de (issue #415), see gate() below.
   Loopy.addStrings({
-    en: { gaHead: "Ask a grown-up to sign in?", gaText: "Signing in is optional. loopy stays free and your stars stay on this device. We email you only when there is a new game.",
-      gaLater: "Not now, keep playing", gaAgain: "We ask again after {n} more questions.",
-      gaHardHead: "Time for a grown-up", gaHardText: "That was {n} questions, and your stars are saved. To keep playing, a grown-up signs in. loopy stays free. We email you only when there is a new game." },
-    de: { gaHead: "Erwachsenen zum Anmelden fragen?", gaText: "Anmelden ist freiwillig. loopy bleibt kostenlos und die Sterne bleiben auf diesem Gerät. Wir schreiben dir nur, wenn es ein neues Spiel gibt.",
-      gaLater: "Jetzt nicht, weiterspielen", gaAgain: "Wir fragen nach {n} weiteren Fragen noch einmal.",
-      gaHardHead: "Zeit für einen Erwachsenen", gaHardText: "Das waren {n} Fragen, und deine Sterne sind gespeichert. Zum Weiterspielen meldet sich ein Erwachsener an. loopy bleibt kostenlos. Wir schreiben dir nur, wenn es ein neues Spiel gibt." }
+    en: { gaHardHead: "Time for a grown-up", gaHardText: "That was {n} questions, and your stars are saved. To keep playing, a grown-up signs in. loopy stays free. We email you only when there is a new game." },
+    de: { gaHardHead: "Zeit für einen Erwachsenen", gaHardText: "Das waren {n} Fragen, und deine Sterne sind gespeichert. Zum Weiterspielen meldet sich ein Erwachsener an. loopy bleibt kostenlos. Wir schreiben dir nur, wenn es ein neues Spiel gibt." }
+  });
+  // "Save my stars" (issue #512): the strip on a game and the sheet it opens (also from the home page's "Not saved" chip).
+  Loopy.addStrings({
+    en: { svStrip: "Your {n} stars live only in this browser. If it is cleared, they are gone.", svSave: "Save my stars",
+      svAsk: "Ask a grown-up · 1 minute", svClose: "Close", svGoogle: "Save with Google", svHead: "Keep the stars safe", svLater: "Not now",
+      svText: "Right now the stars live only in this browser. Clearing it, a new phone or a lost tablet means starting from zero. A grown-up signs in once with Google, and the stars come back on any device.",
+      svHow: "This turns on Family sync and keeps its code with your account, so loopy's server can open your family copy (names and stars). Undo it in Settings.",
+      svDone: "Saved. Sign in with Google on another device and the stars come too.", svSync: "Family sync is on. Its code in Settings brings the stars to another device." },
+    de: { svStrip: "Deine {n} Sterne sind nur in diesem Browser. Wird er geleert, sind sie weg.", svSave: "Sterne sichern",
+      svAsk: "Frag einen Erwachsenen · 1 Minute", svClose: "Schließen", svGoogle: "Mit Google sichern", svHead: "Sterne sicher aufbewahren", svLater: "Jetzt nicht",
+      svText: "Gerade sind die Sterne nur in diesem Browser. Wird er geleert, kommt ein neues Handy oder geht das Tablet verloren, geht es bei null los. Ein Erwachsener meldet sich einmal mit Google an, dann kommen die Sterne auf jedem Gerät zurück.",
+      svHow: "Dabei geht der Familien-Sync an und sein Code wird bei deinem Konto gespeichert. Der Server von loopy kann dann eure Familien-Kopie öffnen (Namen und Sterne). Rückgängig in den Einstellungen.",
+      svDone: "Gesichert. Melde dich auf einem anderen Gerät mit Google an, dann kommen die Sterne mit.", svSync: "Der Familien-Sync ist an. Mit seinem Code aus den Einstellungen kommen die Sterne auf ein anderes Gerät." }
   });
   function readTouch() {
     var s;
@@ -768,8 +996,10 @@
       if (localStorage.getItem(SIG) !== null) writeSignin(null);
       return null;
     }
-    var g = Loopy.last.clean(s.g);   // the game to go back to: a folder of this site, or nothing
-    return g ? { p: s.p, v: s.v, t: s.t, g: g } : { p: s.p, v: s.v, t: s.t };
+    var g = Loopy.last.clean(s.g), out = { p: s.p, v: s.v, t: s.t };   // g: the game to go back to, a folder of this site, or nothing
+    if (g) out.g = g;
+    if (s.k === 1) out.k = 1;   // "Save my stars" (issue #512): after the sign-in, sync goes on and its code is kept
+    return out;
   }
   function writeSignin(s) { try { if (s) localStorage.setItem(SIG, JSON.stringify(s)); else localStorage.removeItem(SIG); } catch (e) {} }
   // A save whose answer was lost may have reached the server with its key, and a later 429 or error does not
@@ -804,9 +1034,12 @@
   // lands back here with #signin=from (its own line); the typed email still works.
   // g: optional, the folder of the game the gate card was on ("math/plus-minus/"); kept with v, and a good sign-in takes the tab back there.
   // why: "report" when it comes from Report a problem: the server then keeps a new account off the news list.
+  // "save" from the "Save my stars" sheet: k: 1 is kept with v, and finish() then saves the stars (saveStars).
   function startSignin(p, g, why) {
-    var v = newKey(), back = Loopy.last.clean(g);
-    writeSignin(back ? { p: p, v: v, t: Date.now(), g: back } : { p: p, v: v, t: Date.now() });
+    var v = newKey(), back = Loopy.last.clean(g), s = { p: p, v: v, t: Date.now() };
+    if (back) s.g = back;
+    if (why === "save") s.k = 1;
+    writeSignin(s);
     if (!readSignin()) return Promise.reject(new Error("no storage"));
     return crypto.subtle.digest("SHA-256", enc(v)).then(function (d) {
       var c = b64(new Uint8Array(d)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -837,6 +1070,16 @@
           // The gate card on a game sent the grown-up here: go back to that game (a kept family code asks its question here first).
           // Known limit: when that kept-family-code question is shown, the tab stays on the home page and the child taps the game again.
           // A report on its way back (loopy.report) always goes back to its game: the question can wait, the report is lost if it does not.
+          // "Save my stars": sync on and its code kept first; a good save goes back to the game with a thank-you, an
+          // error stays here and says so in Settings, and a kept family of the account asks its own question (keptAsk).
+          if (p.k) {
+            saveStars(a).then(function (key) {
+              if (key === "keAsk") return;
+              if (p.g && Loopy.syncPage === "home" && (key === "svDone" || key === "svSync")) { location.replace(Loopy.root + p.g + "#signin=saved"); return; }
+              announce(key);
+            });
+            return;
+          }
           var report = false;
           try { report = !!sessionStorage.getItem("loopy.report"); } catch (e) {}
           if (p.g && Loopy.syncPage === "home" && (st || !a.k || !a.kp || report)) { location.replace(Loopy.root + p.g + "#signin=back"); return; }
@@ -853,12 +1096,13 @@
   // The link back from the server: loopy/#signin=done|no|mail|taken|off|wait|from|err. A link with nothing waiting here
   // signs nobody in: only the device that holds v can trade it.
   function returned() {
-    var m = /^#signin=(done|back|no|mail|taken|off|wait|from|err)$/.exec(location.hash);
+    var m = /^#signin=(done|back|saved|no|mail|taken|off|wait|from|err)$/.exec(location.hash);
     if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
     if (!m) { if (readSignin()) finish(false); return; }
     var word = m[1];
     // Back on the game the gate card was on: thank the grown-up, but only if this device really is signed in (a made-up link does nothing).
     // A report box that was on its way to Google (loopy.report in sessionStorage) opens again at its second step instead, with no thank-you.
+    if (word === "saved") { var sa = readAccount(); if (sa && st && Loopy.rewards) Loopy.rewards.celebrate(Loopy.t(sa.k === st.i ? "svDone" : "svSync"), "", false, undefined, true); return; }
     if (word === "back") {
       var cheer = function () { if (readAccount() && Loopy.rewards) Loopy.rewards.celebrate(Loopy.t("acDone"), "", false, undefined, true); };
       var draft = null;
@@ -879,6 +1123,14 @@
     return t ? new Date(t).toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   }
   // Google's "G" mark (a brand picture: its four colours are the same in every theme, so they are fill attributes here), for the Settings button and the gate card.
+  // A Settings heading with a small Lucide line icon in front (the Email and Family sync parts of the grown-ups' card).
+  function head(paths, text) {
+    var p = document.createElement("p");
+    p.className = "set-head";
+    p.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + "</svg>";
+    p.append(text);
+    return p;
+  }
   function gMark() {
     var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 48 48"); svg.setAttribute("width", "1.5em"); svg.setAttribute("height", "1.5em"); svg.setAttribute("aria-hidden", "true");   // 1.5em: a bit taller than the button words
@@ -898,7 +1150,7 @@
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
     function btn(text, cls) { var b = el("button", cls || "kid-btn", text); b.type = "button"; return b; }
     msg.setAttribute("aria-live", "polite");
-    box.replaceChildren(el("p", "set-head", t("acHead")), body, msg);
+    box.replaceChildren(head('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>', t("acHead")), body, msg);
     box.hidden = false;
     refreshTouch = function (clear) {
       saved = readTouch(); draw();
@@ -1125,14 +1377,13 @@
     if (note) { msg.textContent = t(note); note = ""; openUp(); }
   }
 
-  // ---- The sign-in card on loopykids.de (issue #415) ----
-  // loopy.js counts the answers in "loopy.gate" = { n: answers, next: ask at this many } (for the device, never per child, never
-  // synced) and calls gate("soft" or "hard") when n reaches next. A grown-up is asked to sign in with Google. Soft: "Not now, keep playing" always
-  // works, and the next ask is EVERY (5) answers later. Hard (one word in loopy.js): no way past the card.
-  // gate() does nothing more than move next 40 answers on when this device is signed in (so loopy.js looks again only then), and
-  // nothing when the card is up now. Soft, when the page is busy (a box, a cheer, a hint or
-  // Settings is open) it waits: loopy.js calls it again after the next answer. Hard, it closes Settings and the hint, and tries
-  // again in 1.5 s for a box or a cheer, so the card cannot be dodged. The card needs the internet only for the Google button.
+  // ---- The sign-in card and the "Save my stars" strip on loopykids.de (issues #415, #512) ----
+  // loopy.js counts the answers in "loopy.gate" = { n: answers, next: look at this many } (for the device, never per child, never
+  // synced) and calls gate("soft" or "hard") when n reaches next. Soft (shipped): the strip (see strip() below), every EVERY (5)
+  // answers at most once a day, never with Family sync on (then next moves 40 on). Hard (one word in loopy.js): a card with no way
+  // past it until a grown-up signs in; a signed-in grown-up or a test family moves next 40 on. When the page is busy (a box, a
+  // cheer, a hint or Settings is open) soft waits: loopy.js calls it again after the next answer. Hard closes Settings and the hint,
+  // and tries again in 1.5 s for a box or a cheer, so the card cannot be dodged. Both need the internet only for the Google button.
   var GATE = "loopy.gate", SESSION_MS = 90 * 86400000, EVERY = 5, gateStop = null, gated = false;
   // The folder of the game on screen ("math/plus-minus/"), or "" (not a game page). startSignin checks it again.
   function here() {
@@ -1152,7 +1403,7 @@
       words.append(t("stAgree"), link, t("stAgreeEnd"));
       lab.append(tick, words);
     }
-    go.type = "button"; go.append(gMark(), t("acGoogle"));
+    go.type = "button"; go.append(gMark(), t(why === "save" ? "svGoogle" : "acGoogle"));
     msg.setAttribute("aria-live", "polite"); msg.hidden = true;   // hidden while empty: it takes no gap
     function say(key) { msg.textContent = t(key); msg.hidden = false; }
     // Back from Google by the back button (the page came from the cache): the button works again.
@@ -1168,6 +1419,131 @@
     return part;
   }
   function save(n, next) { try { localStorage.setItem(GATE, JSON.stringify({ n: n, next: next })); } catch (e) {} }
+
+  // ---- "Save my stars" (issue #512) ----
+  // Soft mode shows no card any more: a strip over the title says the stars live only in this browser, with Save my stars and ✕.
+  // Nothing is blocked and nothing takes the focus. Save my stars opens the sheet; the home page's "Not saved" chip opens it too.
+  var NUDGE = "loopy.nudge", STRIP_MIN = 20;
+  // A Lucide line icon (DESIGN.md "Icons"), text-sized by the shared class lu: the strip's x and the sheet's shield.
+  function lucide(paths) {
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("class", "lu"); svg.setAttribute("aria-hidden", "true");
+    paths.forEach(function (d) { var p = document.createElementNS(ns, "path"); p.setAttribute("d", d); svg.appendChild(p); });
+    return svg;
+  }
+  function strip(stars) {
+    var t = Loopy.t, el = Loopy.el, box = el("div", "save-strip"), row = el("div", "save-row");
+    var go = el("button", "kid-btn", t("svSave")), x = el("button", "save-x");
+    x.appendChild(lucide(["M18 6 6 18", "m6 6 12 12"]));
+    box.setAttribute("role", "status");
+    go.type = x.type = "button";
+    x.setAttribute("aria-label", t("svClose"));
+    row.append(go, el("span", "kid-note", t("svAsk")));
+    box.append(el("p", "", t("svStrip", { n: Loopy.num(stars) })), x, row);
+    // A tap anywhere else (the next key of the game) puts it away too, so it never stays over the game; the tap still works.
+    // A tap on its words closes it too, so a tap meant for the top row under it is never dead.
+    function away(e) { if (!box.contains(/** @type {Node} */ (e.target))) shut(); }
+    function shut() { box.remove(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", away, true); }
+    x.addEventListener("click", shut);
+    box.addEventListener("click", function (e) { if (!(/** @type {Element} */ (e.target)).closest("button")) shut(); });
+    go.addEventListener("click", function () { shut(); saveSheet(here()); });
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", away, true);   // a keyboard player's next key, outside the strip
+    document.body.appendChild(box);
+  }
+  // Sync on (with a new family code when it is off), then its code kept with the account (POST /auth/keep). An account that
+  // already keeps a family, on a device with sync off, is asked to join it instead (keptAsk, the home page only).
+  // A promise of "svDone", "svSync" (on, but the server keeps no codes: KEEP_KEY is not set), "keAsk" or an error key.
+  // a must be fresh from the server (/auth/session or /auth/me): its k says which family the account keeps now.
+  // One save at a time; another tab that turned sync on meanwhile (st is this page's copy) is not overwritten.
+  var saving = null;
+  function saveStars(a) {
+    if (saving) return saving;
+    if (!st && a.k && a.kp) { keptAsk(a); return Promise.resolve("keAsk"); }
+    if (!st && read()) return Promise.resolve("svSync");
+    var on = st ? Promise.resolve(true) : Loopy.load("backup").then(function () { return Loopy.sync.create(); });
+    saving = on.then(function (ok) {
+      if (!ok || !st) return navigator.onLine === false ? "syNoNet" : "syError";
+      if (!a.kp) return "svSync";
+      if (a.k === st.i) return "svDone";
+      if (a.k) return "keOther";   // the account keeps another family: never replace it here (Settings offers the move)
+      var fam = st;
+      return send("/auth/keep", { s: a.s, f: fam.i, w: fam.w, c: fam.c }).then(function (r) {
+        if (sessionOf() !== a.s) return "svSync";
+        if (r.n === 401) { writeAccount(null); if (refreshTouch) refreshTouch(); return "acGone"; }
+        if (r.n !== 200) return "svSync";   // sync is on; the Keep tick in Settings can try again
+        var cur = readAccount();
+        if (cur && r.j && /^[0-9a-f]{32}$/.test(r.j.k)) { cur.k = r.j.k; writeAccount(cur); }
+        if (redrawSync) redrawSync();
+        if (refreshTouch) refreshTouch(true);
+        return "svDone";
+      });
+    }, function () { return "syError"; }).then(function (key) { saving = null; return key; });
+    return saving;
+  }
+  // The sheet: why to save, what Save does to the family copy, then Google (the tick first) or, signed in, Save at once.
+  // back: the game folder to come back to after Google ("" on the home page).
+  function saveSheet(back) {
+    if (typeof HTMLDialogElement !== "function" || document.querySelector("dialog[open]")) return;
+    var t = Loopy.t, el = Loopy.el, a = readAccount(), focus = document.activeElement;
+    // Signed in, and not an account that keeps another family (joining it needs a fresh sign-in): no Google needed.
+    var direct = !!a && Date.now() - (a.n || a.t) < SESSION_MS && !(a.k && a.kp && !st);
+    var dlg = el("dialog", "kid-dialog gate save-sheet"), form = el("form"), h = el("h2", "", t("svHead")), pic = lucide(["M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z", "M8.5 12l2.5 2.5 4.5-5"]);   // the shield of the family code row
+    var text = el("div"), right = el("div", "report-part"), foot = el("div", "kid-foot"), later = el("button", "kid-btn quiet", t("svLater")), part;
+    h.id = "save-head";
+    dlg.setAttribute("aria-labelledby", "save-head");
+    h.prepend(pic, " ");
+    text.append(el("p", "", t("svText")), el("p", "kid-note", t("svHow")));
+    if (direct) {
+      // The grown-up tick still comes first (keeping the code lets the server open the family copy), and the account is asked
+      // again (/auth/me) which family it keeps now: this device's copy of k may be old. One that keeps a family, with sync off
+      // here, goes the Google way after all (the join needs a fresh sign-in).
+      var go = el("button", "kid-btn", t("svSave")), msg = el("div", "kid-note"), lab = el("label", "touch-agree"), tick = el("input"), link = el("a", "", t("stNote")), words = el("span");
+      part = el("div", "report-part");
+      tick.type = "checkbox"; link.href = Loopy.root + "privacy/"; link.target = "_blank"; link.rel = "noopener";
+      words.append(t("stAgree"), link, t("stAgreeEnd"));
+      lab.append(tick, words);
+      go.type = "button";
+      msg.setAttribute("aria-live", "polite"); msg.hidden = true;
+      var say = function (key) { msg.textContent = key ? t(key) : ""; msg.hidden = !key; };
+      go.addEventListener("click", function () {
+        if (!tick.checked) { say("stTick"); tick.focus(); return; }
+        go.disabled = true; say("acWait");
+        var was = readAccount();
+        if (!was) { go.disabled = false; say("acGone"); return; }
+        send("/auth/me", { s: was.s }).then(function (r) {
+          var cur = readAccount();
+          if (!cur || cur.s !== was.s) { go.disabled = false; say("syError"); return null; }
+          if (r.n === 401) { writeAccount(null); if (refreshTouch) refreshTouch(); go.disabled = false; say("acGone"); return null; }
+          if (r.n !== 200 || !r.j) { go.disabled = false; say(r.n === 0 ? "syNoNet" : "syError"); return null; }
+          var fresh = acctOf({ p: cur.p, s: cur.s, m: r.j.m, t: r.j.t, f: r.j.f || "", k: r.j.k || "", kp: r.j.kp, n: cur.n });
+          if (!fresh) { go.disabled = false; say("syError"); return null; }
+          writeAccount(fresh);
+          if (!st && fresh.k && fresh.kp) { part.replaceWith(signinPart(back, null, "save")); return null; }
+          return saveStars(fresh);
+        }).then(function (key) {
+          if (key === null) return;
+          say(key === "keAsk" ? "" : key);
+          if (key === "svDone" || key === "svSync") { go.hidden = true; later.textContent = t("svClose"); }
+          else go.disabled = false;
+        });
+      });
+      part.append(lab, go, msg);
+    } else part = signinPart(back, null, "save");
+    later.type = "button";
+    later.addEventListener("click", function () { dlg.close(); });
+    foot.append(later);
+    right.append(foot);
+    form.append(h, text, part, right);
+    dlg.appendChild(form);
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () {
+      dlg.remove();
+      if (focus && focus !== document.body && document.contains(focus)) /** @type {HTMLElement} */ (focus).focus({ preventScroll: true });
+    });
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
   function gate(mode) {
     var hard = mode === "hard";
     if (gated || typeof HTMLDialogElement !== "function") return;
@@ -1176,42 +1552,43 @@
     try { g = JSON.parse(localStorage.getItem(GATE)); } catch (e) {}
     var n = Loopy.whole(g && g.n, 1e9), next = Loopy.whole(g && g.next, 1e9) || 5;
     if (n < next) return;   // another window asked already
-    var acc = readAccount();
-    // Signed in: look again in 40 answers (and so at the end of the 90 days), not at every answer.
-    if (acc && Date.now() - (acc.n || acc.t) < SESSION_MS) { save(n, n + 40); return; }
+    var acc = readAccount(), fam = read();   // read again: the home page of another tab may have learned g since this page opened
+    // Hard: signed in, or a test family (issue #503): look again in 40 answers (and so at the end of the 90 days), not at every answer.
+    // Soft (the strip, issue #512): stars that Family sync already saves (a test family is in sync too) need no strip either.
+    if (hard ? (acc && Date.now() - (acc.n || acc.t) < SESSION_MS) || (fam && fam.g) : fam) { save(n, n + 40); return; }
     var sp = document.getElementById("settings-panel");
     if (hard) {
       if (sp && !sp.hidden) { sp.hidden = true; var gear = document.getElementById("settings-toggle"); if (gear) gear.setAttribute("aria-expanded", "false"); }
       if (Loopy.hint && Loopy.hint.hide) Loopy.hint.hide();
       if (document.querySelector("dialog[open], .loopy-cheer, .loopy-hint") || document.visibilityState === "hidden") { setTimeout(function () { gate(mode); }, 1500); return; }
     } else {
-      if (document.querySelector("dialog[open], .loopy-cheer, .loopy-hint") || (sp && !sp.hidden) || document.visibilityState === "hidden") return;
-      next = n + EVERY;
-      save(n, next);
+      if (document.querySelector("dialog[open], .loopy-cheer, .loopy-hint, .save-strip") || (sp && !sp.hidden) || document.visibilityState === "hidden") return;
+      // At most once a day ("loopy.nudge" = { d: the day it showed }, for the device), and only with STRIP_MIN stars or more.
+      // Shown today already: look again in 40 answers, so loopy-sync.js does not load every 5.
+      var day = Loopy.dayKey(), seen = null, stars = Loopy.rewards ? Loopy.whole(Loopy.rewards.get().stars, 1e9) : 0;
+      try { seen = JSON.parse(localStorage.getItem(NUDGE)); } catch (e) {}
+      var today = !!seen && seen.d === day;
+      save(n, n + (today ? 40 : EVERY));
+      if (stars < STRIP_MIN || today) return;
+      try { localStorage.setItem(NUDGE, JSON.stringify({ d: day })); } catch (e) { return; }
+      strip(stars);
+      return;
     }
     gated = true;
-    var t = Loopy.t, el = Loopy.el, back = document.activeElement, stay = hard;
-    var dlg = el("dialog", "kid-dialog gate"), form = el("form"), h = el("h2", "", t(hard ? "gaHardHead" : "gaHead")), pic = el("span", "kid-pic", "🌟");
+    // Only the hard mode gets here: the card stays until a grown-up signs in.
+    var t = Loopy.t, el = Loopy.el, back = document.activeElement, stay = true;
+    var dlg = el("dialog", "kid-dialog gate"), form = el("form"), h = el("h2", "", t("gaHardHead")), pic = el("span", "kid-pic", "🌟");
     h.id = "gate-head";
     dlg.setAttribute("aria-labelledby", "gate-head");
     pic.setAttribute("aria-hidden", "true");
     h.prepend(pic, " ");   // the picture sits in the heading (aria-hidden), so a short landscape card needs no rule for it
-    // Two parts, side by side on a short landscape screen: the tick and the Google button, then Not now and its note.
-    form.append(h, el("div", "", t(hard ? "gaHardText" : "gaText", { n: n })), signinPart(here()));
-    if (!hard) {
-      var later = el("button", "kid-btn quiet", t("gaLater")), foot = el("div", "kid-foot"), right = el("div", "report-part");
-      later.type = "button";
-      later.addEventListener("click", function () { dlg.close(); });
-      foot.append(later);
-      right.append(foot, el("div", "kid-note", t("gaAgain", { n: next - n })));
-      form.append(right);
-    }
+    form.append(h, el("div", "", t("gaHardText", { n: n })), signinPart(here()));
     dlg.appendChild(form);
     // Hard: Esc is refused, and a card that still got closed (a second Esc in Chrome) opens again.
     dlg.addEventListener("cancel", function (e) { if (stay) e.preventDefault(); });
     dlg.addEventListener("close", function () {
       if (stay) { if (dlg.isConnected && !dlg.open) dlg.showModal(); return; }
-      gateStop = null; dlg.remove(); gated = false;   // soft: the next card comes after EVERY more answers, on this page too
+      gateStop = null; dlg.remove(); gated = false;   // a sign-in (here or in another window) closed it
       if (back && back !== document.body && document.contains(back) && !(/** @type {HTMLButtonElement} */ (back)).disabled) /** @type {HTMLElement} */ (back).focus({ preventScroll: true });
     });
     gateStop = function () { stay = false; if (dlg.open) dlg.close(); };
@@ -1280,6 +1657,26 @@
       });
       return ending;
     },
+    // Merge another family into this one (issue #536). A promise of "bad", "same", "none", "offline", "moved" or "ask" (the box that asks is open).
+    merge: function (code) {
+      var c = clean(code), s = st;
+      if (!s || !c) return Promise.resolve("bad");
+      if (c === s.c) return Promise.resolve("same");
+      return derive(c).then(function (/** @type {any} */ b) {
+        b.e = "";
+        return get(b).then(function (r) {
+          if (r.n === 404) return "none";
+          if (r.n !== 200) return "offline";
+          return unlock(b, r.j.b).then(function (bcode) {
+            return bk().then(function (x) { return x.movedTo(bcode).then(function (to) { return to ? "moved" : x.peek(bcode, true).then(function (kids) {
+              if (!kids || st !== s) return "bad";
+              mergeAsk(s, b, bcode, kids);
+              return "ask";
+            }); }); });
+          }, function () { return "bad"; });
+        });
+      });
+    },
     // Sync now (the home page's "Sync now"): a promise of { changed }.
     now: function () { return Loopy.syncPage === "home" ? home(true) : round(true); },
     // Fills the Family sync part of ⚙ Settings on the home page (box: an empty element).
@@ -1298,8 +1695,10 @@
     share: share,
     // Fills the "Grown-ups" part (sign in, or leave an email) of ⚙ Settings on the home page (box: an empty element).
     touch: touchPart,
-    // The sign-in card of loopykids.de (see above). loopy.js calls it; true: done for this visit, false: busy, ask again later.
-    gate: gate
+    // The strip or the sign-in card of loopykids.de (see above). loopy.js calls it when one is due.
+    gate: gate,
+    // "Save my stars" (issue #512): the sheet, for the home page's "Not saved" chip. back: a game folder to return to, or "".
+    save: function (back) { saveSheet(back || ""); }
   };
 
   start();

@@ -4,12 +4,15 @@
     python3 tools/seo.py          write them (python3 tools/build.py runs this for you)
     python3 tools/seo.py --check  change nothing; exit 1 when a page, robots.txt or sitemap.xml is out of date
                                   or breaks a rule below (python3 tools/build.py --check runs this)
+    python3 tools/seo.py --lastmod <site folder>
+                                  the deploy only: add each page's last changed day (from git) to that folder's sitemap.xml
 
 What it writes, from what each page already says (its <title>, its description and, for a game, its ages):
   - between <!-- seo --> and <!-- /seo --> in every page's <head>: the canonical address (always
     https://loopykids.de/..., also on the github.io copy, so only one address counts), the Open Graph and
-    Twitter tags for a share preview (WhatsApp, iMessage, Signal), and schema.org JSON-LD (WebSite on the
-    home page, WebApplication on every game). The progress page gets noindex instead: it is a child's own page.
+    Twitter tags for a share preview (WhatsApp, iMessage, Signal) with og:locale, and schema.org JSON-LD
+    (Organization and WebSite on the home page, WebApplication with school grades on every game).
+    The progress page gets noindex instead: it is a child's own page.
   - a short brand suffix on a page's title ("Plus and Minus · loopy"). A page whose title is translated by
     data-t gets data-sfx too, so the suffix stays when loopy switches language (src/loopy.js).
   - robots.txt and sitemap.xml at the root, listing every page that is not noindex and not a redirect.
@@ -30,6 +33,7 @@ BRAND = " · loopy"
 CARD = "og-card.png"
 NOINDEX = {"progress/"}
 HOME_LIKE = ("", "de/")  # the English home page and its German twin: the same page in two languages
+PAIRS = {"": "de/", "little/": "little/de/"}  # each English page and its German twin: hreflang en, de and x-default, in the pages and the sitemap
 GUIDE = ROOT / "guide-src" / "src" / "content" / "docs"
 SKIP = {".git", ".github", ".claude", ".claude-plugin", ".ralph", ".well-known", "docs", "plugins", "src", "sync", "tools",
         "node_modules", "guide-src", "fonts", "icons", "lighthouse-out", "pictures-out", "design-plans", "design-system", ".taste-skill"}
@@ -59,6 +63,30 @@ def ages():
     found = {path: (int(a), int(b)) for _, path, a, b in GAME.findall(home)}
     found[TODAY[0]] = TODAY[1]
     return found
+
+
+def alternates(path):
+    """[(hreflang, url path)] for a page that has an English and a German twin (the home page, little/), else []."""
+    for en, de in PAIRS.items():
+        if path in (en, de):
+            return [("en", en), ("de", de), ("x-default", en)]
+    return []
+
+
+def grades(age):
+    """The school grades a game suits, from its ages (a child starts grade 1 at about 6; loopy goes to grade 10)."""
+    lo, hi = age[0] - 5, min(age[1] - 5, 10)
+    if hi < 1:
+        return "Preschool"
+    return (f"Preschool to grade {hi}" if lo < 1 else f"Grade {lo}" if lo == hi else f"Grades {lo} to {hi}")
+
+
+def locales(path):
+    """og:locale for the share preview: German on the German pages, else English, with the other one as the alternate.
+    A game page plays in both languages, so it names both too."""
+    de = path in PAIRS.values()
+    first, other = ("de_DE", "en_GB") if de else ("en_GB", "de_DE")
+    return [f'<meta property="og:locale" content="{first}">', f'<meta property="og:locale:alternate" content="{other}">']
 
 
 def esc(text):
@@ -105,19 +133,22 @@ def seo_block(path, src, age):
     # Short on purpose: every page carries this, and the biggest pages are close to the 100 KB budget. The
     # preview text comes from the page's description, so og:description is not written twice.
     if path == "":
-        data = {"@context": "https://schema.org", "@type": "WebSite", "name": "loopy", "url": SITE, "inLanguage": ["en", "de"]}
+        org = {"@type": "Organization", "@id": SITE + "#org", "name": "loopy", "url": SITE, "logo": SITE + "icon-512.png"}
+        data = {"@context": "https://schema.org", "@graph": [org, {"@type": "WebSite", "name": "loopy", "url": SITE,
+                "inLanguage": ["en", "de"], "publisher": {"@id": SITE + "#org"}}]}
     elif age:
         data = {"@context": "https://schema.org", "@type": "WebApplication", "name": re.sub(re.escape(BRAND.strip()) + "$", "", title).rstrip(" ·"),
                 "url": url, "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": True,
-                "inLanguage": ["en", "de"], "audience": {"@type": "PeopleAudience", "suggestedMinAge": age[0], "suggestedMaxAge": age[1]},
+                "inLanguage": ["en", "de"], "educationalLevel": grades(age),
+                "audience": {"@type": "PeopleAudience", "suggestedMinAge": age[0], "suggestedMaxAge": age[1]},
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}
     else:
         data = None
     lines = [OPEN, f'<link rel="canonical" href="{url}">'] + [
         f'<link rel="alternate" hreflang="{lang}" href="{SITE}{target}">'
-        for lang, target in (("en", ""), ("de", "de/"), ("x-default", "")) if path in HOME_LIKE] + ['<meta property="og:site_name" content="loopy">',
+        for lang, target in alternates(path)] + ['<meta property="og:site_name" content="loopy">',
              '<meta property="og:type" content="website">', f'<meta property="og:title" content="{esc(title)}">',
-             f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{SITE}{CARD}">', '<meta property="og:image:width" content="1200">',
+             f'<meta property="og:url" content="{url}">'] + locales(path) + [f'<meta property="og:image" content="{SITE}{CARD}">', '<meta property="og:image:width" content="1200">',
              '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">']
     if data:
         lines.append('<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>")
@@ -152,15 +183,16 @@ def source(path, f):
     return seo_de.german_page() if path == "de/" else f.read_text(encoding="utf-8")
 
 
-def guide_pages():
-    """{url path under the site: slug} for every page of the guide, from its content folder (Starlight makes /guide/<slug>/)."""
+def guide_pages(files=False):
+    """{url path under the site: slug} for every page of the guide, from its content folder (Starlight makes /guide/<slug>/).
+    With files=True: {url path: its .md or .mdx file}."""
     out = {}
     for p in sorted(GUIDE.rglob("*")):
         if p.suffix not in (".md", ".mdx") or re.search(r"^draft:\s*true", p.read_text(encoding="utf-8").split("\n---", 2)[0], re.M):
             continue
         slug = p.relative_to(GUIDE).with_suffix("").as_posix()
         slug = re.sub(r"(^|/)index$", "", slug)
-        out["guide/" + slug + ("/" if slug else "")] = slug
+        out["guide/" + slug + ("/" if slug else "")] = p if files else slug
     return out
 
 
@@ -208,12 +240,57 @@ def sitemap(found):
     for p, f in found.items():
         if p in NOINDEX or 'http-equiv="refresh"' in source(p, f):
             continue
-        rows += entry(p, [("en", ""), ("de", "de/"), ("x-default", "")] if p in HOME_LIKE else [])
+        rows += entry(p, alternates(p))
     slugs = guide_pages()
     for url in slugs:
         rows += entry(url, guide_alternates(url, slugs))
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + rows + "</urlset>\n")
+
+
+def changed_dates():
+    """{repo file: the day it last changed (YYYY-MM-DD)}, from one walk through git history. Empty without history.
+    A merge counts with what it brought in (first parent), so a page dates from the day its change reached main."""
+    import subprocess
+    try:
+        log = subprocess.run(["git", "log", "--format=%x00%cs", "--name-only", "--no-renames", "--diff-merges=first-parent", "HEAD"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    out = {}
+    for chunk in log.split("\0")[1:]:
+        day, *names = chunk.strip().split("\n")
+        for n in names:
+            out.setdefault(n, day)
+    return out
+
+
+def add_lastmod(site):
+    """Write <lastmod> into the deployed copy of sitemap.xml: the day the page's own files last changed in git.
+    Only the deploy does this (it has the history); the sitemap.xml in git stays without dates, so --check is the same
+    everywhere. A page is its folder's own files (index.html, words.js, data.js), the German home page is the English
+    one's words, a guide page its .md or .mdx file (its text; a change to the guide's shared parts does not move it)."""
+    dates = changed_dates()
+    if not dates:
+        sys.exit("No git history here: check out with fetch-depth: 0 to date the sitemap.")
+    src = {}
+    for path, f in pages().items():
+        folder = (ROOT / "index.html" if path == "de/" else f).parent
+        src[path] = [x for x in folder.iterdir() if x.is_file()] if path not in HOME_LIKE else [ROOT / "index.html"]
+    src.update({url: [f] for url, f in guide_pages(files=True).items()})
+    site_map = pathlib.Path(site) / "sitemap.xml"
+    text, done = site_map.read_text(encoding="utf-8"), 0
+
+    def date(m):
+        nonlocal done
+        days = [dates[n] for n in (x.relative_to(ROOT).as_posix() for x in src.get(m.group(2), [])) if n in dates]
+        if not days:
+            return m.group(0)
+        done += 1
+        return f"{m.group(1)}<lastmod>{max(days)}</lastmod>"
+    text = re.sub(r"(<loc>" + re.escape(SITE) + r"([^<]*)</loc>)", date, text)
+    site_map.write_text(text, encoding="utf-8")
+    print(f"sitemap.xml: {done} pages have a last changed date.")
 
 
 def robots():
@@ -222,6 +299,8 @@ def robots():
 
 
 def main():
+    if "--lastmod" in sys.argv:
+        return add_lastmod(sys.argv[sys.argv.index("--lastmod") + 1])
     check = "--check" in sys.argv
     found, age = pages(), ages()
     stale = 0

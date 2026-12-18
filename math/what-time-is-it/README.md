@@ -2,7 +2,7 @@
 
 Practice reading a clock with hands.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/what-time-is-it/)
+[Play it](https://loopykids.de/math/what-time-is-it/)
 
 ## How to play
 

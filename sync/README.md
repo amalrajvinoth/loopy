@@ -12,7 +12,7 @@ The plan and the options it was picked from: [docs/plans/remote-sync/](../docs/p
 - **The pages never wait.** Stars are saved in the browser first, as always. The home page reads the family copy after it has loaded, adds what is new (the same merge as a stars code: nothing is taken away, and stars are counted per device, so stars earned on two devices at the same time add up; see `join` in `src/loopy.js`) and sends this device's copy back. It reloads once if the copy brought something new. A game page sends its new stars 20 seconds after a change, at most every 2 minutes, and when the game is left.
 - **A device left open catches up.** After 5 minutes with no tap, click or key, any page reads the family copy and reloads once if something new came. While nobody touches it, it checks again every 15 minutes, for up to an hour. It never does this while loopy is hidden, while a box is open, or while Settings is in use (a tap or key in the last 5 minutes, or a focused field with text in it). Settings left open and untouched does not hold a page back: a sign-in opens it by itself, and a grown-up may walk away from it. A sign-in on a device that syncs reads the copy at once. That is at most 4 reads an idle hour, and a read with nothing new is a few bytes.
 - **Old copies go.** A family copy not saved for 400 days is deleted every night.
-- **Counts, no names.** The same nightly job writes one row into a `stats` table: the day, how many families there are, how many saved in the last 7 and 30 days, and the size of all copies together. `GET /stats` answers the last 90 rows. No ids, no names, no emails.
+- **Counts, no names.** The same nightly job writes one row into a `stats` table: the day, how many families there are, how many saved in the last 7 and 30 days, and the size of all copies together. Only the owner reads it, in the database (below); the server does not show it to anyone who asks (issue #518). No ids, no names, no emails.
 
 ## Stay in touch
 
@@ -66,6 +66,24 @@ And the counts, in **loopy-sync**:
 ```sql
 SELECT * FROM stats ORDER BY day DESC;
 ```
+
+## Test families (issue #503)
+
+Friends who test loopy with their kids should not get the "Sign in with Google" card (hard mode). A family on the test list never gets it. (The soft "Save my stars" strip, issue #512, never comes once Family sync is on anyway.)
+
+- **The list.** The table `testers` in **loopy-grownups** (EU), made by `testers.sql` (the deploy job runs it). One row per family: `f` the family id (never the code), `n` a name you choose, `a` added, `s` last seen, `e` end date or NULL. All times in milliseconds.
+- **How a device knows.** A good answer to a family read or save (`200` or `204`) carries `X-Loopy-Tester: 1` for a family on the list. `loopy-sync.js` keeps it as `g: 1` in `loopy.sync`, and the card then waits 40 answers, as for a signed-in grown-up. A good answer without the header, and a `404` or `403` (the copy is gone), set `g` back to 0. Other failed answers change nothing. The card reads `loopy.sync` again when it is due, and only a save that follows a server answer writes this tab's `g`; any other save keeps the stored one, so a game tab opened earlier never undoes it. Deleting the copy deletes the tester row first; if that fails, the copy stays and the delete can be tried again.
+- **Last seen** moves at most once a day, so a busy family adds one small write a day. The check is one read in loopy-grownups per family read or save.
+- **Add a family.** On your computer: `node tools/test-family.mjs "Anne (friend from work)"` (90 days; add `30` for 30 days, `0` for no end date). It asks for the family code, works out the family id, and prints one `INSERT`. Paste it in the Cloudflare dashboard: **Storage & Databases**, **D1**, **loopy-grownups**, **Console**. Never put the code in the repo or a chat. The device skips the card after its next sync (the home page reads at once).
+- **See who uses it.** `node tools/sync-families.mjs` lists the test families at the end, or in the Console:
+
+```sql
+SELECT n AS name, substr(f, 1, 6) AS family, datetime(a / 1000, 'unixepoch') AS added, datetime(s / 1000, 'unixepoch') AS last_seen, datetime(e / 1000, 'unixepoch') AS ends FROM testers ORDER BY a DESC;
+```
+
+- **Remove one.** `DELETE FROM testers WHERE f LIKE 'abc123%';` with the 6-letter handle from the list above. The card comes back after the device's next sync.
+- **Goes by itself.** The nightly job deletes rows past their end date, and rows not seen for 400 days (as long as a copy is kept), so a name never stays for good. Deleting the family copy (**Turn off everywhere**) deletes its row.
+- **Limits.** Anyone who has the family code is in the family, so a leaked code also skips the card; it shows nothing else. Without the table (before the first deploy) every family is an ordinary one and sync works as before. The names are personal: a grown-up's first name or nickname, only with their yes, and never a child's name (this database keeps nothing about children). The privacy note says this.
 
 ## Send news to the list (issue #346)
 
@@ -127,8 +145,7 @@ Four ways, all counts only on GitHub. Nobody can see who: the server has no name
    ```
 
    There is no column for children, stars or games, on purpose: the server cannot open a locked copy (unless the family code is kept with an account; the report never reads that).
-3. **In a browser.** `https://loopy-sync.loopy-1e2.workers.dev/stats` lists the nightly rows.
-4. **In the Cloudflare dashboard.** The SQL queries above, in the D1 Console.
+3. **In the Cloudflare dashboard.** The SQL queries above, in the D1 Console.
 
 ## What the server answers
 
@@ -137,7 +154,6 @@ Four ways, all counts only on GitHub. Nobody can see who: the server has no name
 | `GET /f/<id>?e=<hash>` | `200 {e, b}` the locked copy and its hash, `204` when it has not changed since `<hash>`, `404` when there is none |
 | `POST /f/<id>?e=<hash>` with `{k, b}` | `200 {e}` saved. `412 {e}` another device saved first: read again, merge, try again. `403` wrong write key. `429` less than 10 seconds since the last save. `413` too big. `400` not a locked copy |
 | `POST /f/<id>?del=1` with `{k}` | Deletes the family copy. A Stay in touch email linked to it loses the link (its `f` is set to NULL), and a family code kept with an account for it is deleted |
-| `GET /stats` | The last 90 nightly rows of counts: `[{day, families, active7, active30, bytes}]` |
 | any, too often | `429` after 60 requests a minute from one address (6 a minute for `POST /g`). A family copy keeps everything on the device and tries again later. A Stay in touch save is not kept; the page says to wait a moment and tap Save again. See **Free plan limits** |
 | `POST /g` with `{m, l, k, f?, w?}` | Saves a grown-up's email `m` with language `l` and remove key `k`; `f` (the family id, 32 hex) with `w` (the family's write key) only when the grown-up ticked **Also link my email to our Family sync**, and a save without `f` drops an earlier link. `200 {}`. `400` not an email or not a family id. `403` no family with that id, or `w` is not its write key. `429` the same device saved it less than 10 seconds ago. `503` no emails database. An email already on the list keeps its first key: a save with another key changes nothing and still answers `200`, so nobody can take a row over or find out who is on the list |
 | `GET /auth/google/start?c=&r=&l=` | `302` to Google (and the short cookie). `400` when `c` is not 43 characters or `r` is not in `HOMES`. `404` unknown provider. `302` to `#signin=from` when the `Referer` is missing or is not from `ORIGINS`. `302` to `#signin=off` when the client id or secret is missing or there is no accounts database, `#signin=wait` when the limit is hit (the callback too). The page also knows `done`, `no`, `mail`, `err`, `off`, `wait` and `from` |

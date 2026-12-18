@@ -1,0 +1,21 @@
+{
+  "name": "pr-review",
+  "about": "A loopy pull request body (the template filled in), read by the owner before a merge.",
+  "applies_to": "a pull request body",
+  "language": "en",
+  "bands": {
+    "1-3": "No: the owner would have to dig to find this.",
+    "4-5": "No, but one line would fix it.",
+    "6-7": "Yes, but vague or partly missing.",
+    "8-9": "Yes: clear, could be a little tighter.",
+    "10": "Yes: the owner can decide at once."
+  },
+  "questions": [
+    {"id": "what-changed", "weight": 2, "ask": "Does 'What changed' say in one or two plain sentences what kids or grown-ups can do now?"},
+    {"id": "checks-named", "weight": 2, "ask": "Does 'Checked' name the checks that actually ran and how they ended?"},
+    {"id": "saved-data", "weight": 1, "ask": "If anything saved could change, does it say how a child's stars, badges and settings are kept?"},
+    {"id": "docs-line", "weight": 1, "ask": "Does it say which docs changed, or that nothing people see changed?"},
+    {"id": "speed-size", "weight": 1, "ask": "Does it say what was found about speed and size, or that nothing was?"}
+  ],
+  "validated": null
+}

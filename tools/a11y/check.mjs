@@ -26,10 +26,10 @@ const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 // Every theme in src/loopy.css (a theme sets its own --bg).
 const THEMES = [...new Set([...fs.readFileSync(path.join(ROOT, "src/loopy.css"), "utf8")
   .matchAll(/:root\[data-theme="([a-z]+)"\]\s*\{[^}]*--bg:/g)].map(m => m[1]))];
-const PAGES = ["", "help/", "help/teachers/", "privacy/", "progress/"];
+const PAGES = ["", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"];
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|progress|node_modules|guide-src)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|little|progress|node_modules|guide-src)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     const file = path.join(dir, game, "index.html");
     // Old addresses that only forward to a new one (e.g. plus-minus-100) have nothing to check.
@@ -43,8 +43,8 @@ const [SHARD, SHARDS] = (process.env.SHARD || "1/1").split("/").map(Number);
 if (!(SHARDS >= 1 && SHARD >= 1 && SHARD <= SHARDS)) throw new Error(`SHARD must look like 1/2, not ${process.env.SHARD}`);
 const mine = (_, i) => i % SHARDS === SHARD - 1;
 PAGES.splice(0, PAGES.length, ...PAGES.filter(mine));
-// A game is <subject>/<game>/; help/teachers/ is a page to read, not a game.
-const GAMES = PAGES.filter(p => p.split("/").length === 3 && !p.startsWith("help/"));
+// A game is <subject>/<game>/; help/teachers/ and the front door little/de/ are pages to read, not games.
+const GAMES = PAGES.filter(p => p.split("/").length === 3 && !p.startsWith("help/") && !p.startsWith("little/"));
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
   ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".json": "application/json", ".txt": "text/plain" };
@@ -186,7 +186,10 @@ for (const page of GAMES) {
     // Answer: choices and the map are picked with Enter; the number and letter pads are typed into, then Check.
     const pad = await p.evaluate(() => !!document.activeElement.closest("#pad, #letters, #words"));
     const go = pad && await p.$("#k-go");
-    if (pad && !go) {
+    if (pad && await p.$('[data-order="on"]')) {
+      // Steps in order (Life Cycles): Enter on the tile that carries data-correct, until the chain is done.
+      for (let i = 0; i < 12 && await p.$('[data-order="on"]'); i++) { await p.focus('#words [data-correct="true"]:enabled'); await p.keyboard.press("Enter"); await p.waitForTimeout(50); }
+    } else if (pad && !go) {
       // A letter grid with no Check button (Word Trail): Escape clears the trail, then Enter on each box of the
       // word in turn (the card lists them in data-a as row-col). The word counts on its last box.
       const card = await p.$('[data-trail="on"]');

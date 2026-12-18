@@ -25,6 +25,9 @@
       "Bash(git push origin main:*)"
     ]
   },
+  "env": {
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000"
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -112,5 +115,9 @@
         ]
       }
     ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
   }
 }

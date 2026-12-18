@@ -10,8 +10,11 @@ The fast safety checks (csp, check_external, guide_check, build --check, lints, 
 The plan:
     a11y, play, retry, pictures   "all" (every page), "none" (skip the job), or a JSON list of the pages to test,
                                   such as ["math/plus-minus/"]. The tests read it from PAGES.
-    extras                        a JSON list of the other browser tests in the Try again job to run:
-                                  offline, sync, levels, switch, hello, taskbar, tabs, gate, little.
+    extras                        a JSON list of the other browser tests to run:
+                                  offline, sync, levels, switch, hello, taskbar, tabs, gate, little, move.
+    taskbar                       like a11y: "all", "none" or the pages (games, "" for the Little home) it opens.
+    groups                        the parts the browser-tests job runs side by side: a JSON list of
+                                  {"name", "tests"} (GROUPS), only the parts with a test to run.
     lighthouse                    true or false (which pages: --pages).
     site                          true when any browser test runs.
     guide                         the guide build and check. Needed when the guide, the tools it uses or a workflow
@@ -33,7 +36,19 @@ import json, pathlib, posixpath, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ALL = "all"
 JOBS = ("a11y", "play", "retry", "pictures")
-EXTRAS = ("offline", "sync", "levels", "switch", "hello", "taskbar", "tabs", "gate", "little")
+EXTRAS = ("offline", "sync", "levels", "switch", "hello", "taskbar", "tabs", "gate", "little", "move")
+# The extras that test only the pages a change touches (PAGES), like the JOBS: a change to one game opens that game only.
+SCOPED_EXTRAS = ("taskbar",)
+# The Try again test and the extras run in these parts, side by side, one CI job each. The long tests get a part
+# of their own (on a full run: taskbar about 4 min, gate 3, sync 2); the short ones share. A part with nothing
+# to run is left out. Every test is in exactly one part (ci_changes_test.py checks).
+GROUPS = [
+    ("taskbar", ["taskbar"]),
+    ("sign-in card", ["gate"]),
+    ("family sync", ["sync"]),
+    ("little, levels, tabs, move", ["little", "levels", "tabs", "move"]),
+    ("try again, offline, switch, hello", ["retry", "offline", "switch", "hello"]),
+]
 
 # Files no page, test or guide build reads.
 DOCS = re.compile(r"""^(
@@ -44,10 +59,12 @@ DOCS = re.compile(r"""^(
   | plugins/.*                           # the Claude Code plugins (checked by the fast job)
   | \.github/(?!workflows/).*            # issue forms, PR template, Dependabot
   | \.gitignore | \.gitattributes | LICENSE
+  | \.coderabbit\.yaml | \.mcp\.json | \.talismanrc   # review bot, Claude's browser tools, the secret scanner
+  | \.claude-plugin/.*                  # the Claude Code plugin marketplace
 )$""", re.X)
 GUIDE_ONLY = re.compile(r"^guide-src/")
-# What the guide job runs besides guide-src/.
-GUIDE = re.compile(r"^(guide-src/.* | icon\.svg | tools/(csp|check_external|ci_changes)\.py | tools/a11y/.* | \.github/workflows/.*)$", re.X)
+# What the guide job runs besides guide-src/. Of the workflows only the two that build or check it: the deploy and checks.yml.
+GUIDE = re.compile(r"^(guide-src/.* | icon\.svg | tools/(csp|check_external|ci_changes)\.py | tools/a11y/.* | \.github/workflows/(checks|pages)\.yml)$", re.X)
 
 # Files that need only some browser tests (or none), whatever page: (pattern, {test: ALL}). First match wins.
 RULES = [
@@ -58,7 +75,7 @@ RULES = [
     # A test, or the pictures the picture test compares with: that test on every page it covers.
     (re.compile(r"^tools/e2e/pictures(/.*|\.mjs)$"), {"pictures": ALL}),
     (re.compile(r"^tools/e2e/(play|retry)\.mjs$"), lambda m: {m.group(1): ALL}),
-    (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little)\.mjs$"), lambda m: {m.group(1): True}),
+    (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little|move)\.mjs$"), lambda m: {m.group(1): True}),
     (re.compile(r"^tools/a11y/check\.mjs$"), {"a11y": ALL}),
     (re.compile(r"^tools/lighthouse/"), {"lighthouse": True}),
     # Run by the fast job only, or on the owner's Mac: lints, the build and policy scripts (a change in what they
@@ -84,14 +101,14 @@ SAMPLE = ["math/make-10/", "languages/word-detective/", "progress/"]
 CONTENT = {"languages/words.js": ["languages/word-match/", "languages/word-trail/"]}
 OWN_CONTENT = re.compile(r"^([a-z]+/[a-z0-9-]+/)(words|data)\.js$")
 
-NOT_SUBJECTS = re.compile(r"^([._].*|docs|fonts|tools|src|help|privacy|progress|node_modules|guide-src|plugins|sync|images)$")
+NOT_SUBJECTS = re.compile(r"^([._].*|docs|fonts|tools|src|help|little|privacy|progress|node_modules|guide-src|plugins|sync|images)$")
 # A path a page loads from outside its own folder: "../words.js", "../spelling-quiz/words.js".
 LOADS = re.compile(r"""["'`]((?:\.\./)+[A-Za-z0-9_./-]+\.(?:js|json|css))["'`]""")
 
 
 def site_pages(root=ROOT):
-    """Every page at HEAD as a site path: "" (home), help/, privacy/, progress/, then <subject>/<game>/."""
-    pages = [p for p in ["", "help/", "help/teachers/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
+    """Every page at HEAD as a site path: "" (home), help/, little/ (the front door, not a subject), privacy/, progress/, then <subject>/<game>/."""
+    pages = [p for p in ["", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
     for subject in sorted(d for d in root.iterdir() if d.is_dir() and not NOT_SUBJECTS.match(d.name)):
         pages += [f"{subject.name}/{g.name}/" for g in sorted(subject.iterdir()) if (g / "index.html").is_file()]
     return pages
@@ -113,7 +130,7 @@ def loaders(pages, root=ROOT):
 def test_pages(root=ROOT):
     """The pages each test covers: {test: [pages]}. The extras read their pages from their own files."""
     pages = site_pages(root)
-    games = [p for p in pages if p.count("/") == 2]
+    games = [p for p in pages if p.count("/") == 2 and not p.startswith("little/")]
     pictures = root / "tools/e2e/pictures.mjs"
     pics = re.search(r"const PAGES = \[([^\]]*)\]", pictures.read_text(encoding="utf-8")) if pictures.is_file() else None
     out = {"a11y": pages, "play": games, "retry": [g for g in games if g != "mix/daily-mix/"],
@@ -121,7 +138,7 @@ def test_pages(root=ROOT):
     for name in EXTRAS:
         f = root / f"tools/e2e/{name}.mjs"
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
-        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|help/|privacy/|progress/)["'`]""", text)}
+        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|help/|little/(?:de/)?|privacy/|progress/)["'`]""", text)}
         out[name] = [""] + sorted(p for p in named if p in pages)   # every one of them starts on the home page
     out["taskbar"] = [""] + games   # opens the Little home and every game, so a change to the home page or any game runs it
     return out
@@ -181,6 +198,11 @@ def plan(changes, root=ROOT):
         if scope is ALL or scope is True or (scope and set(covers[test]) & scope):
             extras.append(test)
     out["extras"] = json.dumps(extras)
+    for test in SCOPED_EXTRAS:
+        scope = want.get(test)
+        hit = [p for p in covers[test] if isinstance(scope, set) and p in scope]
+        out[test] = ALL if scope is ALL or scope is True else (json.dumps(hit) if hit else "none")
+    out["groups"] = groups(out)
     out["lighthouse"] = bool(want.get("lighthouse"))
     out["site"] = out["lighthouse"] or bool(extras) or any(out[t] != "none" for t in JOBS)
     out["guide"] = guide_rest(changes)
@@ -193,7 +215,16 @@ def guide_rest(changes):
 
 
 def everything(guide=True):
-    return {**{t: ALL for t in JOBS}, "extras": json.dumps(list(EXTRAS)), "lighthouse": True, "site": True, "guide": guide}
+    out = {**{t: ALL for t in JOBS}, "extras": json.dumps(list(EXTRAS)), **{t: ALL for t in SCOPED_EXTRAS},
+           "lighthouse": True, "site": True, "guide": guide}
+    out["groups"] = groups(out)
+    return out
+
+
+def groups(out):
+    """The parts of the browser-tests job this plan needs: a JSON list of {"name", "tests"}, each its own CI job."""
+    run = set(json.loads(out["extras"])) | ({"retry"} if out["retry"] != "none" else set())
+    return json.dumps([{"name": name, "tests": [t for t in tests if t in run]} for name, tests in GROUPS if run & set(tests)])
 
 
 def needs(changes):
@@ -232,7 +263,7 @@ def diff(base, head):
 
 
 def show(p):
-    for key in (*JOBS, "extras", "lighthouse", "site", "guide"):
+    for key in (*JOBS, "extras", *SCOPED_EXTRAS, "groups", "lighthouse", "site", "guide"):
         v = p[key]
         print(f"{key}={str(v).lower() if isinstance(v, bool) else v}")
 

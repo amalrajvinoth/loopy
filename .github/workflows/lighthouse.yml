@@ -29,7 +29,7 @@ jobs:
         run: npm ci --prefix tools/lighthouse --ignore-scripts --no-audit --no-fund
       - name: Score the home page, a game and the guide on a phone (a warm-up run, then three runs each)
         env:
-          SITE: https://amalrajvinoth.github.io/loopy
+          SITE: https://loopykids.de
         run: |
           mkdir -p "$RUNNER_TEMP/reports" "$RUNNER_TEMP/warmup"
           lh=tools/lighthouse/node_modules/.bin/lighthouse

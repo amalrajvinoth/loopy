@@ -24,9 +24,11 @@ Nichts geht verloren. Die Sterne beider Geräte zählen zusammen. Gib jedem Kind
 
 ## Was abgeglichen wird
 
-- **Auf jedes Gerät:** Kinder, Sterne, Abzeichen, Serien, Antworten, Nochmal versuchen.
-- **Nur auf ein Gerät, das noch keine hat:** Alter, Stufen, Wahlen in den Spielen, Farben, Ton, Sprache.
+- **Auf jedes Gerät:** Kinder, ihr Alter, Sterne, Abzeichen, Serien, Antworten, Nochmal versuchen.
+- **Nur auf ein Gerät, das noch keine hat:** Stufen, Wahlen in den Spielen, Farben, Ton, Sprache.
 - **Nie:** deine E-Mail, und welches Kind gerade spielt.
+
+Ein Gerät, das beitritt, übernimmt das Alter jedes Kindes aus der Familie. Änderst du ein Alter auf einem Gerät, folgen die anderen.
 
 ## Wann abgeglichen wird
 
@@ -45,9 +47,27 @@ Von selbst: wenn die Startseite aufgeht, nach einem Spiel, und alle paar Minuten
 
 Mit Google angemeldet, kannst du **Unseren Familien-Code bei meinem Konto speichern** ankreuzen. Ein neues Gerät tritt dann nach der Anmeldung mit einem Tipp bei. **Aber dann kann loopys Server deine Familien-Kopie öffnen.** Nimm das Häkchen weg, und er ist sofort gelöscht.
 
+**Sterne sichern** (der Streifen im Spiel, oder **Nicht gesichert** neben Meine Sterne) macht das alles auf einmal: anmelden, Familien-Sync an, und der Code wird beim Konto gespeichert. Dann gilt also auch: Der Server von loopy kann eure Familien-Kopie öffnen.
+
 ## Ein Kind auf jedem Gerät
 
 Findet loopy zwei Kinder, die ein Kind sind, fügt es sie zusammen, und die Sterne zählen zusammen. Ist es unsicher, fragt es **Dasselbe Kind?** **Zusammenfügen rückgängig machen** in **Einstellungen**, **Kinder** geht bis zu 7 Tage lang.
+
+## Familien zusammenführen
+
+Zwei Familien, ein Satz Kinder? Öffne **Einstellungen**, **Für Erwachsene**, **Familien-Sync** (er muss an sein) und tippe auf **Familien zusammenführen**. Tippe den Code der anderen Familie ein und tippe auf **Zusammenführen**. Ein Fenster öffnet sich. Tippe noch einmal auf **Zusammenführen**, um fertig zu werden.
+
+Im Fenster gibt es keinen Scanner. Zum Scannen öffne mit der Gerätekamera den QR-Link, den das andere Gerät der anderen Familie zeigt.
+
+- Ein Kind in beiden Familien (gleicher Name, oder ein Beitritt, den loopy kennt) behält die **größere** Sternzahl. Die Sterne werden nicht zusammengezählt.
+- Kinder, die nur in einer Familie sind, bleiben.
+- Das Fenster zeigt jedes Paar, zum Beispiel "Mia: 40 hier, 25 dort → 40".
+- Die andere Familie kann diese Sterne weiter sehen und ändern.
+- Speichert die andere Familie ihren Code bei einem Konto, kann der loopy-Server dann auch diese Familie öffnen.
+- Die Geräte der anderen Familie wechseln beim nächsten Abgleich von selbst hierher.
+- Bis zu 6 Kinder passen zusammen. Sind es mehr, entferne zuerst ein Kind. Sichere vorher beide Familien. Wenn du ein Kind entfernst, werden seine Sterne auf diesem Gerät gelöscht.
+- Angemeldet und mit Familien-Sync an ist das Sicherungsfeld versteckt. Melde dich ab, um es zu zeigen. Der Familien-Sync bleibt an.
+- **Das lässt sich nicht rückgängig machen.** Speichere vorher eine [Sicherungsdatei](/loopy/guide/de/stars/backup-file/).
 
 ## Ausschalten
 

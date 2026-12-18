@@ -64,11 +64,13 @@ interface LoopyRewards {
   /** { stars, best: {game: streak}, played, brave, ... } as saved for the child. */
   get(): any;
   clean(raw: any): any;
-  /** Two copies of a child's rewards made one: stars add up device by device, nothing is counted twice. */
+  /** Two copies of a child's rewards made one: stars add up device by device, nothing is counted twice. Rewards may carry m ({first 10 hex of a merged family id: stars taken off}) so a family merge never counts a child twice. */
   join(mine: any, got: any): any;
   last(): any;
   badgeFor(stars: number): any;
   nextBadge(stars: number): any;
+  /** Star level (1 + star badges earned) and how far to the next badge, 0 to 1. */
+  level(stars: number): { n: number; p: number };
   confetti(amount?: number): void;
   /** The big cheer card: a title, a line under it, big or small, and its buttons [{label, fn}]. */
   celebrate(title: string, text?: string, big?: boolean, buttons?: { label: string; fn?: () => void }[], calm?: boolean): void;
@@ -149,6 +151,10 @@ interface LoopySpeech {
   read(): void;
   /** Says text now with the voice for loopy's language (does nothing when the device has no voice). Call it from a tap. */
   say(text: string): void;
+  /** The voice say() would use for "en" or "de" (never a novelty or robot voice when a real one exists), or null. */
+  voice(lang: string): SpeechSynthesisVoice | null;
+  /** Stops a voice that is talking or waiting; a quiet voice is left alone. */
+  stop(): void;
   /** True when the voice say() would use stays on the device (localService). */
   local(): boolean;
   [member: string]: any;
@@ -178,12 +184,15 @@ interface LoopyLittle {
   /** The grown-up view: the normal home with Settings open. */
   openGrown?(): void;
   ui?: LoopyLittleUi;
+  /** Break time (Little pages only). limit(): the saved minutes, 10, 15 or 20 (0 = off). used(): seconds of active play today. onBreak(): the limit is reached.
+   *  reset(): a new stretch of play (the grown-up's "Back to Little home" calls it only while on a break). */
+  rest?: { limit(): number; used(): number; onBreak(): boolean; reset(): void; more(): void };
 }
 
 interface LoopyLittleUi {
   /** A big pulsing speaker button in host. The first tap lets the page speak and reads textFn(). read() reads it again
    *  by itself (after the first tap, and only while the sound is on); say(text) reads other text the same way. */
-  speaker(host: HTMLElement, textFn: () => string): { btn: HTMLButtonElement; read(): void; say(text: string): void };
+  speaker(host: HTMLElement, textFn: () => string): { btn: HTMLButtonElement; read(): void; say(text: string): void; willRead(): boolean };
   /** n dots in host; set(k) fills the first k. */
   dots(host: HTMLElement, n: number): { box: HTMLElement; set(k: number): void };
   /** A happy burst for a right answer. text, if given, is read when the voice is on. */
@@ -215,7 +224,13 @@ interface LoopyBackup {
   /** light: true or 1 leaves out old history for a shorter code, 2 leaves out more (the QR code). */
   exportCode(only?: any, light?: boolean | 1 | 2, bare?: boolean): any;
   importCode(code: string, opts?: any): any;
-  peek(code: string): any;
+  /** withStars: [{ n, s }] with each child's stars instead of names. */
+  peek(code: string, withStars?: boolean): any;
+  /** Family merge: bring the children of another family's copy in (a child in both keeps the bigger stars). key: the merged family id, first 10 hex. A promise of true, "full" or false. */
+  mergeCode?(code: string, key: string): any;
+  fitsCode?(code: string): Promise<boolean>;
+  movedTo?(code: string): any;
+  markMoved?(code: string, to: string): any;
   joinKids?(from: number, to: number): any;
   reconcile?(opts?: { sync?: boolean }): any;
   apart?(a: number, b: number): any;
@@ -233,6 +248,8 @@ interface LoopySync {
   clean(raw: any): any;
   create(): Promise<any>;
   join(code: string): Promise<any>;
+  /** Merge another family into this one (issue #536). A promise of "bad", "same", "none", "offline", "moved" or "ask" (the box that asks is open). */
+  merge(code: string): Promise<string>;
   off(forget?: boolean): Promise<any>;
   now(): Promise<any>;
   settings(box: HTMLElement): void;
@@ -240,13 +257,15 @@ interface LoopySync {
   share(): void;
   touch(box: HTMLElement): void;
   /** The tick, the Google button and a line. back: true returns to the game on screen; tick: a checkbox the page has already. null when no way to sign in is on. */
-  signinPart(o?: { back?: boolean; tick?: HTMLInputElement; why?: "report" }): HTMLElement | null;
+  signinPart(o?: { back?: boolean; tick?: HTMLInputElement; why?: "report" | "save" }): HTMLElement | null;
   /** The signed-in grown-up of this device ({ m: email, s: session }), or null. */
   account(): { m: string; s: string } | null;
   /** The sync server said 401 for session s: this device forgets it. */
   forget(s: string): void;
-  /** The sign-in card of loopykids.de (loopy.js calls it when one is due). Signed in: it only moves the next ask 40 answers on. Nothing returned. */
+  /** The nudge of loopykids.de (loopy.js calls it when one is due): soft, the "Save my stars" strip (none with Family sync on); hard, the sign-in card. Nothing returned. */
   gate(mode: "soft" | "hard"): void;
+  /** "Save my stars" (issue #512): opens the sheet. back: a game folder to come back to after Google, or "". */
+  save(back?: string): void;
   [member: string]: any;
 }
 

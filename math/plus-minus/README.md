@@ -2,7 +2,7 @@
 
 Practice adding and taking away.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/plus-minus/)
+[Play it](https://loopykids.de/math/plus-minus/)
 
 ## How to play
 

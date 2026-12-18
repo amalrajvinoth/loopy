@@ -2,7 +2,7 @@
 
 Compare numbers, put them in order, and round them.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/bigger-or-smaller/)
+[Play it](https://loopykids.de/math/bigger-or-smaller/)
 
 ## How to play
 

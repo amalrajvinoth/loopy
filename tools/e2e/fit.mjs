@@ -3,7 +3,7 @@
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/fit.mjs                        (exit code 1 if anything fails)
 //   GAME=plus-minus SIZE=360x640 LANG=de node tools/e2e/fit.mjs     one game, one size, one language
-//   SHARD=1/4 node tools/e2e/fit.mjs              a quarter of the games (CI runs the parts side by side)
+//   SHARD=1/3 node tools/e2e/fit.mjs              a third of the games (CI runs the parts side by side)
 //
 // "One phone or tablet screen, no scrolling" (AGENTS.md "Site") and "nothing is cut off" (DESIGN.md "Screens") were checked by
 // eye and by pictures of a few pages. This opens every game at the eight sizes of DESIGN.md "Screens", in English
@@ -11,6 +11,7 @@
 //   fresh              the page does not scroll, and nothing a child reads or taps is cut off by the screen's edge or
 //                      by the card or box that holds it
 //   after a wrong      the same, with the explanation showing (the longest text in a game)
+//   after the last step  Life Cycles only: the chains done, the why-lines showing (at level 4, two chains in four rounds)
 //   Settings open      nothing goes past the left or right edge (the page may scroll down here, by design)
 import http from "node:http";
 import fs from "node:fs";
@@ -28,7 +29,7 @@ const LANGS = process.env.LANG && /^(en|de)$/.test(process.env.LANG) ? [process.
 const GAMES = [], ONLY = process.env.GAME || "";
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|progress|privacy|node_modules|guide-src|plugins|sync|images)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|little|progress|privacy|node_modules|guide-src|plugins|sync|images)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     const file = path.join(dir, game, "index.html");
     if (`${subject}/${game}/`.includes(ONLY) && fs.existsSync(file) && !/http-equiv="refresh"|location\.replace/.test(fs.readFileSync(file, "utf8"))) GAMES.push(`${subject}/${game}/`);
@@ -141,7 +142,13 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       // A wrong answer, so the explanation shows. A pad game gets a number that is almost never the answer.
       const wrong = page.locator('[data-correct="false"]:enabled');
       let made = false;
+      const cards = page.locator("#board .pa-card");
       if (await wrong.count()) { await wrong.first().click(); made = true; }
+      else if (await cards.count()) {
+        // A board of cards (Pairs): two cards that do not match, both showing.
+        const names = await cards.evaluateAll(l => l.map(c => c.dataset.pair));
+        await cards.nth(0).click(); await cards.nth(names.findIndex(x => x !== names[0])).click(); made = true;
+      }
       else if (await page.locator("#pad").count()) {
         // A game whose pad works another way (a drawing, a grid) gets no wrong answer here: its fresh state is still measured.
         try {
@@ -151,6 +158,24 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       }
       if (made) { await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong")); }
       else if (!NO_WRONG.includes(game)) found.push("after a wrong answer: no wrong answer could be given, so the explanation was not measured (add the game to NO_WRONG only if it truly has no way to give one)");
+      // Steps tapped in order (Life Cycles): finish the chain, and at the top level (two things) a few more, so the why-lines show.
+      if (await page.locator("[data-order]").count()) {
+        const gearO = page.locator("#settings-toggle");
+        const top = page.locator('#level-seg [data-level="4"]');
+        if (await top.count() && await gearO.count() && await gearO.isVisible()) { await gearO.click(); await top.click(); await gearO.click(); }
+        for (let round = 0; round < 4; round++) {
+          for (let i = 0; i < 12 && await page.locator('[data-order="on"]').count(); i++) await page.locator('#words [data-correct="true"]:enabled').first().click();
+          await page.waitForTimeout(300);
+          report("after the last step", await page.evaluate(measure, "wrong"));
+          // The why-line must show in full: no scrolling box, no cut text, and it is there at all (level 4: two lines).
+          const why = await page.evaluate(() => { const e = document.getElementById("why"); if (!e || e.hidden) return null;
+            const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cut: e.scrollHeight > e.clientHeight + 1, scrolls: /auto|scroll/.test(s.overflowY), out: r.bottom > innerHeight + 1 || r.right > innerWidth + 1 }; });
+          if (!why) found.push("after the last step: the why-line is not showing");
+          else if (why.cut || why.scrolls || why.out) found.push(`after the last step: the why-line is ${why.out ? "off the screen" : "cut off or in a scrolling box"}`);
+          const nx = page.locator("#next");
+          if (await nx.isEnabled()) await nx.click();
+        }
+      }
       const gear = page.locator("#settings-toggle");
       if (await gear.count() && await gear.isVisible()) {
         await gear.click(); await page.waitForTimeout(300);

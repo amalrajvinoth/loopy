@@ -16,7 +16,7 @@ Three ways are for a one-digit number:
 
 The game asks five things, one level each. Name the way from its steps. Pick the way from the sum alone. Say why it fits. Tell the true sentence from the false ones. Fill in the steps.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/which-way/)
+[Play it](https://loopykids.de/math/which-way/)
 
 ## How to play
 

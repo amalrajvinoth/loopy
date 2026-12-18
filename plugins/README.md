@@ -35,6 +35,8 @@ Two plugins, made from how the owner works on loopy. They turn the asks the owne
 | "fix dependabot", "the bumps are red", `/loop 1h /fix-dependabot` | `fix-dependabot` | loopy |
 | "phone checks", "what should I check on the phone", `/loop 1h /phone-checks` | `phone-checks` | loopy |
 
+Skills from other people (frontend-design, break-ui, web-quality and more) sit next to these in `.claude/skills/` but do not come from a plugin. [.claude/skills/README.md](../.claude/skills/README.md) lists them.
+
 You can keep typing the way you do now. Claude picks the skill from what you write. You can also call one by name: `/next-task` in this repo, or `/loopy:next-task` where the plugin is installed.
 
 ## Hooks (they run by themselves)

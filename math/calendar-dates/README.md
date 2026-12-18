@@ -2,7 +2,7 @@
 
 The days of the week, a month grid, counting days and weeks, months, seasons and dates. The child sees a picture of the week, the month or the year, reads a question and picks the answer. One line says why. In German the game is called "Kalender und Datum".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/calendar-dates/)
+[Play it](https://loopykids.de/math/calendar-dates/)
 
 ## How to play
 

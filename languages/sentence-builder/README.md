@@ -5,7 +5,7 @@ A word order game. The words of a sentence are mixed up. The child taps them in 
 ## How to play
 
 1. Look at the picture and the mixed-up words. With **Read aloud** on, the sentence is read out loud too.
-2. Tap the words in the right order. There is one box for each word. A tapped word greys out. **Erase** takes the last word back.
+2. Tap the words in the right order. The line under the card says so too: "Make a sentence and tap the words in the right order." There is one box for each word. A tapped word greys out. **Erase** takes the last word back.
 3. Tap **Check** when every box has a word.
 4. Right: the boxes turn green, the sentence is read out, and you earn a star.
 5. Wrong: the first wrong word turns red. The right sentence appears underneath, word by word, with the first wrong spot marked. One short line says why, for example "A sentence starts with a capital letter." or "The verb comes right after who does it."
@@ -56,7 +56,7 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 
 ## Example help text
 
-- "Tap the words in the right order." / "Tippe die Wörter in der richtigen Reihenfolge an."
+- "Make a sentence and tap the words in the right order." / "Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an." This line shows under the card before each answer.
 - "Not quite. The verb comes right after who does it." / "Nicht ganz. Das Verb steht an zweiter Stelle."
 - "Not quite. The full stop goes at the end." / "Nicht ganz. Der Punkt kommt ans Ende."
 - "Correct! You built “The dog sleeps.”" / "Richtig! Du hast „Der Hund schläft.“ gebaut."

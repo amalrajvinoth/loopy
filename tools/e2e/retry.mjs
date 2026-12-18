@@ -24,7 +24,7 @@ import { launch, ENGINE, body, picked } from "./engine.mjs";
 const GAMES = [], ONLY = process.env.GAME || "";
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|progress|node_modules|guide-src)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|little|progress|node_modules|guide-src)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     if (game === "daily-mix") continue; // Today's 10 hands its mistakes to the games they come from; Class Test replays its own
     const file = path.join(dir, game, "index.html");
@@ -99,8 +99,23 @@ async function closeCheer(p) {
   const big = p.locator(".loopy-cheer.big button");
   if (await big.count()) { await big.last().click(); await p.waitForTimeout(300); }
 }
+// A board of cards (Pairs, data-pairs="on"): turn the pairs that are not found yet, one pair at a time. Returns how many it turned.
+const board = p => p.locator("#board .pa-card");
+async function pairsLeft(p, only) {
+  await p.waitForFunction(() => !document.querySelector("#board .pa-card.up:not(.right)"), null, { timeout: 4000 }); // a miss turns back first
+  const cards = await board(p).evaluateAll(l => l.map(c => [c.dataset.pair, c.classList.contains("right")]));
+  let done = 0;
+  for (const name of new Set(cards.filter(c => !c[1]).map(c => c[0]))) {
+    const at = cards.flatMap((c, i) => c[0] === name && !c[1] ? [i] : []);
+    await board(p).nth(at[0]).click();
+    await board(p).nth(at[1]).click();
+    if (++done >= (only || 99)) break;
+  }
+  return done;
+}
 async function next(p, n) {
   await closeCheer(p);
+  if (await p.locator('[data-pairs="on"]').count() && await asked(p) <= n) await pairsLeft(p);
   // A sum in steps that was missed is finished first, so Check turns into Next.
   await steps(p);
   await closeCheer(p);
@@ -119,6 +134,13 @@ async function next(p, n) {
   await p.waitForFunction(k => window.__questions.length > k, n, { timeout: 5000 });
 }
 
+// Steps tapped in order (Life Cycles): keep tapping the tile(s) marked right until the chain is done (data-order="off").
+async function order(p) {
+  // The tapping stops when the question changes: a last right tap can level the game up, and that starts a new chain.
+  const q = await p.evaluate(() => document.body.getAttribute("data-q"));
+  for (let i = 0; i < 12 && await p.locator('[data-order="on"]').count() && await p.evaluate(k => document.body.getAttribute("data-q") === k, q); i++) await p.locator('#words [data-correct="true"]:enabled').first().click();
+}
+
 // A chess puzzle: wait while the other side moves, play moves given as "e2e4" (a fifth letter promotes).
 const chessOn = '[data-chess="on"]';
 async function chessReady(p) {
@@ -132,6 +154,13 @@ async function chessMove(p, u) {
 
 // Answer wrong on purpose: a choice or word that is not marked right, a wrong digit, a tap beside the place.
 async function answerWrong(p) {
+  // A board of cards: two cards that do not match.
+  if (await board(p).count()) {
+    const names = await board(p).evaluateAll(l => l.map(c => c.dataset.pair));
+    await board(p).nth(0).click();
+    await board(p).nth(names.findIndex(x => x !== names[0])).click();
+    return;
+  }
   // A chess puzzle: the right piece to any other square it can reach, or else another piece.
   if (await p.locator(chessOn).count()) {
     await chessReady(p);
@@ -204,6 +233,7 @@ async function miss(p) {
 
 // Answer right: the marked choice, or the logged right answer typed on the pad. Returns false when it cannot.
 async function answerRight(p, row) {
+  if (await board(p).count()) return await pairsLeft(p, 1) === 1;
   if (await p.locator('[data-steps="on"]').count()) { await steps(p); return true; }
   if (await p.locator(chessOn).count()) {
     await chessReady(p);
@@ -213,6 +243,7 @@ async function answerRight(p, row) {
     }
     return true;
   }
+  if (await p.locator('[data-order="on"]').count()) { await order(p); return true; }
   const right = p.locator('[data-correct="true"]:enabled');
   if (await right.count()) {
     await right.first().click();

@@ -7,7 +7,7 @@ In German it is called **Die 10 von heute**.
 ## How to play
 
 1. On the home page, tap **Today's 10**.
-2. Each problem shows which game it comes from: Plus and Minus, Times and Share, What Time Is It? or Sound Spell.
+2. Each problem shows which game it comes from and its level, like "Make 10 · Level 2/5".
 3. Tap one of the answers. The right one turns green and a short line explains why.
 4. Tap **Next**. The ten dots at the top show how far you are, green for right and red for wrong.
 5. After the tenth problem, the results show your score, the stars you earned, and one game to practise next.
@@ -28,14 +28,21 @@ Today's 10 uses the games that fit the age. Each problem is as hard as the level
 
 | Age | Games in the mix |
 | --- | --- |
-| 5 | Plus and Minus, What Time Is It?, Sound Spell |
-| 6 to 8 | Plus and Minus, Times and Share, What Time Is It?, Sound Spell |
-| 9 to 10 | Plus and Minus, Times and Share, What Time Is It? |
-| 11 and up | Plus and Minus, Times and Share |
+| 5 | Plus and Minus, Times Tables Sprint, Make 10, What Time Is It?, Sound Spell, Word Match |
+| 6 | The games for 5, and Times and Share, Bigger or Smaller, Number Patterns, Calendar and Dates, Word Forms, Sort It |
+| 7 to 8 | The games for 6, and Box Multiplication, Quick Facts |
+| 9 to 10 | The games for 8, without Sound Spell |
+| 11 | The games for 10, and Equation Balance, Percent and Ratio, without What Time Is It? and Word Match |
+| 12 | The games for 11, without Make 10 and Calendar and Dates |
+| 13 | Plus and Minus, Times and Share, Times Tables Sprint, Number Patterns, Equation Balance, Percent and Ratio, Word Forms |
+| 14 | The games for 13, without Word Forms |
+| 15 and 16 | Plus and Minus, Times and Share, Times Tables Sprint, Equation Balance, Percent and Ratio |
 
 Ages 3 and 4 get the age 5 set. Little mode hides Today's 10 from them, so a child in Little mode does not see it.
 
-The ten problems are shared out evenly between these games, in a mixed order.
+When 10 or more games fit the age, the ten problems come from 10 different games, so each day brings a new mix. When fewer fit, the ten problems are shared out evenly between them. The order is mixed, and the same game never comes three times in a row.
+
+Some games are not in the mix, because their problems need their own picture or several steps: Pizza Fractions, Graphs and Data, Shapes and Angles, Tens and Ones, Coins and Change, Is It Enough?, Measure It, Step by Step, Which Way?, Times Table Grid, Flags and Capitals, Where Is It?, Chess Puzzles, the typing and sentence games, Life Cycles and Class Test. The Little games are for Little mode.
 
 ## Settings
 
@@ -43,15 +50,18 @@ Open them with the gear button.
 
 - **Start again.** Starts a new set of ten.
 - Age, colors, sound effects and the language (EN/DE) are shared with the other games. Changing the age starts a new set, at the levels for that age.
-- Sound Spell words use the site language.
+- Sound Spell, Word Match and Word Forms words use the site language.
 
 ## Example help text
 
 - "Not quite. 58 − 44 = 14." / "Nicht ganz. 58 − 44 = 14."
 - "Not quite. It is 4:30. The short hand is just past 4. The long hand points to 6, which is 30 minutes."
 - "Practise next: What Time Is It?" / "Als Nächstes üben: Wie spät ist es?"
+- "The jumps go +3, +3, +3, +3, so the number is 17." / "Die Sprünge sind +3, +3, +3, +3, also ist die Zahl 17."
 
 ## For grown-ups
 
 - Everything stays in this browser. The day streak is saved under `loopy.daily` and is checked before it is used.
 - The problems are made the same way as in each game. To change which games are in the mix, edit the `KINDS` list at the top of the script in `index.html`.
+- Quick Facts, Word Forms, Word Match and Sort It use their game's own list. It loads only on a day that game is in the set. Offline, a list that is not saved yet is skipped and another game takes its place.
+- A wrong answer is logged for the game it came from, so **Try again** in that game brings it back.

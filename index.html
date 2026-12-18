@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5qKZ5XxGI+U+2+685A1/Gy4//1tF67w++sa0HTttKfY='; style-src 'self' 'sha256-CIT5yemcMQr81BA88JuYpiJcfhepwMMYGgejgtPqzi8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ed2EcGpePc0rDGkpavPtXNs54D9kAkGERRP+e4wAqcg='; style-src 'self' 'sha256-73HxV5v2L9ATMpC3KTWO+8DaKDL2WiFTbow0NoVn290='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -24,11 +24,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="loopy: free learning games for kids, grades 1 to 10">
 <meta property="og:url" content="https://loopykids.de/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"loopy","url":"https://loopykids.de/","inLanguage":["en","de"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://loopykids.de/#org","name":"loopy","url":"https://loopykids.de/","logo":"https://loopykids.de/icon-512.png"},{"@type":"WebSite","name":"loopy","url":"https://loopykids.de/","inLanguage":["en","de"],"publisher":{"@id":"https://loopykids.de/#org"}}]}</script>
 <!-- /seo -->
 <link rel="preload" href="fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,6 +60,10 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
 .wordmark g:nth-child(3) { animation-delay: .3s; }
 .wordmark g:nth-child(4) { animation-delay: .45s; }
 @keyframes hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-10%); } }
+/* "What is loopy?": a short, quiet intro for grown-ups and search, above the footer. */
+.about { text-align: center; color: var(--muted); }
+.about h2 { margin: 0 0 6px; font-family: var(--display); font-size: 1.1rem; color: var(--ink); }
+.about p { margin: 0 auto; max-width: 40rem; font-size: 0.95rem; line-height: 1.5; text-wrap: pretty; }
 .lead { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: var(--muted); text-wrap: balance; }
 /* Phones (S, M and XL, under 600px): one row like the game pages. Small logo on the left, the child
    playing as a chip and ⚙ on the right, no tagline. The "Who is playing?" row is behind the chip.
@@ -278,6 +284,28 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
 .fold { border-top: 2px dashed var(--line); padding-top: 12px; }
 .fold summary { cursor: pointer; font-weight: 600; color: var(--muted); min-height: 44px; padding: 10px 0; box-sizing: border-box; }
 .fold .badges, .fold .days { margin-top: 12px; }
+/* The badge trail under My stars (issue #520): earned medals, a road with the stars on it, the next badge (dashed) and the one after (grey). */
+.trail { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; max-width: 640px; }
+.trail .node { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 0.75rem; font-weight: 600; line-height: 1.15; color: var(--muted); hyphens: auto; overflow-wrap: anywhere; }
+.trail .medal { width: 40px; height: 40px; margin-top: 6px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: var(--tone); }
+.trail .medal svg { width: 22px; height: 22px; fill: var(--card); }
+.trail .t-next { color: var(--ink); font-weight: 700; }
+.trail .t-next .medal { width: 52px; height: 52px; margin-top: 0; background: var(--chip); border: 3px dashed var(--tone); }
+.trail .t-next .medal svg { width: 26px; height: 26px; fill: var(--tone); }
+.trail .t-far .medal { background: var(--chip); border: 3px dashed var(--line); }
+.trail .t-far .medal svg { fill: var(--line); }
+.trail .seg { position: relative; flex: 1 1 8px; min-width: 8px; height: 8px; margin-top: 22px; border-radius: 8px; background: var(--chip); }
+.trail .seg i { display: block; height: 100%; border-radius: 8px; background: var(--c5); }
+.trail .road { flex: 3 1 96px; }
+.trail .you { position: absolute; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 999px; background: var(--chip); border: 2px solid var(--c5); color: var(--ink); font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0 0 3px var(--card); }
+.trail .you svg { width: 15px; height: 15px; fill: var(--c5); }
+@container (max-width: 400px) { .trail .first, .trail .first + .seg { display: none; } }
+.badge .medal { position: relative; }
+/* The badge pictures are Lucide line icons: the card colour on an earned medal, the line colour on one still to earn. */
+.badge .medal svg.lu, .badge.got .medal svg.lu, .trail .medal svg.lu, .trail .t-next .medal svg.lu { fill: none; stroke: var(--line); }
+.badge.got .medal svg.lu, .trail .t-got .medal svg.lu { stroke: var(--card); }
+.trail .t-next .medal svg.lu { stroke: var(--tone); }
+.badge .star-lv { right: -4px; bottom: -4px; }
 .days { display: flex; flex-direction: column; gap: 10px; border-top: 2px solid var(--line); padding-top: 14px; }
 .days p { margin: 0; color: var(--muted); }
 .more-head { margin: 14px 0 0; color: var(--muted); font-weight: 600; }
@@ -292,14 +320,28 @@ footer p { margin: 0; }
 .foot-btn:active { transform: translateY(1px); }
 .foot-btn:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 :root[data-theme="contrast"] .foot-btn:not(:focus-visible) { outline: 2px solid var(--line); outline-offset: -2px; }
-/* The grown-up parts of Settings (Stay in touch, Family sync, Use like an app) fold under one line, closed by default, so a child who opens ⚙ for the colours does not scroll past an email form. */
-.grown { border-top: 2px dashed var(--line); padding-top: 4px; }
-.grown > summary { cursor: pointer; padding: 10px 0; font-weight: 600; min-height: 44px; }
-.grown > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
-.grown-parts { display: flex; flex-direction: column; gap: 12px; }
-.grown-parts > :first-child { border-top: 0; padding-top: 4px; }
+/* The grown-up parts of Settings (Email, Family sync, Use like an app) fold into one card, closed by default, so a child who opens ⚙ for the colours does not scroll past an email form. The closed card is one 44px+ row: a shield, "For grown-ups" with a muted line of what is inside, and a chevron that turns when it opens. */
+.grown { border: 2px solid var(--line); border-radius: 16px; background: var(--chip); }
+.grown > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px var(--card-pad); min-height: 44px; list-style: none; }
+.grown > summary::-webkit-details-marker { display: none; }
+.grown > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.grown-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.grown-t b { font-weight: 700; color: var(--ink); }
+.grown-t small { font-size: 0.85rem; color: var(--muted); }
+.grown > summary svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.grown > summary svg:first-child { color: var(--c1); }
+.grown > summary svg:last-child { color: var(--muted); transition: transform 0.2s; }
+.grown[open] > summary svg:last-child { transform: rotate(180deg); }
+.grown[open] > summary { border-bottom: 2px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .grown > summary svg:last-child { transition: none; } }
+.grown-parts { display: flex; flex-direction: column; gap: var(--row-gap); padding: 4px var(--card-pad) var(--card-pad); }
+.grown-parts > * { border-top: 2px solid var(--line); padding-top: var(--row-gap); }
+.grown-parts > :first-child { border-top: 0; }
+/* Each part starts with a small line icon and its heading, like the other Settings headings. */
+.grown .set-head { display: flex; align-items: center; gap: 8px; }
+.set-head svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Stay in touch (a grown-up's email) and Family sync: two parts of Settings, before Use like an app. */
-.set-sync, .set-touch { display: flex; flex-direction: column; gap: var(--row-gap); border-top: 2px dashed var(--line); padding-top: 12px; }
+.set-sync, .set-touch { display: flex; flex-direction: column; gap: var(--row-gap); }
 .sync-join input.touch-mail { text-transform: none; }
 .touch-form { display: flex; flex-direction: column; gap: var(--row-gap); }
 .touch-form .kid-foot { margin-top: 0; }
@@ -336,11 +378,11 @@ footer p { margin: 0; }
 .sync-more > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--c1); text-decoration: underline; cursor: pointer; }
 .sync-more > summary:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .sync-more[open] { display: flex; flex-direction: column; gap: var(--row-gap); }
-.sync-join { display: flex; gap: 8px; }
-.sync-join input { flex: 1; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-transform: uppercase; }
+.sync-join { display: flex; flex-wrap: wrap; gap: 8px; }
+.sync-join input { flex: 1 1 12em; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-transform: uppercase; }
 .sync-join input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 /* Add to home screen: the last part of Settings, and the box with the steps for this device. */
-.set-app { display: flex; flex-direction: column; gap: 10px; border-top: 2px dashed var(--line); padding-top: 12px; }
+.set-app { display: flex; flex-direction: column; gap: var(--row-gap); }
 .app-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .app-steps li { display: flex; align-items: center; gap: 12px; line-height: 1.35; }
 .app-steps svg { flex: none; width: 40px; height: 40px; padding: 8px; border-radius: 12px; background: var(--chip); color: var(--c1); }
@@ -378,6 +420,12 @@ footer p { margin: 0; }
 .all-games ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 18px; }
 .all-games a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c1); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* "Not saved" (issue #512): right after the My stars title; a tap opens the "Save my stars" sheet of loopy-sync.js. */
+.save-chip {
+  margin-right: auto; min-height: 44px; padding: 0 14px; border: 2px solid var(--c2); border-radius: 999px;
+  background: none; color: var(--ink); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+}
+.save-chip .lu { color: var(--c2); }
 </style>
 <link rel="stylesheet" href="loopy.css">
 <script src="loopy.js"></script>
@@ -386,7 +434,7 @@ footer p { margin: 0; }
 <a class="skip-link" href="#list" data-t="skipGames">Skip to games</a>
 <div class="wrap">
   <header>
-    <h1 aria-label="loopy"><svg class="wordmark" viewBox="-30 -1180 2773 1460" aria-hidden="true"><g><path fill="currentColor" transform="translate(0 0) scale(1 -1)" d="M239 -11Q143 -11 97.5 40.5Q52 92 52 196V624Q52 668 75.0 691.0Q98 714 140 714Q183 714 206.5 691.0Q230 668 230 624V202Q230 165 244.5 148.0Q259 131 282 131Q289 131 296.5 132.5Q304 134 313 135Q330 135 338.5 122.0Q347 109 347 69Q347 34 333.0 16.5Q319 -1 290 -6Q282 -7 267.0 -9.0Q252 -11 239 -11Z"/></g><g><ellipse cx="695" cy="-766" rx="110" ry="300" fill="#fff" stroke="currentColor" stroke-width="35" transform="rotate(-12 695 -512)"/><ellipse cx="695" cy="-766" rx="52" ry="220" fill="#3ddc84" transform="rotate(-12 695 -512)"/><ellipse cx="1204" cy="-766" rx="110" ry="300" fill="#fff" stroke="currentColor" stroke-width="35" transform="rotate(12 1204 -512)"/><ellipse cx="1204" cy="-766" rx="52" ry="220" fill="#3ddc84" transform="rotate(12 1204 -512)"/><clipPath id="hwe0"><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z"/></clipPath><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z" fill="#fff"/><g clip-path="url(#hwe0)"><circle cx="648" cy="-275" r="106" fill="#1d2a3f"/><circle cx="685" cy="-313" r="34" fill="#fff"/></g><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z" fill="none" stroke="currentColor" stroke-width="46" stroke-linejoin="round"/><clipPath id="hwe1"><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z"/></clipPath><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z" fill="#fff"/><g clip-path="url(#hwe1)"><circle cx="1250" cy="-275" r="106" fill="#1d2a3f"/><circle cx="1287" cy="-313" r="34" fill="#fff"/></g><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z" fill="none" stroke="currentColor" stroke-width="46" stroke-linejoin="round"/><path d="M811,-45 Q880,41 950,-11 Q1019,41 1088,-45" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><rect x="876" y="-6" width="72" height="116" rx="21" fill="#fff" stroke="currentColor" stroke-width="21"/><rect x="952" y="-6" width="72" height="116" rx="21" fill="#fff" stroke="currentColor" stroke-width="21"/></g><g><path fill="currentColor" transform="translate(1552 0) scale(1 -1)" d="M140 -189Q98 -189 75.0 -166.0Q52 -143 52 -99V412Q52 455 74.5 478.0Q97 501 139 501Q182 501 204.5 478.0Q227 455 227 412V354L216 403Q230 448 274.5 475.5Q319 503 376 503Q440 503 488.5 472.0Q537 441 564.0 384.0Q591 327 591 246Q591 167 564.0 109.0Q537 51 488.5 20.0Q440 -11 376 -11Q321 -11 277.0 15.0Q233 41 218 83H230V-99Q230 -143 206.5 -166.0Q183 -189 140 -189ZM320 120Q347 120 367.5 133.5Q388 147 400.0 174.5Q412 202 412 246Q412 313 386.0 342.5Q360 372 320 372Q293 372 272.0 359.0Q251 346 239.0 318.5Q227 291 227 246Q227 180 253.0 150.0Q279 120 320 120Z"/></g><g><path fill="currentColor" transform="translate(2172 0) scale(1 -1)" d="M195 -189Q164 -189 145.0 -173.0Q126 -157 121.5 -131.0Q117 -105 130 -76L197 69V-3L26 388Q13 418 17.5 444.0Q22 470 44.0 485.5Q66 501 104 501Q136 501 155.5 486.5Q175 472 191 430L291 170H257L363 431Q379 472 399.5 486.5Q420 501 455 501Q485 501 503.0 485.5Q521 470 525.0 444.0Q529 418 516 388L289 -122Q271 -162 249.5 -175.5Q228 -189 195 -189Z"/></g></svg></h1>
+    <h1><span class="loopy-sr" data-t="homeH1">loopy: free learning games for kids</span><svg class="wordmark" viewBox="-30 -1180 2773 1460" aria-hidden="true"><g><path fill="currentColor" transform="translate(0 0) scale(1 -1)" d="M239 -11Q143 -11 97.5 40.5Q52 92 52 196V624Q52 668 75.0 691.0Q98 714 140 714Q183 714 206.5 691.0Q230 668 230 624V202Q230 165 244.5 148.0Q259 131 282 131Q289 131 296.5 132.5Q304 134 313 135Q330 135 338.5 122.0Q347 109 347 69Q347 34 333.0 16.5Q319 -1 290 -6Q282 -7 267.0 -9.0Q252 -11 239 -11Z"/></g><g><ellipse cx="695" cy="-766" rx="110" ry="300" fill="#fff" stroke="currentColor" stroke-width="35" transform="rotate(-12 695 -512)"/><ellipse cx="695" cy="-766" rx="52" ry="220" fill="#3ddc84" transform="rotate(-12 695 -512)"/><ellipse cx="1204" cy="-766" rx="110" ry="300" fill="#fff" stroke="currentColor" stroke-width="35" transform="rotate(12 1204 -512)"/><ellipse cx="1204" cy="-766" rx="52" ry="220" fill="#3ddc84" transform="rotate(12 1204 -512)"/><clipPath id="hwe0"><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z"/></clipPath><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z" fill="#fff"/><g clip-path="url(#hwe0)"><circle cx="648" cy="-275" r="106" fill="#1d2a3f"/><circle cx="685" cy="-313" r="34" fill="#fff"/></g><path d="M460,-97 A240,240 0 1 1 837,-97 Q648,-193 460,-97Z" fill="none" stroke="currentColor" stroke-width="46" stroke-linejoin="round"/><clipPath id="hwe1"><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z"/></clipPath><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z" fill="#fff"/><g clip-path="url(#hwe1)"><circle cx="1250" cy="-275" r="106" fill="#1d2a3f"/><circle cx="1287" cy="-313" r="34" fill="#fff"/></g><path d="M1062,-97 A240,240 0 1 1 1439,-97 Q1250,-193 1062,-97Z" fill="none" stroke="currentColor" stroke-width="46" stroke-linejoin="round"/><path d="M811,-45 Q880,41 950,-11 Q1019,41 1088,-45" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><rect x="876" y="-6" width="72" height="116" rx="21" fill="#fff" stroke="currentColor" stroke-width="21"/><rect x="952" y="-6" width="72" height="116" rx="21" fill="#fff" stroke="currentColor" stroke-width="21"/></g><g><path fill="currentColor" transform="translate(1552 0) scale(1 -1)" d="M140 -189Q98 -189 75.0 -166.0Q52 -143 52 -99V412Q52 455 74.5 478.0Q97 501 139 501Q182 501 204.5 478.0Q227 455 227 412V354L216 403Q230 448 274.5 475.5Q319 503 376 503Q440 503 488.5 472.0Q537 441 564.0 384.0Q591 327 591 246Q591 167 564.0 109.0Q537 51 488.5 20.0Q440 -11 376 -11Q321 -11 277.0 15.0Q233 41 218 83H230V-99Q230 -143 206.5 -166.0Q183 -189 140 -189ZM320 120Q347 120 367.5 133.5Q388 147 400.0 174.5Q412 202 412 246Q412 313 386.0 342.5Q360 372 320 372Q293 372 272.0 359.0Q251 346 239.0 318.5Q227 291 227 246Q227 180 253.0 150.0Q279 120 320 120Z"/></g><g><path fill="currentColor" transform="translate(2172 0) scale(1 -1)" d="M195 -189Q164 -189 145.0 -173.0Q126 -157 121.5 -131.0Q117 -105 130 -76L197 69V-3L26 388Q13 418 17.5 444.0Q22 470 44.0 485.5Q66 501 104 501Q136 501 155.5 486.5Q175 472 191 430L291 170H257L363 431Q379 472 399.5 486.5Q420 501 455 501Q485 501 503.0 485.5Q521 470 525.0 444.0Q529 418 516 388L289 -122Q271 -162 249.5 -175.5Q228 -189 195 -189Z"/></g></svg></h1>
     <p class="lead" data-t="tagline">Learn. Play. Repeat.</p>
     <div id="kid-picker"></div>
     <a class="star-chip" id="home-stars" href="#stars"></a>
@@ -413,18 +461,19 @@ footer p { margin: 0; }
   </section>
   <main id="list" class="list" tabindex="-1"></main>
 <!-- games -->
-<details class="all-games"><summary data-t="allGames">All games</summary><ul><li><a href="math/bigger-or-smaller/" data-t="bsTitle">Bigger or Smaller</a></li><li><a href="math/box-multiply/" data-t="bmTitle">Box Multiplication</a></li><li><a href="math/calendar-dates/" data-t="cdTitle">Calendar and Dates</a></li><li><a href="brain/chess-puzzles/" data-t="cpTitle">Chess Puzzles</a></li><li><a href="mix/class-test/" data-t="ctTitle">Class Test</a></li><li><a href="math/coins-change/" data-t="ccTitle">Coins and Change</a></li><li><a href="languages/colours/" data-t="coTitle">Colours</a></li><li><a href="math/count-along/" data-t="caTitle">Count Along</a></li><li><a href="math/equation-balance/" data-t="ebTitle">Equation Balance</a></li><li><a href="geography/flags-capitals/" data-t="fcTitle">Flags and Capitals</a></li><li><a href="math/graphs-data/" data-t="gdTitle">Graphs and Data</a></li><li><a href="math/enough-money/" data-t="emTitle">Is It Enough?</a></li><li><a href="math/make-10/" data-t="mkTitle">Make 10</a></li><li><a href="math/measure-it/" data-t="miTitle">Measure It</a></li><li><a href="languages/my-words/" data-t="mwTitle">My Words</a></li><li><a href="math/number-lab/" data-t="nlTitle">Number Lab</a></li><li><a href="math/number-patterns/" data-t="npTitle">Number Patterns</a></li><li><a href="math/percent-ratio/" data-t="prTitle">Percent and Ratio</a></li><li><a href="math/pizza-fractions/" data-t="pzTitle">Pizza Fractions</a></li><li><a href="math/plus-minus/" data-t="pmTitle">Plus and Minus</a></li><li><a href="science/quick-facts/" data-t="qfTitle">Quick Facts</a></li><li><a href="languages/read-answer/" data-t="raTitle">Read and Answer</a></li><li><a href="languages/sentence-builder/" data-t="sbTitle">Sentence Builder</a></li><li><a href="math/shapes-angles/" data-t="shTitle">Shapes and Angles</a></li><li><a href="science/sort-it/" data-t="soTitle">Sort It</a></li><li><a href="languages/sound-spell/" data-t="ssTitle">Sound Spell</a></li><li><a href="languages/spell-it/" data-t="siTitle">Spell It</a></li><li><a href="languages/spelling-quiz/" data-t="sqTitle">Spelling Quiz</a></li><li><a href="math/step-by-step/" data-t="stTitle">Step by Step</a></li><li><a href="math/tens-ones/" data-t="toTitle">Tens and Ones</a></li><li><a href="math/times-share/" data-t="tsTitle">Times and Share</a></li><li><a href="math/times-grid/" data-t="tgTitle">Times Table Grid</a></li><li><a href="math/times-sprint/" data-t="ttTitle">Times Tables Sprint</a></li><li><a href="mix/daily-mix/" data-t="dmTitle">Today's 10</a></li><li><a href="math/what-time-is-it/" data-t="clTitle">What Time Is It?</a></li><li><a href="geography/where-is-it/" data-t="wiTitle">Where Is It?</a></li><li><a href="math/which-way/" data-t="wyTitle">Which Way?</a></li><li><a href="languages/word-detective/" data-t="wdTitle">Word Detective</a></li><li><a href="languages/word-forms/" data-t="wfTitle">Word Forms</a></li><li><a href="languages/word-match/" data-t="wmTitle">Word Match</a></li><li><a href="languages/word-trail/" data-t="wtTitle">Word Trail</a></li></ul></details>
+<details class="all-games"><summary data-t="allGames">All games</summary><ul><li><a href="math/bigger-or-smaller/" data-t="bsTitle">Bigger or Smaller</a></li><li><a href="math/box-multiply/" data-t="bmTitle">Box Multiplication</a></li><li><a href="math/calendar-dates/" data-t="cdTitle">Calendar and Dates</a></li><li><a href="brain/chess-puzzles/" data-t="cpTitle">Chess Puzzles</a></li><li><a href="mix/class-test/" data-t="ctTitle">Class Test</a></li><li><a href="math/coins-change/" data-t="ccTitle">Coins and Change</a></li><li><a href="languages/colours/" data-t="coTitle">Colours</a></li><li><a href="math/count-along/" data-t="caTitle">Count Along</a></li><li><a href="math/equation-balance/" data-t="ebTitle">Equation Balance</a></li><li><a href="math/find-shapes/" data-t="fsTitle">Find the Shape</a></li><li><a href="geography/flags-capitals/" data-t="fcTitle">Flags and Capitals</a></li><li><a href="math/graphs-data/" data-t="gdTitle">Graphs and Data</a></li><li><a href="math/enough-money/" data-t="emTitle">Is It Enough?</a></li><li><a href="languages/letters/" data-t="lbTitle">Letters</a></li><li><a href="science/life-cycles/" data-t="lcTitle">Life Cycles</a></li><li><a href="math/make-10/" data-t="mkTitle">Make 10</a></li><li><a href="math/measure-it/" data-t="miTitle">Measure It</a></li><li><a href="math/more-or-fewer/" data-t="mfTitle">More or Fewer</a></li><li><a href="languages/my-words/" data-t="mwTitle">My Words</a></li><li><a href="math/number-lab/" data-t="nlTitle">Number Lab</a></li><li><a href="math/number-patterns/" data-t="npTitle">Number Patterns</a></li><li><a href="brain/pairs/" data-t="paTitle">Pairs</a></li><li><a href="math/percent-ratio/" data-t="prTitle">Percent and Ratio</a></li><li><a href="math/pizza-fractions/" data-t="pzTitle">Pizza Fractions</a></li><li><a href="math/plus-minus/" data-t="pmTitle">Plus and Minus</a></li><li><a href="science/quick-facts/" data-t="qfTitle">Quick Facts</a></li><li><a href="languages/read-answer/" data-t="raTitle">Read and Answer</a></li><li><a href="languages/sentence-builder/" data-t="sbTitle">Sentence Builder</a></li><li><a href="math/shapes-angles/" data-t="shTitle">Shapes and Angles</a></li><li><a href="science/sort-it/" data-t="soTitle">Sort It</a></li><li><a href="languages/sound-spell/" data-t="ssTitle">Sound Spell</a></li><li><a href="languages/spell-it/" data-t="siTitle">Spell It</a></li><li><a href="languages/spelling-quiz/" data-t="sqTitle">Spelling Quiz</a></li><li><a href="math/step-by-step/" data-t="stTitle">Step by Step</a></li><li><a href="math/tens-ones/" data-t="toTitle">Tens and Ones</a></li><li><a href="math/times-share/" data-t="tsTitle">Times and Share</a></li><li><a href="math/times-grid/" data-t="tgTitle">Times Table Grid</a></li><li><a href="math/times-sprint/" data-t="ttTitle">Times Tables Sprint</a></li><li><a href="mix/daily-mix/" data-t="dmTitle">Today's 10</a></li><li><a href="math/what-time-is-it/" data-t="clTitle">What Time Is It?</a></li><li><a href="geography/where-is-it/" data-t="wiTitle">Where Is It?</a></li><li><a href="math/which-way/" data-t="wyTitle">Which Way?</a></li><li><a href="languages/word-detective/" data-t="wdTitle">Word Detective</a></li><li><a href="languages/word-forms/" data-t="wfTitle">Word Forms</a></li><li><a href="languages/word-match/" data-t="wmTitle">Word Match</a></li><li><a href="languages/word-trail/" data-t="wtTitle">Word Trail</a></li></ul></details>
 <!-- /games -->
   <section class="shelf" id="stars" aria-labelledby="shelf-title">
     <div class="shelf-top">
       <h2 id="shelf-title" data-t="myStars">My stars</h2>
+      <button type="button" class="save-chip" id="save-chip" hidden><svg class="lu" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> <span data-t="notSaved">Not saved</span></button>
       <span id="star-chip"></span>
     </div>
+    <ol class="trail" id="trail" aria-hidden="true"></ol>
     <p class="shelf-next" id="shelf-next"></p>
-    <div class="meter" aria-hidden="true"><i id="meter-fill"></i></div>
     <div class="quiz family-row" id="family-row" hidden></div>
     <details class="fold">
-      <summary data-t="seeBadges">See all badges and day streak</summary>
+      <summary data-t="seeBadges">See all star levels, badges and day streak</summary>
       <div class="badges" id="badges"></div>
       <p class="more-head" data-t="moreBadges">Streaks, explorers and the brave</p>
       <div class="badges" id="more-badges"></div>
@@ -451,6 +500,10 @@ footer p { margin: 0; }
       </div>
     </details>
   </section>
+  <section class="about" aria-labelledby="about-title">
+    <h2 id="about-title" data-t="aboutTitle">What is loopy?</h2>
+    <p data-t="aboutText">loopy has practice games for kids aged 3 to 16, from preschool to grade 10. There are games for maths, words, science and geography. It is free, with no ads, no sign-up and no tracking. Every game is in English and German, and it grows with your child's age.</p>
+  </section>
   <footer>
     <p data-t="moreSoon">More games are on the way!</p>
     <nav class="foot-nav">
@@ -464,7 +517,9 @@ footer p { margin: 0; }
 <script>
 Loopy.addStrings({
   en: {
-    homeTitle: "loopy: free learning games for kids, grades 1 to 10", allGames: "All games", tagline: "Learn. Play. Repeat.", myStars: "My stars", seeBadges: "See all badges and day streak", moveStars: "Move my stars to another device",
+    homeTitle: "loopy: free learning games for kids, grades 1 to 10", allGames: "All games", tagline: "Learn. Play. Repeat.", homeH1: "loopy: free learning games for kids", aboutTitle: "What is loopy?",
+    aboutText: "loopy has practice games for kids aged 3 to 16, from preschool to grade 10. There are games for maths, words, science and geography. It is free, with no ads, no sign-up and no tracking. Every game is in English and German, and it grows with your child's age.",
+    myStars: "My stars", notSaved: "Not saved", seeBadges: "See all star levels, badges and day streak", moveStars: "Move my stars to another device",
     moveSync: "You are signed in. Turn on Family sync in ⚙ Settings, For grown-ups, and stars move by themselves to every device that joins your family.",
     moveHow: "This code holds your stars, badges, day streak, progress, game levels and where you left off. Scan the picture with the other device, send the link, or copy the code and paste it there. Save backup keeps a copy in a file.", yourCode: "Your stars code", copy: "Copy",
     moveKidStars: "Move stars to another device", copyLink: "Copy link", linkCopied: "Link copied! Open it on the other device.",
@@ -486,8 +541,8 @@ Loopy.addStrings({
     pasteCode: "A code from another device", load: "Load", moreSoon: "More games are on the way!", helpLink: "Help and feedback", guideLink: "How loopy works: the guide", progressLink: "For grown-ups: how it's going", footGrown: "Grown-ups", footHelp: "Help", footGuide: "Guide", footPrivacy: "Privacy note", footTeachers: "For teachers",
     copied: "Copied!", copyByHand: "Select the code and copy it.", badCode: "That code didn't work. Check it was copied in full.",
     toNext: "{n} more stars to the {name} badge. Every right answer earns a star.", toNextOne: "1 more star to the {name} badge. Every right answer earns a star.",
-    allBadges: "You have every badge. You're a loopy Master!", earned: "Earned", nStars: "{n} stars",
-    ages: "Ages {a}–{b}", games: "{n} games", game1: "1 game", older: "For older kids", olderNote: "Games for ages {n} and up. Try them any time.", younger: "For younger kids", youngerNote: "Easier games, good for a quick warm-up.", grownFold: "For grown-ups: email, family sync, install", noneForAge: "No games for age {n} yet. Try the ones below.",
+    allBadges: "You have every badge. You're a loopy Master!", earned: "Earned", nStars: "{n} stars", lvName: "Star level {n}",
+    ages: "Ages {a}–{b}", games: "{n} games", game1: "1 game", older: "For older kids", olderNote: "Games for ages {n} and up. Try them any time.", younger: "For younger kids", youngerNote: "Easier games, good for a quick warm-up.", grownFold: "For grown-ups", grownSub: "Email, family sync, install", noneForAge: "No games for age {n} yet. Try the ones below.",
     math: "Math", languages: "Languages", science: "Science", geography: "Geography", brain: "Brain games",
     pmTitle: "Plus and Minus", pmTag: "Adding and taking away", pmText: "Worksheet-style sums typed on a big number pad. The numbers grow with your age.",
     ttTitle: "Times Tables Sprint", ttTag: "Times tables against the clock", ttText: "60 seconds. Answer as many as you can, then beat your best.",
@@ -526,16 +581,23 @@ Loopy.addStrings({
     wfTitle: "Word Forms", wfTag: "One word, change its form", wfText: "Plurals, past tense, comparing, opposites and a or an. One word with a picture, four forms to pick from, and one line that says the rule. In German: der, die, das.",
     raTitle: "Read and Answer", raTag: "A short text, one question", raText: "Two to four sentences and a question with three answers. First the answer is in the text, then why and how, then a title or an ending that fits. 60 texts per language.",
     qfTitle: "Quick Facts", qfTag: "Science quiz", qfText: "Short picture quizzes about space, animals and your body, with one line of why after each answer.",
+    lcTitle: "Life Cycles", lcTag: "Steps in order", lcText: "Put the steps in order: from egg to frog, seed to apple tree, rain to river to sea. Pictures and words, with one line of why.",
     soTitle: "Sort It", soTag: "Sorting things", soText: "See a thing and pick its group: mammal or bird, solid or liquid, fruit or vegetable, planet or star, with one line of why.",
     ebTitle: "Equation Balance", ebTag: "First steps in algebra", ebText: "Find x so the see-saw is level. Starts with a missing number and grows to x on both sides.",
     wiTitle: "Where Is It?", wiTag: "Maps", wiText: "Tap continents, oceans, countries and capitals on a map. Europe first, then the whole world.",
     fcTitle: "Flags and Capitals", fcTag: "Flags", fcText: "See a flag and pick its country, then its capital. Europe first, then the whole world.",
     cpTitle: "Chess Puzzles", cpTag: "Think a move ahead", cpText: "Move the pieces on a wooden board: first how each piece walks, then checkmates, forks, pins and clever sacrifices.",
     caTitle: "Count Along", caTag: "Count the pictures", caText: "Tap each picture to count it aloud, then pick the number. Big pictures and a voice, made for ages 3 to 5.",
-    coTitle: "Colours", coTag: "Find the colour", coText: "Hear a colour and tap the picture that has it. Big pictures and a voice, made for ages 3 to 5."
+    coTitle: "Colours", coTag: "Find the colour", coText: "Hear a colour and tap the picture that has it. Big pictures and a voice, made for ages 3 to 5.",
+    fsTitle: "Find the Shape", fsTag: "Find the shape", fsText: "Hear a shape and tap it: circle, square, triangle and more, then match a shadow. Big shapes and a voice, made for ages 3 to 5.",
+    lbTitle: "Letters", lbTag: "Know the letters", lbText: "See a picture, like B for bear, and tap the right letter. Big letters and a voice, made for ages 3 to 5.",
+    paTitle: "Pairs", paTag: "Find the matching cards", paText: "Turn two cards and find the pictures that match. Big cards and a voice, made for ages 3 to 5.",
+    mfTitle: "More or Fewer", mfTag: "Which group has more?", mfText: "Two groups of things. Tap the group with more, or with fewer. Big pictures and a voice, made for ages 3 to 5."
   },
   de: {
-    homeTitle: "loopy: kostenlose Lernspiele für Kinder, Klasse 1 bis 10", allGames: "Alle Spiele", tagline: "Lernen. Spielen. Wiederholen.", myStars: "Meine Sterne", seeBadges: "Alle Abzeichen und die Tage-Serie zeigen", moveStars: "Sterne auf ein anderes Gerät bringen",
+    homeTitle: "loopy: kostenlose Lernspiele für Kinder, Klasse 1 bis 10", allGames: "Alle Spiele", tagline: "Lernen. Spielen. Wiederholen.", homeH1: "loopy: kostenlose Lernspiele für Kinder", aboutTitle: "Was ist loopy?",
+    aboutText: "loopy hat Übungsspiele für Kinder von 3 bis 16 Jahren, von der Vorschule bis Klasse 10. Es gibt Spiele für Mathe, Wörter, Naturwissenschaft und Erdkunde. Alles ist kostenlos, ohne Werbung, ohne Anmeldung und ohne Tracking. Jedes Spiel gibt es auf Deutsch und Englisch, und es wächst mit dem Alter deines Kindes.",
+    myStars: "Meine Sterne", notSaved: "Nicht gesichert", seeBadges: "Alle Sternenstufen, Abzeichen und die Tage-Serie zeigen", moveStars: "Sterne auf ein anderes Gerät bringen",
     moveSync: "Du bist angemeldet. Schalte in ⚙ Einstellungen, Für Erwachsene, den Familien-Sync ein, dann kommen die Sterne von selbst auf jedes Gerät, das eurer Familie beitritt.",
     moveHow: "Dieser Code enthält deine Sterne, Abzeichen, Tage in Folge, deinen Fortschritt, die Stufen in den Spielen und wo du aufgehört hast. Scanne das Bild mit dem anderen Gerät, sende den Link, oder kopiere den Code und füge ihn dort ein. Sicherung speichern legt eine Kopie in einer Datei ab.", yourCode: "Dein Sterne-Code", copy: "Kopieren",
     moveKidStars: "Sterne auf ein anderes Gerät bringen", copyLink: "Link kopieren", linkCopied: "Link kopiert! Öffne ihn auf dem anderen Gerät.",
@@ -557,8 +619,8 @@ Loopy.addStrings({
     pasteCode: "Ein Code von einem anderen Gerät", load: "Laden", moreSoon: "Bald kommen mehr Spiele!", helpLink: "Hilfe und Feedback", guideLink: "So geht loopy: die Anleitung", progressLink: "Für Erwachsene: so läuft es", footGrown: "Erwachsene", footHelp: "Hilfe", footGuide: "Anleitung", footPrivacy: "Datenschutzerklärung", footTeachers: "Für Lehrkräfte",
     copied: "Kopiert!", copyByHand: "Markiere den Code und kopiere ihn.", badCode: "Der Code hat nicht geklappt. Prüfe, ob er ganz kopiert wurde.",
     toNext: "Noch {n} Sterne bis zum Abzeichen {name}. Jede richtige Antwort gibt einen Stern.", toNextOne: "Noch 1 Stern bis zum Abzeichen {name}. Jede richtige Antwort gibt einen Stern.",
-    allBadges: "Du hast alle Abzeichen. Du bist ein loopy-Meister!", earned: "Geschafft", nStars: "{n} Sterne",
-    ages: "{a}–{b} Jahre", games: "{n} Spiele", game1: "1 Spiel", older: "Für ältere Kinder", olderNote: "Spiele ab {n} Jahren. Probier sie jederzeit.", younger: "Für jüngere Kinder", youngerNote: "Leichtere Spiele, gut zum Aufwärmen.", grownFold: "Für Erwachsene: E-Mail, Familien-Sync, App", noneForAge: "Noch keine Spiele für {n} Jahre. Probier die unten.",
+    allBadges: "Du hast alle Abzeichen. Du bist ein loopy-Meister!", earned: "Geschafft", nStars: "{n} Sterne", lvName: "Sternenstufe {n}",
+    ages: "{a}–{b} Jahre", games: "{n} Spiele", game1: "1 Spiel", older: "Für ältere Kinder", olderNote: "Spiele ab {n} Jahren. Probier sie jederzeit.", younger: "Für jüngere Kinder", youngerNote: "Leichtere Spiele, gut zum Aufwärmen.", grownFold: "Für Erwachsene", grownSub: "E-Mail, Familien-Sync, App", noneForAge: "Noch keine Spiele für {n} Jahre. Probier die unten.",
     math: "Mathe", languages: "Sprachen", science: "Naturwissenschaft", geography: "Erdkunde", brain: "Denkspiele",
     pmTitle: "Plus und Minus", pmTag: "Plus und Minus rechnen", pmText: "Aufgaben wie auf dem Arbeitsblatt, getippt auf einem großen Zahlenfeld. Die Zahlen wachsen mit deinem Alter.",
     ttTitle: "Einmaleins-Sprint", ttTag: "Einmaleins gegen die Uhr", ttText: "60 Sekunden. Löse so viele Aufgaben wie du kannst und knacke deinen Rekord.",
@@ -597,13 +659,18 @@ Loopy.addStrings({
     raTitle: "Lesen und Antworten", raTag: "Ein kurzer Text, eine Frage", raText: "Zwei bis vier Sätze und eine Frage mit drei Antworten. Erst steht die Antwort im Text, dann geht es um Warum und Wie, dann um einen Titel oder ein Ende, das passt. 60 Texte pro Sprache.",
     siTitle: "Wörter schreiben", siTag: "Rechtschreibung", siText: "Hör ein Wort und schreibe es mit den Buchstaben. Erst Wörter mit 3 Buchstaben, dann längere. Deutsch oder Englisch.",
     qfTitle: "Blitzwissen", qfTag: "Wissens-Quiz", qfText: "Kurze Bilder-Quizze über das Weltall, Tiere und deinen Körper, mit einem Satz zum Warum nach jeder Antwort.",
+    lcTitle: "Kreisläufe", lcTag: "Schritte der Reihe nach", lcText: "Bringe die Schritte in die richtige Reihenfolge: vom Ei zum Frosch, vom Samen zum Apfelbaum, vom Regen zum Fluss zum Meer. Mit Bildern und Wörtern und einem Satz zum Warum.",
     soTitle: "Sortieren", soTag: "Dinge sortieren", soText: "Sieh ein Ding und wähle seine Gruppe: Säugetier oder Vogel, fest oder flüssig, Obst oder Gemüse, Planet oder Stern, mit einem Satz zum Warum.",
     ebTitle: "Waage", ebTag: "Erste Schritte in Algebra", ebText: "Finde x, damit die Waage gerade steht. Erst eine fehlende Zahl, später x auf beiden Seiten.",
     wiTitle: "Wo liegt das?", wiTag: "Landkarten", wiText: "Tippe Kontinente, Ozeane, Länder und Hauptstädte auf der Karte an. Erst Europa, dann die ganze Welt.",
     fcTitle: "Flaggen und Hauptstädte", fcTag: "Flaggen", fcText: "Sieh eine Flagge und wähle das Land, dann die Hauptstadt. Erst Europa, dann die ganze Welt.",
     cpTitle: "Schachrätsel", cpTag: "Einen Zug vorausdenken", cpText: "Zieh die Figuren auf einem Holzbrett: erst wie jede Figur zieht, dann Schachmatt, Gabeln, Fesselungen und kluge Opfer.",
     caTitle: "Zähl mit", caTag: "Zähle die Bilder", caText: "Tippe jedes Bild an und zähle laut mit, dann wähle die Zahl. Große Bilder und eine Stimme, gemacht für 3 bis 5 Jahre.",
-    coTitle: "Farben", coTag: "Finde die Farbe", coText: "Hör eine Farbe und tippe auf das Bild, das sie hat. Große Bilder und eine Stimme, gemacht für 3 bis 5 Jahre."
+    coTitle: "Farben", coTag: "Finde die Farbe", coText: "Hör eine Farbe und tippe auf das Bild, das sie hat. Große Bilder und eine Stimme, gemacht für 3 bis 5 Jahre.",
+    fsTitle: "Formen finden", fsTag: "Finde die Form", fsText: "Hör eine Form und tippe darauf: Kreis, Quadrat, Dreieck und mehr, dann ordne einen Schatten zu. Große Formen und eine Stimme, gemacht für 3 bis 5 Jahre.",
+    lbTitle: "Buchstaben", lbTag: "Buchstaben kennen", lbText: "Sieh ein Bild, zum Beispiel B wie Bär, und tippe auf den richtigen Buchstaben. Große Buchstaben und eine Stimme, gemacht für 3 bis 5 Jahre.",
+    paTitle: "Paare", paTag: "Finde die gleichen Karten", paText: "Dreh zwei Karten um und finde die Bilder, die zusammenpassen. Große Karten und eine Stimme, gemacht für 3 bis 5 Jahre.",
+    mfTitle: "Mehr oder weniger", mfTag: "Welche Gruppe hat mehr?", mfText: "Zwei Gruppen von Dingen. Tippe auf die Gruppe mit mehr oder mit weniger. Große Bilder und eine Stimme, gemacht für 3 bis 5 Jahre."
   }
 });
 // To add a game: put it in <subject>/<folder>/index.html and add one line below.
@@ -635,6 +702,8 @@ const GAMES = [
   { subject: "math", path: "math/measure-it/", id: "mi", pic: "ruler", ages: [7, 13] },
   { subject: "math", path: "math/number-lab/", id: "nl", pic: "flask-conical", ages: [9, 15] },
   { subject: "math", path: "math/count-along/", id: "ca", pic: "apple", ages: [3, 5] },
+  { subject: "math", path: "math/find-shapes/", id: "fs", pic: "triangle", ages: [3, 5] },
+  { subject: "math", path: "math/more-or-fewer/", id: "mf", pic: "arrow-up-down", ages: [3, 5] },
   { subject: "languages", path: "languages/sound-spell/", id: "ss", pic: "ear", ages: [5, 8] },
   { subject: "languages", path: "languages/word-match/", id: "wm", pic: "image", ages: [5, 10] },
   { subject: "languages", path: "languages/spell-it/", id: "si", pic: "pencil", ages: [6, 10] },
@@ -646,11 +715,14 @@ const GAMES = [
   { subject: "languages", path: "languages/word-forms/", id: "wf", pic: "case-sensitive", ages: [6, 13] },
   { subject: "languages", path: "languages/read-answer/", id: "ra", pic: "book-open", ages: [7, 14] },
   { subject: "languages", path: "languages/colours/", id: "co", pic: "palette", ages: [3, 5] },
+  { subject: "languages", path: "languages/letters/", id: "lb", pic: "case-upper", ages: [3, 5] },
   { subject: "science", path: "science/quick-facts/", id: "qf", pic: "microscope", ages: [7, 12] },
   { subject: "science", path: "science/sort-it/", id: "so", pic: "shapes", ages: [6, 12] },
+  { subject: "science", path: "science/life-cycles/", id: "lc", pic: "sprout", ages: [6, 12] },
   { subject: "geography", path: "geography/where-is-it/", id: "wi", pic: "map", ages: [7, 14] },
   { subject: "geography", path: "geography/flags-capitals/", id: "fc", pic: "flag", ages: [7, 16] },
   { subject: "brain", path: "brain/chess-puzzles/", id: "cp", pic: "chess-knight", ages: [5, 16] },
+  { subject: "brain", path: "brain/pairs/", id: "pa", pic: "copy", ages: [3, 5] },
 ];
 const t = Loopy.t;
 // Game tiles: how the game buttons look. Saved per child (Loopy.store), so the choice follows the child and
@@ -671,8 +743,19 @@ document.getElementById("guide-link").href = Loopy.lang === "de" ? "guide/de/" :
 
 // The pictures on the game tiles, Carry on and Try again: Lucide icons (ISC, icons/LICENSE.txt), drawn in the tile's colour.
 const ICONS = {
+  "medal": '<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
+  "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+  "crown": '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+  "gem": '<path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/>',
+  "zap": '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
+  "compass": '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
+  "shield": '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   "apple": '<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+  "sprout": '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
+  "triangle": '<path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>',
+  "case-upper": '<path d="m3 16 4-9 4 9"/><path d="M4.5 13h5"/><path d="M14 16V7h3.25a2.25 2.25 0 0 1 0 4.5H14"/><path d="M17.5 11.5a2.5 2.5 0 0 1 0 4.5H14"/>',
   "palette": '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  "arrow-up-down": '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   "blocks": '<path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2"/><rect x="14" y="2" width="8" height="8" rx="1"/>',
   "book-open": '<path d="M12 5v16"/><path d="M20 19A2 2 0 0 0 22 17V5a2 2 0 0 0-2-2L16 3A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
   "calculator": '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h0"/><path d="M12 10h0"/><path d="M8 10h0"/><path d="M12 14h0"/><path d="M8 14h0"/><path d="M12 18h0"/><path d="M8 18h0"/>',
@@ -685,6 +768,7 @@ const ICONS = {
   "chess-knight": '<path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.6a1 1 0 0 0-.8 1.6L7 5l-2.3 5.8a2 2 0 0 0 .9 2.5l2.9 1.5"/><path d="m15 5 1.4-1.4"/><path d="m17 8 1.5-1.5"/><path d="M9.7 12.2 7 18"/>',
   "clock-3": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/>',
   "coins": '<path d="M13.7 17.7a6 6 0 1 1-7.5-7.5"/><path d="M15 6h1v4"/><path d="m6.1 14.8.9-.5 2 3.5"/><circle cx="16" cy="8" r="6"/>',
+  "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   "drafting-compass": '<path d="m13 6.7 1.9 3.4"/><path d="M19.1 12a10 10 0 0 1-14.3 0"/><path d="m21 21-2.2-3.8"/><path d="m3 21 8-14.3"/><circle cx="12" cy="5" r="2"/>',
   "ear": '<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
   "flag": '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.3 2q2 0 3.1-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.5"/>',
@@ -721,6 +805,10 @@ const ICONS = {
   "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
 };
 const icon = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || "") + "</svg>";
+// Badge pictures (issue #524): star badges grow with the star level, a medal (levels 2 to 7), a trophy (8 to 13),
+// a crown (14 to 19) and a gem (20); streaks a lightning bolt, explorers a compass, Brave a shield, days a flame.
+const badgeIcon = lv => '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[lv < 8 ? "medal" : lv < 14 ? "trophy" : lv < 20 ? "crown" : "gem"] + "</svg>";
+const kindIcon = key => '<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key[0] === "s" ? "zap" : key[0] === "e" ? "compass" : key === "brave" ? "shield" : "flame"] + "</svg>";
 
 document.getElementById("again-pic").innerHTML = icon("repeat");
 document.getElementById("moved-pic").innerHTML = icon("house");
@@ -843,12 +931,36 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!R) return;
   const stars = R.get().stars;
   const next = R.nextBadge(stars);
-  const prev = R.BADGES.filter(b => b.stars <= stars).pop();
-  const from = prev ? prev.stars : 0;
   document.getElementById("shelf-next").textContent = next
     ? t(next.stars - stars === 1 ? "toNextOne" : "toNext", { n: next.stars - stars, name: next.name })
     : t("allBadges");
-  document.getElementById("meter-fill").style.width = next ? Math.round((stars - from) / (next.stars - from) * 100) + "%" : "100%";
+  // The badge trail (issue #520): the last two badges earned, a road with the child's stars on it, the next badge and the one after.
+  const star = '<svg viewBox="0 0 24 24"><path d="' + R.STAR_PATH + '"/></svg>', got = R.BADGES.filter(b => b.stars <= stars).slice(-2), items = [];
+  const node = (b, cls) => {
+    const li = document.createElement("li");
+    li.className = "node " + cls;
+    li.style.setProperty("--tone", "var(" + b.color + ")");
+    li.innerHTML = '<span class="medal">' + badgeIcon(R.BADGES.indexOf(b) + 2) + '</span><span></span>';
+    li.lastChild.textContent = b.name;
+    return li;
+  };
+  const seg = (cls, p) => {
+    const li = document.createElement("li"), i = document.createElement("i");
+    li.className = "seg " + cls;
+    i.style.width = Math.round(p * 100) + "%";
+    li.appendChild(i);
+    return li;
+  };
+  got.forEach((b, k) => { items.push(node(b, k < got.length - 1 ? "t-got first" : "t-got")); if (k < got.length - 1) items.push(seg("", 1)); });
+  const p = R.level(stars).p, road = seg("road", p), you = document.createElement("span");
+  you.className = "you";
+  you.innerHTML = star + "<b></b>";
+  you.lastChild.textContent = Loopy.num(stars);
+  you.style.left = "clamp(34px, " + Math.round(p * 100) + "%, calc(100% - 34px))";
+  road.appendChild(you);
+  items.push(road);
+  R.BADGES.filter(b => b.stars > stars).slice(0, 2).forEach((b, k) => { if (k) items.push(seg("", 0)); items.push(node(b, k ? "t-far" : "t-next")); });
+  document.getElementById("trail").replaceChildren(...items);
   const out = document.getElementById("code-out"), msg = document.getElementById("code-msg");
   const qrBox = document.getElementById("code-qr"), qrPath = document.getElementById("qr-path"), qrNote = document.getElementById("qr-note");
   const kids = Loopy.kids.list();
@@ -954,20 +1066,33 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     r.readAsText(f);
   });
+  // From the old address (issue #481): amalrajvinoth.github.io/loopy sends every visit here as ?to=<the page it was on>#load=<its stars code>.
+  // After the stars question that page opens. A code this browser already took from the old address opens the page with no question,
+  // so an old bookmark or home screen app does not ask every time ("loopy.movedIn", per child: the length and a short hash of that code).
+  const MOVED_IN = "loopy.movedIn";
+  let movedTo = "";
+  try { movedTo = new URLSearchParams(location.search).get("to") || ""; } catch (e) {}
+  if (!/^(?:[a-z0-9-]{1,40}\/){1,4}$/.test(movedTo)) movedTo = "";
+  const onward = () => { if (movedTo) location.replace(Loopy.root + movedTo); };
+  const mark = code => { let h = 2166136261; for (let i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 16777619); return code.length + ":" + (h >>> 0).toString(16); };
   // A link from another device (loopy/#load=LOOPY2-...): ask first, then load. A bad or too-long link does nothing.
   function fromLink() {
     let code = location.hash.startsWith("#load=") ? location.hash.slice(6) : "";
-    if (!code) return;
-    history.replaceState(null, "", location.pathname + location.search);
-    try { code = decodeURIComponent(code); } catch (e) { return; }
-    if (code.length > Loopy.backup.MAX_CODE || typeof HTMLDialogElement !== "function") return;
-    ask(code);
+    if (!code) { onward(); return; }
+    history.replaceState(null, "", location.pathname + (movedTo ? "" : location.search));
+    try { code = decodeURIComponent(code); } catch (e) { onward(); return; }
+    if (code.length > Loopy.backup.MAX_CODE || typeof HTMLDialogElement !== "function") { onward(); return; }
+    if (movedTo) {
+      if (Loopy.store.get(MOVED_IN) === mark(code)) { onward(); return; }
+    }
+    ask(code, "", !!movedTo);
   }
   // "Load Mia's stars here?" for a code from a link or a backup file. bad: the message when the code is no good.
-  function ask(code, bad) {
+  // moved: the code came from the old address; whatever the answer, the page it was on opens next.
+  function ask(code, bad, moved) {
     if (code.length > Loopy.backup.MAX_CODE) { if (bad) msg.textContent = t(bad); return; }
     Loopy.backup.peek(code).then(names => {
-      if (!names) { if (bad) msg.textContent = t(bad); return; }
+      if (!names) { if (bad) msg.textContent = t(bad); if (moved) onward(); return; }
       const named = names.filter(Boolean);
       const list = typeof Intl.ListFormat === "function" ? new Intl.ListFormat(Loopy.lang, { type: "conjunction" }).format(named) : named.join(", ");
       const dlg = document.createElement("dialog"), form = document.createElement("form"), h = document.createElement("h2"), p = document.createElement("p");
@@ -981,12 +1106,18 @@ document.addEventListener("DOMContentLoaded", () => {
       foot.className = "kid-foot";
       no.type = "button"; no.className = "kid-btn quiet"; no.textContent = t("askNo");
       ok.type = "submit"; ok.className = "kid-btn"; ok.textContent = t("askLoad");
+      let loading = false;
       no.addEventListener("click", () => dlg.close());
       form.addEventListener("submit", e => {
         e.preventDefault();
         ok.disabled = true;
-        Loopy.backup.importCode(code).then(done => { if (done) location.reload(); else dlg.close(); });
+        loading = true;
+        Loopy.backup.importCode(code).then(done => {
+          if (done && moved) Loopy.store.set(MOVED_IN, mark(code));
+          if (done && moved) onward(); else if (done) location.reload(); else { loading = false; dlg.close(); }
+        });
       });
+      if (moved) dlg.addEventListener("close", () => { if (!loading) onward(); });
       foot.append(no, ok);
       form.append(h, p, foot);
       dlg.appendChild(form);
@@ -1021,14 +1152,16 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   const box = document.getElementById("badges");
-  for (const b of R.BADGES) {
+  for (const [i, b] of R.BADGES.entries()) {
     const got = stars >= b.stars;
     const d = document.createElement("div");
     d.className = "badge" + (got ? " got" : "");
     d.style.setProperty("--tone", "var(" + b.color + ")");
-    d.innerHTML = '<span class="medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + R.STAR_PATH + '"/></svg></span><span></span><small></small>';
+    // Each star badge is a star level (the number on the star chip): First Steps is level 2. (issue #520)
+    d.innerHTML = '<span class="medal">' + badgeIcon(i + 2) + '<i class="star-lv" aria-hidden="true"></i></span><span></span><small></small>';
+    d.querySelector(".star-lv").setAttribute("data-lv", String(i + 2));
     d.children[1].textContent = b.name;
-    d.children[2].textContent = got ? t("earned") : t("nStars", { n: Loopy.num(b.stars) });
+    d.children[2].append(t("lvName", { n: i + 2 }), document.createElement("br"), got ? t("earned") : t("nStars", { n: Loopy.num(b.stars) }));
     box.appendChild(d);
   }
   // Streak, explorer and brave badges: earned by how you play, not by how many stars.
@@ -1037,7 +1170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const d = document.createElement("div");
     d.className = "badge" + (b.got ? " got" : "");
     d.style.setProperty("--tone", "var(" + b.color + ")");
-    d.innerHTML = '<span class="medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + R.STAR_PATH + '"/></svg></span><span></span><small></small>';
+    d.innerHTML = '<span class="medal">' + kindIcon(b.key) + '</span><span></span><small></small>';
     d.children[1].textContent = b.name;
     d.children[2].textContent = b.got ? t("earned") : b.text;
     more.appendChild(d);
@@ -1057,7 +1190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const d = document.createElement("div");
     d.className = "badge" + (got ? " got" : "");
     d.style.setProperty("--tone", "var(" + b.color + ")");
-    d.innerHTML = '<span class="medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></span><span></span><small></small>';
+    d.innerHTML = '<span class="medal">' + kindIcon("d") + '</span><span></span><small></small>';
     d.children[1].textContent = b.name;
     d.children[2].textContent = got ? t("earned") : t("nDays", { n: b.days });
     days.appendChild(d);
@@ -1068,6 +1201,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // (loopy.sync): the stars already go by themselves to every device that joined the family. Signed in without sync, the box
 // stays and says how to turn sync on. Signed out, it is as before. Only the two keys are read, so loopy-sync.js is
 // not loaded for this. A #load= link and its "Load these stars?" question still work with the box hidden.
+// The same two keys show the "Not saved" chip on My stars.
 (function moveGate() {
   const box = document.querySelector(".transfer"), hint = document.getElementById("move-sync");
   if (!box || !hint) return;
@@ -1084,7 +1218,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (hide && box.open) box.open = false;
     box.hidden = hide;
     hint.hidden = !signedIn || syncOn;
+    // "Not saved" (issue #512): stars that live only in this browser. A tap opens the "Save my stars" sheet of loopy-sync.js.
+    if (chip) chip.hidden = syncOn || !Loopy.syncHost || Loopy.little.on() || !(Loopy.rewards.get().stars > 0);
   };
+  const chip = document.getElementById("save-chip");
+  if (chip) chip.addEventListener("click", () => { Loopy.load("sync").then(() => Loopy.sync.save(""), () => {}); });
   gate();
   // loopy-sync.js says when it signs in or out, or turns sync on or off; another window's change comes as a storage event.
   window.addEventListener("loopy:who", gate);
@@ -1096,13 +1234,20 @@ document.addEventListener("DOMContentLoaded", () => {
 // and Loopy.sync.settings), loaded when Settings opens or a link loopy/#family=CODE comes in, so the home
 // page stays as small as it was.
 // The grown-up parts of ⚙ Settings (Stay in touch, Family sync, Use like an app) sit in one fold,
-// "For grown-ups: email, family sync, install", closed by default. The first part to arrive makes it.
+// "For grown-ups" (with "Email, family sync, install" under it), closed by default. The first part to arrive makes it.
 function grownFold() {
   const panel = document.getElementById("settings-panel");
   let fold = document.getElementById("grown-fold");
   if (!fold) {
     fold = document.createElement("details"); fold.className = "grown"; fold.id = "grown-fold";
-    const sum = document.createElement("summary"); sum.textContent = t("grownFold");
+    const sum = document.createElement("summary"), words = document.createElement("span"), lead = document.createElement("b"), sub = document.createElement("small");
+    lead.textContent = t("grownFold"); sub.textContent = t("grownSub");
+    words.className = "grown-t"; words.append(lead, sub);
+    // A shield, the words, a chevron: Lucide line icons, drawn here so the closed card stays one row.
+    const ico = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
+    sum.innerHTML = ico('<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>');
+    sum.append(words);
+    sum.insertAdjacentHTML("beforeend", ico('<path d="m6 9 6 6 6-6"/>'));
     const parts = document.createElement("div"); parts.className = "grown-parts";
     fold.append(sum, parts);
     panel.appendChild(fold);
@@ -1179,9 +1324,9 @@ function grownFold() {
 (function homeScreen() {
   Loopy.addStrings({
     en: { appHead: "Use like an app", appPhone: "Add loopy to the home screen", appPc: "Install loopy on this computer",
-      appNote: "It opens full screen, like an app, and works offline.", appDone: "Done! loopy is on your home screen." },
+      appNote: "Opens full screen and works offline.", appDone: "Done! loopy is on your home screen." },
     de: { appHead: "Wie eine App nutzen", appPhone: "loopy zum Home-Bildschirm hinzufügen", appPc: "loopy auf diesem Computer installieren",
-      appNote: "Es öffnet sich im Vollbild wie eine App und geht auch offline.", appDone: "Fertig! loopy ist auf deinem Home-Bildschirm." }
+      appNote: "Öffnet im Vollbild und geht auch offline.", appDone: "Fertig! loopy ist auf deinem Home-Bildschirm." }
   });
   const panel = document.getElementById("settings-panel");
   const own = ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia("(display-mode: " + m + ")").matches);
@@ -1202,7 +1347,10 @@ function grownFold() {
   btn.appendChild(el("span", "", t(computer ? "appPc" : "appPhone")));
   btn.setAttribute("aria-haspopup", "dialog");
   row.append(btn, note);
-  box.append(el("p", "set-head", t("appHead")), row);
+  const head = el("p", "set-head");
+  head.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>';
+  head.append(t("appHead"));
+  box.append(head, row);
   // The browser's own install box, when it offers one. Kept so the button can open it later.
   let offer = null;
   const done = () => { offer = null; btn.hidden = true; note.textContent = t("appDone"); };

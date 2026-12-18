@@ -8,13 +8,48 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
-## 11 December 2026
+## 18 December 2026
 
 - **New game: Number Lab.** Four big ideas in one game, for ages 9 to 15. They are primes and factors, powers and roots, the order of operations like 4 + 3 × 5, and negative numbers. Five levels. The first ones are small: "Is 17 a prime?", squares, and a thermometer below zero. The last one mixes everything, like (−3 + 5)² × 2 − 7. Pick the answer, or type it on the number pad with the new **−** key. Pick a topic in Settings, or play all four. [How to play](/loopy/guide/games/math/number-lab/).
+
+## 16 December 2026
+
+- **Merge families.** Two families can now become one. In **Settings**, **For grown-ups**, **Family sync**, tap **Merge families** and enter or scan the other family's code. A child in both keeps the bigger star count. Kids only in one family are kept. It can't be undone, so save a backup first. See [Family sync](/loopy/guide/stars/family-sync/).
+
+## 15 December 2026
+
+- **Easier to find in search.** Search engines now see which school grades each game is for and when the text on a page last changed. In the German guide, **Spielen** opens the game in German.
+
+## 14 December 2026
+
+- **Only loopykids.de now.** The old address gets no updates and closes soon. If your child played there, open it once more to take the stars along.
+- **Every badge has its own picture.** Star badges grow with your level: a medal, a trophy, a crown and a gem at the top. Streaks have a lightning bolt, explorers a compass, Brave a shield. Star levels now go up to 20, with 3 new badges at 7,500, 10,000 and 15,000 stars.
+- **See how close the next badge is.** The star at the top of every game now has a ring that fills up toward the next badge. A small number on it is the [star level](/loopy/guide/playing/stars-and-badges/#star-level). **My stars** on the home page shows a badge trail with your stars on the road to the next badge. **See all star levels, badges and day streak** lists every level in one place.
+- **No more sign-in pop-up.** On loopykids.de a small strip may say the stars live only in this browser, at most once a day and only after 20 stars. It never stops a game: tap ✕ or just keep playing. The home page shows **Not saved** next to My stars.
+- **Save my stars.** A grown-up signs in with Google once. loopy turns on [Family sync](/loopy/guide/stars/family-sync/) and keeps the family code with the account, so the stars come back on a new device.
+- **A shorter privacy note.** The [privacy note](/loopy/privacy/) now starts with **In short**, then gives each part in a few short bullets: what is kept, why, how long and how to delete it. It also says what any web host sees when you visit.
+
+## 13 December 2026
+
+- **The age follows the family.** A device that joins Family sync now takes each child's age from the family. Change the age on one device, and the others follow.
+
+## 12 December 2026
+
+- **Sentence Builder says what to do.** A line under the picture now reads "Make a sentence and tap the words in the right order."
+- **Word Detective keeps the secret.** The first clue now only says what the word means. The picture shows at the end, once the case is over. Some wrong pictures, like a swan for a goose, are gone.
+
+## 11 December 2026
+
+- **Two more games for the little ones.** **Pairs** (turn two cards and find the match) and **More or Fewer** (tap the group with more, or with fewer). Both have a voice and big buttons, and the Little home now shows six games.
+- **New game: Life Cycles.** Put the steps in order, like egg, tadpole, froglet and frog. A right step jumps into its box. A wrong one shakes. One line says why.
+- **loopy little.** Open **loopykids.de/little/** on a child's tablet. A new tablet shows **Age 3**, **Age 4** and **Age 5**, then opens the Little home. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
+- **More for the little ones.** Two new games, **Find the Shape** and **Letters**. A grown-up can set **Break time**. Little mode now stays on at 5 until a grown-up turns it off.
+- **One address: loopykids.de.** The old address now opens the same page on loopykids.de and takes your stars along. Tap **Load** once.
 - **A simpler guide.** Shorter pages, the same icons as the games, and Meadow colors in light mode.
 - **Little mode for ages 3 to 5.** Big picture buttons, a voice, and two new games: **Count Along** and **Colours**. See [Little mode](/loopy/guide/settings/home-settings/#little-mode).
 - **Where Is It?** A finger tap on a small country now counts.
 - **Faster pages.** Every game sends about a fifth less.
+- **Emails written with [at].** On Help and the privacy note, so simple spam robots miss them. A tap still opens your mail app.
 
 ## 10 December 2026
 

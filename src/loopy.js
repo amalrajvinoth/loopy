@@ -77,7 +77,7 @@ document.documentElement.classList.add("loopy-building");
   Loopy.whole = function (n, max) { return typeof n === "number" && isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : 0; };
   // Every game id, oldest first. Stars, the progress log, the last answers and backups keep only these.
   // A new game goes in here, the progress page list and the home page GAMES list.
-  Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours", "number-lab"];
+  Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours", "find-shapes", "letters", "life-cycles", "pairs", "more-or-fewer", "number-lab"];
   Loopy.setLang = function (l) {
     if (LANGS.indexOf(l) === -1 || l === lang) return;
     try { localStorage.setItem(KEY, l); } catch (e) {}
@@ -90,9 +90,9 @@ document.documentElement.classList.add("loopy-building");
       easyRead: "Easier to read", easyOn: "On", easyOff: "Off",
       ageGroup: "Age", ageLabel: "Age {n}", ageTop: "Age {n}+", younger: "Younger", older: "Older",
       soundOn: "Sound on", soundOff: "Sound off", settings: "Settings", language: "Language",
-      starsEarned: "Stars earned",
+      starsEarned: "Stars earned", starLevel: "star level {n}", levelUp: "You are on star level {n} now!",
       b10: "First Steps", b25: "Rising Star", b50: "Super Learner", b100: "Brain Builder", b150: "Star Collector", b200: "Bright Spark", b250: "Champion",
-      b300: "Quick Thinker", b400: "Puzzle Pro", b500: "Legend", b750: "Hero", b1000: "loopy Master", b1500: "Grand Master", b2000: "Wizard", b3000: "Superstar", b5000: "Shooting Star",
+      b300: "Quick Thinker", b400: "Puzzle Pro", b500: "Legend", b750: "Hero", b1000: "loopy Master", b1500: "Grand Master", b2000: "Wizard", b3000: "Superstar", b5000: "Shooting Star", b7500: "Comet", b10000: "Galaxy Hero", b15000: "Star Master",
       s10: "Hot Streak", s20: "On Fire", s50: "Unstoppable", e5: "Explorer", e10: "Adventurer", eAll: "World Traveller", brave: "Brave",
       streakText: "{n} in a row", gamesText: "{n} games played", braveText: "10 in a row above your age's level", bestStreak: "Best streak: {n}",
       howTo: "How to play {game}", howToText: "Steps for kids, levels and tips for grown-ups, in the loopy guide",
@@ -112,9 +112,9 @@ document.documentElement.classList.add("loopy-building");
       easyRead: "Leichter lesen", easyOn: "An", easyOff: "Aus",
       ageGroup: "Alter", ageLabel: "Alter {n}", ageTop: "Alter {n}+", younger: "Jünger", older: "Älter",
       soundOn: "Ton an", soundOff: "Ton aus", settings: "Einstellungen", language: "Sprache",
-      starsEarned: "Gesammelte Sterne",
+      starsEarned: "Gesammelte Sterne", starLevel: "Sternenstufe {n}", levelUp: "Du bist jetzt auf Sternenstufe {n}!",
       b10: "Erste Schritte", b25: "Aufsteiger", b50: "Super-Lerner", b100: "Denk-Profi", b150: "Sternesammler", b200: "Helles Köpfchen", b250: "Champion",
-      b300: "Schnelldenker", b400: "Rätsel-Profi", b500: "Legende", b750: "Held", b1000: "loopy-Meister", b1500: "Großmeister", b2000: "Zauberer", b3000: "Superstar", b5000: "Sternschnuppe",
+      b300: "Schnelldenker", b400: "Rätsel-Profi", b500: "Legende", b750: "Held", b1000: "loopy-Meister", b1500: "Großmeister", b2000: "Zauberer", b3000: "Superstar", b5000: "Sternschnuppe", b7500: "Komet", b10000: "Galaxie-Held", b15000: "Sternen-Meister",
       s10: "Heiße Serie", s20: "Feuer und Flamme", s50: "Nicht zu stoppen", e5: "Entdecker", e10: "Abenteurer", eAll: "Weltenbummler", brave: "Mutig",
       streakText: "{n} hintereinander", gamesText: "{n} Spiele gespielt", braveText: "10 hintereinander über der Stufe deines Alters", bestStreak: "Beste Serie: {n}",
       howTo: "So spielst du {game}", howToText: "Schritte für Kinder, Stufen und Tipps für Erwachsene, in der loopy-Anleitung",
@@ -774,7 +774,8 @@ document.documentElement.classList.add("loopy-building");
 })();
 
 // Little mode: a picture home and games for a child who cannot read yet (ages 3 to 5). On from age 3 and 4 by
-// itself, offered at 5 (Settings, "Little home"), never from 6. Saved per child as "on" or "off"; anything else
+// itself and stays on at 5 (src/loopy-little.js saves "on" when a Little page shows for a child of 3 or 4), until a
+// grown-up turns it off (Settings, "Little home"). Never from 6. Saved per child as "on" or "off"; anything else
 // means by age, and an "on" kept from a younger age is ignored at 6 and up. <html data-little> is "home" on the
 // home page (the normal page stays hidden until the Little home is built, src/loopy-little.js) and "on" on other
 // pages. It is gone while a grown-up has the grown-up view open (sessionStorage "loopy.grownup", ten minutes).
@@ -787,7 +788,7 @@ document.documentElement.classList.add("loopy-building");
   function left() { try { var d = Date.now() - (+sessionStorage.getItem("loopy.grownup") || 0); return d >= 0 && d < 6e5 ? 6e5 - d : 0; } catch (e) { return 0; } }
   function grown() { return left() > 0; }
   // Only the home and the Little games are for a child in Little mode; any other page goes back to the Little home.
-  var LITTLE_PAGE = /\/(?:count-along|colours)\/(?:index\.html)?$/;
+  var LITTLE_PAGE = /\/(?:count-along|colours|find-shapes|letters|pairs|more-or-fewer)\/(?:index\.html)?$/;
   function target() { return on() && !grown() ? (home ? "home" : "on") : ""; }
   function mark() {
     var m = target();
@@ -918,7 +919,7 @@ document.documentElement.classList.add("loopy-building");
   var Loopy = window.Loopy;
   var KEY = "loopy.readAloud", OLDEST_ON = 7;
   var can = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null;
+  var choice = null, opts = null, btn = null, toggle = null, tapped = false, talking = null, readSeq = 0;
   var v = Loopy.store.get(KEY); if (v === "on" || v === "off") choice = v;
   var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4A.7.7 0 0 0 11 19.3z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></svg>';
 
@@ -930,26 +931,45 @@ document.documentElement.classList.add("loopy-building");
   function isOn() { return choice ? choice === "on" : Loopy.getAge() <= OLDEST_ON; }
   function voices() { try { return speechSynthesis.getVoices() || []; } catch (e) { return []; } }
   function hasVoice() { return can && voices().length > 0; }
+  // Voices that are made to sound funny or robotic (macOS novelty voices, old speech-chip voices). Chrome and Brave list them
+  // with the real ones, in A to Z order, so "the first English voice" can be "Albert" or "Bad News". They are never picked
+  // unless a device has nothing else for the language.
+  var NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|fred|good news|hysterical|jester|junior|kathy|organ|pipe organ|ralph|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+  // A name that says the voice is the better, bigger kind.
+  var NICE = /premium|enhanced|natural|neural/i;
   // An English or German voice for the page's language. Some phones write "de_DE" instead of "de-DE".
   function voiceFor(lang) {
     var list = voices().map(function (v) { return { v: v, l: String(v.lang).toLowerCase().replace("_", "-") }; });
     var mine = list.filter(function (x) { return x.l === lang || x.l.indexOf(lang + "-") === 0; });
     // A child in Little mode gets a voice that stays on the device when there is one: an online voice sends the words away.
+    // This comes first, so a joke voice that stays on the device still wins over an online voice.
     var local = mine.filter(function (x) { return x.v.localService; });
     if (local.length && Loopy.little && Loopy.little.on()) mine = local;
-    var pick = mine.filter(function (x) { return x.v.default; })[0] || mine.filter(function (x) { return x.v.localService; })[0] || mine[0];
+    var plain = mine.filter(function (x) { return !NOVELTY.test(x.v.name) && !/espeak/i.test(x.v.name); });
+    if (!plain.length) plain = mine.filter(function (x) { return !NOVELTY.test(x.v.name); });
+    if (plain.length) mine = plain;
+    var pick = mine.filter(function (x) { return x.v.default; })[0] || mine.filter(function (x) { return NICE.test(x.v.name); })[0] ||
+      mine.filter(function (x) { return x.v.localService; })[0] || mine[0];
     return pick ? pick.v : null;
+  }
+  // Stops a voice that is talking or waiting. Stopping one that is not makes some browsers (Brave and Chrome among them) and
+  // phones clip or garble the next words, so a quiet voice is left alone.
+  function stop() {
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
   }
   function say(text) {
     if (!hasVoice() || !text) return;
     try {
-      speechSynthesis.cancel();
+      stop();
       var u = new SpeechSynthesisUtterance(text);
       var lang = opts && opts.lang ? opts.lang() : Loopy.lang;
-      u.lang = lang === "de" ? "de-DE" : "en-US";
       var v = voiceFor(lang);
       if (v) u.voice = v;
+      // The voice and the language must agree, or some phones and Brave play a distorted voice.
+      u.lang = v ? v.lang : (lang === "de" ? "de-DE" : "en-US");
       u.rate = 0.9;
+      u.pitch = 1;
+      u.volume = 1;
       talking = u;
       if (btn) btn.classList.add("speaking");
       u.onend = u.onerror = function () { if (talking === u && btn) btn.classList.remove("speaking"); };
@@ -1004,7 +1024,8 @@ document.documentElement.classList.add("loopy-building");
       choice = isOn() ? "off" : "on";
       Loopy.store.set(KEY, choice);
       sync();
-      if (isOn()) say(opts.text()); else speechSynthesis.cancel();
+      readSeq++;
+      if (isOn()) say(opts.text()); else stop();
     });
     // Some browsers load their voices a moment after the page.
     try { speechSynthesis.addEventListener("voiceschanged", sync); } catch (e) {}
@@ -1016,6 +1037,10 @@ document.documentElement.classList.add("loopy-building");
   Loopy.speech = {
     // Reads text now with the voice for the page's language (Little mode's speaker buttons; they are a tap, so the browser allows it).
     say: say,
+    // The voice say() would use for "en" or "de" (null when there is none), and a stop that leaves a quiet voice alone.
+    // The word games that read with their own utterance use these, so every page picks the same voice.
+    voice: voiceFor,
+    stop: stop,
     // True when the voice that say() would use stays on the device (localService). An online voice sends the spoken words
     // to the browser's maker, so a child's name is never spoken with one.
     local: function () { var v = hasVoice() ? voiceFor(opts && opts.lang ? opts.lang() : Loopy.lang) : null; return !!(v && v.localService); },
@@ -1041,8 +1066,12 @@ document.documentElement.classList.add("loopy-building");
     // Reads the new question by itself when Read aloud and the sound are on.
     read: function () {
       if (!opts || !btn) return;
-      if (!isOn() || !Loopy.sound.isOn() || !tapped) { try { speechSynthesis.cancel(); } catch (e) {} return; }
-      say(opts.text());
+      var seq = ++readSeq;
+      if (!isOn() || !Loopy.sound.isOn() || !tapped) { stop(); return; }
+      // After the answer's tone, never over it: a voice over a tone, or over the sound chip while it is awake, sounds broken.
+      // A newer question or a switch to Off while it waits cancels this reading.
+      var text = opts.text();
+      Loopy.sound.quiet(function () { if (seq === readSeq && isOn() && Loopy.sound.isOn()) say(text); });
     }
   };
 })();
@@ -1051,17 +1080,19 @@ document.documentElement.classList.add("loopy-building");
 // More badges: for the best streak (10, 20, 50 in a row, in any game), for how many different games
 // were played (5, 10, all), and "Brave" for 10 in a row on a level above the age's start level.
 // Progress is kept in this browser's localStorage (no account, nothing sent anywhere) as
-// { stars, best: { game: best streak }, played: [game, ...], brave: true, b, c }.
+// { stars, best: { game: best streak }, played: [game, ...], brave: true, b, c, m }.
 // Stars per device (since Dec 2026): c is { device id: stars earned on that device }, b the stars from before,
 // and stars is always b + every c. Joining two copies (Family sync, a stars code, another tab) takes the bigger
 // b and, device by device, the bigger count, so stars earned on two devices at the same time add up, and the
 // same copy read twice adds nothing. A copy without c (saved before, or by a device not updated yet) only
 // lifts the total to its own number, as the bigger number won before.
+// m (optional) is { first 10 hex of a merged family's id: stars taken off }: stars = b + every c - every m. Joining
+// takes the bigger m per key, so a merge of two families (Family sync) never counts a child's stars twice.
 (function () {
   var KEY = "loopy.rewards";
   // Star badges: [stars, color number]. The name is the string "b" + stars.
   /** @type {any[]} */
-  var BADGES = [[10, 3], [25, 1], [50, 2], [100, 4], [150, 5], [200, 3], [250, 5], [300, 1], [400, 2], [500, 1], [750, 4], [1000, 2], [1500, 3], [2000, 5], [3000, 1], [5000, 4]]
+  var BADGES = [[10, 3], [25, 1], [50, 2], [100, 4], [150, 5], [200, 3], [250, 5], [300, 1], [400, 2], [500, 1], [750, 4], [1000, 2], [1500, 3], [2000, 5], [3000, 1], [5000, 4], [7500, 3], [10000, 5], [15000, 2]]
     .map(function (b) { return { stars: b[0], key: "b" + b[0], color: "--c" + b[1] }; });
   // More badges: [kind, how many, name key, color]. kind "streak" needs the best streak in any game,
   // "games" the number of different games played, "brave" the brave flag.
@@ -1071,7 +1102,7 @@ document.documentElement.classList.add("loopy-building");
   var STREAKS = [5, 10, 15, 20, 30, 50];
   var STAR_PATH = "M11.5 2.3a.5.5 0 0 1 .9 0l2.3 4.7a2.1 2.1 0 0 0 1.6 1.2l5.2.8a.5.5 0 0 1 .3.9l-3.7 3.6a2.1 2.1 0 0 0-.6 1.9l.9 5.1a.5.5 0 0 1-.8.6l-4.6-2.4a2.1 2.1 0 0 0-2 0L6.4 21a.5.5 0 0 1-.8-.6l.9-5.1a2.1 2.1 0 0 0-.6-1.9L2.2 9.8a.5.5 0 0 1 .3-.9l5.2-.8a2.1 2.1 0 0 0 1.6-1.2z";
 
-  var data = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {} }, upOwed = false;
+  var data = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {}, m: {} }, upOwed = false;
   var cheeredBest = {}; // one "new best" cheer per run
   var owed = []; // badges earned on the same answer as another card, cheered on the next right answer
   var last = null; // the last answer on this page, for "Report a problem"
@@ -1090,7 +1121,7 @@ document.documentElement.classList.add("loopy-building");
   var perDevice = function (c) { return !!c && typeof c === "object" && !Array.isArray(c); };
   // Only known games and sane numbers are kept, whatever the stored text says.
   function clean(raw) {
-    var out = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {} };
+    var out = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {}, m: {} };
     if (!raw || typeof raw !== "object") return out;
     out.stars = num(raw.stars);
     var b = raw.best && typeof raw.best === "object" ? raw.best : {};
@@ -1103,9 +1134,13 @@ document.documentElement.classList.add("loopy-building");
     Object.keys(c || {}).filter(function (k) { return DEV.test(k) && num(c[k]); })
       .sort(function (x, y) { return (y === device ? 1 : 0) - (x === device ? 1 : 0) || num(c[y]) - num(c[x]); }).slice(0, MAX_DEV)
       .forEach(function (k) { out.c[k] = num(c[k]); sum += out.c[k]; });
+    // m: stars taken off when two families were merged, by the merged family's id (first 10 hex). Not counted toward MAX_DEV.
+    var m = perDevice(raw.m) ? raw.m : {}, msum = 0;
+    Object.keys(m).filter(function (k) { return /^[0-9a-f]{10}$/.test(k) && num(m[k]); }).sort().slice(0, 16)
+      .forEach(function (k) { out.m[k] = num(m[k]); msum += out.m[k]; });
     // Saved before stars per device (no c): every star so far is the base. stars never drops below what was saved.
-    out.b = Math.max(c ? num(raw.b) : 0, out.stars - sum);
-    out.stars = Math.min(out.b + sum, MAX_STARS);
+    out.b = Math.max(c ? num(raw.b) : 0, out.stars - (sum - msum));
+    out.stars = Math.min(Math.max(0, out.b + sum - msum), MAX_STARS);
     return out;
   }
   // Two copies of a child's rewards made one (see the top). mine is what this device has, got the other copy.
@@ -1115,10 +1150,12 @@ document.documentElement.classList.add("loopy-building");
     if (got && perDevice(got.c)) {
       out.b = Math.max(out.b, g.b);
       Object.keys(g.c).forEach(function (k) { out.c[k] = Math.max(out.c[k] || 0, g.c[k]); });
+      Object.keys(g.m).forEach(function (k) { out.m[k] = Math.max(out.m[k] || 0, g.m[k]); });
     }
     // The whole total before clean, so a count left out past MAX_DEV still stays in it.
-    out.stars = Object.keys(out.c).reduce(function (n, k) { return n + out.c[k]; }, out.b);
-    out.stars = Math.max(out.stars, g.stars);
+    var sub = Object.keys(out.m).reduce(function (n, k) { return n + out.m[k]; }, 0);
+    out.stars = Object.keys(out.c).reduce(function (n, k) { return n + out.c[k]; }, out.b) - sub;
+    if (!(got && perDevice(got.c))) out.stars = Math.max(out.stars, g.stars);
     GAMES.forEach(function (k) { if (g.best[k] > (out.best[k] || 0)) out.best[k] = g.best[k]; });
     out.played = out.played.concat(g.played);
     out.brave = out.brave || g.brave;
@@ -1237,6 +1274,11 @@ document.documentElement.classList.add("loopy-building");
   });
   function badgeFor(stars) { var got = null; BADGES.forEach(function (b) { if (stars >= b.stars) got = b; }); return got; }
   function nextBadge(stars) { for (var i = 0; i < BADGES.length; i++) if (stars < BADGES[i].stars) return BADGES[i]; return null; }
+  // Star level: 1 + the star badges earned (137 stars = level 5, 15,000 stars = level 20). p is how far it is to the next badge, 0 to 1.
+  function level(stars) {
+    var got = BADGES.filter(function (b) { return stars >= b.stars; }), next = BADGES[got.length], from = got.length ? got[got.length - 1].stars : 0;
+    return { n: got.length + 1, p: next ? (stars - from) / (next.stars - from) : 1 };
+  }
   function bestStreak() { var m = 0; Object.keys(data.best).forEach(function (g) { m = Math.max(m, data.best[g]); }); return m; }
   // The games this child has played. A device from before this list had one fills it from the answer log once.
   function played() {
@@ -1259,7 +1301,12 @@ document.documentElement.classList.add("loopy-building");
   function updateChips() {
     document.querySelectorAll("[data-loopy-stars]").forEach(function (n) { n.textContent = String(data.stars); });
     // The counter's name for screen readers says whose stars and how many: "Dio's stars: 12".
-    document.querySelectorAll(".star-chip[data-stars-label]").forEach(function (c) { c.setAttribute("aria-label", c.getAttribute("data-stars-label") + ": " + data.stars); });
+    // The ring around the star fills toward the next badge; the small number on it is the star level (not on the Little home's own counter).
+    var lv = level(data.stars);
+    document.querySelectorAll(".star-chip[data-stars-label]").forEach(function (c) { c.setAttribute("aria-label", c.getAttribute("data-stars-label") + ": " + data.stars + (c.querySelector("[data-loopy-level]") ? ", " + Loopy.t("starLevel", { n: lv.n }) : "")); });
+    // The number is drawn by CSS (attr), so the chip's visible text stays the star count its name starts with.
+    document.querySelectorAll("[data-loopy-level]").forEach(function (n) { n.setAttribute("data-lv", String(lv.n)); });
+    document.querySelectorAll(".ring-fill").forEach(function (r) { r.setAttribute("stroke-dasharray", Math.round(lv.p * 100) + " 100"); });
   }
 
   // "+1" star: flies from where the child tapped (or the feedback line) to the star counter,
@@ -1293,11 +1340,19 @@ document.documentElement.classList.add("loopy-building");
     setTimeout(function () { el.remove(); bump(chip); }, 750);
   }
 
-  // The sign-in card on loopykids.de (issue #415). GATE: "off", "soft" (Not now keeps playing) or "hard" (no way past it). GATE_HOST:
+  // The sign-in nudge on loopykids.de (issues #415, #512). GATE: "off", "soft" (the "Save my stars" strip, never blocks) or "hard" (a card, no way past it). GATE_HOST:
   // where it runs (that one name, not www). "loopy.gate" = { n: answers, next: ask at this many } is for the device (not per child, never synced) and is written
   // straight back, so two tabs need no watch. The card is in loopy-sync.js, which loads only when it is due; its gate() checks the
   // sign-in, whether the page is busy and whether the card is up, and does nothing if so (the next answer tries again).
   var GATE = "soft", GATE_HOST = "loopykids.de";
+  // A contact email on a page is written "hello [at] loopykids.de" in an <a data-mail="hello" data-subject="..."> (issue #479), so simple
+  // address harvesters find nothing. The real mailto is made only when someone taps or long-presses the link.
+  function mailto(e) {
+    var a = /** @type {HTMLAnchorElement} */ (/** @type {Element} */ (e.target).closest("a[data-mail]")), d = a && a.dataset;
+    if (d && /^[a-z]+$/.test(d.mail)) a.href = "mailto:" + d.mail + "@" + GATE_HOST + (d.subject ? "?subject=" + encodeURIComponent(d.subject) : "");
+  }
+  document.addEventListener("click", mailto, true);
+  document.addEventListener("contextmenu", mailto, true);   // a long-press "copy link" gets the address too
   // Without count nothing is counted: a hard game page that opens with a card due asks at once, so a reload does not get past it.
   function gate(count, g) {   // count: 1 for an answer, nothing for a hard game page opening; g: the saved numbers
     if (GATE === "off" || location.hostname !== GATE_HOST || window.top !== window || Loopy.little.on()) return;
@@ -1315,7 +1370,7 @@ document.documentElement.classList.add("loopy-building");
     clean: clean, join: join, // used by Loopy.backup and Family sync
     // The last answer on this page: { ok: true } or { ok: false, d: { q, a, y, k } }, or null before the first one.
     last: function () { return last; },
-    badgeFor: badgeFor, nextBadge: nextBadge, confetti: confetti, celebrate: celebrate,
+    badgeFor: badgeFor, nextBadge: nextBadge, level: level, confetti: confetti, celebrate: celebrate,
     // The streak, games and brave badges, each with got: true when earned.
     extra: function () { return EXTRA.map(function (b) { return { key: b.key, name: b.name, text: b.text, color: b.color, got: hasExtra(b) }; }); },
     bestStreak: bestStreak, played: played,
@@ -1359,7 +1414,7 @@ document.documentElement.classList.add("loopy-building");
       announce(true);
       if (Loopy.hint) Loopy.hint.done();
       var after = badgeFor(data.stars);
-      if (after && after !== before) owed.push([after.name, Loopy.t("badgeText", { n: data.stars })]);
+      if (after && after !== before) owed.push([after.name, Loopy.t("badgeText", { n: data.stars }) + " " + Loopy.t("levelUp", { n: level(data.stars).n })]);
       EXTRA.forEach(function (b, i) { if (!had[i] && hasExtra(b)) owed.push([b.name, b.text]); });
       // Ready for the next level: 10 in a row, or 18 of the last 20 right across visits (ripe, read once here).
       // A badge card that is showing at that moment (upOwed) only puts it off to the next right answer.
@@ -1388,7 +1443,8 @@ document.documentElement.classList.add("loopy-building");
     }
   };
 
-  // Star counter chip: <span id="star-chip"></span> becomes a star with the total. The home page has
+  // Star counter chip: <span id="star-chip"></span> becomes a star with the total, a ring around the star that fills
+  // toward the next badge, and the star level on the ring (issue #520). The home page has
   // two: a link in the top row (<a class="star-chip" href="#stars">, next to the child chip) that jumps
   // to the My stars shelf, and the one on the shelf. Every chip shows the same number.
   function build() {
@@ -1398,7 +1454,8 @@ document.documentElement.classList.add("loopy-building");
     document.querySelectorAll("#star-chip, .star-chip").forEach(function (chip) {
       chip.classList.add("star-chip");
       chip.setAttribute("data-stars-label", Loopy.t("starsEarned"));
-      chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + STAR_PATH + '"/></svg><b data-loopy-stars></b>';
+      chip.innerHTML = '<span class="star-ring" aria-hidden="true"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/><circle class="ring-fill" cx="18" cy="18" r="16" pathLength="100" stroke-dasharray="0 100"/></svg>' +
+        '<svg viewBox="0 0 24 24"><path d="' + STAR_PATH + '"/></svg><i class="star-lv" data-loopy-level></i></span><b data-loopy-stars></b>';
       // With more than one child, the chip shows whose stars they are. In the top bar the child's
       // picture is already on the name chip next to Settings, so only the name for screen readers.
       // (The home page's own style hides the picture on phones for the same reason.)
@@ -1615,7 +1672,7 @@ document.documentElement.classList.add("loopy-building");
   var KEY = "loopy.log", DAYS = 30, MAX_WRONG = 300, MAX_N = 100000, LEN = 40, NOTE = 80;
   var GAMES = window.Loopy.GAMES;
   // What kind of problem it was, so the page can say what to practise. See Loopy.log.kind.
-  var KIND = /^(?:(?:add|sub)(?:-rg)?|(?:mul|div)-(?:big|\d{1,2})|cl-(?:0|30|15|5|1|24)|ss-(?:start|end)|mk-(?:10|20|100|1000)|bs-(?:cmp|ord|rnd|dec|neg)|pz-(?:name|cmp|add)|cc-(?:small|count|ch10|ch)|wm-(?:animals|food|home|school)|si-[3-7]|qf-(?:space|animals|body)|wi-(?:cont|eu|euc|wd|wdc)|eb-(?:box|add|mul|two|both)|fc-(?:flag|cap)|pr-(?:frac|any|disc|ratio)|sb-(?:3|5|6|8)|so-(?:animal|living|matter|food|space|material|sense)|gd-(?:read|total|diff|mean|median|cmp)|bm-(?:small|one|three|two|big|dec)|st-(?:add|sub)|sq-(?:mine|loopy)|sh-(?:name|lines|area|angle|tri)|wd-[3-6]|wt-[357]|mw-(?:mine|loopy)|cd-(?:week|grid|count|month)|np-(?:step|back|double|grow|mix)|wf-(?:plural|past|comp|opp|art)|ra-(?:find|why|think)|tg-(?:fill|factor|split)|to-(?:read|num|draw|gd)|em-(?:count|yn|diff)|wy-(?:name|pick|why|true|fill)|mi-(?:read|cmp|conv|time|neg)|nl-(?:prime|fact|pow|root|order|neg)|cp-(?:pieces|mate|win|defend|sac|open)|ca-(?:3|5|10)|co-(?:red|yellow|blue|green|orange|purple|pink|brown))$/;
+  var KIND = /^(?:(?:add|sub)(?:-rg)?|(?:mul|div)-(?:big|\d{1,2})|cl-(?:0|30|15|5|1|24)|ss-(?:start|end)|mk-(?:10|20|100|1000)|bs-(?:cmp|ord|rnd|dec|neg)|pz-(?:name|cmp|add)|cc-(?:small|count|ch10|ch)|wm-(?:animals|food|home|school)|si-[3-7]|qf-(?:space|animals|body)|wi-(?:cont|eu|euc|wd|wdc)|eb-(?:box|add|mul|two|both)|fc-(?:flag|cap)|pr-(?:frac|any|disc|ratio)|sb-(?:3|5|6|8)|so-(?:animal|living|matter|food|space|material|sense)|gd-(?:read|total|diff|mean|median|cmp)|bm-(?:small|one|three|two|big|dec)|st-(?:add|sub)|sq-(?:mine|loopy)|sh-(?:name|lines|area|angle|tri)|wd-[3-6]|wt-[357]|mw-(?:mine|loopy)|cd-(?:week|grid|count|month)|np-(?:step|back|double|grow|mix)|wf-(?:plural|past|comp|opp|art)|ra-(?:find|why|think)|tg-(?:fill|factor|split)|to-(?:read|num|draw|gd)|em-(?:count|yn|diff)|wy-(?:name|pick|why|true|fill)|mi-(?:read|cmp|conv|time|neg)|nl-(?:prime|fact|pow|root|order|neg)|cp-(?:pieces|mate|win|defend|sac|open)|ca-(?:3|5|10)|co-(?:red|yellow|blue|green|orange|purple|pink|brown)|fs-(?:circle|square|triangle|star|heart|rect|oval|diamond)|lb-(?:easy|cap|low)|lc-(?:animal|plant|earth|food|made)|pa-(?:6|8|12)|mf-(?:more|fewer))$/;
   var DAY = /^\d{4}-\d{2}-\d{2}$/;
   var Loopy = window.Loopy = window.Loopy || /** @type {Loopy} */ ({});
   var whole = function (n) { return Loopy.whole(n, MAX_N); };

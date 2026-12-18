@@ -3,7 +3,7 @@
 Adding and taking away in steps, the way it is taught in school.
 German name: Schrittweise rechnen.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/step-by-step/)
+[Play it](https://loopykids.de/math/step-by-step/)
 
 ## How to play
 

@@ -1,5 +1,5 @@
 # HTTP headers for loopykids.de, the site on Cloudflare Pages. pages.yml copies this file into the
-# Cloudflare copy only, as _headers. GitHub Pages cannot send headers, so it never gets it.
+# site as _headers.
 #
 # The page policy (Content-Security-Policy) stays in a <meta> tag in every page, because it holds a
 # hash for each page's own small scripts. A <meta> tag cannot say frame-ancestors, so it is sent here:
@@ -8,6 +8,8 @@
 # Cache-Control has no-transform so that Cloudflare may not change the pages. Without it, Cloudflare's Web Analytics adds its own
 # script to every page (the 6 December 2026 scan found it). The page policy blocks that script, but the page then no longer matches its
 # hash in sw.js. Cloudflare Pages adds this value to its own default (public, max-age=14400, must-revalidate), it does not replace it.
+# "! Access-Control-Allow-Origin" takes away a header Cloudflare Pages adds by itself (value *), which lets any other
+# website read loopy's files with a script. loopy's pages only load loopy's own files, so nothing needs it (issue #518).
 # Comment lines start in the first column: an indented line with a colon in it would be read as a header.
 /*
   Content-Security-Policy: frame-ancestors 'self'
@@ -17,6 +19,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000
   Cache-Control: no-transform
+  ! Access-Control-Allow-Origin
 
 # The project's own pages.dev address and its preview addresses show the same pages as loopykids.de.
 # Keep search engines on the real address.

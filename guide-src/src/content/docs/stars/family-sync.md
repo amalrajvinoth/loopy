@@ -24,9 +24,11 @@ Nothing is lost. The stars of both devices add up. Give each child the same name
 
 ## What syncs
 
-- **Every device:** children, stars, badges, streaks, answers, Try again.
-- **Only to a device that has none yet:** age, levels, game choices, colors, sound, language.
+- **Every device:** children, their ages, stars, badges, streaks, answers, Try again.
+- **Only to a device that has none yet:** levels, game choices, colors, sound, language.
 - **Never:** your email, and which child is playing right now.
+
+A device that joins takes the family's age for each child. Change an age on one device, and the others follow.
 
 ## When it syncs
 
@@ -45,9 +47,27 @@ By itself: when the home page opens, after a game, and every few minutes when le
 
 Signed in with Google, you can tick **Keep our family code with my account**. A new device then joins after sign-in, with one tap. **But loopy's server can then open your family copy.** Untick to delete it at once.
 
+**Save my stars** (the strip in a game, or **Not saved** next to My stars) does all of this in one go: sign in, Family sync on, and the code kept with the account. So the same is true then: loopy's server can open your family copy.
+
 ## One child on every device
 
 If loopy finds two children who are one child, it joins them and the stars add up. If unsure, it asks **Same child?** **Undo join** in **Settings**, **Kids** works for up to 7 days.
+
+## Merge two families
+
+Two families, one set of kids? Open **Settings**, **For grown-ups**, **Family sync** (it must be on) and tap **Merge families**. Type the other family's code and tap **Merge**. A box opens. Tap **Merge** again to finish.
+
+There is no scanner in the box. To scan, use the device camera to open the QR link shown on the other family's device.
+
+- A child in both families (same name, or a join loopy knows) keeps the **bigger** star count. Stars are not added up.
+- Kids who are only in one family are kept.
+- The box shows each pair, like "Mia: 40 here, 25 there → 40".
+- The other family can still see and change these stars.
+- If the other family keeps its code with an account, loopy's server can then open this family too.
+- The other family's devices move over by themselves the next time they sync.
+- Up to 6 kids fit together. If it is more, remove a child first. Back up both families before you do. Removing a child deletes that child's stars on this device.
+- Signed in with Family sync on, the backup box is hidden. Sign out to show it. Family sync stays on.
+- **It can't be undone.** Save a [backup file](/loopy/guide/stars/backup-file/) first.
 
 ## Turn it off
 

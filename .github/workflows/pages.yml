@@ -1,13 +1,12 @@
-# Put loopy live on GitHub Pages: the games as they are in the repo plus the files tools/build.py builds from src/
-# (loopy.js, loopy.css, the parts, print.css and sw.js, which are not in git), and the guide,
-# built from guide-src/, at /loopy/guide/. The same files also go to Cloudflare Pages, the site's
-# own address (the guide moved to /guide/ there, plus a _headers file), once the repo has the Cloudflare secrets and a CF_PAGES_PROJECT variable (README, "Two addresses").
+# Put loopy live: the games as they are in the repo plus the files tools/build.py builds from src/
+# (loopy.js, loopy.css, the parts, print.css and sw.js, which are not in git), and the guide, built from guide-src/.
+# The whole site goes to Cloudflare Pages, the site's own address loopykids.de (the guide at /guide/ there, plus a
+# _headers file). The repo needs the Cloudflare secrets and a CF_PAGES_PROJECT variable (docs/developers.md, "The address").
+# GitHub Pages (amalrajvinoth.github.io/loopy) gets nothing any more (issue #516): one address, so search engines
+# index only loopykids.de.
 #
-# One-time setup by the repo owner: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# Until then Pages keeps serving the main branch as before, and this workflow's deploy step fails.
-#
-# The last job opens the live site and checks that it serves this very version. If it does not within
-# ten minutes, the run goes red, so nobody has to open the site by hand after a merge.
+# The last job opens loopykids.de and checks that it serves this very version. If it does not within ten minutes,
+# the run goes red, so nobody has to open the site by hand after a merge.
 name: Pages
 
 on:
@@ -26,10 +25,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      cloudflare: ${{ steps.cf.outcome }}
       sw: ${{ steps.sw.outputs.sha }}
     env:
-      # For the Cloudflare Pages step only. Empty until the owner sets them (sync/README.md); the step then skips.
+      # For the Cloudflare Pages step. The owner sets them (sync/README.md); without them the deploy fails.
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
@@ -39,6 +37,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history without old file contents: tools/seo.py --lastmod dates each page in the sitemap.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -63,20 +64,15 @@ jobs:
       - name: Put the site together
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          # The games: every file a visitor's browser can load. Left out: what is only for people working on
-          # loopy (the same folders tools/build.py keeps out of the offline list): the sources in src/, the
-          # tools and their saved pictures, the pull request screenshots in docs/, the Claude Code plugins,
-          # the workflows, the Markdown files and the tool configs. sync/ is Family sync's server code (it
-          # runs on Cloudflare, see sync/README.md). Before this (20 November 2026) every deploy carried the
-          # whole repo, about 92 MB, of which 71 MB were screenshots no page loads.
-          tar --exclude=./.git --exclude=./.github --exclude=./.claude --exclude=./.claude-plugin --exclude=./.ralph \
-              --exclude=./docs --exclude=./plugins --exclude=./src --exclude=./sync --exclude=./tools \
-              --exclude=./guide-src --exclude=./node_modules --exclude='./*.md' --exclude=./.coderabbit.yaml \
-              --exclude=./.mcp.json --exclude=./.talismanrc --exclude=./.gitignore \
-              -cf - . | tar -xf - -C "$RUNNER_TEMP/site"
+          # The games: only the files a visitor's browser loads, from a list (tools/site.py, issue #518). Everything
+          # else stays out: the sources in src/, the tools, docs/, sync/ (Family sync's server code), the Claude
+          # Code plugins, the workflows, the Markdown files and the tool configs. A new file stays out unless it is
+          # on the list, and one that looks like it is for visitors but is on no list stops the deploy.
+          python3 tools/site.py "$RUNNER_TEMP/site"
+          # The day each page last changed, in the live sitemap only (the one in git has no dates).
+          python3 tools/seo.py --lastmod "$RUNNER_TEMP/site"
           # The guide.
           cp -R guide-src/dist "$RUNNER_TEMP/site/guide"
-          tar --dereference --hard-dereference -C "$RUNNER_TEMP/site" -cf "$RUNNER_TEMP/artifact.tar" .
       - name: Nothing a visitor loads was left out
         run: |
           # Every file the offline helper saves (tools/build.py knows the list), the helper itself, the
@@ -87,7 +83,7 @@ jobs:
           import build
           site = pathlib.Path(sys.argv[1])
           want = [p.relative_to(build.ROOT) for p in build.offline_files().values()]
-          want += [pathlib.Path(x) for x in ("sw.js", "manifest.webmanifest", ".well-known/security.txt", ".nojekyll", "guide/index.html")]
+          want += [pathlib.Path(x) for x in ("sw.js", "manifest.webmanifest", ".well-known/security.txt", "guide/index.html")]
           missing = [str(w) for w in want if not (site / w).is_file()]
           print(f"{len(want) - len(missing)} of {len(want)} files are in the site.")
           if missing:
@@ -95,19 +91,17 @@ jobs:
               sys.exit(1)
           PY
           du -sh "$RUNNER_TEMP/site" | cut -f1 | xargs -I{} echo "The site is {} on disk."
-      - name: The same site on Cloudflare Pages, the site's own address
-        id: cf
-        # A Cloudflare problem must never keep the GitHub Pages deploy from going out. It is reported by the
-        # "Cloudflare Pages" job below, which goes red.
-        continue-on-error: true
-        if: env.CF_PAGES_PROJECT != '' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+      - name: The site on Cloudflare Pages, the site's own address
         run: |
+          if [ -z "$CF_PAGES_PROJECT" ] || [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::The Cloudflare secrets or the CF_PAGES_PROJECT variable are missing, so loopykids.de cannot get this version (sync/README.md, step 3)."
+            exit 1
+          fi
           w() { npx --yes "$WRANGLER" "$@"; }
           # The project is made the first time. "already exists" is fine; any real problem shows at the deploy.
           w pages project create "$CF_PAGES_PROJECT" --production-branch main || true
-          # Its own copy of the site, because the address is the root there: the guide is at /guide/, not
-          # /loopy/guide/ (tools/guide_root.py moves its paths and checks every link), and the headers file
-          # only goes here (tools/cloudflare/_headers). The GitHub Pages files stay as they are.
+          # The address is the root there: the guide is built for /loopy/guide/, so tools/guide_root.py moves its
+          # paths to /guide/ and checks every link. The headers file comes from tools/cloudflare/_headers.
           cp -R "$RUNNER_TEMP/site" "$RUNNER_TEMP/site-cf"
           python3 tools/guide_root.py "$RUNNER_TEMP/site-cf"
           cp tools/cloudflare/_headers "$RUNNER_TEMP/site-cf/_headers"
@@ -127,7 +121,7 @@ jobs:
           # sw.js (built above) changes with every release, so when it matches, the whole site there is this version.
           for _ in $(seq 1 12); do
             if curl -fsS "$url/sw.js?v=$GITHUB_SHA" -o "$RUNNER_TEMP/cf-sw.js" && cmp -s "$RUNNER_TEMP/cf-sw.js" sw.js; then
-              # The guide is the part that differs from GitHub Pages, so it must answer too.
+              # The guide had its paths moved, so it must answer too.
               if curl -fsS -o /dev/null "$url/guide/?v=$GITHUB_SHA" && curl -fsS -o /dev/null "$url/guide/de/?v=$GITHUB_SHA"; then
                 echo "Cloudflare Pages has this version, and the guide answers."
                 exit 0
@@ -137,44 +131,10 @@ jobs:
           done
           echo "::error::Two minutes after the deploy, $url still serves an older version, or its guide does not answer."
           exit 1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: github-pages
-          path: ${{ runner.temp }}/artifact.tar
-          retention-days: 1
-          if-no-files-found: error
-
-  cloudflare:
-    name: Cloudflare Pages
-    needs: build
-    if: needs.build.outputs.cloudflare == 'failure'
-    runs-on: ubuntu-latest
-    steps:
-      - name: The Cloudflare Pages copy failed
-        run: |
-          echo "::error::The site's own address (Cloudflare Pages) did not get this version. GitHub Pages is not affected. Open the build job's Cloudflare step for the reason, and see the heal recipe."
-          exit 1
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-        with:
-          # GitHub Pages sometimes takes far longer than the 10-minute default to pick a deployment up
-          # (6 November 2026: three runs timed out with an empty status). Wait up to 30 minutes.
-          timeout: 1800000
 
   check:
     name: Live site check
-    needs: [build, deploy]
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -182,12 +142,13 @@ jobs:
           persist-credentials: false
       - name: The live site serves what was just deployed
         env:
-          SITE: https://amalrajvinoth.github.io/loopy
+          SITE: https://loopykids.de
           # sw.js is built in the build job (it is not in git); this is its SHA-256.
           SW_SHA: ${{ needs.build.outputs.sw }}
         run: |
-          # Pages hands out the new version a little after the deploy says done, so this tries for up to
-          # ten minutes. The ?v= part makes every fetch skip any older copy a cache still holds.
+          # The site's own address is loopykids.de (Cloudflare Pages, deployed in the build job). It may hand out the
+          # new version a little after the deploy says done, so this tries
+          # for up to ten minutes. The ?v= part makes every fetch skip any older copy a cache still holds.
           # sw.js is the one file that changes with every release (it lists a hash per page), so when it
           # matches, the whole site is this version. The home page and the guide must answer too.
           for try in $(seq 1 20); do
@@ -195,11 +156,11 @@ jobs:
                && [ "$(sha256sum "$RUNNER_TEMP/sw.js" | cut -d' ' -f1)" = "$SW_SHA" ] \
                && curl -fsS -o /dev/null "$SITE/?v=$GITHUB_SHA" \
                && curl -fsS -o /dev/null "$SITE/guide/?v=$GITHUB_SHA"; then
-              echo "The live site has this version: sw.js matches, the home page and the guide answer."
+              echo "loopykids.de has this version (sw.js matches, the home page and the guide answer)."
               exit 0
             fi
             echo "Not live yet (try $try of 20). Waiting 30 seconds."
             sleep 30
           done
-          echo "::error::Ten minutes after the deploy the live site still serves an older version, or a page does not answer. Compare $SITE/sw.js with the sw.js this run built, and look at Settings → Pages for the last deploy."
+          echo "::error::Ten minutes after the deploy, $SITE still serves an older version or a page does not answer. Compare $SITE/sw.js with the one this run built, and look at the Cloudflare step for the last deploy."
           exit 1

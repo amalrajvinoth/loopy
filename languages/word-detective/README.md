@@ -7,8 +7,8 @@ A word detective game, like Wordle for kids. The child guesses a mystery word in
 1. Tap the letters to type a word with the right number of letters. Tap **Check**.
 2. Look at the tiles. **Green** means the letter is in the right place. **Yellow** means the letter is in the word, but somewhere else. **Grey** means the letter is not in the word. The keyboard keys turn the same colours.
 3. Try again with what you learned. You have six tries. Any letters count as a try, so you can try sounds.
-4. Stuck? Tap **🔎 Clue** under the keyboard. The first clue shows a picture and what the word means. The second is a silly sentence with the word missing. The third is the first letter. At the two easiest levels the first clue is open from the start.
-5. Found it? **Case closed!** The card shows the word, what it means and the silly sentence with the word in it. Tap **Hear the word** to hear it. You earn a star.
+4. Stuck? Tap **🔎 Clue** under the keyboard. The first clue says what the word means. The second is a silly sentence with the word missing. The third is the first letter. At the two easiest levels the first clue is open from the start.
+5. Found it? **Case closed!** The card shows the word with its picture, what it means and the silly sentence with the word in it. Tap **Hear the word** to hear it. You earn a star.
 6. Not found in six tries? The card shows the word anyway. No star, and the word comes back later in Try again.
 7. Tap **Next case** to go on. After five cases the case file closes: you see the five words with ✅ or ❌, the stars you earned and your rank. **New case file** starts the next five.
 
@@ -28,7 +28,7 @@ The level shows next to the score, like "Level 2 of 5". After 10 right in a row,
 
 ## Words
 
-240 English and 240 German words, 48 at each level. Each word has a picture, a short meaning and a silly sentence. The German list is its own list with its own jokes, not a translation.
+240 English and 240 German words, 48 at each level. Each word has a short meaning and a silly sentence. Most have a picture too. The picture shows only once the case is over, so it never gives the word away. A word with no picture that fits exactly has none, so a goose is never shown as a swan. The German list is its own list with its own jokes, not a translation.
 
 German words keep their capital letter in the clues and on the result card. In the grid all letters are capitals, so the child does not need to think about it. The German keyboard has ä, ö, ü and ß. The ß stays small, because it has no everyday capital, and is drawn a step bigger so it matches the other letters.
 
@@ -55,7 +55,7 @@ Open them with the gear button.
 
 Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or save it as a PDF.
 
-- Page 1 has 20 clues. Under each clue is a box for every letter of the word, so the child writes the word in.
+- Page 1 has 20 clues, with no pictures. Under each clue is a box for every letter of the word, so the child writes the word in.
 - The word language and level are the same as in the game.
 - Page 2 has the answers, for example "🍕 pizza".
 
@@ -68,6 +68,6 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 ## For grown-ups
 
 - The pictures are emoji, so nothing is loaded from other websites. They look a little different on each device.
-- To add words, edit the `WORDS` list in `words.js`, next to the game page. Each line: picture, word, meaning, then a silly sentence that contains the word. Run `python3 tools/build.py` after a change. Keep each level to one word length.
+- To add words, edit the `WORDS` list in `words.js`, next to the game page. Each line: picture, word, meaning, then a silly sentence that contains the word. Leave the picture empty ("") if no emoji fits the word exactly. Run `python3 tools/build.py` after a change. Keep each level to one word length.
 - The progress page groups missed words by length, like "Mystery words with 5 letters", with a tip for playing word detective together.
 - Word Detective is not part of Today's 10, because one word takes several tries.

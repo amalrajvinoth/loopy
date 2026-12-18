@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8iBBPfGhdf4rxrmZ5UES2GgZuJrdeRnvyYa+OS85dVw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-egn2WIliFrDGAhAB+y0R9nzZelFESliu0xT0Vv+BYec='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Dp7o00N855DwhU7bv/YDvD9B+4T18EA8To6fR6165wQ='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-m7/4FN/yr+B3ruAkTS409YVgEv7F29TsT8smTDZ34dw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -22,11 +22,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Today's 10 · loopy">
 <meta property="og:url" content="https://loopykids.de/mix/daily-mix/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Today's 10","url":"https://loopykids.de/mix/daily-mix/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Today's 10","url":"https://loopykids.de/mix/daily-mix/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 10","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -76,7 +78,9 @@ h1 { margin: 0; font-size: 1.6rem; font-weight: 700; text-wrap: balance; }
 .problem-card.good .sum .q { color: var(--good); }
 .problem-card.bad .sum .q { color: var(--bad); }
 svg.clock { width: min(100%, 300px, 30dvh); height: auto; aspect-ratio: 1; display: block; }
-.pic { font-size: clamp(3.4rem, 13dvh, 7rem); line-height: 1.15; }
+/* A question in words (Quick Facts, Calendar and Dates, Sort It...). */
+.qtext { margin: 0; text-align: center; font-size: var(--q-font); font-weight: 600; line-height: 1.3; text-wrap: balance; max-width: 30ch; }
+.pic { font-size: var(--pic-font); line-height: 1.15; }
 .word { display: flex; gap: 0.06em; align-items: baseline; font-size: clamp(2rem, 7dvh, 3.4rem); font-weight: 700; letter-spacing: 0.03em; }
 .word .blank { display: inline-block; min-width: 1.2ch; border-bottom: 0.08em solid var(--accent); color: var(--accent); text-align: center; }
 .word .blank.empty::after { content: "?"; color: var(--muted); }
@@ -104,6 +108,8 @@ svg.clock { width: min(100%, 300px, 30dvh); height: auto; aspect-ratio: 1; displ
 .choices button.right { border-color: var(--good); background: var(--good-bg); color: var(--good); }
 .choices button.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
 .choices button.faded { opacity: 0.45; }
+/* Answers in words wrap and use a smaller size. */
+.choices.words button { font-size: max(var(--ans-floor), clamp(1.05rem, 3dvh, 1.5rem)); line-height: 1.2; padding: 6px 10px; overflow-wrap: anywhere; hyphens: auto; }
 .next { font: inherit; font-size: 1.25rem; font-weight: 700; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 16px; min-height: clamp(52px, 7dvh, 72px); cursor: pointer; width: 100%; }
 .next:disabled { opacity: 0.4; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
@@ -251,6 +257,18 @@ Loopy.addStrings({
     clMarks: "The long hand is {k} small marks past the {n}, so {b} + {k} = {m} minutes.",
     ssHear: "Hear the word", ssAskStart: "Which sound does it start with?", ssAskEnd: "Which sound does it end with?",
     ssStartsWith: "{word} starts with {u}.", ssEndsWith: "{word} ends with {u}.",
+    mkName: "Make 10", bsName: "Bigger or Smaller", ttName: "Times Tables Sprint", npName: "Number Patterns", bmName: "Box Multiplication",
+    ebName: "Equation Balance", prName: "Percent and Ratio", cdName: "Calendar and Dates", qfName: "Quick Facts", wfName: "Word Forms",
+    wmName: "Word Match", soName: "Sort It",
+    dmBsAsk: "Which sign goes in the gap?", dmEbX: "What is x?", dmEbBox: "Which number goes in the box?", dmEbWhy: "{x}: both sides make {v}.",
+    dmNpWhy: "The jumps go {j}, so the number is {n}.", dmNpFib: "Add the two numbers before it: {a} + {c} = {b}.", dmWmAsk: "Which word goes with the picture?",
+    dmPrOff: "{p} off {n}. What is the new price?", dmPrUp: "{n} goes up by {p}. What is the new price?", dmPrVat: "{n} plus {p} VAT. What is the price with VAT?",
+    // From the games themselves, so a problem here says the same as there.
+    cdDays: "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday", cdMonths: "January|February|March|April|May|June|July|August|September|October|November|December", cdMonthsShort: "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec", cdSeasons: "winter|spring|summer|autumn", cdAfter: "What day comes after {d}?", cdBefore: "What day comes before {d}?", cdTomorrow: "Today is {d}. What day is tomorrow?", cdYesterday: "Today is {d}. What day was yesterday?", cdWeekDays: "How many days are in a week?", cdOrder: "The days go {list}.", cdAfterWhy: "After {a} comes {b}.", cdBeforeWhy: "Before {a} comes {b}.", cdWeekWhy: "A week has 7 days: {list}.", cdDaysIn: "How many days has {m}?", cdDaysInWhy: "{m} has {n} days.", cdFebWhy: "February has 28 days, and 29 in a leap year.", cdWeeksDays: "{w} {wu} and {d} {du}. How many days is that?", cdWeeksDaysWhy: "{w} {wu} {wbe} {wd} days. {wd} plus {d} is {n}.", cdWeeks: "How many weeks are {n} days?", cdWeeksWhy: "A week has 7 days. {n} divided by 7 is {w}.", cdDayPlus: "Today is {d}. What day is it in {n} days?", cdDayPlusWhy: "7 days later is {d} again. {n} days is {w} {wu} and {r} more {ru}, so it is {a}.", cdDayPlusWhyWeeks: "7 days later is {d} again. {n} days is {w} {wu}, so it is {d} again.", cdNextMonth: "Which month comes after {m}?", cdPrevMonth: "Which month comes before {m}?", cdMonthWhy: "The months go {list}.", cdNthMonth: "Which month is month number {n} of the year?", cdNthMonthWhy: "Count from January: {a} is month number {n}.", cdMonthNo: "What number is {m} in the year?", cdMonthNoWhy: "Count from January: {m} is month number {n}.", cdSeason: "Which season is {m} in?", cdSeasonWhy: "In Europe, {m} is in {s}. Winter is December to February, spring March to May, summer June to August and autumn September to November.", cdYearMonths: "How many months are in a year?", cdYearDays: "How many days are in a year?", cdYearMonthsWhy: "A year has 12 months, from January to December.", cdYearDaysWhy: "A year has 365 days, and 366 in a leap year.", cdWeek: "week", cdWeeks2: "weeks", cdDay: "day", cdDays2: "days",
+    wfQPlural: "one {s}, two ___", wfQPast: "Today I {v}. Yesterday I ___.", wfQOpp: "The opposite of {w} is ___.", wfQArt: "___ {n}", wfSubArt: "a or an?", wfWhyS: "Most words add s: {p}.", wfWhyEs: "Words that end in s, x, ch or sh add es: {p}.", wfWhyIes: "Change the y to i and add es: {p}.", wfWhyVes: "Change the f to v and add es: {p}.", wfWhySame: "{s} stays the same: one {s}, two {p}.", wfWhyOdd: "{s} is a special word. Its plural is {p}.", wfWhyEd: "{v} is a regular verb: add ed. Yesterday I {p}.", wfWhyIrr: "{v} is an irregular verb. Its past form is {p}.", wfWhyEr: "Short words add er and est: {a}, {c}, {s}.", wfWhyMore: "Long words use more and most: {a}, {c}, {s}.", wfWhyCompIrr: "{a} is special: {a}, {c}, {s}.", wfWhyOpp: "{w} and {o} are opposites.", wfWhyAn: "an before a vowel sound: an {n}.", wfWhyA: "a before a consonant sound: a {n}.", wfWhyAnH: "The h in {n} is silent, so it starts with a vowel sound: an {n}.", wfWhyAU: "{n} starts with a \"you\" sound, so it takes a: a {n}.",
+    soQ_animal: "Which kind of animal is it?", soQ_living: "Is it alive?", soQ_matter: "Is it a solid, a liquid or a gas?", soQ_material: "What is it made of?", soQ_food: "Which food group is it?", soQ_space: "What is it?", soQ_sense: "Which sense do you use for it?", so_mammal: "Mammal", so_bird: "Bird", so_fish: "Fish", so_reptile: "Reptile", so_amphibian: "Amphibian", so_insect: "Insect", so_alive: "Alive", so_once: "Was alive once", so_never: "Never alive", so_solid: "Solid", so_liquid: "Liquid", so_gas: "Gas", so_wood: "Wood", so_metal: "Metal", so_glass: "Glass", so_plastic: "Plastic", so_fabric: "Fabric", so_fruit: "Fruit", so_veg: "Vegetable", so_grain: "Grain", so_dairy: "Dairy", so_protein: "Protein", so_planet: "Planet", so_star: "Star", so_moon: "Moon", so_dwarf: "Dwarf planet", so_see: "See", so_hear: "Hear", so_smell: "Smell", so_taste: "Taste", so_touch: "Touch",
+    prOf: "of", prThing0: "sweets", prThing1: "marbles", prThing2: "stickers", prBigger: "bigger", prSmaller: "smaller", prShareQ: "Share {n} {things} in the ratio {a} : {b}. The {which} share gets:", prScaleQ: "Map scale 1 : {s}. {cm} cm on the map is how many cm in real life?", prEveryQ: "{a} of every {b} are red. Out of {n}, how many are red?",
+    bsLessAria: "{a} is smaller than {b}", bsEqAria: "{a} is equal to {b}", bsMoreAria: "{a} is bigger than {b}",
     plus: "plus", minus: "minus", timesWord: "times", dividedBy: "divided by"
   },
   de: {
@@ -268,18 +286,43 @@ Loopy.addStrings({
     clMarks: "Der lange Zeiger steht {k} kleine Striche nach der {n}, also {b} + {k} = {m} Minuten.",
     ssHear: "Wort anhören", ssAskStart: "Mit welchem Laut beginnt das Wort?", ssAskEnd: "Mit welchem Laut endet das Wort?",
     ssStartsWith: "{word} beginnt mit {u}.", ssEndsWith: "{word} endet mit {u}.",
+    mkName: "Ergänze bis 10", bsName: "Größer oder kleiner", ttName: "Einmaleins-Sprint", npName: "Zahlenmuster", bmName: "Malkreuz",
+    ebName: "Waage", prName: "Prozent und Verhältnis", cdName: "Kalender und Datum", qfName: "Blitzwissen", wfName: "Wortformen",
+    wmName: "Bild und Wort", soName: "Sortieren",
+    dmBsAsk: "Welches Zeichen passt in die Lücke?", dmEbX: "Was ist x?", dmEbBox: "Welche Zahl gehört ins Kästchen?", dmEbWhy: "{x}: Beide Seiten ergeben {v}.",
+    dmNpWhy: "Die Sprünge sind {j}, also ist die Zahl {n}.", dmNpFib: "Zähle die zwei Zahlen davor zusammen: {a} + {c} = {b}.", dmWmAsk: "Welches Wort passt zum Bild?",
+    dmPrOff: "{p} Rabatt auf {n}. Was ist der neue Preis?", dmPrUp: "{n} wird um {p} teurer. Was ist der neue Preis?", dmPrVat: "{n} plus {p} MwSt. Was ist der Preis mit MwSt.?",
+    // From the games themselves, so a problem here says the same as there.
+    cdDays: "Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag", cdMonths: "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember", cdMonthsShort: "Jan|Feb|Mär|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Dez", cdSeasons: "Winter|Frühling|Sommer|Herbst", cdAfter: "Welcher Tag kommt nach {d}?", cdBefore: "Welcher Tag kommt vor {d}?", cdTomorrow: "Heute ist {d}. Welcher Tag ist morgen?", cdYesterday: "Heute ist {d}. Welcher Tag war gestern?", cdWeekDays: "Wie viele Tage hat eine Woche?", cdOrder: "Die Tage gehen so: {list}.", cdAfterWhy: "Nach {a} kommt {b}.", cdBeforeWhy: "Vor {a} kommt {b}.", cdWeekWhy: "Eine Woche hat 7 Tage: {list}.", cdDaysIn: "Wie viele Tage hat der {m}?", cdDaysInWhy: "Der {m} hat {n} Tage.", cdFebWhy: "Der Februar hat 28 Tage, im Schaltjahr 29.", cdWeeksDays: "{w} {wu} und {d} {du}. Wie viele Tage sind das?", cdWeeksDaysWhy: "{w} {wu} {wbe} {wd} Tage. {wd} plus {d} ist {n}.", cdWeeks: "Wie viele Wochen sind {n} Tage?", cdWeeksWhy: "Eine Woche hat 7 Tage. {n} geteilt durch 7 ist {w}.", cdDayPlus: "Heute ist {d}. Welcher Tag ist in {n} Tagen?", cdDayPlusWhy: "7 Tage später ist wieder {d}. {n} Tage sind {w} {wu} und {r} {ru} mehr, also ist es {a}.", cdDayPlusWhyWeeks: "7 Tage später ist wieder {d}. {n} Tage sind {w} {wu}, also ist es wieder {d}.", cdNextMonth: "Welcher Monat kommt nach dem {m}?", cdPrevMonth: "Welcher Monat kommt vor dem {m}?", cdMonthWhy: "Die Monate gehen so: {list}.", cdNthMonth: "Welcher Monat ist der {n}. Monat im Jahr?", cdNthMonthWhy: "Zähle vom Januar an: {a} ist der {n}. Monat.", cdMonthNo: "Der wievielte Monat im Jahr ist der {m}?", cdMonthNoWhy: "Zähle vom Januar an: der {m} ist der {n}. Monat.", cdSeason: "In welcher Jahreszeit ist der {m}?", cdSeasonWhy: "Der {m} ist im {s}. Winter ist Dezember bis Februar, Frühling März bis Mai, Sommer Juni bis August und Herbst September bis November.", cdYearMonths: "Wie viele Monate hat ein Jahr?", cdYearDays: "Wie viele Tage hat ein Jahr?", cdYearMonthsWhy: "Ein Jahr hat 12 Monate, von Januar bis Dezember.", cdYearDaysWhy: "Ein Jahr hat 365 Tage, im Schaltjahr 366.", cdWeek: "Woche", cdWeeks2: "Wochen", cdDay: "Tag", cdDays2: "Tage",
+    wfQPlural: "{art} {s}, die ___", wfQPast: "Heute {v} ich. Gestern ___ ich.", wfQOpp: "Das Gegenteil von {w} ist ___.", wfQArt: "___ {n}", wfSubArt: "Welcher Artikel passt?", wfWhyS: "Die Mehrzahl von {s} ist {p}.", wfWhyEs: "Die Mehrzahl von {s} ist {p}.", wfWhyIes: "Die Mehrzahl von {s} ist {p}.", wfWhyVes: "Die Mehrzahl von {s} ist {p}.", wfWhySame: "{s} bleibt gleich: ein {s}, zwei {p}.", wfWhyOdd: "Die Mehrzahl von {s} ist {p}, mit Umlaut.", wfWhyEd: "{v} ist ein schwaches Verb: Gestern {p} ich.", wfWhyIrr: "{v} ist ein starkes Verb, der Vokal ändert sich: Gestern {p} ich.", wfWhyEr: "So wird gesteigert: {a}, {c}, {s}.", wfWhyMore: "So wird gesteigert: {a}, {c}, {s}.", wfWhyCompIrr: "{a} wird anders gesteigert: {a}, {c}, {s}.", wfWhyOpp: "{w} und {o} sind Gegenteile.", wfWhyAn: "Es heißt {art} {n}. Den Artikel lernt man mit dem Wort mit.", wfWhyA: "Es heißt {art} {n}. Den Artikel lernt man mit dem Wort mit.", wfWhyAnH: "Es heißt {art} {n}.", wfWhyAU: "Es heißt {art} {n}.",
+    soQ_animal: "Welche Tierart ist das?", soQ_living: "Lebt es?", soQ_matter: "Ist es fest, flüssig oder gasförmig?", soQ_material: "Woraus ist es gemacht?", soQ_food: "Zu welcher Lebensmittelgruppe gehört es?", soQ_space: "Was ist das?", soQ_sense: "Welchen Sinn brauchst du dafür?", so_mammal: "Säugetier", so_bird: "Vogel", so_fish: "Fisch", so_reptile: "Reptil", so_amphibian: "Amphibie", so_insect: "Insekt", so_alive: "Lebt", so_once: "Hat mal gelebt", so_never: "Hat nie gelebt", so_solid: "Fest", so_liquid: "Flüssig", so_gas: "Gasförmig", so_wood: "Holz", so_metal: "Metall", so_glass: "Glas", so_plastic: "Plastik", so_fabric: "Stoff", so_fruit: "Obst", so_veg: "Gemüse", so_grain: "Getreide", so_dairy: "Milchprodukt", so_protein: "Eiweiß", so_planet: "Planet", so_star: "Stern", so_moon: "Mond", so_dwarf: "Zwergplanet", so_see: "Sehen", so_hear: "Hören", so_smell: "Riechen", so_taste: "Schmecken", so_touch: "Fühlen",
+    prOf: "von", prThing0: "Bonbons", prThing1: "Murmeln", prThing2: "Sticker", prBigger: "größere", prSmaller: "kleinere", prShareQ: "Teile {n} {things} im Verhältnis {a} : {b}. Der {which} Anteil bekommt:", prScaleQ: "Maßstab 1 : {s}. {cm} cm auf der Karte sind wie viele cm in Wirklichkeit?", prEveryQ: "{a} von je {b} sind rot. Wie viele von {n} sind rot?",
+    bsLessAria: "{a} ist kleiner als {b}", bsEqAria: "{a} ist gleich {b}", bsMoreAria: "{a} ist größer als {b}",
     plus: "plus", minus: "minus", timesWord: "mal", dividedBy: "geteilt durch"
   }
 });
 
 // GEN START
 // The games Today's 10 draws from, with the ages each one suits (the same as on the home page), the game's id
-// in the levels list, and the age's start level there when the list is not loaded (the same rule as the game).
+// in the levels list (also the game Try again replays a mistake in), and the age's start level there when the list
+// is not loaded (the same rule as the game). data: the game's own word or fact list, loaded only when it is needed.
 const KINDS = [
   { id: "pm", path: "../../math/plus-minus/", ages: [5, 16], game: "plus-minus", of: 7, base: (a) => a <= 6 ? 0 : a === 7 ? 1 : a === 8 ? 2 : a === 9 ? 3 : a === 10 ? 4 : a === 11 ? 5 : 6 },
   { id: "ts", path: "../../math/times-share/", ages: [6, 16], game: "times-share", of: 7, base: (a) => a <= 6 ? 0 : a <= 10 ? a - 6 : a <= 12 ? 5 : 6 },
   { id: "cl", path: "../../math/what-time-is-it/", ages: [5, 10], game: "clock", of: 5, base: (a) => a <= 6 ? 0 : a === 7 ? 1 : a === 8 ? 2 : a === 9 ? 3 : 4 },
-  { id: "ss", path: "../../languages/sound-spell/", ages: [5, 8], game: "sound-spell", of: 3, base: (a) => a <= 6 ? 0 : 2 }
+  { id: "ss", path: "../../languages/sound-spell/", ages: [5, 8], game: "sound-spell", of: 3, base: (a) => a <= 6 ? 0 : 2 },
+  { id: "mk", path: "../../math/make-10/", ages: [5, 11], game: "make-10", of: 5, base: (a) => a <= 6 ? 0 : a <= 9 ? a - 6 : 4 },
+  { id: "bs", path: "../../math/bigger-or-smaller/", ages: [6, 12], game: "bigger-smaller", of: 6, base: (a) => a <= 6 ? 0 : a >= 11 ? 5 : a - 6 },
+  { id: "tt", path: "../../math/times-sprint/", ages: [5, 16], game: "times-sprint", of: 5, base: (a) => a <= 7 ? 0 : a <= 9 ? a - 7 : a <= 11 ? 3 : 4 },
+  { id: "np", path: "../../math/number-patterns/", ages: [6, 14], game: "number-patterns", of: 5, base: (a) => a <= 6 ? 0 : a <= 8 ? 1 : a <= 10 ? 2 : a <= 12 ? 3 : 4 },
+  { id: "bm", path: "../../math/box-multiply/", ages: [7, 12], game: "box-multiply", of: 6, base: (a) => a <= 7 ? 0 : a >= 12 ? 5 : a - 7 },
+  { id: "eb", path: "../../math/equation-balance/", ages: [10, 16], game: "equation-balance", of: 5, base: (a) => a <= 10 ? 0 : a <= 12 ? a - 10 : a <= 14 ? 3 : 4 },
+  { id: "pr", path: "../../math/percent-ratio/", ages: [10, 16], game: "percent-ratio", of: 4, base: (a) => a <= 11 ? 0 : a === 12 ? 1 : a <= 14 ? 2 : 3 },
+  { id: "cd", path: "../../math/calendar-dates/", ages: [6, 11], game: "calendar-dates", of: 4, base: (a) => a <= 6 ? 0 : a <= 8 ? 1 : a === 9 ? 2 : 3 },
+  { id: "qf", path: "../../science/quick-facts/", ages: [7, 12], game: "quick-facts", of: 3, base: (a) => a <= 8 ? 0 : a <= 10 ? 1 : 2, data: "../../science/quick-facts/data.js" },
+  { id: "wf", path: "../../languages/word-forms/", ages: [6, 13], game: "word-forms", of: 5, base: (a) => a <= 7 ? 0 : a === 8 ? 1 : a <= 10 ? 2 : a <= 12 ? 3 : 4, data: "../../languages/word-forms/words.js" },
+  { id: "wm", path: "../../languages/word-match/", ages: [5, 10], game: "word-match", of: 3, base: (a) => a <= 6 ? 0 : a <= 8 ? 1 : 2, data: "../../languages/words.js" },
+  { id: "so", path: "../../science/sort-it/", ages: [6, 12], game: "sort-it", of: 4, base: (a) => a <= 7 ? 0 : a === 8 ? 1 : a <= 10 ? 2 : 3, data: "../../science/sort-it/data.js" }
 ];
 // Each problem is as hard as the level the child has reached in that game (Loopy.levelOf, from the levels
 // list loaded at the start), or the age's start level there.
@@ -416,31 +459,389 @@ function makeSS(rung, lang) {
   return { kind: "ss", word, mode, rest, lang, answer: want, choices: shuffle([want, ...wrong]) };
 }
 
-// Ten problems from the games that fit the age, each at the child's level there, spread as evenly as
-// possible, in a mixed order. Each problem says its level: { n, m } for "Level n of m".
-function makeSet(age, lang) {
-  // The games are picked for age 5 at the least (a younger child plays the Little games); the levels use the real age.
+// More games in the mix (issue #526). Each one makes its problem the way that game does, at the child's level
+// there. Their problems carry what the card shows: pic (a picture), text (a question), big (a sum, where "?" is
+// the gap), ask (the line under it), why (said after the answer) and miss { q, k, r } for the mistake log; r is
+// the note the game it comes from replays it with (Try again). answer and choices are the labels on the buttons.
+const T = (k, v) => Loopy.t(k, v), N = (n) => Loopy.num(n);
+const r0 = (n) => Math.floor(Math.random() * n);
+const mulSign = () => " " + Loopy.sign("mul") + " ";
+// A problem with a number answer, its sum shown big ("7 + ? = 10"), and the full sum as the reason.
+function numQ(kind, id, answer, slips, big, eq, k, r, fmt) {
+  const f = fmt || N;
+  return { kind, id, answer: f(answer), choices: numberChoices(answer, slips, 3).map(f), big, fill: f(answer), why: T("dmIs", { eq }), miss: { q: big, k, r } };
+}
+// A problem with words for answers.
+const wordQ = (kind, id, answer, wrong, extra) => Object.assign({ kind, id, answer, choices: shuffle([answer, ...wrong]) }, extra);
+
+// Make 10: the number shown and the gap up to 10, 20, a hundred in tens, 100 or 1,000.
+const MK = ["10", "20", "tens", "100", "1000"];
+function makeMK(rung) {
+  const lv = MK[rung], n = lv === "10" ? 10 : lv === "20" ? 20 : lv === "1000" ? 1000 : 100;
+  const a = lv === "10" ? randInt(1, 9) : lv === "20" ? randInt(1, 19) : lv === "tens" ? randInt(1, 9) * 10
+    : lv === "1000" ? (Math.random() < 0.8 ? randInt(101, 999) : randInt(1, 9) * 100) : (Math.random() < 0.8 ? randInt(11, 99) : randInt(1, 9) * 10);
+  const b = n - a, s = n >= 100 ? 10 : 1;
+  return numQ("mk", lv + ":" + a, b, [b + 1, b - 1, b + s, b - s, b + 2, a], N(a) + " + ? = " + N(n), N(a) + " + " + N(b) + " = " + N(n), "mk-" + n, "make-10:" + n + " " + a);
+}
+
+// Bigger or Smaller: two numbers that look alike, and the sign between them. The top level adds minus numbers.
+const BS = [20, 100, 1000, 10000, 100000, 999999];
+function lookalike(a, max) {
+  const s = String(a);
+  if (s.length > 1 && Math.random() < 0.7) {
+    const c = s.split(""), i = randInt(0, c.length - 1);
+    if (Math.random() < 0.5 && i < c.length - 1) [c[i], c[i + 1]] = [c[i + 1], c[i]];
+    else c[i] = String(randInt(i ? 0 : 1, 9));
+    const b = +c.join("");
+    if (c[0] !== "0" && b !== a && b <= max) return b;
+  }
+  return randInt(0, max);
+}
+function makeBS(rung) {
+  const max = BS[rung], neg = rung === 5 && Math.random() < 0.4;
+  let a, b;
+  if (neg) { a = randInt(-20, -1); b = Math.random() < 0.12 ? a : randInt(-20, 20); }
+  else { a = Math.random() < 0.7 ? randInt(Math.ceil(max / 10), max - 1) : randInt(0, max); b = Math.random() < 0.15 ? a : lookalike(a, max); }
+  if (Math.random() < 0.5) [a, b] = [b, a];
+  const f = (x) => (x < 0 ? "−" : "") + N(Math.abs(x)), s = a < b ? "<" : a > b ? ">" : "=";
+  return { kind: "bs", id: a + "," + b, answer: s, choices: ["<", "=", ">"], big: f(a) + " ? " + f(b), fill: s, ask: T("dmBsAsk"),
+    why: T(s === "<" ? "bsLessAria" : s === ">" ? "bsMoreAria" : "bsEqAria", { a: f(a), b: f(b) }) + ".", miss: { q: f(a) + " ? " + f(b), k: neg ? "bs-neg" : "bs-cmp", r: "bigger-smaller:c " + a + " " + b } };
+}
+
+// Times Tables Sprint: its own ladder of tables, sharing mixed in at the top. Shown like Times and Share.
+const TT_ALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const TT = [[[1, 2, 10], 5, 0], [[2, 5, 10], 10, 0], [TT_ALL.slice(0, 9), 10, 0], [TT_ALL, 12, 0], [TT_ALL, 12, 1]];
+function makeTT(rung) {
+  const [tables, upTo, mix] = TT[rung], op = mix && Math.random() < 0.5 ? "div" : "mul", tb = pick(tables), n = randInt(1, upTo);
+  let a = tb, b = n;
+  if (op === "div") { a = tb * n; b = tb; } else if (Math.random() < 0.5) { a = n; b = tb; }
+  const answer = op === "mul" ? a * b : a / b;
+  const slips = op === "mul" ? [answer + a, answer - a, answer + b, answer - b, a + b] : [answer + 1, answer - 1, answer + 2, answer - 2];
+  return { kind: "tt", op, a, b, answer, choices: numberChoices(answer, slips, 3) };
+}
+
+// Number Patterns: the same rules and levels as that game. The key is the game's own ("2:s:7:3:4").
+const steps = (start, by) => by.reduce((seq, s) => seq.concat(seq[seq.length - 1] + s), [start]);
+const times = (start, k, plus) => [0, 1, 2, 3].reduce((seq) => seq.concat(seq[seq.length - 1] * k + plus), [start]);
+const NP = {
+  s: ([a, s]) => steps(a, [s, s, s, s]), b: ([a, s]) => steps(a, [-s, -s, -s, -s]),
+  double: ([a]) => times(a, 2, 0), triple: ([a]) => times(a, 3, 0),
+  sq: ([f]) => [0, 1, 2, 3, 4].map(i => (f + i) * (f + i)),
+  g: ([a, f, by]) => steps(a, [0, 1, 2, 3, 4].map(i => f + i * by)), gb: ([a, f, by]) => steps(a, [0, 1, 2, 3, 4].map(i => -(f + i * by))),
+  two: ([a, s1, s2]) => steps(a, [s1, -s2, s1, -s2, s1]), dplus: ([a, k]) => times(a, 2, k), dminus: ([a, k]) => times(a, 2, -k),
+  fib: ([a, b]) => [0, 1, 2, 3].reduce((seq) => seq.concat(seq[seq.length - 1] + seq[seq.length - 2]), [a, b]),
+  sqp: ([f, k]) => [0, 1, 2, 3, 4].map(i => (f + i) * (f + i) + k)
+};
+const NP_KIND = { s: "step", b: "back", double: "double", triple: "double", sq: "double", g: "grow", gb: "grow" };
+const NP_MAKE = [
+  () => { const s = pick([1, 1, 2, 2, 10]); return ["s", [s === 10 ? 10 * (1 + r0(5)) : 1 + r0(s === 1 ? 20 : 10), s], 4]; },
+  () => { const s = 2 + r0(9), back = r0(3) === 0; return [back ? "b" : "s", [back ? 40 + r0(61) : 1 + r0(50), s], 4]; },
+  () => { const type = pick(["double", "double", "triple", "sq", "sq", "big"]);
+    if (type === "double") return ["double", [pick([1, 2, 3, 5, 1, 2])], pick([4, 4, 3])];
+    if (type === "triple") return ["triple", [pick([1, 2, 1])], pick([4, 4, 3])];
+    if (type === "sq") return ["sq", [1 + r0(5)], pick([4, 4, 2, 3])];
+    const s = pick([25, 50, 100]); return ["s", [s * (1 + r0(4)), s], pick([4, 4, 2])]; },
+  () => { const first = 1 + r0(3), by = pick([1, 1, 2, 3]), start = 1 + r0(10), back = r0(4) === 0;
+    return [back ? "gb" : "g", [back ? start + 40 + r0(20) : start, first, by], pick([5, 5, 5, 4, 3, 2])]; },
+  () => { const type = pick(["two", "two", "dplus", "dminus", "fib", "sqp"]);
+    if (type === "two") { const s1 = 2 + r0(7); return ["two", [1 + r0(12), s1, pick([1, 2, 3].filter(x => x !== s1))], pick([5, 5, 4, 3])]; }
+    if (type === "dplus") return ["dplus", [1 + r0(4), 1 + r0(3)], pick([4, 4, 3])];
+    if (type === "dminus") { const s0 = 2 + r0(4); return ["dminus", [s0, pick([1, 2, 3].filter(x => x !== s0))], pick([4, 4, 3])]; }
+    if (type === "fib") { const a0 = 1 + r0(3); return ["fib", [a0, a0 + r0(3)], pick([5, 5, 4, 3])]; }
+    return ["sqp", [1 + r0(4), 1 + r0(3)], pick([4, 4, 3])]; }
+];
+function makeNP(rung) {
+  for (;;) {
+    const [rule, nums, miss] = NP_MAKE[rung](), seq = NP[rule](nums);
+    if (seq.some(v => v <= 0 || v > 9999)) continue;
+    const answer = seq[miss], key = (rung + 1) + ":" + rule + ":" + nums.join(":") + ":" + miss;
+    const big = seq.map((v, i) => i === miss ? "?" : N(v)).join(", ");
+    const mul = rule === "double" || rule === "triple" || rule === "dplus" || rule === "dminus";
+    const jumps = rule === "fib" ? "" : seq.slice(1).map((v, i) => mul ? Loopy.sign("mul") + (rule === "triple" ? 3 : 2) + (nums[1] && rule !== "double" && rule !== "triple" ? (rule === "dplus" ? " + " : " − ") + nums[1] : "")
+      : (v >= seq[i] ? "+" : "−") + N(Math.abs(v - seq[i]))).join(", ");
+    const d = Math.abs(seq[miss] - seq[miss - 1]) || 1;
+    return { kind: "np", id: key, answer: N(answer), choices: numberChoices(answer, [answer + d, answer - d, answer + 1, answer - 1, answer + 10, answer - 10], 3).map(N),
+      big, fill: N(answer), why: jumps ? T("dmNpWhy", { j: jumps, n: N(answer) }) : T("dmNpFib", { a: N(seq[miss - 2]), c: N(seq[miss - 1]), b: N(answer) }),
+      miss: { q: big, k: "np-" + (NP_KIND[rule] || "mix"), r: "number-patterns:" + key } };
+  }
+}
+
+// Box Multiplication: the same sums as its levels, shown as one sum. The top level has a decimal (2.3 × 14).
+const digit = () => randInt(1, 9);
+const BM = [["small", () => 10 * randInt(1, 2) + randInt(1, 5), () => 2 + 3 * randInt(0, 1)], ["one", () => 10 * digit() + digit(), () => randInt(2, 9)],
+  ["three", () => 100 * digit() + 10 * digit() + digit(), () => randInt(2, 9)], ["two", () => 10 * digit() + digit(), () => 10 * digit() + digit()],
+  ["big", () => 100 * digit() + 10 * digit() + digit(), () => 10 * randInt(1, 4) + digit()], ["dec", () => 10 * digit() + digit(), () => 10 * digit() + digit()]];
+function makeBM(rung) {
+  const [kind, A, B] = BM[rung], a = A(), b = B(), dec = kind === "dec", f = (v) => N(dec ? v / 10 : v), total = a * b;
+  const big = f(a) + mulSign() + N(b) + " = ?";
+  return numQ("bm", rung + ":" + a + "x" + b, total, [total + a, total - a, total + b, total - b, total + 10, total - 10, total + 100], big,
+    f(a) + mulSign() + N(b) + " = " + f(total), "bm-" + kind, "box-multiply:" + rung + ":" + a + "x" + b, f);
+}
+
+// Equation Balance: the same sums as its levels: a box, x + a, a·x, a·x + b and x on both sides.
+const EB = ["box", "add", "mul", "two", "both"];
+const ebValue = (side, x) => side.reduce((s, p) => s + (p.box ? x : p.k ? p.k * x : p.n), 0);
+const ebSide = (side) => side.map((p, i) => {
+  const body = p.box ? "□" : p.k ? (p.k === 1 ? "" : N(p.k)) + "x" : N(Math.abs(p.n));
+  return i === 0 ? (p.n < 0 ? "−" : "") + body : (p.n < 0 ? " − " : " + ") + body;
+}).join("");
+function makeEB(rung, lang, age) {
+  const lv = EB[rung], small = age <= 8;
+  let L, R, x, key;
+  if (lv === "box" || lv === "add") {
+    const form = randInt(0, 2), a = lv === "box" ? randInt(1, small ? 9 : 20) : randInt(2, 30), u = lv === "box" ? { box: true } : { k: 1 };
+    x = lv === "box" ? randInt(1, small ? 10 : 20) : randInt(1, 30);
+    if (form === 0) { L = [u, { n: a }]; R = [{ n: x + a }]; }
+    else if (form === 1) { L = [{ n: a }, u]; R = [{ n: a + x }]; }
+    else { x += a; L = [u, { n: -a }]; R = [{ n: x - a }]; }
+    key = lv + ":" + form + ":" + a + ":" + x;
+  } else if (lv === "mul") {
+    const a = randInt(2, 10); x = randInt(2, 12);
+    L = [{ k: a }]; R = [{ n: a * x }]; key = "mul:" + a + ":" + x;
+  } else if (lv === "two") {
+    const a = randInt(2, 9), b = randInt(1, 20), minus = Math.random() < 0.4;
+    x = randInt(1, 12);
+    if (minus && a * x - b < 1) x = Math.ceil((b + 1) / a) + randInt(0, 3);
+    L = [{ k: a }, { n: minus ? -b : b }]; R = [{ n: a * x + (minus ? -b : b) }];
+    key = "two:" + a + ":" + (minus ? -b : b) + ":" + x;
+  } else {
+    const c = randInt(1, 4), k = randInt(1, 4), b = randInt(1, 15);
+    x = randInt(1, 10);
+    L = [{ k: c + k }, { n: b }]; R = [{ k: c }, { n: k * x + b }];
+    if (Math.random() < 0.3) [L, R] = [R, L];
+    key = "both:" + c + ":" + k + ":" + b + ":" + x + ":" + (L[0].k === c ? "r" : "l");
+  }
+  const text = ebSide(L) + " = " + ebSide(R), box = lv === "box";
+  return { kind: "eb", id: key, answer: N(x), choices: numberChoices(x, [x + 1, x - 1, x + 2, x - 2, ebValue(R, 0), x + 10], 3).map(N), big: text,
+    ask: T(box ? "dmEbBox" : "dmEbX"), why: T("dmEbWhy", { x: (box ? "□" : "x") + " = " + N(x), v: N(ebValue(L, x)) }), miss: { q: text, k: "eb-" + lv, r: "equation-balance:" + key } };
+}
+
+// Percent and Ratio: the same problems as its levels; every answer is a whole number. The key is the game's own.
+const PR = ["frac", "any", "disc", "ratio"];
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const pct = (p) => Loopy.lang === "de" ? N(p) + " %" : N(p) + "%";
+const money = (n) => Loopy.lang === "de" ? N(n) + " €" : "€" + N(n);
+function wholeFor(p, max, lo, also) {
+  let g = 100 / gcd(p, 100);
+  if (also) g = g * also / gcd(g, also);
+  return g * randInt(Math.max(1, Math.ceil(lo / g)), Math.floor(max / g));
+}
+function makePR(rung) {
+  const lv = PR[rung], x = Loopy.sign("mul"), d = Loopy.sign("div");
+  let p, text, big, eq, f = N;
+  if (lv === "frac" || (lv === "any" && Math.random() < 0.6)) {
+    const pc = lv === "frac" ? pick([50, 25, 75, 10]) : pick([1, 5, 15, 20, 30, 40, 60, 70, 80, 90]);
+    const n = lv === "frac" ? wholeFor(pc, pc === 10 ? 500 : 200, 8) : wholeFor(pc, 500, 10, pc % 10 ? 20 : 10);
+    p = { type: "of", p: pc, n, answer: pc * n / 100 };
+    big = pct(pc) + " " + T("prOf") + " " + N(n) + " = ?"; eq = big.replace("?", N(p.answer));
+  } else if (lv === "any") {
+    const y = pick([4, 5, 10, 20, 25, 50, 100, 200, 500]), step = y > 100 ? y / 100 : 1;
+    p = { type: "pct", x: step * randInt(1, y / step - 1), y };
+    p.answer = 100 * p.x / p.y; f = pct;
+    big = N(p.x) + " " + T("prOf") + " " + N(y) + " = ?"; eq = big.replace("?", pct(p.answer));
+  } else if (lv === "disc") {
+    const type = pick(["off", "off", "up", "vat"]), pc = type === "vat" ? pick([19, 19, 7]) : pick([5, 10, 15, 20, 25, 30, 50]);
+    const n = type === "vat" ? 100 * randInt(1, 5) : wholeFor(pc, type === "up" ? 400 : 500, 20);
+    p = { type, p: pc, n, part: pc * n / 100 };
+    p.answer = type === "off" ? n - p.part : n + p.part; f = money;
+    text = T(type === "off" ? "dmPrOff" : type === "up" ? "dmPrUp" : "dmPrVat", { p: pct(pc), n: money(n) });
+    eq = money(n) + (type === "off" ? " − " : " + ") + money(p.part) + " = " + money(p.answer);
+  } else {
+    const type = pick(["share", "share", "scale", "every"]);
+    if (type === "share") {
+      const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [1, 5], [3, 7], [4, 5]]), s = a + b;
+      const n = s * randInt(2, Math.floor(60 / s)), bg = Math.random() < 0.7;
+      p = { type, a, b, n, big: bg, thing: randInt(0, 2), answer: (bg ? b : a) * n / s };
+      text = T("prShareQ", { n: N(n), things: T("prThing" + p.thing), a, b, which: T(bg ? "prBigger" : "prSmaller") });
+      eq = N(n) + " " + d + " " + s + " " + x + " " + (bg ? b : a) + " = " + N(p.answer);
+    } else if (type === "scale") {
+      const s = pick([10, 50, 100, 1000]), cm = randInt(2, 9);
+      p = { type, s, cm, answer: cm * s };
+      text = T("prScaleQ", { s: N(s), cm }); eq = cm + " " + x + " " + N(s) + " = " + N(p.answer);
+    } else {
+      const b = pick([2, 3, 4, 5, 10]), a = randInt(1, b - 1), n = b * randInt(2, Math.floor(100 / b));
+      p = { type, a, b, n, answer: a * n / b };
+      text = T("prEveryQ", { a, b, n: N(n) }); eq = N(n) + " " + d + " " + b + " " + x + " " + a + " = " + N(p.answer);
+    }
+  }
+  const key = p.type + ":" + Object.keys(p).filter(k => k !== "type" && k !== "answer").map(k => p[k]).join(",");
+  const q = numQ("pr", key, p.answer, [p.answer + 1, p.answer - 1, p.answer * 2, Math.round(p.answer / 2), p.answer + 10, p.answer - 10], big, eq, "pr-" + lv, "percent-ratio:" + lv + " " + key, f);
+  if (text) { q.text = text; q.big = ""; q.miss.q = text; }
+  return q;
+}
+
+// Calendar and Dates: its questions that need no calendar picture. The key is the game's own ("w:after:2").
+const cdList = (k) => T(k).split("|");
+const cdDaysIn = (m) => new Date(new Date().getFullYear(), m + 1, 0).getDate();
+const others = (all, answer, n) => shuffle(all).filter((x, i, a) => x !== answer && a.indexOf(x) === i).slice(0, n);
+const near = (n, max) => Array.from({ length: 9 }, (_, i) => n - 4 + i).filter(v => v > 0 && v !== n && (!max || v <= max)).map(String);
+function makeCD(rung, lang) {
+  const D = cdList("cdDays"), M = cdList("cdMonths"), S = cdList("cdSeasons"), join = (a) => a.join(", ");
+  const units = (w, d, r) => ({ wu: T(w === 1 ? "cdWeek" : "cdWeeks2"), du: T(d === 1 ? "cdDay" : "cdDays2"), ru: T(r === 1 ? "cdDay" : "cdDays2"), wbe: lang === "de" ? (w === 1 ? "hat" : "sind") : (w === 1 ? "is" : "are") });
+  const q = (key, text, answer, wrong, why) => wordQ("cd", lang + ":" + key, answer, wrong, { text, why, words: true, miss: { q: text, k: "cd-" + ["week", "grid", "count", "month"][rung], r: "calendar-dates:" + lang + ":" + key } });
+  if (rung === 0) {
+    const type = pick(["after", "before", "tomorrow", "yesterday", "after", "tomorrow", "count"]);
+    if (type === "count") return q("w:count", T("cdWeekDays"), "7", ["5", "6", "10"], T("cdWeekWhy", { list: join(D) }));
+    const d = r0(7), fwd = type === "after" || type === "tomorrow", a = (d + (fwd ? 1 : 6)) % 7;
+    return q("w:" + type + ":" + d, T("cd" + type[0].toUpperCase() + type.slice(1), { d: D[d] }), D[a], others(D, D[a], 3),
+      T("cdOrder", { list: join(D) }) + " " + T(fwd ? "cdAfterWhy" : "cdBeforeWhy", { a: D[d], b: D[a] }));
+  }
+  if (rung === 1) {
+    const m = r0(12), n = cdDaysIn(m);
+    return q("g:days:" + m, T("cdDaysIn", { m: M[m] }), String(n), others(["28", "29", "30", "31"], String(n), 3), m === 1 ? T("cdFebWhy") : T("cdDaysInWhy", { m: M[m], n }));
+  }
+  if (rung === 2) {
+    const type = pick(["wd", "weeks", "dayplus", "dayplus"]);
+    if (type === "wd") {
+      const w = 1 + r0(4), d = 1 + r0(6), n = 7 * w + d;
+      return q("c:wd:" + w + ":" + d, T("cdWeeksDays", { w, d, ...units(w, d) }), String(n), others([n - 7, n + 7, n - 1, n + 1, w + d, 7 * w].map(String), String(n), 3), T("cdWeeksDaysWhy", { w, wd: 7 * w, d, n, ...units(w, d) }));
+    }
+    if (type === "weeks") {
+      const w = 2 + r0(7), n = 7 * w;
+      return q("c:weeks:" + w, T("cdWeeks", { n }), String(w), others([w - 1, w + 1, w + 2, n - 7, w * 2].map(String), String(w), 3), T("cdWeeksWhy", { n, w }));
+    }
+    const d = r0(7), n = 8 + r0(13), a = D[(d + n) % 7], w = Math.floor(n / 7);
+    return q("c:dayplus:" + d + ":" + n, T("cdDayPlus", { d: D[d], n }), a, others(D, a, 3), T(n % 7 ? "cdDayPlusWhy" : "cdDayPlusWhyWeeks", { d: D[d], n, w, r: n % 7, a, ...units(w, 0, n % 7) }));
+  }
+  const type = pick(["next", "prev", "nthm", "no", "days", "season", "year"]), m = r0(12);
+  if (type === "year") {
+    const mo = r0(2) === 0;
+    return q("m:year:" + (mo ? 1 : 0), T(mo ? "cdYearMonths" : "cdYearDays"), mo ? "12" : "365", mo ? ["10", "7", "24"] : ["360", "300", "100"], T(mo ? "cdYearMonthsWhy" : "cdYearDaysWhy"));
+  }
+  if (type === "next" || type === "prev") {
+    const a = M[(m + (type === "next" ? 1 : 11)) % 12];
+    return q("m:" + type + ":" + m, T(type === "next" ? "cdNextMonth" : "cdPrevMonth", { m: M[m] }), a, others(M, a, 3), T("cdMonthWhy", { list: join(cdList("cdMonthsShort")) }));
+  }
+  if (type === "nthm") return q("m:nthm:" + m, T("cdNthMonth", { n: m + 1 }), M[m], others(M, M[m], 3), T("cdNthMonthWhy", { a: M[m], n: m + 1 }));
+  if (type === "no") return q("m:no:" + m, T("cdMonthNo", { m: M[m] }), String(m + 1), others(near(m + 1, 12), String(m + 1), 3), T("cdMonthNoWhy", { m: M[m], n: m + 1 }));
+  if (type === "days") {
+    const n = cdDaysIn(m);
+    return q("m:days:" + m, T("cdDaysIn", { m: M[m] }), String(n), others(["28", "29", "30", "31"], String(n), 3), m === 1 ? T("cdFebWhy") : T("cdDaysInWhy", { m: M[m], n }));
+  }
+  const s = S[Math.floor(((m + 1) % 12) / 3)];
+  return q("m:season:" + m, T("cdSeason", { m: M[m] }), s, others(S, s, 3), T("cdSeasonWhy", { m: M[m], s }));
+}
+
+// The games below use their own word or fact list (KINDS data), loaded by loadData only on a day they are in the set,
+// so the page has no script tag for them and the lint is told their names here.
+/* global FACTS, WF, LOOPY_WORDS, THINGS, GROUPS */
+// Quick Facts: a fact of the child's level from any topic; 3 answers on level 1, then 4.
+let QF = null;
+function makeQF(rung, lang) {
+  QF = QF || Object.keys(FACTS).flatMap(topic => FACTS[topic].map((f, i) => ({ pic: f[0], level: f[1], topic, key: topic + i, en: f[2], de: f[3] })));
+  const fact = pick(QF.filter(f => f.level <= rung + 1)), [text, a, wrong, why] = fact[lang];
+  return wordQ("qf", lang + ":" + fact.key, a, shuffle(wrong).slice(0, rung ? 3 : 2), { pic: fact.pic, text, why, words: true, miss: { q: text, k: "qf-" + fact.topic, r: "quick-facts:" + lang + ":" + fact.key } });
+}
+
+// Word Forms: plurals, a or an (der, die, das), the past, comparing and opposites, with the mistakes children make.
+const WF_LEVELS = [["opp", "plural"], ["art", "art", "art", "plural"], ["past"], ["comp"], ["plural", "past", "comp", "opp", "art"]];
+const WF_LIST = { plural: "nouns", past: "verbs", comp: "adjs", opp: "opps", art: "nouns" };
+const noUmlaut = (s) => s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/Ä/g, "A").replace(/Ö/g, "O").replace(/Ü/g, "U");
+const umlaut = (s) => s.replace(/au/, "äu").replace(/a(?!u)([^aeiouäöü]*)$/, "ä$1").replace(/o([^aeiouäöü]*)$/, "ö$1").replace(/u([^aeiouäöü]*)$/, "ü$1");
+const wrongOf = (cands, answer) => others(cands.filter(Boolean), answer, 3);
+function makeWF(rung, lang) {
+  const W = WF[lang], kind = pick(WF_LEVELS[rung]), list = W[WF_LIST[kind]], hard = kind !== "opp" && Math.random() < (rung === 4 ? 0.7 : 0.25);
+  let i = r0(list.length);
+  for (let tries = 0; tries < 20 && kind !== "opp" && (list[i][kind === "past" ? 3 : 4] === 1) !== hard; tries++) i = r0(list.length);
+  const de = lang === "de", q = (key, pic, text, answer, wrong, why, ask) => wordQ("wf", lang + ":" + key, answer, wrong,
+    { pic, text, why, ask, words: true, miss: { q: text, k: "wf-" + kind, r: "word-forms:" + lang + ":" + key } });
+  if (kind === "plural") {
+    const [pic, art, s, p] = list[i];
+    const y = s.endsWith("y") ? s.slice(0, -1) + "ies" : "", f = /fe?$/.test(s) ? s.replace(/fe?$/, "ves") : "";
+    const wrong = de ? [s + "s", s + "e", s + "en", s + "n", s + "er", s, noUmlaut(p) !== p ? noUmlaut(p) : "", umlaut(s) + "e", umlaut(s) + "er", p + "s", p + "n"]
+      : [s + "s", s + "es", y, f, s, p + "s", s.endsWith("s") ? "" : s + "ses", s.replace(/o$/, "oes"), s + "en"];
+    let why = "wfWhyOdd";
+    if (p === s) why = "wfWhySame"; else if (de) why = noUmlaut(p) !== p && noUmlaut(s) === s ? "wfWhyOdd" : "wfWhyS";
+    else if (p === s + "s") why = "wfWhyS"; else if (p === s + "es" && /(s|x|ch|sh)$/.test(s)) why = "wfWhyEs";
+    else if (y && p === y) why = "wfWhyIes"; else if (/ves$/.test(p) && f) why = "wfWhyVes";
+    return q("plural:" + i, pic, T("wfQPlural", { art, s }), p, wrongOf(wrong, p), T(why, { s, p }));
+  }
+  if (kind === "past") {
+    const [pic, v, p] = list[i], stem = v.replace(/e$/, ""), last = v.slice(-1);
+    const wrong = de ? [stem + "te", stem + "t", v, stem + "ete", "ge" + stem + "t", p + "te", stem + "en", "ge" + stem + "en"]
+      : [v + "ed", v.endsWith("e") ? v + "d" : "", /[aeiou][bdgmnpt]$/.test(v) ? v + last + "ed" : "", v.endsWith("y") ? v.slice(0, -1) + "ied" : "", v, v + "s", v.endsWith("e") ? v.slice(0, -1) + "ing" : v + "ing", p + "ed", v + "t"];
+    const regular = de ? /te$/.test(p) && !["brachte", "dachte", "kannte", "wusste", "hatte"].includes(p) : p === v + "ed" || p === v + "d" || p === v.slice(0, -1) + "ied" || p === v + last + "ed";
+    return q("past:" + i, pic, T("wfQPast", { v }), p, wrongOf(wrong, p), T(regular ? "wfWhyEd" : "wfWhyIrr", { v, p }));
+  }
+  if (kind === "comp") {
+    const [pic, a, c, s] = list[i], sup = Math.random() < 0.5, want = sup ? s : c;
+    const dbl = /[aeiou][bdgmnpt]$/.test(a) ? a + a.slice(-1) : a, yy = a.endsWith("y") ? a.slice(0, -1) + "i" : a;
+    const wrong = de ? (sup ? ["am " + a + "sten", "am " + a + "esten", "am " + noUmlaut(s).slice(3), a + "sten", "am meisten " + a, c + "sten", "am " + c + "en"]
+      : [a + "er", noUmlaut(c) !== c ? noUmlaut(c) : "", "mehr " + a, a + "r", a + "ter", "am " + a + "er", umlaut(a) + "er"])
+      : sup ? [a + "est", dbl + "est", yy + "est", "most " + a, "more " + a, c + "est", "the " + a + "est", "most " + c, s === a + "est" ? "" : a + "st"]
+        : [a + "er", dbl + "er", yy + "er", "more " + a, "most " + a, a + "ier", "more " + c, a + "r"];
+    const irregular = (de ? ["gut", "viel", "gern", "hoch", "nah"] : ["good", "bad", "far", "little", "many"]).includes(a);
+    return q("comp:" + i + (sup ? ":s" : ":c"), pic, sup ? a + ", " + c + ", ___" : a + ", ___, " + s, want, wrongOf(wrong, want),
+      T(irregular ? "wfWhyCompIrr" : /^(more|mehr) /.test(c) ? "wfWhyMore" : "wfWhyEr", { a, c, s }));
+  }
+  if (kind === "opp") {
+    const [pic, w, o] = list[i];
+    return q("opp:" + i, pic, T("wfQOpp", { w }), o, wrongOf(W.opps.map(x => x[2]).concat(W.opps.map(x => x[1])).filter(x => x !== w), o), T("wfWhyOpp", { w, o }));
+  }
+  const [pic, art, n] = list[i], text = T("wfQArt", { n });
+  if (de) return q("art:" + i, pic, text, art, others(["der", "die", "das"], art, 2), T("wfWhyA", { art, n }), T("wfSubArt"));
+  const vowel = /^[aeiou]/.test(n);
+  return q("art:" + i, pic, text, art, [art === "a" ? "an" : "a"], T(art === "an" && !vowel ? "wfWhyAnH" : art === "a" && vowel ? "wfWhyAU" : art === "an" ? "wfWhyAn" : "wfWhyA", { n }), T("wfSubArt"));
+}
+
+// Word Match: a picture and its word in loopy's language. 3 words, then 4, then 4 from the same topic.
+let WM = null;
+function makeWM(rung, lang, age) {
+  WM = WM || LOOPY_WORDS.filter(th => ["animals", "food", "home", "school"].includes(th[0])).flatMap(th => th[2].filter(w => w.length > 3).map(w => ({ pic: w[0], en: w[1], de: w[2], level: w[3], topic: th[0] })));
+  const ok = WM.filter(w => age >= 7 || w.level === 1), word = pick(ok), say = (w) => w[lang];
+  const wrong = shuffle(ok.filter(w => say(w) !== say(word) && (rung === 2 ? w.topic === word.topic : w.topic !== word.topic))).slice(0, rung ? 3 : 2).map(say);
+  return wordQ("wm", lang + ":" + word.en, say(word), wrong, { pic: word.pic, ask: T("dmWmAsk"), why: T("dmIs", { eq: word.pic + " = " + say(word) }), words: true,
+    miss: { q: word.pic, k: "wm-" + word.topic, r: "word-match:" + lang + ":" + word.en } });
+}
+
+// Sort It: a thing and the group it belongs in, from the sets of its level; 3 groups up to age 8, then 4.
+function makeSO(rung, lang, age) {
+  const list = THINGS.map((x, i) => ({ pic: x[0], level: x[1], set: x[2], group: x[3], key: x[2] + i, name: x[lang === "de" ? 5 : 4], why: x[lang === "de" ? 7 : 6] }));
+  const th = pick(list.filter(x => x.level <= rung + 1)), gr = (g) => T("so_" + g);
+  return wordQ("so", th.key, gr(th.group), shuffle(GROUPS[th.set].filter(g => g !== th.group)).slice(0, age <= 8 ? 2 : 3).map(gr),
+    { pic: th.pic, text: th.name, ask: T("soQ_" + th.set), why: th.why, words: true, miss: { q: th.pic + " " + th.name, k: "so-" + th.set, r: "sort-it:" + th.key } });
+}
+
+// Today's games: the ones that fit the age (for age 5 at the least; a younger child plays the Little games). With
+// 10 or more, 10 different ones, so each day mixes other games; with fewer, the 10 problems are shared out evenly.
+// skip: games whose list did not load. Never the same game three times in a row.
+function pickKinds(age, skip) {
   const pickAge = Math.max(age, 5);
-  let fits = KINDS.filter(k => pickAge >= k.ages[0] && pickAge <= k.ages[1]);
-  if (!fits.length) fits = KINDS.filter(k => k.id !== "ss");
-  const order = shuffle(fits), kinds = [], rung = {}, of = {};
-  fits.forEach(k => { rung[k.id] = rungOf(k, age); of[k.id] = k.of; });
+  let fits = KINDS.filter(k => pickAge >= k.ages[0] && pickAge <= k.ages[1] && !(skip || []).includes(k.id));
+  if (!fits.length) fits = KINDS.filter(k => !k.data && k.id !== "ss");
+  const order = shuffle(fits), kinds = [];
   for (let i = 0; i < 10; i++) kinds.push(order[i % order.length].id);
-  const make = { pm: makePM, ts: makeTS, cl: makeCL, ss: makeSS };
-  // Mix the order, but never the same game three times in a row.
   let list;
   do { list = shuffle(kinds); } while (fits.length > 1 && list.some((k, i) => i > 1 && k === list[i - 1] && k === list[i - 2]));
-  // Never the same problem twice in one set.
+  return list;
+}
+// Ten problems for those games, each at the child's level there. Each problem says its level: { n, m } for "Level n of m".
+const MAKE = { pm: makePM, ts: makeTS, cl: makeCL, ss: makeSS, mk: makeMK, bs: makeBS, tt: makeTT, np: makeNP, bm: makeBM, eb: makeEB, pr: makePR, cd: makeCD, qf: makeQF, wf: makeWF, wm: makeWM, so: makeSO };
+function makeSet(list, age, lang) {
   const keys = new Set();
   return list.map(k => {
+    const kind = KINDS.find(x => x.id === k), rung = rungOf(kind, age);
     let p;
-    for (let tries = 0; tries < 200 && (!p || keys.has(p.key)); tries++) { p = make[k](rung[k], lang); p.key = keyOf(p); }
+    // Never the same problem twice in one set.
+    for (let tries = 0; tries < 200 && (!p || keys.has(p.key)); tries++) { p = MAKE[k](rung, lang, age); p.key = keyOf(p); }
     keys.add(p.key);
-    p.level = { n: rung[k] + 1, m: of[k] };
+    p.level = { n: rung + 1, m: kind.of };
     return p;
   });
 }
-const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind === "cl" ? p.answer : p.op + p.a + "," + p.b);
+const keyOf = (p) => p.kind + (p.id !== undefined ? ":" + p.id : p.kind === "ss" ? p.word[1] + p.mode : p.kind === "cl" ? p.answer : p.op + p.a + "," + p.b);
+// The word and fact lists of the games in the list, each loaded once. Resolves with the games whose list did not load.
+const loaded = {};
+function loadData(list) {
+  const need = KINDS.filter(k => k.data && list.includes(k.id));
+  return Promise.all(need.map(k => (loaded[k.data] = loaded[k.data] || new Promise((ok, no) => {
+    const el = document.createElement("script");
+    el.src = k.data;
+    el.addEventListener("load", () => ok());
+    el.addEventListener("error", () => { delete loaded[k.data]; el.remove(); no(); });
+    document.head.appendChild(el);
+  })).then(() => null, () => k.id))).then(ids => ids.filter(Boolean));
+}
 // GEN END
 
 (function () {
@@ -493,13 +894,14 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
   function speak(p) {
     if (!canSpeak) return;
     try {
-      speechSynthesis.cancel();
+      Loopy.speech.stop();
       const u = new SpeechSynthesisUtterance(p.word[1]);
-      u.lang = p.lang === "de" ? "de-DE" : "en-US";
-      const code = p.lang === "de" ? "de" : "en";
-      const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(code));
+      const v = Loopy.speech.voice(p.lang === "de" ? "de" : "en");
       if (v) u.voice = v;
+      // The voice and the language must agree, or some phones and Brave play a distorted voice.
+      u.lang = v ? v.lang : (p.lang === "de" ? "de-DE" : "en-US");
       u.rate = 0.85;
+      u.pitch = 1;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -507,7 +909,9 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
   const sign = { add: " + ", sub: " − ", mul: " " + Loopy.sign("mul") + " ", div: " " + Loopy.sign("div") + " " };
   const SAVED = { add: " + ", sub: " − ", mul: " × ", div: " ÷ " }; // a logged mistake keeps × and ÷ in every language
   const word = { add: "plus", sub: "minus", mul: "timesWord", div: "dividedBy" };
-  const label = (p, c) => p.kind === "pm" || p.kind === "ts" ? num(c) : c;
+  // A sum game (Plus and Minus, Times and Share, Times Tables Sprint) keeps its numbers; the rest have labels already.
+  const isSum = (p) => !!p.op;
+  const label = (p, c) => isSum(p) ? num(c) : c;
 
   function showWord(p, fill) {
     const w = stage.querySelector(".word");
@@ -533,7 +937,7 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
     kindEl.textContent = t(p.kind + "Name") + " · " + t("levelShort", { n: p.level.n, m: p.level.m });
     stage.textContent = "";
     let ask = t("dmWhat");
-    if (p.kind === "pm" || p.kind === "ts") {
+    if (isSum(p)) {
       const s = document.createElement("div");
       s.className = "sum";
       s.innerHTML = '<span></span><span class="op"></span><span></span> = <span class="q">?</span>';
@@ -547,7 +951,7 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
     } else if (p.kind === "cl") {
       stage.appendChild(clock(p.h, p.m));
       ask = t("clPrompt");
-    } else {
+    } else if (p.kind === "ss") {
       const pic = document.createElement("div");
       pic.className = "pic"; pic.setAttribute("aria-hidden", "true"); pic.textContent = p.word[0];
       const w = document.createElement("div");
@@ -564,11 +968,24 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
         if (interacted) speak(p);
       }
       ask = t(p.mode === "start" ? "ssAskStart" : "ssAskEnd");
+    } else {
+      // The other games: a picture, a question and a sum, whichever the problem has. A "?" in the sum is the gap.
+      if (p.pic) { const pic = Loopy.el("div", "pic", p.pic); pic.setAttribute("aria-hidden", "true"); stage.appendChild(pic); }
+      if (p.text) stage.appendChild(Loopy.el("p", "qtext", p.text));
+      if (p.big) {
+        const s = Loopy.el("div", "sum"), [before, after] = p.big.split("?");
+        s.append(before);
+        if (after !== undefined) s.append(Loopy.el("span", "q", "?"), after);
+        s.style.setProperty("--n", p.big.length);
+        stage.appendChild(s);
+      }
+      if (p.ask) ask = p.ask;
     }
     feedbackEl.className = "feedback";
     feedbackEl.innerHTML = '<span class="hint"></span>';
     feedbackEl.firstChild.textContent = ask;
     choicesEl.textContent = "";
+    choicesEl.classList.toggle("words", !!p.words);
     p.choices.forEach((c, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.id = "choice-" + i; b.textContent = label(p, c);
@@ -585,7 +1002,8 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
   // A wrong answer for the grown-ups' progress page: the problem, the right answer and the one picked.
   // r is the note Try again (Loopy.retry) replays it from, in the format of the game that owns the problem, with that game in front.
   function missed(p, given) {
-    if (p.kind === "pm" || p.kind === "ts") return { q: num(p.a) + SAVED[p.op] + num(p.b), a: num(p.answer), y: given, k: Loopy.log.kind(p.op, p.a, p.b), r: (p.kind === "pm" ? "plus-minus:" : "times-share:") + p.op + " " + p.a + " " + p.b };
+    if (p.miss) return { q: p.miss.q, a: p.answer, y: given, k: p.miss.k, r: p.miss.r };
+    if (isSum(p)) return { q: num(p.a) + SAVED[p.op] + num(p.b), a: num(p.answer), y: given, k: Loopy.log.kind(p.op, p.a, p.b), r: KINDS.find(k => k.id === p.kind).game + ":" + p.op + " " + p.a + " " + p.b };
     if (p.kind === "cl") return { q: "🕒", a: p.answer, y: given, k: Loopy.log.timeKind(p.m), r: "clock:" + p.answer };
     return { q: p.word[0] + " " + (p.mode === "start" ? "_" + p.rest : p.rest + "_"), a: p.word[1],
       y: p.mode === "start" ? given + p.rest : p.rest + given, k: "ss-" + p.mode, r: "sound-spell:" + p.lang + ":" + p.mode + ":" + p.word[1] };
@@ -607,11 +1025,12 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
     card.className = "problem-card " + (ok ? "good" : "bad");
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     let why;
-    if (p.kind === "pm" || p.kind === "ts") {
+    if (isSum(p)) {
       stage.querySelector(".q").textContent = num(p.answer);
       why = t("dmIs", { eq: num(p.a) + sign[p.op] + num(p.b) + " = " + num(p.answer) });
     } else if (p.kind === "cl") why = clockReason(p);
-    else { showWord(p, p.answer); why = t(p.mode === "start" ? "ssStartsWith" : "ssEndsWith", { word: p.word[1], u: p.answer }); }
+    else if (p.kind === "ss") { showWord(p, p.answer); why = t(p.mode === "start" ? "ssStartsWith" : "ssEndsWith", { word: p.word[1], u: p.answer }); }
+    else { const q = stage.querySelector(".q"); if (q) q.textContent = p.fill; why = p.why; }
     const head = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : (p.kind === "cl" ? t("clItIs", { time: p.answer }) : t("notQuite"));
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = head;
@@ -654,8 +1073,19 @@ const keyOf = (p) => p.kind + (p.kind === "ss" ? p.word[1] + p.mode : p.kind ===
     }
   }
 
+  // Pick today's games, load the lists they need, then make the 10. A game whose list does not load (offline, not
+  // saved yet) is left out and the games are picked again without it. A newer start wins over a slower one.
+  let starts = 0, skip = [];
   function start() {
-    set = makeSet(age, Loopy.lang === "de" ? "de" : "en");
+    const mine = ++starts, list = pickKinds(age, skip);
+    loadData(list).then(failed => {
+      if (mine !== starts) return;
+      if (failed.length) { skip = skip.concat(failed); start(); return; }
+      begin(list);
+    });
+  }
+  function begin(list) {
+    set = makeSet(list, age, Loopy.lang === "de" ? "de" : "en");
     index = 0; streak = 0; results = [];
     $("play").hidden = false;
     $("results").hidden = true;

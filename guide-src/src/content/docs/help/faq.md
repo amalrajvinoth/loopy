@@ -10,7 +10,7 @@ The same questions are on loopy's **Help** page, at the bottom of the home page.
 
 ## Is loopy free?
 
-Yes. No ads, no sign-up to play, nothing to buy. On loopykids.de a card may ask a grown-up to sign in. **Not now, keep playing** always works.
+Yes. No ads, no sign-up to play, nothing to buy. On loopykids.de a small strip may suggest saving the stars. It never stops play.
 
 ## Does loopy collect data about my child?
 
@@ -20,9 +20,21 @@ No. No accounts for children, no tracking, no ads. Stars stay on your device. Se
 
 3 to 16. Set the age in **Settings**. Ages 3 to 5 get [Little mode](/loopy/guide/settings/home-settings/#little-mode).
 
+## What is the /little/ address?
+
+**loopykids.de/little/** is a front door for a small child's tablet. A new tablet shows **Age 3**, **Age 4** and **Age 5**. See [A tablet for a little one](/loopy/guide/setup/little-tablet/).
+
+## Can I set a break time for a little one?
+
+Yes. In the grown-up view, under **Little home**, pick **10**, **15** or **20 min**. Set it on each device. See [A tablet for a little one](/loopy/guide/setup/little-tablet/#break-time).
+
 ## What does "Level 2 of 5" mean?
 
 Each game has levels from easy to hard. The age picks the start, and the game moves up when your child is ready. See [Levels](/loopy/guide/playing/levels/).
+
+## What is the star level?
+
+Every star badge is one star level. Your child starts on level 1. First Steps (10 stars) is level 2, and the top is level 20 at 15,000 stars. The small blue number on the star at the top is the star level. The ring around the star fills up toward the next badge. All star levels and badges are in **My stars** on the home page. See [Stars and badges](/loopy/guide/playing/stars-and-badges/#star-level).
 
 ## Can brothers and sisters share one device?
 
@@ -42,15 +54,15 @@ Yes, with [Family sync](/loopy/guide/stars/family-sync/). Tap **Turn on** under 
 
 ## loopy has a new address. Are my stars safe?
 
-Yes. On the old address, tap **Take my stars along** at the top of the home page. loopykids.de opens and asks to load them.
+Yes. The old address gets no updates and will close soon. If your child played there, open it once more: it takes your stars along, and loopykids.de asks to load them. Tap **Load**. Then use loopykids.de only. If you signed in with Google there, sign in again on loopykids.de.
 
 ## Can I hear about new games?
 
-Yes. In **Settings**, **For grown-ups**, tick the box and sign in with Google or type your email. You get a note only for a new game. See [Settings on the home page](/loopy/guide/settings/home-settings/#grown-ups).
+Yes. In **Settings**, **For grown-ups**, tick the box and sign in with Google or type your email. You get a note only for a new game. See [Settings on the home page](/loopy/guide/settings/home-settings/#email).
 
 ## Why does loopy ask for a grown-up?
 
-On loopykids.de, a card may ask a grown-up to sign in after a few questions. It is optional. Tap **Not now, keep playing**. Little mode never shows it.
+On loopykids.de, at most once a day, a small strip may say the stars live only in this browser. It never stops play: tap ✕. **Save my stars** lets a grown-up sign in with Google, and then the stars are kept with Family sync. Little mode never shows it.
 
 ## Can I use loopy like an app, and offline?
 
@@ -59,6 +71,10 @@ Yes. See [Add to the home screen](/loopy/guide/setup/home-screen/) and [Works of
 ## Can loopy read the questions out loud?
 
 Yes, in most games. Turn on **Read aloud** in the game's **Settings**. It is on by itself for ages 5 to 7.
+
+## The voice sounds odd or broken. What can I do?
+
+loopy uses your device's own voice, so how it sounds depends on the device and the browser. loopy now prefers a normal voice over joke and robot voices when the device has one. If it still sounds wrong, try another browser, or change the voice in your device's speech settings (on a Mac: Accessibility, Spoken Content). In Brave, try turning Shields off for loopykids.de: tap the lion next to the address bar. Then reload the page.
 
 ## How does a grown-up open Settings in Little mode?
 

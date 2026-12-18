@@ -28,6 +28,8 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Measure It](../math/measure-it/) | Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare lengths, weights and amounts. Change units: cm and m, g and kg, ml and l, minutes and hours, and below zero |
 | [Number Lab](../math/number-lab/) | Primes and factors, powers and roots, the order of operations like 4 + 3 × 5, and negative numbers. Pick the answer or type it, with a minus key for numbers below zero | [README](../math/number-lab/README.md) |
 | [Count Along](../math/count-along/) | For ages 3 to 5, in Little mode: count pictures, tap the number and hear the answer. Counts to 3, then 5, then 10. In German: Zähl mit |
+| [Find the Shape](../math/find-shapes/) | For ages 3 to 5, in Little mode: hear a shape and tap it, then match a shadow. 4 shapes, then 8, then shadows. In German: Formen finden |
+| [More or Fewer](../math/more-or-fewer/) | For ages 3 to 5, in Little mode: two groups of pictures, tap the group with more or with fewer. Groups up to 5, then 8, then 10 with mixed sizes. In German: Mehr oder weniger |
 | [Sound Spell](../languages/sound-spell/) | Starting and ending sounds of English and German words |
 | [Word Match](../languages/word-match/) | About 270 words for animals, food, home and school, in English or German |
 | [Spell It](../languages/spell-it/) | Hear a word and spell it on a letter pad, from 3 letters up to 8, in English or German |
@@ -39,11 +41,14 @@ Every game, and what kids practise in it. Each link opens the game's folder and 
 | [Word Forms](../languages/word-forms/) | One word, change its form: plurals, past tense, comparing, opposites and a or an. In German der, die, das. The wrong answers are the mistakes children really make |
 | [Read and Answer](../languages/read-answer/) | A short text of two to four sentences and one question with three answers. First the answer is in the text, then why and how, then a title or an ending that fits. 60 texts per language |
 | [Colours](../languages/colours/) | For ages 3 to 5, in Little mode: hear a colour and tap the picture in that colour. 4 colours, then 6, then 8. In German: Farben |
+| [Letters](../languages/letters/) | For ages 3 to 5, in Little mode: see a picture word like B for bear and tap the right letter. 10 easy capitals, then all 26, then small letters. In German: Buchstaben |
 | [Quick Facts](../science/quick-facts/) | Short science quizzes about space, animals and the body, with one line of why after each answer |
 | [Sort It](../science/sort-it/) | See a thing and pick its group: mammal or bird, solid or liquid, fruit or vegetable, planet or star, with one line of why |
+| [Life Cycles](../science/life-cycles/) | Put the steps in order: from egg to frog, seed to apple tree, rain to river to sea, with one line of why. In German: Kreisläufe |
 | [Where Is It?](../geography/where-is-it/) | Continents, oceans, countries and capitals on a map, Europe first, then the world |
 | [Flags and Capitals](../geography/flags-capitals/) | See a flag, pick its country, then its capital, Europe first, then the world, every country in |
 | [Chess Puzzles](../brain/chess-puzzles/) | Chess on a wooden board: how each piece moves, then checkmates, forks and pins, defending, sacrifices and openings, with real puzzles from the free Lichess list |
+| [Pairs](../brain/pairs/) | For ages 3 to 5, in Little mode: turn two cards and find the matching pictures. 6 cards, then 8, then 12. In German: Paare |
 | [Today's 10](../mix/daily-mix/) | A daily mix of 10 problems from the games for your age, with a day streak (only a finished Today's 10 counts a day) |
 
 ## For grown-ups

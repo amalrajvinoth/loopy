@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-86jXoSvFubFqobBwFKmCkW6QdRshC7gLxd1bP4ROqRU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-dkHbj3hYEPWNlWd4X78ScME97GMTkRFHFA/tSrMpxdI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-86jXoSvFubFqobBwFKmCkW6QdRshC7gLxd1bP4ROqRU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-D5k4430z5BH3Uj1hiOg2a+UAGuOpJvMVohe6gvnO008='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -22,11 +22,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chess Puzzles · loopy">
 <meta property="og:url" content="https://loopykids.de/brain/chess-puzzles/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Puzzles","url":"https://loopykids.de/brain/chess-puzzles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Puzzles","url":"https://loopykids.de/brain/chess-puzzles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 10","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,7 +66,7 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 .problem-card {
   background: var(--card); border: 1px solid var(--line); border-radius: 24px; display: flex; flex-direction: column; align-items: center;
   gap: var(--card-gap); padding: var(--card-pad) var(--card-pad) calc(var(--card-pad) - 2px);
-  --card-gap: 8px; --rim-w: 3px; /* the gap between the card's parts; the rim is the 1px border and the 2px right or wrong ring */
+  --card-gap: 8px; /* the gap between the card's parts */
 }
 .problem-card.good { border-color: var(--good); box-shadow: 0 0 0 2px var(--good) inset; }
 .problem-card.bad { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad) inset; }
@@ -166,19 +168,18 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
   .wrap { flex: 1 1 auto; min-height: 0; width: 100%; }
   .play { flex: 1 1 auto; min-height: 0; }
   .problem-card { flex: 1 1 auto; min-height: 0; justify-content: center; overflow: hidden; }
-  /* What room the board leaves goes half above the task and half between the task and the board: the
-     first-time hint sits there, its arrow on the board, instead of covering Clue and Skip. The negative
-     margins take back the card's gap. */
-  .problem-card::before { content: ""; order: -2; flex: 1 1 0; margin-bottom: calc(-1 * var(--card-gap)); }
-  .problem-card::after { content: ""; order: -1; flex: 1 1 0; margin-top: calc(-1 * var(--card-gap)); }
+  /* A fixed band between the task and the board: the first-time hint sits there, its arrow on the board, instead
+     of covering Clue and Skip. It is there for every puzzle, so the board never moves when the hint goes. What room
+     is left goes evenly above the task and under the board (the card centres its content). The negative margin
+     takes back the card's gap, so the band is 56px, the hint room loopy.js keeps in other games. */
+  .problem-card::after { content: ""; order: -1; flex: 0 1 calc(56px - var(--card-gap)); margin-top: calc(-1 * var(--card-gap)); }
   /* When that band is too thin for the hint (a tablet's home screen app, over its taskbar), the task's words get
-     smaller and all the room goes under them, so the board keeps its size and the hint never lands on Clue and Skip.
+     smaller and the band grows, so the board keeps its size and the hint never lands on Clue and Skip.
      Only for the first puzzle. --hint-room is the bubble's height and arrow. */
-  .problem-card.hint-room::before { flex: 0 0 0; }
   .problem-card.hint-room::after { min-height: var(--hint-room); }
   .problem-card.hint-room .question { font-size: max(1rem, calc(var(--q-font) * 0.7)); }
-  /* The board as big as the card allows: it reaches out over the card's own padding to just inside its rim. */
-  .boardbox { flex: 0 1 auto; aspect-ratio: 1; width: calc(100% + 2 * (var(--card-pad) - var(--rim-w))); margin-inline: calc(var(--rim-w) - var(--card-pad)); }
+  /* The board as big as the card allows, with the card's own padding all round, so it never touches the rim. */
+  .boardbox { flex: 0 1 auto; aspect-ratio: 1; width: 100%; }
   .problem-card.text .boardbox { flex: 0 0 auto; }
   /* The task is read first, so it sits above the board; the answer shows under it. */
   .topic, .question { order: -1; }
@@ -220,6 +221,8 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
   .question { font-size: 1rem; } .intro { font-size: 0.85rem; } .feedback { font-size: 0.9rem; } .feedback strong { font-size: 1.05rem; }
   .more, .next { min-height: 44px; }
 }
+/* Phones and tablets (not laptops or monitors): the smaller title the other games use on phones, so the board gets the room. */
+@media (orientation: portrait), (max-width: 1199px) { h1 { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* Worksheet (only printed): nine puzzles, three across, each a small black-and-white diagram and its task. */

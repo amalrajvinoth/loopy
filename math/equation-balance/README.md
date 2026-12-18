@@ -3,7 +3,7 @@
 First steps in algebra for ages 10 to 16. A see-saw holds two sides of an equation, like x + 4 and 9.
 Find x so both sides weigh the same and the see-saw is level. The German name is "Waage".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/equation-balance/)
+[Play it](https://loopykids.de/math/equation-balance/)
 
 ## How to play
 
