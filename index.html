@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VHatFmJWyxo/QZWkK1759ZLrz2xbjq0L6vxmhWglLpM='; style-src 'self' 'sha256-73HxV5v2L9ATMpC3KTWO+8DaKDL2WiFTbow0NoVn290='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VHatFmJWyxo/QZWkK1759ZLrz2xbjq0L6vxmhWglLpM='; style-src 'self' 'sha256-v2WXowzj/124OHZINDHf3Uxr0xZJUYNH1Vc3S7IH4Wc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -284,6 +284,10 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
 .fold { border-top: 2px dashed var(--line); padding-top: 12px; }
 .fold summary { cursor: pointer; font-weight: 600; color: var(--muted); min-height: 44px; padding: 10px 0; box-sizing: border-box; }
 .fold .badges, .fold .days { margin-top: 12px; }
+/* The badges are small cards: an earned one takes the badge's colour as its border, one still to earn stays quiet. */
+.fold .badges { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.fold .badge { padding: 10px 4px 8px; border: 2px solid var(--line); border-radius: 16px; background: var(--chip); hyphens: auto; overflow-wrap: anywhere; }
+.fold .badge.got { border-color: var(--tone); }
 /* The badge trail under My stars (issue #520): earned medals, a road with the stars on it, the next badge (dashed) and the one after (grey). */
 .trail { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; max-width: 640px; }
 .trail .node { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 0.75rem; font-weight: 600; line-height: 1.15; color: var(--muted); hyphens: auto; overflow-wrap: anywhere; }
@@ -415,6 +419,18 @@ footer p { margin: 0; }
 .family-row h3 { margin: 0; font-family: var(--display); font-size: 1.15rem; font-weight: 700; text-wrap: balance; }
 .family-row p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
 .family-row .hello-row-foot { margin: 0; }
+/* On a phone the title and the star counter share the first line and "Not saved" drops under them, so the counter is never alone on a line. */
+@media (max-width: 599px) {
+  .shelf-top > h2 { order: 1; margin-right: auto; }
+  .shelf-top > #star-chip { order: 2; }
+  .shelf-top > .save-chip { order: 3; flex: 1 0 100%; margin-right: 0; }
+}
+/* On a phone the pills fill the card: Not now and Join with a code share a line, Turn on is the wide solid pill under them. */
+@media (max-width: 599px) {
+  .family-row .hello-row-foot { justify-content: stretch; }
+  .family-row .hello-row-foot .kid-btn { flex: 1 1 calc(50% - 4px); padding: 0 12px; }
+  .family-row .hello-row-foot .kid-btn:not(.quiet) { flex-basis: 100%; }
+}
 .all-games { color: var(--muted); font-size: 0.95rem; }
 .all-games summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .all-games ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 18px; }
