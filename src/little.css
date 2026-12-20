@@ -35,6 +35,8 @@ html.lt-locked #settings-toggle, html.lt-locked .settings-panel { display: none;
 
 /* Every other tap on a Little page is as big as the answers: the way home, the child chip, the lists and Cancel. */
 .lt-page a.home-link.loopy-back, .lt-page .kid-chip { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-little); min-width: var(--tap-little); }
+/* flex: none, so a full bar overflows and the top bar's fit() hides the logo, instead of the button squeezing the logo over its arrow. */
+.lt-page a.home-link.loopy-back { flex: none; }
 :root[data-little] .kid-switch .kid-row, :root[data-little] .kid-switch .kid-btn, .lt-gate .kid-btn { min-height: var(--tap-little); min-width: var(--tap-little); }
 
 /* The greeting and the speaker. */
