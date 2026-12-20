@@ -18,3 +18,14 @@ After a clean `development-loop`, skip steps 3 and 6 only while nothing changed 
 9. **Pull request** against `main` with `.github/pull_request_template.md`: What changed (a parent could read it), Changes (one line each, what someone will notice), Before and after (or delete it), Check on a phone (what only a real phone or tablet shows, one line each; delete it when there is nothing: the `phone-checks` skill reads it), Checked, a line on the docs that changed (or "Docs: nothing people see changed"), a line on speed and size ("nothing found" is fine), "Closes #N". Keep the project's "Requested by" lines at the top when the project asks for them. After creating it, open it again and remove any "Generated with/by Claude Code" line a tool added. Assign the owner and ask them for a review.
 10. **Watch it.** Fix red checks and conflicts yourself (the `heal` and `resolve-conflict` skills). CodeRabbit comments a few minutes after each push: read them before the pull request is marked ready, fix what is right and answer what is not (the `apply-suggestions` skill does both). When the owner ticks its "Autofix" box it commits its own fixes, so pull before you push. At a terminal, `/loop 15m /tend-pr` (or a bare `/loop`) does the watching, and `/loop 30m /close-out` fills the PR numbers and ticks the roadmap after the merge. A `ralph/<name>` branch came from `tools/ralph/ralph.sh`; its `.ralph/PROGRESS.md` says what each round did.
 11. Reply with the link and anything only a person can check (a real phone, iPhone Safari, print).
+
+## Excuses we do not accept
+
+Each one has skipped a step here before. The answer is the step.
+
+- "The docs can come later." They go in this pull request (step 4). A skipped RELEASES.md row is how #416 and #418 went missing from it.
+- "The German can come later." Nothing on screen stays English; no German string, no merge.
+- "The layout looks the same, so no `--webkit`." If the change touches layout or anything Safari does differently, run it (step 3).
+- "The checks passed last time." A check passed only if it ran in this session, after the last edit.
+- "I'll fill in the PR number after the merge." `close-out` fills the numbers after the merge, so write the row now.
+- "That finding is small." Fix it in this pull request or write in it why not.

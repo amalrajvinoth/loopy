@@ -18,6 +18,8 @@ One change, four helpers, at most three tries. A **try** is one `developer` pass
    Push the branch and open a draft pull request so the work is not lost, then wait.
 6. **Clean:** go on with the `ship-pr` skill from its step 1 (merge main). Skip its checks (3) and review (6) only while nothing changed since the clean try: no file edited (docs, a new check) and the merge brought nothing. Its UI audit (5) still runs when a page looks different; a code fix from the audit goes back through step 3 here. Write "Loop: N of 3 tries" in the pull request's Checked list.
 
+Excuses we do not accept in the loop: "the change is too small for the test or the review" (the level in `CLAUDE.md` decides, not the size); "one more try will fix it" (the fourth try is the owner's call, step 5); "the failing check is flaky" (run it again by name, then say so, never skip it).
+
 Helpers start with no memory of this session. Give each one the branch, the issue, the plan, and the last findings.
 
 ## What stays with the owner
