@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yUiO46utU/rJJNUhP4O5c+fOSXv/ES3d+k5NybYgKkY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9WzT2cGwgH+JMbwNH3bNHgxwkBX/bnjVG0K/2K32mrI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-vFcR2dEhc92sVOFiDBkK54bIcwW9QUtJ4pVxwwLRgjw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xqKKPUKMB45bsZ0ofLpE4H48AloGqJtQ57+a1Ok1gVw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-WEsyxM1qvDSvKXvSnFeT7KrYRiwe7DEMXUWBqbzOHYw=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-Tj8JJnMyS6sqRZeQ3mfhSkcGgxpJZV6LHEz2Nq4SfIg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -106,6 +106,13 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
   .seg button { font-size: 0.85rem; }
   .seg.five button { font-size: 0.72rem; padding-inline: 2px; }
 }
+/* Phones: the title and the level share one row, and the Last 5 row is left out (the case dots below show how each case of the file ended), so the grid keeps the room. */
+@media (max-width: 599px) {
+  .top { flex-wrap: nowrap; }
+  h1 { white-space: nowrap; }
+  .score { margin-left: auto; }
+  .score #last5 { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -160,7 +167,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .case i.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 /* Under the keyboard: the Clue button (outline pill) and Check (filled pill) share one row, half the width each.
    Next appears in the same place after the answer (as in Word Trail). */
-.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100%; }
 .more, .acts .go {
   width: 100%; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--ink); background: transparent;
   border: 2px solid var(--accent); border-radius: 999px; min-height: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap;
@@ -286,6 +293,8 @@ body:has(#settings-panel:not([hidden])) .grid { height: 52dvh; }
 @media (orientation: portrait) and (max-width: 599px) { .side { margin-inline: -6px; width: calc(100% + 12px); } }
 /* A tablet or laptop on its side leaves a lot of height under the keys: the keys grow to use it (up to 78px before the laptop zoom). */
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 700px) { .pad button { min-height: clamp(54px, 11dvh, 78px); } .pad { gap: 6px; } }
+@media (max-width: 379px) { .more { font-size: 0.85rem; padding: 0 8px; } }
+@media (max-width: 339px) { .more { font-size: 0.78rem; padding: 0 6px; } }
 @media (min-width: 700px) { .more { min-height: 54px; font-size: 1.1rem; } .acts .go { min-height: 54px; font-size: 1.3rem; } }
 /* A phone on its side: the side column holds the case strip, the clues and the keys, so everything there is a step tighter. */
 @media (orientation: landscape) and (min-width: 640px) and (max-height: 500px) {
@@ -402,7 +411,7 @@ Loopy.addStrings({
     wdL1: "3 letters", wdL2: "4 letters", wdL3: "5 letters", wdL4: "5, tricky", wdL5: "6 letters",
     wdKbd: "Keyboard works too: type the letters, Backspace erases, Enter checks and goes on.",
     wdCase: "Case {n} of 5", wdCaseShort: "Case {n}/5", wdCaseAria: "Case {n} of 5. {s} solved so far.",
-    wdClues: "Clues. Swipe to switch.", wdMore: "🔎 Clue", wdLeft: "{n} left", wdNoClues: "No clues left",
+    wdClues: "Clues. Swipe to switch.", wdMore: "🔎 Clue", wdLeft: "{n} left",
     wdMean: "What it means", wdHeard: "Heard at the scene", wdFirst: "First letter",
     wdFirstIs: "It starts with “{c}” and has {n} letters.",
     wdGuess: "Guess the {n}-letter word.", wdGuessClue: "Guess the word in 6 tries.",
@@ -424,7 +433,7 @@ Loopy.addStrings({
     wdL1: "3 Buchstaben", wdL2: "4 Buchstaben", wdL3: "5 Buchstaben", wdL4: "5, knifflig", wdL5: "6 Buchstaben",
     wdKbd: "Die Tastatur geht auch: Buchstaben tippen, Rücktaste löscht, Enter prüft und geht weiter.",
     wdCase: "Fall {n} von 5", wdCaseShort: "Fall {n}/5", wdCaseAria: "Fall {n} von 5. Bisher {s} gelöst.",
-    wdClues: "Hinweise. Wische zum Wechseln.", wdMore: "🔎 Hinweis", wdLeft: "{n} übrig", wdNoClues: "Keine Hinweise mehr",
+    wdClues: "Hinweise. Wische zum Wechseln.", wdMore: "🔎 Hinweis", wdLeft: "{n} übrig",
     wdMean: "Bedeutung", wdHeard: "Am Tatort gehört", wdFirst: "Erster Buchstabe",
     wdFirstIs: "Es fängt mit „{c}“ an und hat {n} Buchstaben.",
     wdGuess: "Rate das Wort: {n} Buchstaben.", wdGuessClue: "Rate das Wort in 6 Versuchen.",
@@ -558,7 +567,7 @@ function marks(guess, answer) {
       } else trackEl.scrollLeft = shown * w;
     }
     const left = CLUES - clues;
-    luText(moreBtn, t("wdMore") + " · " + (left ? t("wdLeft", { n: left }) : t("wdNoClues")));
+    luText(moreBtn, t("wdMore") + " · " + t("wdLeft", { n: left }));
     moreBtn.disabled = !left || answered;
     actsEl.hidden = answered;
     promptEl.textContent = clues ? t("wdGuessClue") : t("wdGuess", { n: current.letters.length });

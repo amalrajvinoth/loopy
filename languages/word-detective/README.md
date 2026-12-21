@@ -34,7 +34,7 @@ German words keep their capital letter in the clues and on the result card. In t
 
 ## Last 5
 
-At the top, **Last 5** shows your last 5 cases as dots: green for solved, red for not solved. The newest one is on the right.
+At the top, **Last 5** shows your last 5 cases as dots: green for solved, red for not solved. The newest one is on the right. On a phone the Last 5 row is left out, so the title and the level share one row and the letter grid has more room. The five dots next to "Case 1 of 5" show how each case of the file went.
 They stay there next time you play. **Reset score** in Settings clears them.
 
 ## Settings
