@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 21. Dezember 2026
+
+- **Wortdetektiv: Hinweise als Kartenstapel.** Die Hinweise haben jetzt eine eigene Zeile unter der Tastatur. Öffnest du mehr als einen, liegen sie wie Karten übereinander. Der neueste liegt oben. Wische nach links oder rechts, um die anderen zu lesen. Titel, Fall-Zähler und Stufe stehen auf dem Handy in einer Zeile. Das Gitter bleibt groß. [So wird gespielt](/loopy/guide/de/games/languages/word-detective/).
+
 ## 18. Dezember 2026
 
 - **Neues Spiel: Zahlenlabor.** Vier große Themen in einem Spiel, für 9 bis 15 Jahre. Es sind Primzahlen und Teiler, Potenzen und Wurzeln, die Rechenreihenfolge wie 4 + 3 · 5 und negative Zahlen. Fünf Stufen. Die ersten sind klein: „Ist 17 eine Primzahl?“, Quadratzahlen und ein Thermometer unter null. Die letzte mischt alles, zum Beispiel (−3 + 5)² · 2 − 7. Wähle die Antwort, oder tippe sie auf dem Zahlenfeld mit der neuen **−**-Taste. In den Einstellungen wählst du ein Thema, oder du spielst alle vier. [So wird gespielt](/loopy/guide/de/games/math/number-lab/).

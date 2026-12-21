@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bDnmqxjJZeicCGSbQ0k4tarByjQHnKPo018rYDhBB2w='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9WzT2cGwgH+JMbwNH3bNHgxwkBX/bnjVG0K/2K32mrI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-groA4+QlUiGKy5SxnZ+kPCvtamF35StzhAuIgHHewfI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XkcJtDEO6chjqJ0Wkb5kHHrn0rCMaZhhgOtZbxtRXZU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-u0xDy17DTig7lsYlZ87GTWobOGZl4NImHtbCpY4eETY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-0VUMm27GNgQ2cNwUfGvw8ePo8tq8aCwd/HVohjZ0QEg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -106,6 +106,25 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
   .seg button { font-size: 0.85rem; }
   .seg.five button { font-size: 0.72rem; padding-inline: 2px; }
 }
+/* Phones: the title and the level share one row, and the Last 5 row is left out (the case dots below show how each case of the file ended), so the grid keeps the room. */
+@media (max-width: 599px) {
+  .top { flex-wrap: nowrap; }
+}
+@media (max-width: 339px) { .top { flex-wrap: wrap; } }
+@media (max-width: 599px) {
+  h1 { white-space: nowrap; }
+  .score { margin-left: auto; }
+  .score #last5 { display: none; }
+  /* The case counter sits between the title and the level, on the same row. */
+  .top { gap: 2px; }
+  .top h1 { font-size: 1rem; }
+  .top .score:has(.pill-level) .pill { padding-inline: 8px; }
+  .top .case { font-size: 0.75rem; gap: 2px; margin-inline: auto; }
+  .top .case i { width: 6px; height: 6px; border-width: 1.5px; }
+  .top .case > span { margin-right: 0; }
+  .strip:not(:has(.prompt:not([hidden]))) { display: none; }
+  .prompt { text-align: left; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -160,7 +179,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .case i.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 /* Under the keyboard: the Clue button (outline pill) and Check (filled pill) share one row, half the width each.
    Next appears in the same place after the answer (as in Word Trail). */
-.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px 8px; width: 100%; }
 .more, .acts .go {
   width: 100%; font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--ink); background: transparent;
   border: 2px solid var(--accent); border-radius: 999px; min-height: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap;
@@ -171,8 +190,22 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 /* Phones: a short counter ("Case 1/5" and smaller dots) and the line share one row. */
 @media (max-width: 599px) { .case { font-size: 0.85rem; gap: 4px; } .case i { width: 10px; height: 10px; } .prompt { font-size: 0.85rem; } .strip { gap: 2px 6px; } }
 @media (max-width: 379px) { .case, .prompt { font-size: 0.8rem; } }
-.clues { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.clue { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px; background: var(--chip); text-align: left; font-size: 0.95rem; line-height: 1.3; }
+/* Clues: one open clue is a plain card. Two or more are a stack of cards in a row that you swipe between, so the clue area stays one card high and the grid keeps its room. Dots show which card is showing. */
+/* The clues are a full-width row of their own above the Clue and Check row. */
+.hintbox { display: contents; }
+.hintbox .clues { grid-column: 1 / -1; }
+.clues { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+.acts .clue { font-size: 0.85rem; padding: 4px 8px; }
+.acts .clue .ic { font-size: 1.1rem; }
+.track { display: flex; gap: 10px; width: 100%; padding-bottom: 4px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 14px; }
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.track .clue { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+.deck .clue { box-shadow: 0 4px 0 -1px var(--line); }
+.dots { display: flex; justify-content: center; gap: 6px; height: 8px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--chip); border: 1px solid var(--line); box-sizing: border-box; }
+.dots i.on { background: var(--accent); border-color: var(--accent); }
+.clue { display: flex; gap: 8px; align-items: center; justify-content: center; border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px; background: var(--chip); text-align: center; font-size: 0.95rem; line-height: 1.3; }
 .clue .ic { font-size: 1.25rem; line-height: 1.1; flex: 0 0 auto; }
 .clue b { display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .clue .gap { display: inline-block; min-width: 3ch; border-bottom: 3px solid var(--accent); vertical-align: -2px; }
@@ -230,7 +263,7 @@ body:has(#settings-panel:not([hidden])) .grid { height: 52dvh; }
 
 /* Every key is the same size: the keyboard measures itself (container units) and splits its width by the longest row,
    10 keys in English and 11 in German (--n from the keyboard's lang). Shorter rows are centred. The letter grows with the key. */
-.pad { display: flex; flex-direction: column; gap: 5px; width: 100%; container-type: inline-size; --n: 10; --kgap: 4px; }
+.pad { display: flex; flex-direction: column; gap: 4px; width: 100%; container-type: inline-size; --n: 10; --kgap: 3px; }
 .pad[lang="de"] { --n: 11; }
 .pad .krow { display: flex; gap: var(--kgap); justify-content: center; }
 .pad button {
@@ -259,7 +292,7 @@ body:has(#settings-panel:not([hidden])) .grid { height: 52dvh; }
   .clue { font-size: 0.85rem; padding: 4px 8px; }
   .clue b { display: none; }
   .pad button { min-height: 40px; }
-  .pad { gap: 4px; }
+  .pad { gap: 3px; }
   .word { font-size: 1.6rem; }
   .mean, .quote { font-size: 0.9rem; }
   .problem-card { gap: 6px; padding: 10px 12px; }
@@ -268,9 +301,18 @@ body:has(#settings-panel:not([hidden])) .grid { height: 52dvh; }
 @media (orientation: landscape) and (min-width: 640px) {
   .grid { --ggap: 4px; }
   .pad button { min-height: clamp(34px, 9dvh, 54px); }
+  .pad { gap: 4px; }
   /* The strip sits in the side column here, so it keeps the column's own gap (its negative margin is for the portrait page). */
   .side .strip { margin-bottom: 0; }
 }
+/* Phones: the clue card sits next to Check, so it has room for the words only. */
+@media (max-width: 599px) { .acts .clue .ic, .acts .clue b { display: none; } }
+/* Phones upright: the keys and the Clue and Check row use nearly the whole screen width, a little wider than the card, so every key is as wide as it can be. */
+@media (orientation: portrait) and (max-width: 599px) { .side { margin-inline: -6px; width: calc(100% + 12px); } }
+/* A tablet or laptop on its side leaves a lot of height under the keys: the keys grow to use it (up to 78px before the laptop zoom). */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 700px) { .pad button { min-height: clamp(54px, 11dvh, 78px); } .pad { gap: 6px; } }
+@media (max-width: 379px) { .more { font-size: 0.85rem; padding: 0 8px; } }
+@media (max-width: 339px) { .more { font-size: 0.78rem; padding: 0 6px; } }
 @media (min-width: 700px) { .more { min-height: 54px; font-size: 1.1rem; } .acts .go { min-height: 54px; font-size: 1.3rem; } }
 /* A phone on its side: the side column holds the case strip, the clues and the keys, so everything there is a step tighter. */
 @media (orientation: landscape) and (min-width: 640px) and (max-height: 500px) {
@@ -341,7 +383,6 @@ body:has(#settings-panel:not([hidden])) .grid { height: 52dvh; }
       <p class="prompt" id="prompt"></p>
     </div>
     <div class="problem-card" id="card">
-      <div class="clues" id="clues"></div>
       <div class="grid" id="grid" role="list"></div>
       <div class="result" id="result" hidden></div>
       <p class="feedback" id="feedback" aria-live="polite"></p>
@@ -349,7 +390,10 @@ body:has(#settings-panel:not([hidden])) .grid { height: 52dvh; }
     <div class="side">
       <div class="pad" id="letters"></div>
       <div class="acts" id="acts">
-        <button type="button" class="more" id="more"></button>
+        <div class="hintbox" id="hintbox">
+          <div class="clues" id="clues"></div>
+          <button type="button" class="more" id="more"></button>
+        </div>
         <button type="button" class="go" id="k-go"></button>
       </div>
       <button type="button" class="next" id="next" hidden></button>
@@ -387,7 +431,7 @@ Loopy.addStrings({
     wdL1: "3 letters", wdL2: "4 letters", wdL3: "5 letters", wdL4: "5, tricky", wdL5: "6 letters",
     wdKbd: "Keyboard works too: type the letters, Backspace erases, Enter checks and goes on.",
     wdCase: "Case {n} of 5", wdCaseShort: "Case {n}/5", wdCaseAria: "Case {n} of 5. {s} solved so far.",
-    wdMore: "🔎 Clue", wdLeft: "{n} left", wdNoClues: "No clues left",
+    wdClues: "Clues. Swipe to switch.", wdMore: "🔎 Clue", wdLeft: "{n} left",
     wdMean: "What it means", wdHeard: "Heard at the scene", wdFirst: "First letter",
     wdFirstIs: "It starts with “{c}” and has {n} letters.",
     wdGuess: "Guess the {n}-letter word.", wdGuessClue: "Guess the word in 6 tries.",
@@ -409,7 +453,7 @@ Loopy.addStrings({
     wdL1: "3 Buchstaben", wdL2: "4 Buchstaben", wdL3: "5 Buchstaben", wdL4: "5, knifflig", wdL5: "6 Buchstaben",
     wdKbd: "Die Tastatur geht auch: Buchstaben tippen, Rücktaste löscht, Enter prüft und geht weiter.",
     wdCase: "Fall {n} von 5", wdCaseShort: "Fall {n}/5", wdCaseAria: "Fall {n} von 5. Bisher {s} gelöst.",
-    wdMore: "🔎 Hinweis", wdLeft: "{n} übrig", wdNoClues: "Keine Hinweise mehr",
+    wdClues: "Hinweise. Wische zum Wechseln.", wdMore: "🔎 Hinweis", wdLeft: "{n} übrig",
     wdMean: "Bedeutung", wdHeard: "Am Tatort gehört", wdFirst: "Erster Buchstabe",
     wdFirstIs: "Es fängt mit „{c}“ an und hat {n} Buchstaben.",
     wdGuess: "Rate das Wort: {n} Buchstaben.", wdGuessClue: "Rate das Wort in 6 Versuchen.",
@@ -451,7 +495,7 @@ function marks(guess, answer) {
   const $ = (id) => document.getElementById(id);
   const card = $("card"), caseEl = $("case"), moreBtn = $("more"), actsEl = $("acts"), goBtn = $("k-go"), cluesEl = $("clues"), promptEl = $("prompt"), gridEl = $("grid"),
     resultEl = $("result"), feedbackEl = $("feedback"), padEl = $("letters"), nextBtn = $("next"), sideEl = document.querySelector(".side"),
-    stripEl = $("strip"), playEl = document.querySelector(".play");
+    stripEl = $("strip"), playEl = document.querySelector(".play"), topEl = document.querySelector(".top"), scoreEl = document.querySelector(".top .score");
   const wordsBtns = [...document.querySelectorAll("#words-seg button")];
   const levelBtns = [...document.querySelectorAll("#level-seg button")];
   const t = Loopy.t;
@@ -497,9 +541,27 @@ function marks(guess, answer) {
     const i = lower(s).indexOf(lower(current.word));
     return i === -1 ? s : s.slice(0, i) + "\u0000" + s.slice(i + current.word.length);
   }
-  function drawClues() {
-    cluesEl.textContent = "";
-    for (let i = 0; i < clues; i++) {
+  // Two or more open clues are a stack of cards: swipe (or press the arrow keys) to switch. A new clue comes to the front.
+  let shown = 0, sliding = false, clueSig = "";
+  const trackEl = document.createElement("div"); trackEl.className = "track";
+  const dotsEl = document.createElement("div"); dotsEl.className = "dots"; dotsEl.setAttribute("aria-hidden", "true");
+  function markDots() { [...dotsEl.children].forEach((d, i) => d.classList.toggle("on", i === shown)); }
+  trackEl.addEventListener("scroll", () => {
+    if (!trackEl.clientWidth) return;
+    const i = Math.max(0, Math.min(clues - 1, Math.round(trackEl.scrollLeft / trackEl.clientWidth)));
+    // While a new clue slides in, the cards it passes are not the one the child chose.
+    if (sliding) { if (i === shown) sliding = false; return; }
+    if (i !== shown) { shown = i; markDots(); }
+  }, { passive: true });
+  function drawClues(slide) {
+    const deck = clues > 1;
+    cluesEl.classList.toggle("deck", deck);
+    if (!deck) shown = 0;
+    // The cards are only built again when they change (a new clue, a new word or language), so a letter typed while the row has the focus keeps it.
+    const sig = [clues, current.word, Loopy.lang].join("|"), rebuild = sig !== clueSig || trackEl.parentNode !== cluesEl;
+    clueSig = sig;
+    if (rebuild) { trackEl.textContent = ""; dotsEl.textContent = ""; }
+    for (let i = 0; rebuild && i < clues; i++) {
       const box = document.createElement("div"); box.className = "clue";
       const ic = document.createElement("span"); ic.className = "ic"; ic.innerHTML = luSvg(["💡", "💬", "🔤"][i]); // no word picture in a clue: it gave the answer away
       const body = document.createElement("div");
@@ -507,15 +569,32 @@ function marks(guess, answer) {
       body.appendChild(b);
       const text = clueText(i);
       text.split("\u0000").forEach((part, j) => {
-        if (j) { const gap = document.createElement("span"); gap.className = "gap"; gap.setAttribute("aria-label", "___"); body.appendChild(gap); }
+        if (j) { const gap = document.createElement("span"); gap.className = "gap"; gap.setAttribute("role", "img"); gap.setAttribute("aria-label", "___"); body.appendChild(gap); }
         body.appendChild(document.createTextNode(part));
       });
       box.appendChild(ic); box.appendChild(body);
-      cluesEl.appendChild(box);
+      trackEl.appendChild(box);
+      if (deck) dotsEl.appendChild(document.createElement("i"));
     }
+    if (trackEl.parentNode !== cluesEl) { cluesEl.textContent = ""; cluesEl.appendChild(trackEl); cluesEl.appendChild(dotsEl); }
+    // The dots row is there with one clue too (empty), so a second clue does not take room from the grid.
+    if (deck) {
+      trackEl.tabIndex = 0; trackEl.setAttribute("role", "group"); trackEl.setAttribute("aria-label", t("wdClues"));
+      markDots();
+    } else ["tabindex", "role", "aria-label"].forEach(a => trackEl.removeAttribute(a));
     cluesEl.hidden = !clues || answered;
+    if (deck && !cluesEl.hidden) {
+      const w = trackEl.clientWidth;
+      // A new clue slides in from the card before it; any other redraw (resize, Settings) keeps the card that was showing.
+      if (slide && w && shown > 0) {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        trackEl.scrollLeft = (shown - 1) * w;
+        sliding = !reduce; setTimeout(() => { sliding = false; }, 800);
+        trackEl.scrollTo({ left: shown * w, behavior: reduce ? "auto" : "smooth" });
+      } else if (!sliding && Math.abs(trackEl.scrollLeft - shown * w) > 1) trackEl.scrollLeft = shown * w;
+    }
     const left = CLUES - clues;
-    luText(moreBtn, t("wdMore") + " · " + (left ? t("wdLeft", { n: left }) : t("wdNoClues")));
+    luText(moreBtn, t("wdMore") + " · " + t("wdLeft", { n: left }));
     moreBtn.disabled = !left || answered;
     actsEl.hidden = answered;
     promptEl.textContent = clues ? t("wdGuessClue") : t("wdGuess", { n: current.letters.length });
@@ -582,14 +661,15 @@ function marks(guess, answer) {
     b.addEventListener("click", fn);
     return b;
   }
-  // Landscape on a phone or tablet: the case strip and the clues sit above the keyboard, so the grid keeps the card.
+  // Landscape on a phone or tablet: the case strip sits above the keyboard, so the grid keeps the card.
   const wide = window.matchMedia("(orientation: landscape) and (min-width: 640px)");
   const phone = window.matchMedia("(max-width: 599px)");
-  phone.addEventListener("change", drawCase);
+  phone.addEventListener("change", () => { place(); drawCase(); });
   function place() {
-    const want = wide.matches ? sideEl : card, at = wide.matches ? padEl : gridEl;
-    if (cluesEl.parentNode !== want) want.insertBefore(cluesEl, at);
-    const stripWant = wide.matches ? sideEl : playEl, stripAt = wide.matches ? cluesEl : card;
+    // On a phone the case counter shares the title row; elsewhere it is the first thing on the strip.
+    if (phone.matches) { if (caseEl.parentNode !== topEl) topEl.insertBefore(caseEl, scoreEl); }
+    else if (caseEl.parentNode !== stripEl) stripEl.insertBefore(caseEl, stripEl.firstChild);
+    const stripWant = wide.matches ? sideEl : playEl, stripAt = wide.matches ? padEl : card;
     if (stripEl.parentNode !== stripWant) stripWant.insertBefore(stripEl, stripAt);
   }
   function render() {
@@ -717,7 +797,7 @@ function marks(guess, answer) {
   nextBtn.addEventListener("click", next);
   wide.addEventListener("change", place);
   goBtn.addEventListener("click", check);
-  moreBtn.addEventListener("click", () => { if (clues < CLUES && !answered) { clues++; drawClues(); Loopy.speech.read(); } });
+  moreBtn.addEventListener("click", () => { if (clues < CLUES && !answered) { clues++; shown = clues - 1; drawClues(true); Loopy.speech.read(); } });
   wordsBtns.forEach(b => b.addEventListener("click", () => { wordsLang = b.dataset.words; store.set("wd.words", wordsLang); store.set("wd.wordsUi", uiLang); recent = []; file = []; summary = false; newCase(); }));
   levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("wd.level.a" + age, level); recent = []; newCase(); }));
   window.addEventListener("loopy:age", (e) => { age = e.detail; recent = []; loadForAge(); newCase(); });
