@@ -80,7 +80,11 @@ document.documentElement.classList.add("loopy-building");
   Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours", "find-shapes", "letters", "life-cycles", "pairs", "more-or-fewer", "number-lab"];
   Loopy.setLang = function (l) {
     if (LANGS.indexOf(l) === -1 || l === lang) return;
-    try { localStorage.setItem(KEY, l); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, l);
+      // A "Words in" pick is for practising the other language: a new loopy language ends it, for every child.
+      for (var i = localStorage.length, k; i--;) if (/^loopy\.kid\..+\.words$/.test(k = localStorage.key(i))) localStorage.removeItem(k);
+    } catch (e) {}
     location.reload();
   };
 

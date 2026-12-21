@@ -315,6 +315,13 @@ async function wordsFollowLanguage(game, run, fail) {
   await p.evaluate(([l, k, o]) => { localStorage.setItem("loopy.kid.1." + k + ".words", JSON.stringify(o)); localStorage.setItem("loopy.kid.1." + k + ".wordsUi", JSON.stringify(l)); }, [run.lang, key, other]);
   await p.reload();
   if (await pick() !== other) fail(`a "Words in" pick of ${other} made under loopy's language ${run.lang} did not hold`);
+  // A trip to the other loopy language and back ends the pick: the words follow loopy's language again.
+  await p.evaluate((l) => Loopy.setLang(l), other);
+  await p.waitForLoadState("load");
+  await p.waitForFunction((l) => window.Loopy && Loopy.lang === l, other);
+  await p.evaluate((l) => Loopy.setLang(l), run.lang);
+  await p.waitForFunction((l) => window.Loopy && Loopy.lang === l && document.querySelector('#words-seg [aria-pressed]'), run.lang);
+  if (await pick() !== run.lang) fail(`a "Words in" pick of ${other} still held after loopy went to ${other} and back to ${run.lang}`);
   await ctx.close();
 }
 
