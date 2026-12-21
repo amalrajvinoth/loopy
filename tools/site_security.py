@@ -308,7 +308,7 @@ def check_site(site, r, repo_sw=None):
     r.add(PASS if not added else FAIL, "Cloudflare adds nothing to the pages",
           "the pages are the files the build made" if not added else
           "Cloudflare put " + " and ".join(added) + " into the pages. The page policy blocks it, so nothing is sent, but the page no longer matches its hash in sw.js and every visit asks for it twice. "
-          "Owner click: Cloudflare, Workers & Pages, loopy, Metrics, Web Analytics, turn off (and Analytics & Logs, Web Analytics, loopykids.de: delete the site if listed). The repo also sends Cache-Control: no-transform (tools/cloudflare/_headers), which stops the automatic add.")
+          "Owner click: Cloudflare, Workers & Pages, loopy, Metrics, Web Analytics, turn off (and Analytics & Logs, Web Analytics, loopykids.de: delete the site if listed). Keep Web Analytics off: loopy sends no no-transform header any more, so Cloudflare may compress and change the pages.")
     # The newsletter's unsubscribe link points at loopykids.de/g/bye, a Worker route on this name (sync/README.md).
     st, hb, bb = get(f"{site}/g/bye?m=x&t=x&l=en")
     ok = st == 400 and "default-src 'none'" in hb.get("content-security-policy", "")
