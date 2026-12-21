@@ -4,6 +4,8 @@
 # Links to other websites are skipped (their checker would be a separate, online run).
 offline = true
 no_progress = true
+# 404.html links to /loopy.css, /icon.svg and / from any address, so a link that starts with / is read from the site's top folder.
+root_dir = "."
 # Hidden folders too (.claude/ skills, .github/ templates), which lychee would skip by default.
 hidden = true
 # The guide is built from guide-src/ into guide/ on deploy, so the pages' guide/ links have no file here.
