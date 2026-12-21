@@ -47,7 +47,7 @@ Open them with the gear button.
 - Age, colors, sound effects and the display language (EN/DE) are shared with the other games.
 - **Print worksheet.** See below.
 - The keyboard works too: type the letters, Backspace erases, Enter checks and goes on. On the screen, the ⌫ key at the start of the bottom row erases. **Check** is the blue button under the keyboard, next to Clue.
-- Every key is the same size, in every row. The keyboard splits its width by its longest row (10 keys in English, 11 in German), and the letters grow with the keys. The ⌫ key takes what the bottom row has left, so the row ends where the rows above end.
+- Every key is the same size, in every row. The gaps are small (3px), and on a phone the keys reach almost to the edges of the screen, so they are as big as they can be. On a tablet or laptop on its side the keys grow taller to use the free room. The keyboard splits its width by its longest row (10 keys in English, 11 in German), and the letters grow with the keys. The ⌫ key takes what the bottom row has left, so the row ends where the rows above end.
 - The case counter ("Case 1 of 5" with five dots) and the line "Guess the 5-letter word" sit above the card, on one line. The card holds only the grid, and the tiles grow to fill it: as big as the card's width and height allow, with small gaps. On a phone on its side, the counter sits above the keyboard.
 - Clues, grid and keyboard share one screen. Open clues are one card high however many are open, so the grid's tiles keep their size and nothing is cut off.
 
