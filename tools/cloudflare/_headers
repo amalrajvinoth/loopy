@@ -5,9 +5,6 @@
 # hash for each page's own small scripts. A <meta> tag cannot say frame-ancestors, so it is sent here:
 # only loopy's own pages may frame loopy (the grown-ups' practice sheet opens a game in a hidden frame
 # of its own address). Two policies on one page both have to pass, so this only ever makes it stricter.
-# Cache-Control has no-transform so that Cloudflare may not change the pages. Without it, Cloudflare's Web Analytics adds its own
-# script to every page (the 6 December 2026 scan found it). The page policy blocks that script, but the page then no longer matches its
-# hash in sw.js. Cloudflare Pages adds this value to its own default (public, max-age=14400, must-revalidate), it does not replace it.
 # "! Access-Control-Allow-Origin" takes away a header Cloudflare Pages adds by itself (value *), which lets any other
 # website read loopy's files with a script. loopy's pages only load loopy's own files, so nothing needs it (issue #518).
 # Comment lines start in the first column: an indented line with a colon in it would be read as a header.
@@ -18,7 +15,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000
-  Cache-Control: no-transform
   ! Access-Control-Allow-Origin
 
 # The project's own pages.dev address and its preview addresses show the same pages as loopykids.de.
