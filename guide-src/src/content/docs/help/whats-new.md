@@ -10,7 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 21 December 2026
 
-- **Word Detective: clues are a stack of cards.** The clue now sits next to **Check**, under the keyboard. When you open more than one, they are cards on top of each other. The newest is on top. Swipe left or right to read the others. The small 🔎 button with a number opens the next clue. The letter grid stays big. [How to play](/loopy/guide/games/languages/word-detective/).
+- **Word Detective: clues are a stack of cards.** The clues now have their own row under the keyboard. When you open more than one, they are cards on top of each other. The newest is on top. Swipe left or right to read the others. The title, the case counter and the level share one row on a phone. The letter grid stays big. [How to play](/loopy/guide/games/languages/word-detective/).
 
 ## 18 December 2026
 

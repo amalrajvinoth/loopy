@@ -10,7 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 21. Dezember 2026
 
-- **Wortdetektiv: Hinweise als Kartenstapel.** Der Hinweis steht jetzt neben **Prüfen**, unter der Tastatur. Öffnest du mehr als einen, liegen sie wie Karten übereinander. Der neueste liegt oben. Wische nach links oder rechts, um die anderen zu lesen. Der kleine 🔎-Knopf mit einer Zahl öffnet den nächsten Hinweis. Das Gitter bleibt groß. [So wird gespielt](/loopy/guide/de/games/languages/word-detective/).
+- **Wortdetektiv: Hinweise als Kartenstapel.** Die Hinweise haben jetzt eine eigene Zeile unter der Tastatur. Öffnest du mehr als einen, liegen sie wie Karten übereinander. Der neueste liegt oben. Wische nach links oder rechts, um die anderen zu lesen. Titel, Fall-Zähler und Stufe stehen auf dem Handy in einer Zeile. Das Gitter bleibt groß. [So wird gespielt](/loopy/guide/de/games/languages/word-detective/).
 
 ## 18. Dezember 2026
 
