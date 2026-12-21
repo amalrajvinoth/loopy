@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kVIWDj59HYelkdYNOOJzW5Ue6lptRzVOZc7M6Ji6Wuk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-u0xDy17DTig7lsYlZ87GTWobOGZl4NImHtbCpY4eETY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-sXztHevVuMflfJbGkr3DAAI0waVdXdDR+yURBYWh03I='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XkcJtDEO6chjqJ0Wkb5kHHrn0rCMaZhhgOtZbxtRXZU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-u0xDy17DTig7lsYlZ87GTWobOGZl4NImHtbCpY4eETY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-0VUMm27GNgQ2cNwUfGvw8ePo8tq8aCwd/HVohjZ0QEg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -197,11 +197,10 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .clues { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
 .acts .clue { font-size: 0.85rem; padding: 4px 8px; }
 .acts .clue .ic { font-size: 1.1rem; }
-.track { display: flex; gap: 10px; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 14px; }
+.track { display: flex; gap: 10px; width: 100%; padding-bottom: 4px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 14px; }
 .track::-webkit-scrollbar { display: none; }
 .track:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .track .clue { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
-.deck .track { padding-bottom: 4px; }
 .deck .clue { box-shadow: 0 4px 0 -1px var(--line); }
 .dots { display: flex; justify-content: center; gap: 6px; height: 8px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--chip); border: 1px solid var(--line); box-sizing: border-box; }
@@ -543,21 +542,26 @@ function marks(guess, answer) {
     return i === -1 ? s : s.slice(0, i) + "\u0000" + s.slice(i + current.word.length);
   }
   // Two or more open clues are a stack of cards: swipe (or press the arrow keys) to switch. A new clue comes to the front.
-  let shown = 0;
+  let shown = 0, sliding = false, clueSig = "";
   const trackEl = document.createElement("div"); trackEl.className = "track";
   const dotsEl = document.createElement("div"); dotsEl.className = "dots"; dotsEl.setAttribute("aria-hidden", "true");
   function markDots() { [...dotsEl.children].forEach((d, i) => d.classList.toggle("on", i === shown)); }
   trackEl.addEventListener("scroll", () => {
     if (!trackEl.clientWidth) return;
     const i = Math.max(0, Math.min(clues - 1, Math.round(trackEl.scrollLeft / trackEl.clientWidth)));
+    // While a new clue slides in, the cards it passes are not the one the child chose.
+    if (sliding) { if (i === shown) sliding = false; return; }
     if (i !== shown) { shown = i; markDots(); }
   }, { passive: true });
   function drawClues(slide) {
-    trackEl.textContent = ""; dotsEl.textContent = ""; cluesEl.textContent = "";
     const deck = clues > 1;
     cluesEl.classList.toggle("deck", deck);
     if (!deck) shown = 0;
-    for (let i = 0; i < clues; i++) {
+    // The cards are only built again when they change (a new clue, a new word or language), so a letter typed while the row has the focus keeps it.
+    const sig = [clues, current.word, Loopy.lang].join("|"), rebuild = sig !== clueSig || trackEl.parentNode !== cluesEl;
+    clueSig = sig;
+    if (rebuild) { trackEl.textContent = ""; dotsEl.textContent = ""; }
+    for (let i = 0; rebuild && i < clues; i++) {
       const box = document.createElement("div"); box.className = "clue";
       const ic = document.createElement("span"); ic.className = "ic"; ic.innerHTML = luSvg(["💡", "💬", "🔤"][i]); // no word picture in a clue: it gave the answer away
       const body = document.createElement("div");
@@ -572,20 +576,22 @@ function marks(guess, answer) {
       trackEl.appendChild(box);
       if (deck) dotsEl.appendChild(document.createElement("i"));
     }
-    cluesEl.appendChild(trackEl);
+    if (trackEl.parentNode !== cluesEl) { cluesEl.textContent = ""; cluesEl.appendChild(trackEl); cluesEl.appendChild(dotsEl); }
+    // The dots row is there with one clue too (empty), so a second clue does not take room from the grid.
     if (deck) {
-      cluesEl.appendChild(dotsEl);
-      trackEl.tabIndex = 0; trackEl.setAttribute("role", "group"); trackEl.setAttribute("aria-roledescription", "carousel"); trackEl.setAttribute("aria-label", t("wdClues"));
+      trackEl.tabIndex = 0; trackEl.setAttribute("role", "group"); trackEl.setAttribute("aria-label", t("wdClues"));
       markDots();
-    } else ["tabindex", "role", "aria-roledescription", "aria-label"].forEach(a => trackEl.removeAttribute(a));
+    } else ["tabindex", "role", "aria-label"].forEach(a => trackEl.removeAttribute(a));
     cluesEl.hidden = !clues || answered;
     if (deck && !cluesEl.hidden) {
       const w = trackEl.clientWidth;
       // A new clue slides in from the card before it; any other redraw (resize, Settings) keeps the card that was showing.
       if (slide && w && shown > 0) {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         trackEl.scrollLeft = (shown - 1) * w;
-        trackEl.scrollTo({ left: shown * w, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      } else trackEl.scrollLeft = shown * w;
+        sliding = !reduce; setTimeout(() => { sliding = false; }, 800);
+        trackEl.scrollTo({ left: shown * w, behavior: reduce ? "auto" : "smooth" });
+      } else if (!sliding && Math.abs(trackEl.scrollLeft - shown * w) > 1) trackEl.scrollLeft = shown * w;
     }
     const left = CLUES - clues;
     luText(moreBtn, t("wdMore") + " · " + t("wdLeft", { n: left }));

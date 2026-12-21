@@ -177,7 +177,7 @@ Each word is a trail of letters that touch, sideways, up and down or diagonally.
 
 ## Does Word Detective accept made-up words?
 
-Yes. In Word Detective any letters count as a try, so a child can try sounds without being told off. The tiles still show which letters are in the word, and the clues help: the meaning, a silly sentence and the first letter. The picture shows only at the end, so it never gives the word away. There are 6 tries per word and 5 words in a case file. Not solved? The word shows anyway and comes back in Try again.
+Yes. In Word Detective any letters count as a try, so a child can try sounds without being told off. The tiles still show which letters are in the word, and the clues help: the meaning, a silly sentence and the first letter. They sit in a row under the keyboard: tap Clue for the next one and swipe to read the earlier ones. The picture shows only at the end, so it never gives the word away. There are 6 tries per word and 5 words in a case file. Not solved? The word shows anyway and comes back in Try again.
 
 ## Can I share or print how the week went?
 
