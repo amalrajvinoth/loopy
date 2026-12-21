@@ -1,6 +1,6 @@
 ---
 title: Was ist neu
-description: Die neuesten Änderungen in loopy, die neuesten zuerst.
+description: Die neuesten Änderungen in loopy, die neuesten zuerst. Neue Spiele, Korrekturen und kleine Verbesserungen zum gleich Ausprobieren.
 sidebar:
   order: 4
 ---

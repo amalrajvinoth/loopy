@@ -232,6 +232,20 @@ def problems(found, ages_by_path):
     return out + card_problems()
 
 
+def guide_problems():
+    """The same title and description rules for the guide pages, read from each page's front matter."""
+    out = []
+    for f in guide_pages(files=True).values():
+        head = f.read_text(encoding="utf-8").split("\n---", 2)[0]
+        t, d = re.search(r"^title: (.*)$", head, re.M), re.search(r"^description: (.*)$", head, re.M)
+        rel = f.relative_to(ROOT)
+        if not t or not d:
+            out.append(f"{rel}: needs a title and a description in its front matter.")
+        elif not 60 <= len(d.group(1).strip().strip("\"'")) <= 200:
+            out.append(f"{rel}: the description is {len(d.group(1).strip().strip(chr(34) + chr(39)))} characters, it should be 60 to 200.")
+    return out
+
+
 def sitemap(found):
     def entry(url, alternates):
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{SITE}{target}"/>' for lang, target in alternates)
@@ -317,7 +331,7 @@ def main():
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(text, encoding="utf-8")
             print(f"{f.relative_to(ROOT)}: updated")
-    bad = problems(found, age)
+    bad = problems(found, age) + guide_problems()
     for line in bad:
         print(line)
     if check and not stale and not bad:
