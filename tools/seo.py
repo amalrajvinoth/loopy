@@ -19,9 +19,10 @@ What it writes, from what each page already says (its <title>, its description a
 Nothing here is tracking and nothing loads from another website: the tags are plain text.
 
 Rules checked (--check): one title per page of 10 to 60 characters, a description of 60 to 200, both unique;
-the share card is a 1200 x 630 PNG under 60 KB; no page in the sitemap is noindex.
+the share card is a 1200 x 630 PNG under 60 KB; no page in the sitemap is noindex; the AI search bots
+(ChatGPT, Perplexity, Claude) may read every page.
 """
-import html, json, pathlib, re, struct, sys
+import html, json, pathlib, re, struct, sys, urllib.robotparser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import csp  # noqa: E402  (the same page policy as tools/csp.py)
@@ -229,7 +230,7 @@ def problems(found, ages_by_path):
             seen.setdefault(value, f.relative_to(ROOT))
         if path.split("/")[0] in ("math", "languages", "science", "geography", "brain", "mix") and path not in ages_by_path:
             out.append(f"{f.relative_to(ROOT)}: is a game page but not in the home page GAMES list (ages are read from there).")
-    return out + card_problems()
+    return out + card_problems() + robots_problems()
 
 
 def sitemap(found):
@@ -293,9 +294,25 @@ def add_lastmod(site):
     print(f"sitemap.xml: {done} pages have a last changed date.")
 
 
+# The bots that fetch pages to answer a question in ChatGPT, Perplexity and Claude (tokens from each company's crawler
+# page, 21 December 2026). Their training bots (GPTBot, ClaudeBot, Google-Extended) are not named: "*" already allows them.
+AI_SEARCH = ("OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User")
+
+
 def robots():
+    # A bot named here reads only its own group, not "*": a Disallow added to "*" later must be repeated for these.
     return ("# loopy is for everyone. Search engines are welcome; the progress page is a child's own and says noindex.\n"
+            "# The bots that find pages for AI answers (ChatGPT, Perplexity, Claude) are named so nobody wonders.\n"
+            + "".join(f"User-agent: {bot}\n" for bot in AI_SEARCH) + "Allow: /\n\n"
             f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
+
+
+def robots_problems():
+    """Every AI search bot may fetch the home page and a game page, by the rules robots() writes."""
+    rules = urllib.robotparser.RobotFileParser()
+    rules.parse(robots().splitlines())
+    return [f"robots.txt: {bot} may not fetch {SITE}{url}. AI search cannot name a page it cannot read."
+            for bot in AI_SEARCH for url in ("", "math/plus-minus/") if not rules.can_fetch(bot, SITE + url)]
 
 
 def main():
