@@ -14,6 +14,16 @@ export const onRequest = defineRouteMiddleware(async (context, next) => {
   // No <meta name="generator">: Astro and Starlight each add one with their version, which only tells a
   // stranger which tools (and which versions) build the guide (issue #518).
   route.head = route.head.filter((t) => !(t.tag === "meta" && t.attrs?.name === "generator"));
+  // A game's guide page and the game itself used to share one title ("Tens and Ones"), so search could show the
+  // text page where the playable one fits better. The guide page now says it is the how-to.
+  const gameGuide = /^(de\/)?games\/[a-z-]+\/[a-z0-9-]+$/.exec(route.id);
+  if (gameGuide) {
+    const name = route.entry.data.title;
+    const how = gameGuide[1] ? `So spielst du ${name} | loopy-Anleitung` : `How to play ${name} | loopy guide`;
+    route.head = route.head.map((t) =>
+      t.tag === "title" ? { ...t, content: how } : t.tag === "meta" && t.attrs?.property === "og:title" ? { ...t, attrs: { ...t.attrs, content: how } } : t,
+    );
+  }
   if (route.id !== "404") {
     known ??= new Set((await getCollection("docs")).filter((e) => !e.data.draft).map((e) => slugOf(e.id)));
     const slug = slugOf(route.id);
