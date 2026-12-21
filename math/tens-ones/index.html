@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QPa48fz4fF2aqO0MhMiT7KjdnHCFsIH1btQoR2SbecA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-LxBqi/eylUzaCDuZIJkUZtdUXTbSWr6KCF8sQzqLcK0=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-qIwtPO8HqhGydguqq+3KyrNvMLXboouW6NRHUNmwzWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TjNSCeJ3RsClURAAaW3pHcI99nwwKdMeAm/8MlCnwN8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-LxBqi/eylUzaCDuZIJkUZtdUXTbSWr6KCF8sQzqLcK0=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-qIwtPO8HqhGydguqq+3KyrNvMLXboouW6NRHUNmwzWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,13 +14,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="toName" data-sfx=" · loopy">Tens and Ones · loopy</title>
+<title data-t="pageTitle" data-sfx=" · loopy">Tens and Ones: place value game for kids · loopy</title>
 <meta name="description" content="Tens and Ones on loopy: read lines and dots as tens and ones, draw a number with lines and dots, and see which digit changes with giants and dwarfs. Free practice for ages 6 to 10, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/tens-ones/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tens and Ones · loopy">
+<meta property="og:title" content="Tens and Ones: place value game for kids · loopy">
 <meta property="og:url" content="https://loopykids.de/math/tens-ones/">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="de_DE">
@@ -28,7 +28,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tens and Ones","url":"https://loopykids.de/math/tens-ones/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 5","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":10},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tens and Ones: place value game for kids","url":"https://loopykids.de/math/tens-ones/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 5","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":10},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -354,7 +354,7 @@ function luText(node, s) {
 }
 Loopy.addStrings({
   en: {
-    toName: "Tens and Ones", toLevel: "Level",
+    toName: "Tens and Ones", pageTitle: "Tens and Ones: place value game for kids", toLevel: "Level",
     toL1: "Read to 20", toL2: "Read to 100", toL3: "Draw it", toL4: "Giants and dwarfs", toL5: "Hundreds too",
     toKbd: "Keyboard works too: numbers, Backspace, Enter. On Draw it: T for a ten, O for a one.",
     toTagRead: "🔟 Read the picture", toTagDraw: "✏️ Draw the number", toTagGd: "🧙 Giants and dwarfs",
@@ -380,7 +380,7 @@ Loopy.addStrings({
     toHowGd: "Work out both sums. The dwarf changes the ones, the giant changes the tens."
   },
   de: {
-    toName: "Zehner und Einer", toLevel: "Stufe",
+    toName: "Zehner und Einer", pageTitle: "Zehner und Einer: Stellenwert-Spiel für Kinder", toLevel: "Stufe",
     toL1: "Lesen bis 20", toL2: "Lesen bis 100", toL3: "Zeichne die Zahl", toL4: "Riesen und Zwerge", toL5: "Auch Hunderter",
     toKbd: "Tastatur geht auch: Zahlen, Rücktaste, Enter. Beim Zeichnen: Z für einen Zehner, E für einen Einer.",
     toTagRead: "🔟 Lies das Bild", toTagDraw: "✏️ Zeichne die Zahl", toTagGd: "🧙 Riesen und Zwerge",
