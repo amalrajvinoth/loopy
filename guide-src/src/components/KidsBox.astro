@@ -2,9 +2,12 @@
 // The "For kids" box at the top of every game page: 3 big steps, a picture of the game,
 // a Play it button (on a German page it opens the game in German), and Read this to me (the device's own voice, nothing is downloaded).
 //   <KidsBox game="math/box-multiply" steps={["…", "…", "…"]} />
+// Above the box, one plain line says what the game is, for which grades and ages, and that it is free (for grown-ups and
+// for search and AI answers). It is made from src/games.ts, so a game's ages are written once.
 // The picture comes from src/assets/screens/<en|de>/<subject>-<game>.jpg (npm run screens makes them).
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { GAMES, TODAY } from "../games";
 
 interface Props { game: string; steps: string[]; title?: string }
 const { game, steps, title } = Astro.props;
@@ -15,7 +18,22 @@ const shot = shots[`../assets/screens/${lang}/${game.replace("/", "-")}.jpg`]?.d
 const T = de
   ? { kids: "Für Kinder", play: "Spielen", say: "Lies es mir vor", stop: "Stopp", alt: "So sieht das Spiel aus" }
   : { kids: "For kids", play: "Play it", say: "Read this to me", stop: "Stop", alt: "What the game looks like" };
+const entry = [...GAMES, TODAY].find((x) => x.path === `${game}/`);
+const [lo, hi] = entry ? [entry.ages[0] - 5, Math.min(entry.ages[1] - 5, 10)] : [0, 0];
+const pre = lo < 1;
+const grades = de
+  ? (hi < 1 ? "die Vorschule" : pre ? `die Vorschule bis Klasse ${hi}` : lo === hi ? `Klasse ${lo}` : `Klasse ${lo} bis ${hi}`)
+  : (hi < 1 ? "preschool" : pre ? `preschool to grade ${hi}` : lo === hi ? `grade ${lo}` : `grades ${lo} to ${hi}`);
+const kind: Record<string, [string, string]> = {
+  math: ["math game", "Mathespiel"], languages: ["word game", "Wörterspiel"], science: ["science game", "Wissensspiel"],
+  geography: ["geography game", "Erdkundespiel"], brain: ["brain game", "Denkspiel"], mix: ["learning game", "Lernspiel"],
+};
+const [kindEn, kindDe] = kind[game.split("/")[0]] ?? kind.mix;
+const answer = !entry ? "" : de
+  ? `${entry.de} ist ein kostenloses ${kindDe} für ${grades} (${entry.ages[0]} bis ${entry.ages[1]} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.`
+  : `${entry.en} is a free ${kindEn} for ${grades} (ages ${entry.ages[0]} to ${entry.ages[1]}), in English and German, with no ads and no sign-up.`;
 ---
+{answer && <p class="game-answer">{answer}</p>}
 <section class="kids not-content" aria-labelledby="kids-title" data-lang={de ? "de-DE" : "en-US"}>
   <div class="kids-text">
     <h2 id="kids-title" class="kids-title">🧒 {title ?? T.kids}</h2>
