@@ -16,7 +16,7 @@ export const onRequest = defineRouteMiddleware(async (context, next) => {
   route.head = route.head.filter((t) => !(t.tag === "meta" && t.attrs?.name === "generator"));
   // A game's guide page and the game itself used to share one title ("Tens and Ones"), so search could show the
   // text page where the playable one fits better. The guide page now says it is the how-to.
-  const gameGuide = /^(de\/)?games\/[a-z-]+\/[a-z0-9-]+$/.exec(route.id);
+  const gameGuide = /^(de\/)?games\/(?:[a-z-]+\/[a-z0-9-]+|todays-10)$/.exec(route.id);
   if (gameGuide) {
     const name = route.entry.data.title;
     const how = gameGuide[1] ? `So spielst du ${name} | loopy-Anleitung` : `How to play ${name} | loopy guide`;
