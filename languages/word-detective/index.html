@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bDnmqxjJZeicCGSbQ0k4tarByjQHnKPo018rYDhBB2w='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9WzT2cGwgH+JMbwNH3bNHgxwkBX/bnjVG0K/2K32mrI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-groA4+QlUiGKy5SxnZ+kPCvtamF35StzhAuIgHHewfI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yUiO46utU/rJJNUhP4O5c+fOSXv/ES3d+k5NybYgKkY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9WzT2cGwgH+JMbwNH3bNHgxwkBX/bnjVG0K/2K32mrI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3Agq1deGNxNojYXGqh1CACZ1vZJ/BbpiSjCR38p2eX4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -171,7 +171,17 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 /* Phones: a short counter ("Case 1/5" and smaller dots) and the line share one row. */
 @media (max-width: 599px) { .case { font-size: 0.85rem; gap: 4px; } .case i { width: 10px; height: 10px; } .prompt { font-size: 0.85rem; } .strip { gap: 2px 6px; } }
 @media (max-width: 379px) { .case, .prompt { font-size: 0.8rem; } }
-.clues { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+/* Clues: one open clue is a plain card. Two or more are a stack of cards in a row that you swipe between, so the clue area stays one card high and the grid keeps its room. Dots show which card is showing. */
+.clues { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+.track { display: flex; gap: 10px; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 14px; }
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.track .clue { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+.deck .track { padding-bottom: 4px; }
+.deck .clue { box-shadow: 0 4px 0 -1px var(--line); }
+.dots { display: flex; justify-content: center; gap: 6px; height: 8px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--chip); border: 1px solid var(--line); box-sizing: border-box; }
+.dots i.on { background: var(--accent); border-color: var(--accent); }
 .clue { display: flex; gap: 8px; align-items: flex-start; border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px; background: var(--chip); text-align: left; font-size: 0.95rem; line-height: 1.3; }
 .clue .ic { font-size: 1.25rem; line-height: 1.1; flex: 0 0 auto; }
 .clue b { display: block; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -387,7 +397,7 @@ Loopy.addStrings({
     wdL1: "3 letters", wdL2: "4 letters", wdL3: "5 letters", wdL4: "5, tricky", wdL5: "6 letters",
     wdKbd: "Keyboard works too: type the letters, Backspace erases, Enter checks and goes on.",
     wdCase: "Case {n} of 5", wdCaseShort: "Case {n}/5", wdCaseAria: "Case {n} of 5. {s} solved so far.",
-    wdMore: "🔎 Clue", wdLeft: "{n} left", wdNoClues: "No clues left",
+    wdClues: "Clues. Swipe to switch.", wdMore: "🔎 Clue", wdLeft: "{n} left", wdNoClues: "No clues left",
     wdMean: "What it means", wdHeard: "Heard at the scene", wdFirst: "First letter",
     wdFirstIs: "It starts with “{c}” and has {n} letters.",
     wdGuess: "Guess the {n}-letter word.", wdGuessClue: "Guess the word in 6 tries.",
@@ -409,7 +419,7 @@ Loopy.addStrings({
     wdL1: "3 Buchstaben", wdL2: "4 Buchstaben", wdL3: "5 Buchstaben", wdL4: "5, knifflig", wdL5: "6 Buchstaben",
     wdKbd: "Die Tastatur geht auch: Buchstaben tippen, Rücktaste löscht, Enter prüft und geht weiter.",
     wdCase: "Fall {n} von 5", wdCaseShort: "Fall {n}/5", wdCaseAria: "Fall {n} von 5. Bisher {s} gelöst.",
-    wdMore: "🔎 Hinweis", wdLeft: "{n} übrig", wdNoClues: "Keine Hinweise mehr",
+    wdClues: "Hinweise. Wische zum Wechseln.", wdMore: "🔎 Hinweis", wdLeft: "{n} übrig", wdNoClues: "Keine Hinweise mehr",
     wdMean: "Bedeutung", wdHeard: "Am Tatort gehört", wdFirst: "Erster Buchstabe",
     wdFirstIs: "Es fängt mit „{c}“ an und hat {n} Buchstaben.",
     wdGuess: "Rate das Wort: {n} Buchstaben.", wdGuessClue: "Rate das Wort in 6 Versuchen.",
@@ -497,8 +507,21 @@ function marks(guess, answer) {
     const i = lower(s).indexOf(lower(current.word));
     return i === -1 ? s : s.slice(0, i) + "\u0000" + s.slice(i + current.word.length);
   }
-  function drawClues() {
-    cluesEl.textContent = "";
+  // Two or more open clues are a stack of cards: swipe (or press the arrow keys) to switch. A new clue comes to the front.
+  let shown = 0;
+  const trackEl = document.createElement("div"); trackEl.className = "track";
+  const dotsEl = document.createElement("div"); dotsEl.className = "dots"; dotsEl.setAttribute("aria-hidden", "true");
+  function markDots() { [...dotsEl.children].forEach((d, i) => d.classList.toggle("on", i === shown)); }
+  trackEl.addEventListener("scroll", () => {
+    if (!trackEl.clientWidth) return;
+    const i = Math.max(0, Math.min(clues - 1, Math.round(trackEl.scrollLeft / trackEl.clientWidth)));
+    if (i !== shown) { shown = i; markDots(); }
+  }, { passive: true });
+  function drawClues(slide) {
+    trackEl.textContent = ""; dotsEl.textContent = ""; cluesEl.textContent = "";
+    const deck = clues > 1;
+    cluesEl.classList.toggle("deck", deck);
+    if (!deck) shown = 0;
     for (let i = 0; i < clues; i++) {
       const box = document.createElement("div"); box.className = "clue";
       const ic = document.createElement("span"); ic.className = "ic"; ic.innerHTML = luSvg(["💡", "💬", "🔤"][i]); // no word picture in a clue: it gave the answer away
@@ -511,9 +534,24 @@ function marks(guess, answer) {
         body.appendChild(document.createTextNode(part));
       });
       box.appendChild(ic); box.appendChild(body);
-      cluesEl.appendChild(box);
+      trackEl.appendChild(box);
+      if (deck) dotsEl.appendChild(document.createElement("i"));
     }
+    cluesEl.appendChild(trackEl);
+    if (deck) {
+      cluesEl.appendChild(dotsEl);
+      trackEl.tabIndex = 0; trackEl.setAttribute("role", "group"); trackEl.setAttribute("aria-roledescription", "carousel"); trackEl.setAttribute("aria-label", t("wdClues"));
+      markDots();
+    } else ["tabindex", "role", "aria-roledescription", "aria-label"].forEach(a => trackEl.removeAttribute(a));
     cluesEl.hidden = !clues || answered;
+    if (deck && !cluesEl.hidden) {
+      const w = trackEl.clientWidth;
+      // A new clue slides in from the card before it; any other redraw (resize, Settings) keeps the card that was showing.
+      if (slide && w && shown > 0) {
+        trackEl.scrollLeft = (shown - 1) * w;
+        trackEl.scrollTo({ left: shown * w, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      } else trackEl.scrollLeft = shown * w;
+    }
     const left = CLUES - clues;
     luText(moreBtn, t("wdMore") + " · " + (left ? t("wdLeft", { n: left }) : t("wdNoClues")));
     moreBtn.disabled = !left || answered;
@@ -717,7 +755,7 @@ function marks(guess, answer) {
   nextBtn.addEventListener("click", next);
   wide.addEventListener("change", place);
   goBtn.addEventListener("click", check);
-  moreBtn.addEventListener("click", () => { if (clues < CLUES && !answered) { clues++; drawClues(); Loopy.speech.read(); } });
+  moreBtn.addEventListener("click", () => { if (clues < CLUES && !answered) { clues++; shown = clues - 1; drawClues(true); Loopy.speech.read(); } });
   wordsBtns.forEach(b => b.addEventListener("click", () => { wordsLang = b.dataset.words; store.set("wd.words", wordsLang); store.set("wd.wordsUi", uiLang); recent = []; file = []; summary = false; newCase(); }));
   levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("wd.level.a" + age, level); recent = []; newCase(); }));
   window.addEventListener("loopy:age", (e) => { age = e.detail; recent = []; loadForAge(); newCase(); });

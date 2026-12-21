@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 21 December 2026
+
+- **Word Detective: clues are a stack of cards.** When you open more than one clue, they sit on top of each other like cards. The newest is on top. Swipe left or right to read the others. The letter grid stays big, because the clues no longer take more room with every one. [How to play](/loopy/guide/games/languages/word-detective/).
+
 ## 18 December 2026
 
 - **New game: Number Lab.** Four big ideas in one game, for ages 9 to 15. They are primes and factors, powers and roots, the order of operations like 4 + 3 × 5, and negative numbers. Five levels. The first ones are small: "Is 17 a prime?", squares, and a thermometer below zero. The last one mixes everything, like (−3 + 5)² × 2 − 7. Pick the answer, or type it on the number pad with the new **−** key. Pick a topic in Settings, or play all four. [How to play](/loopy/guide/games/math/number-lab/).

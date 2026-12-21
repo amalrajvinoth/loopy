@@ -7,7 +7,7 @@ A word detective game, like Wordle for kids. The child guesses a mystery word in
 1. Tap the letters to type a word with the right number of letters. Tap **Check**.
 2. Look at the tiles. **Green** means the letter is in the right place. **Yellow** means the letter is in the word, but somewhere else. **Grey** means the letter is not in the word. The keyboard keys turn the same colours.
 3. Try again with what you learned. You have six tries. Any letters count as a try, so you can try sounds.
-4. Stuck? Tap **🔎 Clue** under the keyboard. The first clue says what the word means. The second is a silly sentence with the word missing. The third is the first letter. At the two easiest levels the first clue is open from the start.
+4. Stuck? Tap **🔎 Clue** under the keyboard. The first clue says what the word means. The second is a silly sentence with the word missing. The third is the first letter. At the two easiest levels the first clue is open from the start. Open clues are a stack of cards: the newest is on top. **Swipe** left or right to read the others (or press the arrow keys). Three dots show which card you see.
 5. Found it? **Case closed!** The card shows the word with its picture, what it means and the silly sentence with the word in it. Tap **Hear the word** to hear it. You earn a star.
 6. Not found in six tries? The card shows the word anyway. No star, and the word comes back later in Try again.
 7. Tap **Next case** to go on. After five cases the case file closes: you see the five words with ✅ or ❌, the stars you earned and your rank. **New case file** starts the next five.
@@ -49,7 +49,7 @@ Open them with the gear button.
 - The keyboard works too: type the letters, Backspace erases, Enter checks and goes on. On the screen, the ⌫ key at the start of the bottom row erases. **Check** is the blue button under the keyboard, next to Clue.
 - Every key is the same size, in every row. The keyboard splits its width by its longest row (10 keys in English, 11 in German), and the letters grow with the keys. The ⌫ key takes what the bottom row has left, so the row ends where the rows above end.
 - The case counter ("Case 1 of 5" with five dots) and the line "Guess the 5-letter word" sit above the card, on one line. The card holds only the grid, and the tiles grow to fill it: as big as the card's width and height allow, with small gaps. On a phone on its side, the counter sits above the keyboard.
-- Clues, grid and keyboard share one screen. When open clues need the room, the grid's tiles get smaller, so nothing is cut off.
+- Clues, grid and keyboard share one screen. Open clues are one card high however many are open, so the grid's tiles keep their size and nothing is cut off.
 
 ## Print a worksheet
 
