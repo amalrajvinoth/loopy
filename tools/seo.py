@@ -158,11 +158,60 @@ def seo_block(path, src, age):
     return "\n".join(lines) + "\n"
 
 
+ABOUT_OPEN, ABOUT_CLOSE = "<!-- about -->", "<!-- /about -->"
+ABOUT = re.compile(r"\n *" + re.escape(ABOUT_OPEN) + r".*?" + re.escape(ABOUT_CLOSE), re.S)
+TOP = re.compile(r'(<section class="top"[^>]*>.*?</section>)', re.S)
+GAME_NAMES = re.compile(r'\bg\("([a-z]+)", "([a-z0-9-]+)", "[^"]*", \[(\d+), (\d+)\], "([^"]+)", "([^"]+)"\)')
+KIND = {"math": ("math game", "Mathespiel"), "languages": ("word game", "Wörterspiel"), "science": ("science game", "Wissensspiel"),
+        "geography": ("geography game", "Erdkundespiel"), "brain": ("brain game", "Denkspiel"), "mix": ("learning game", "Lernspiel")}
+LITTLE = {"math/count-along/", "math/find-shapes/", "math/more-or-fewer/", "languages/colours/", "languages/letters/", "brain/pairs/"}
+
+
+def game_names():
+    """{page path: (English name, German name, (youngest, oldest))} from the guide's game list (guide-src/src/games.ts)."""
+    text = (ROOT / "guide-src" / "src" / "games.ts").read_text(encoding="utf-8")
+    out = {f"{sub}/{folder}/": (en, de, (int(a), int(b))) for sub, folder, a, b, en, de in GAME_NAMES.findall(text)}
+    out["mix/daily-mix/"] = ("Today's 10", "Die 10 von heute", TODAY[1])
+    out["mix/class-test/"] = ("Class Test", "Klassenarbeit", (7, 10))
+    return out
+
+
+def about_line(path):
+    """(English, German) one-line answer for a game page: what it is, for which grades, free. The same words as the first
+    line of the game's guide page (guide-src/src/components/KidsBox.astro). None for a page that is not a game."""
+    name = game_names().get(path)
+    if not name:
+        return None
+    en, de, (lo, hi) = name[0], name[1], name[2]
+    young, old = lo, hi
+    lo, hi = lo - 5, min(hi - 5, 10)
+    if hi < 1:
+        g_en, g_de = "preschool", "die Vorschule"
+    elif lo < 1:
+        g_en, g_de = f"preschool to grade {hi}", f"die Vorschule bis Klasse {hi}"
+    elif lo == hi:
+        g_en, g_de = f"grade {lo}", f"Klasse {lo}"
+    else:
+        g_en, g_de = f"grades {lo} to {hi}", f"Klasse {lo} bis {hi}"
+    kind = KIND[path.split("/")[0]]
+    return (f"{en} is a free {kind[0]} for {g_en} (ages {young} to {old}), in English and German, with no ads and no sign-up.",
+            f"{de} ist ein kostenloses {kind[1]} für {g_de} ({young} bis {old} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.")
+
+
+def about_block(path, src):
+    """The line itself, placed after the top section (title and score) of a game page. Little games have none: their children do not read."""
+    line = None if path in LITTLE or not TOP.search(src) else about_line(path)
+    if not line:
+        return src
+    block = f'\n  {ABOUT_OPEN}<p class="about-line" data-de="{esc(line[1])}">{esc(line[0])}</p>{ABOUT_CLOSE}'
+    return TOP.sub(lambda m: m.group(1) + block, src, count=1)
+
+
 def render(path, src, age):
     """The page with its title suffix and its seo block."""
     if 'http-equiv="refresh"' in src:  # a page that only sends the visitor on
         return src
-    src = BLOCK.sub("", src)
+    src = about_block(path, ABOUT.sub("", BLOCK.sub("", src)))
     if path not in HOME_LIKE:
         src = fix_title(src)
     if path == "":
