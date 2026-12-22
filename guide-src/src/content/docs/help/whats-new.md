@@ -10,7 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 22 December 2026
 
-- **Pick the level yourself.** In every game's Settings, a **Level** picker now sits in the same row as **Age**. Tap **−** for an easier level or **+** for a harder one. The level next to the score follows. [Levels](/loopy/guide/playing/levels/).
+- **Pick the level yourself.** In the Settings of every game with levels, a **Level** picker now sits in the same row as **Age**. Tap **−** for an easier level or **+** for a harder one. The level next to the score follows. [Levels](/loopy/guide/playing/levels/).
 
 ## 21 December 2026
 

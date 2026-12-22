@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nMbaRbondjvJRIn4qU0Ajxbp/eV0M34g4LTLLkSLrh8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-F6+67cZKj7+Ag9MamzoVH/cUl7twKK+F4HoBgiZ5RRM=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-/jsUJSc1Sah9gRTA8ZdwqeIyrWu0m1GVUF/VsCSr3qI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SqjV0FOCCuxNql97PC1WHSlfXd2p3Lwq5hBTGSHgIRc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-F6+67cZKj7+Ag9MamzoVH/cUl7twKK+F4HoBgiZ5RRM=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-/jsUJSc1Sah9gRTA8ZdwqeIyrWu0m1GVUF/VsCSr3qI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -577,7 +577,7 @@ function makeProblem(level, want, fixed) {
   loadForAge();
   // Opened from the grown-ups' page to practise one kind: the level that teaches it, for this visit, without saving.
   { const m = /^gd-(read|total|diff|mean|median|cmp)$/.exec(Loopy.log.hint || ""); if (m) { want = m[1]; level = { read: 1, diff: 1, total: 2, mean: 3, median: 3, cmp: 4 }[want]; Loopy.log.hint = ""; } }
-  Loopy.levels.init({ names: ["gdL1", "gdL2", "gdL3", "gdL4"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["gdL1", "gdL2", "gdL3", "gdL4"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; want = ""; store.set("gd.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;

@@ -10,7 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 22. Dezember 2026
 
-- **Wähle die Stufe selbst.** In den Einstellungen jedes Spiels steht jetzt eine **Stufe** in derselben Zeile wie das **Alter**. Tippe auf **−** für eine leichtere Stufe oder auf **+** für eine schwerere. Die Stufe neben dem Punktestand geht mit. [Stufen](/loopy/guide/de/playing/levels/).
+- **Wähle die Stufe selbst.** In den Einstellungen jedes Spiels mit Stufen steht jetzt eine **Stufe** in derselben Zeile wie das **Alter**. Tippe auf **−** für eine leichtere Stufe oder auf **+** für eine schwerere. Die Stufe neben dem Punktestand geht mit. [Stufen](/loopy/guide/de/playing/levels/).
 
 ## 21. Dezember 2026
 

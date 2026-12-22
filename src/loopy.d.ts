@@ -87,7 +87,7 @@ interface LoopyRewards {
 interface LoopyLevels {
   /** The game's ladder: one name per level (a string key for Loopy.t or a function), get() the level the saved
    *  settings mean, set(i) saves level i, base() the level the age picker starts at. */
-  init(opts: { names: (string | (() => string))[]; get: () => number; set: (i: number) => void; base?: () => number; /** true: no buttons on a level-up (a toast), no "a bit easier" offer (Little games). */ quiet?: boolean; [option: string]: any }): any;
+  init(opts: { names: (string | (() => string))[]; get: () => number; set: (i: number) => void; base?: () => number; /** start a new question at the level just picked by hand (the Settings stepper); a game whose set() already does is left out. */ fresh?: () => void; /** true: no buttons on a level-up (a toast), no "a bit easier" offer (Little games). */ quiet?: boolean; [option: string]: any }): any;
   render(): void;
   harder(game?: string): any;
   up(game: string): void;

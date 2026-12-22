@@ -15,7 +15,7 @@ Jedes Spiel hat Stufen, von leicht bis schwer. 10 richtig hintereinander, und es
 
 ## Stufe selbst wählen
 
-Öffne im Spiel **Einstellungen**. Unter **Alter, Aussehen und Ton** steht die **Stufe** in derselben Zeile wie das **Alter**. Tippe auf **−** für eine leichtere Stufe oder auf **+** für eine schwerere. Unter **Dieses Spiel** stehen außerdem die eigenen Wahlen des Spiels.
+Öffne in einem Spiel mit Stufen die **Einstellungen**. Unter **Alter, Aussehen und Ton** steht die **Stufe** in derselben Zeile wie das **Alter**. Tippe auf **−** für eine leichtere Stufe oder auf **+** für eine schwerere. Unter **Dieses Spiel** stehen außerdem die eigenen Wahlen des Spiels.
 
 ## Für jedes Kind gemerkt
 

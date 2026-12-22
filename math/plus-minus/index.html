@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QmqrUwO80ZJ6jFF0oY/GCOf/i+D7oidG0woi7qnkhEA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-aIVC7NC+rTOxLcL79AO8WlBT/AiZ+uU7ZPC2VlnwFWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-omAdO5+ZrPbF+2jTpNFj6MrMJ6fdG5SU3//St82qF34='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-aIVC7NC+rTOxLcL79AO8WlBT/AiZ+uU7ZPC2VlnwFWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -439,7 +439,7 @@ function explain(p) {
   const LADDER = [[20, "add", "no"], [100, "mix", "no"], [100, "mix", "mix"], [1000, "mix", "no"], [1000, "mix", "mix"], [10000, "mix", "mix"], [100000, "mix", "mix"]];
   const rung = (m, rg) => m === 20 ? 0 : m === 100 ? (rg === "no" ? 1 : 2) : m === 1000 ? (rg === "no" ? 3 : 4) : m === 10000 ? 5 : 6;
   const upTo = (n, carry) => () => t(carry ? "pmLvCarry" : "pmUpTo", { n: Loopy.num(n) });
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(),
     names: [upTo(20), upTo(100), upTo(100, true), upTo(1000), upTo(1000, true), upTo(10000), upTo(100000)],
     get: () => rung(max, rgMode), base: () => rung(maxForAge(age), defaultsForAge(age).rg),
     set: (i) => {

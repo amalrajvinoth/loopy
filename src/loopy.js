@@ -1484,6 +1484,8 @@ document.documentElement.classList.add("loopy-building");
 //   get()   the level the child is on now, 0-based, read from the game's settings
 //   set(i)  go to level i: change the settings, save them for this age, redraw
 //   base()  the level the age picker starts at, 0-based (the grown-ups' page and badges use it)
+//   fresh() optional: start a new question at the level just picked. Only the level stepper in Settings calls it,
+//           for a game whose set() keeps the old question (a level-up waits for Next instead)
 // The score row's <div id="level"></div> becomes a "Level 2 of 4" pill. The game goes up a level by itself
 // after 10 right in a row, or 18 of the last 20 right across visits (rewards.correct), with a "Back a step"
 // button; after 3 wrong in the last 5 it offers an easier one, once a visit (rewards.wrong). A game calls
@@ -1563,7 +1565,7 @@ document.documentElement.classList.add("loopy-building");
       [["level-down", "\u2212", -1], ["level-up", "+", 1]].forEach(function (d, k) {
         var b = document.createElement("button"), step = /** @type {number} */ (d[2]);
         b.id = String(d[0]); b.type = "button"; b.textContent = String(d[1]);
-        b.addEventListener("click", function () { go(at() + step); });
+        b.addEventListener("click", function () { go(at() + step); if (L.fresh) L.fresh(); });
         if (k === 1) { var l = document.createElement("span"); l.id = "level-label"; l.setAttribute("aria-live", "polite"); box.appendChild(l); }
         box.appendChild(b);
       });
