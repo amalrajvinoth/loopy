@@ -159,7 +159,7 @@ def seo_block(path, src, age):
 
 
 ABOUT_OPEN, ABOUT_CLOSE = "<!-- about -->", "<!-- /about -->"
-ABOUT = re.compile(r"\n?" + re.escape(ABOUT_OPEN) + r".*?" + re.escape(ABOUT_CLOSE), re.S)
+ABOUT = re.compile(r"\n *" + re.escape(ABOUT_OPEN) + r".*?" + re.escape(ABOUT_CLOSE), re.S)
 TOP = re.compile(r'(<section class="top"[^>]*>.*?</section>)', re.S)
 GAME_NAMES = re.compile(r'\bg\("([a-z]+)", "([a-z0-9-]+)", "[^"]*", \[(\d+), (\d+)\], "([^"]+)", "([^"]+)"\)')
 KIND = {"math": ("math game", "Mathespiel"), "languages": ("word game", "Wörterspiel"), "science": ("science game", "Wissensspiel"),
