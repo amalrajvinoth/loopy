@@ -253,6 +253,17 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("guard: other projects are left alone", hook(gf, {"tool_name": "Write", "tool_input": {"file_path": tmp + "/loopy.js", "content": "x"}},
                                                         project=pathlib.Path(tmp))[0], 0)
 
+# --- the guard hooks fail closed: a crash or a timeout blocks the action, it never lets it through ---------------
+GUARDS = {"guard_files.py", "approval_guard.py", "no_attribution.py"}
+for plugin in ("loopy", "work-style"):
+    for group in json.loads((ROOT / f"plugins/{plugin}/hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].get("PreToolUse", []):
+        for h in group["hooks"]:
+            name = h["command"].rsplit("/", 1)[-1].strip('\\" ')
+            if name in GUARDS:
+                expect(f"fail closed: {name}", h.get("onFailure"), "block")
+                GUARDS.discard(name)
+expect("fail closed: every guard hook was found", GUARDS, set())
+
 if failed:
     print("Plugin hook tests failed:\n - " + "\n - ".join(failed))
     sys.exit(1)

@@ -1,6 +1,8 @@
 ---
 name: improve-ui
 description: Audit a page against its own design source (in loopy, DESIGN.md), prove its UI problems and write a plan another agent can build. Read-only. Use for "/improve-ui <page>" or "review the UI".
+context: fork
+background: false
 ---
 
 <!-- Copied from plugins/loopy/skills/improve-ui/ by plugins/sync.py. Edit the source there, then run python3 plugins/sync.py. -->

@@ -1,6 +1,8 @@
 ---
 name: improve-ui
 description: Audit a page against its own design source (in loopy, DESIGN.md), prove its UI problems and write a plan another agent can build. Read-only. Use for "/improve-ui <page>" or "review the UI".
+context: fork
+background: false
 ---
 
 Source: the `improve-ui` skill by Julien Thibeaut (ibelick), from [ui-skills.com](https://www.ui-skills.com/skills/ibelick/improve-ui) and [github.com/ibelick/ui-skills](https://github.com/ibelick/ui-skills), MIT licence. Copied into the repo so nothing is fetched at run time. Only the description and the "In loopy" section are loopy's own.
