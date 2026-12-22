@@ -200,6 +200,6 @@ Page sizes, sent over the network with `loopy.js`, `loopy.css` and the two fonts
 | Sort It | 84 KB |
 | Life Cycles | 81 KB |
 
-Measured on 1 November 2026 the way `tools/review.py` counts it (text compressed like GitHub Pages does, fonts as they are). The review fails a page over 100 KB. When the faster loading work landed (PR #23), the first pages went from about 60 to 87 KB down to 33 to 51 KB, and Lighthouse scored 100 on a phone on slow 4G. Pages have grown since with more children, offline mode, reading aloud and the report button.
+Measured on 1 November 2026 the way `tools/review.py` counts it (text gzip-compressed, fonts as they are). The review fails a page over 100 KB. When the faster loading work landed (PR #23), the first pages went from about 60 to 87 KB down to 33 to 51 KB, and Lighthouse scored 100 on a phone on slow 4G. Pages have grown since with more children, offline mode, reading aloud and the report button.
 
 Do not add outside scripts, fonts, trackers or analytics. The security rules on each page block them, and they would break the promise that nothing leaves the device.

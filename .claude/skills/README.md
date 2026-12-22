@@ -29,7 +29,7 @@ loopy's rules win over all of them: [AGENTS.md](../../AGENTS.md) first, then [DE
 - `security-review-tob`: semgrep and CodeQL (they clone rule sets and need installs), insecure-defaults (it needs Trail of Bits' workflow runner), and the sharp-edges pages for languages loopy does not use.
 - `accessibility-agents`: the shared `a11y-core` contract, its JSON schema and the parts that return that JSON. Findings go in a plain table instead.
 - `web-quality`: the `web-quality-audit` skill and its shell script; 32 of the 33 claude-seo skills (its technical SEO guide repeated the seo guide here), its scripts and the lines that fetch the live site or use DataForSEO or Google APIs; the steps that download a newer Web Interface Guidelines file.
-- `karpathy-guidelines` (removed 11 Dec 2026): AGENTS.md already says "change only what was asked" and "done means the goal", and its "ask when unsure" goes against loopy's "pick a default and keep going".
+- `karpathy-guidelines` (removed): AGENTS.md already says "change only what was asked" and "done means the goal", and its "ask when unsure" goes against loopy's "pick a default and keep going".
 
 ## Update one
 

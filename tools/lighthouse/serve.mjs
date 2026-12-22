@@ -1,5 +1,5 @@
 // A small web server for the Lighthouse check: the repo at http://127.0.0.1:<port>/loopy/, with gzip, the way
-// GitHub Pages serves it. Lighthouse's own static server does not compress, so the "bytes sent" budget would
+// a static host serves it. Lighthouse's own static server does not compress, so the "bytes sent" budget would
 // count raw sizes. Used by the checks workflow; press Ctrl-C to stop it.
 //
 //   node tools/lighthouse/serve.mjs [port]     default port 8787
