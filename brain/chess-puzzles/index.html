@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-86jXoSvFubFqobBwFKmCkW6QdRshC7gLxd1bP4ROqRU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-D5k4430z5BH3Uj1hiOg2a+UAGuOpJvMVohe6gvnO008='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-86jXoSvFubFqobBwFKmCkW6QdRshC7gLxd1bP4ROqRU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-IWpeyZ2wU9Q774HR1PLo1V1Dk/2r2w4RfFCDGMuWdr0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -192,17 +192,18 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
   /* The board as tall as the screen allows: from under the top bar to the bottom. The title, score and
      Settings sit over the side column beside it, so they take no height from the board. */
   .wrap { flex: 1 1 auto; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: var(--play-gap); row-gap: 0;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr); column-gap: var(--play-gap); row-gap: 0;
     --bar-h: 48px; /* the top bar's height: the loopy back link is its tallest part */ }
   .game-bar { grid-column: 1 / -1; grid-row: 1; margin-bottom: var(--row-gap); }
   .top { grid-column: 2; grid-row: 2; margin-bottom: var(--row-gap); }
-  .settings-panel { grid-column: 2; grid-row: 3; margin-bottom: var(--row-gap); }
+  .wrap > .about-line { grid-column: 2; grid-row: 3; margin-bottom: var(--row-gap); }
+  .settings-panel { grid-column: 2; grid-row: 4; margin-bottom: var(--row-gap); }
   /* Settings open: the page may scroll, so the board keeps the screen's height (less the top bar) by itself. */
   body:has(#settings-panel:not([hidden])) .boardbox { height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--page-pad-top) - var(--page-pad-bottom) - var(--bar-h) - var(--row-gap)); align-self: start; }
   .play, .problem-card { display: contents; }
   .boardbox { grid-column: 1; grid-row: 2 / -1; height: 100%; aspect-ratio: 1; width: auto; }
   /* The words move into the side column here (see placeWords), above the answers and buttons. */
-  .side { grid-column: 2; grid-row: 4; min-height: 0; }
+  .side { grid-column: 2; grid-row: 5; min-height: 0; }
   .side .card-words { flex: 0 1 auto; margin-block: auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; align-items: flex-start; }
   .card-words .question, .card-words .intro, .card-words .feedback { text-align: left; }
   .side .choices, .side .row2 { flex: 0 0 auto; }
@@ -263,7 +264,7 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
       <div id="last5" data-game="chess-puzzles"></div>
     </div>
   </section>
-  <!-- about --><p class="about-line" data-de="Schachrätsel ist ein kostenloses Denkspiel für die Vorschule bis Klasse 10, auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.">Chess Puzzles is a free brain game for preschool to grade 10, in English and German, with no ads and no sign-up.</p><!-- /about -->
+  <!-- about --><p class="about-line" data-de="Schachrätsel ist ein kostenloses Denkspiel für die Vorschule bis Klasse 10 (5 bis 16 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.">Chess Puzzles is a free brain game for preschool to grade 10 (ages 5 to 16), in English and German, with no ads and no sign-up.</p><!-- /about -->
   
   
   

@@ -183,6 +183,7 @@ def about_line(path):
     if not name:
         return None
     en, de, (lo, hi) = name[0], name[1], name[2]
+    young, old = lo, hi
     lo, hi = lo - 5, min(hi - 5, 10)
     if hi < 1:
         g_en, g_de = "preschool", "die Vorschule"
@@ -193,8 +194,8 @@ def about_line(path):
     else:
         g_en, g_de = f"grades {lo} to {hi}", f"Klasse {lo} bis {hi}"
     kind = KIND[path.split("/")[0]]
-    return (f"{en} is a free {kind[0]} for {g_en}, in English and German, with no ads and no sign-up.",
-            f"{de} ist ein kostenloses {kind[1]} für {g_de}, auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.")
+    return (f"{en} is a free {kind[0]} for {g_en} (ages {young} to {old}), in English and German, with no ads and no sign-up.",
+            f"{de} ist ein kostenloses {kind[1]} für {g_de} ({young} bis {old} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.")
 
 
 def about_block(path, src):
