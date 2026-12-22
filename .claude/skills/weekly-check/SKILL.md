@@ -32,7 +32,7 @@ Put what you found in the message as numbered options, one line each, the recomm
 | Found | Do |
 | --- | --- |
 | Nothing red, nothing waiting, plugins in step | Say nothing. The silence is the result. |
-| A red workflow on `main`, a conflict, or a pull request waiting on the owner | One short message: what, where (link), and what the owner should do. Plain English, under 80 words. |
+| A red workflow on `main`, a conflict, or a pull request waiting on the owner | One short message: what, where (link), and what the owner should do. Plain English, short enough to read on a phone. |
 | `drift.py` says the plugins are behind | Run the `evolve` skill: one small pull request "Plugin: learn <what>". Mention it in the same message. |
 | A red Dependabot pull request | The `fix-dependabot` skill, without its merge step. One line in the message: fixed and green, waiting for the owner's merge; or closed and why. |
 | `review.py` names docs that lag | Add it to the message as one line. Do not open a docs pull request from here. |

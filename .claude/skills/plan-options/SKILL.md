@@ -16,7 +16,7 @@ The owner asks "Plan for X" or "Brain-storm: X" and then picks a number. Nothing
    - before and after pictures for anything on screen (a mockup is fine);
    - the recommended option(s) marked ⭐, with one line on why;
    - **Gaps in the ask**, for a big or risky plan: up to five questions the plan cannot answer yet (a password reset for a new sign-in, what happens to saved data), each with the default you will use. Never wait on them; the owner answers with the pick.
-3. **Reply short.** The numbered list, one line per option, ⭐ on the recommendation, and a link to the plan file. No more than 15 lines. End with what to type: a number, several numbers, "go" or "use recommended".
+3. **Reply short.** The numbered list, one line per option, ⭐ on the recommendation, and a link to the plan file. Short enough to read on a phone. End with what to type: a number, several numbers, "go" or "use recommended".
 4. **Stop.** Do not build until the owner answers. Then use the `go` skill.
 
 Keep options truly different (not the same idea in three sizes). Three to eight options. If the honest answer is "only one option makes sense", say so and give it.
