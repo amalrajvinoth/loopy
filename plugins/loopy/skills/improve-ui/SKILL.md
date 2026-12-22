@@ -116,7 +116,7 @@ Under `Improve first`, select one surviving finding with the strongest evidence 
 
 If no candidate survives, write `No supported findings were found.` under `## Findings` and `No supported recommendation.` under `## Improve first`.
 
-If findings survive, stop and ask which to turn into plans. In loopy's `ship-pr` step every surviving finding counts as selected: return them, write no plan, and the builder fixes them in the pull request. If the user already selected a finding or explicitly requested a plan for a described improvement, continue with that scope. If asked to fix or improve directly, offer a plan; never implement it.
+If findings survive, stop and ask which to turn into plans. With `--audit` in the arguments (`ship-pr` passes it) every surviving finding counts as selected: return them, write no plan, and the builder fixes them in the pull request. Without it, save the numbered findings to `design-plans/findings.md` before you stop and ask; a later `/improve-ui <number>` reads that file, because a fork cannot see the earlier chat. If the user already selected a finding or explicitly requested a plan for a described improvement, continue with that scope. If asked to fix or improve directly, offer a plan; never implement it.
 
 ## 6. Specify selected changes
 
