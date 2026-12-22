@@ -272,6 +272,21 @@ interface LoopySync {
 /** Loopy.worksheet(options) builds the printable sheet; Loopy.worksheet.state is where loopy-sheet.js reads it. */
 type LoopyWorksheet = ((o: { [option: string]: any }) => any) & { state?: any };
 
+/** What the progress page hands to Loopy.handout: the numbers and names it has already worked out. */
+interface LoopyHandoutPage {
+  totals(days: string[], game?: string): { r: number; w: number; n: number };
+  pct(c: { r: number; n: number }): number;
+  thisWeek: string[];
+  lastWeek: string[];
+  GAMES: { id: string; name: string; path: string }[];
+  gameOf(id: string): { id: string; path: string };
+  nameOf(id: string): string;
+  kindName(kind: string): string;
+  weakSpots(): any[];
+  sheetSpots(): any[];
+  log(): { days: { [day: string]: any } };
+}
+
 interface Loopy {
   // Languages
   /** "en" or "de" */
@@ -338,13 +353,15 @@ interface Loopy {
   // Lazy parts (after Loopy.load)
   backup: LoopyBackup;
   /** The Report a problem box (loopy-report.js). resume() opens it again at step 2 after Google (true), or does nothing (false). */
-  report?: { open(o?: any): void; snap(): any; resume(): boolean };
+  report?: { open(o?: any): void; snap(node?: any, width?: number, height?: number, paper?: boolean): any; resume(): boolean };
   sheet?: { fill(o?: any): void };
   install?: { open(o?: any): void };
   sync?: LoopySync;
   hello?: { read(): any; start(o?: any): void };
   /** The add and change box for a child and the "Who is playing?" sheet (loopy-kids.js, loaded at the first tap). */
   kidsUi?: { open(id: number | null): void; switcher(): void };
+  /** The weekly card and the practice sheet on the grown-ups' page (loopy-handout.js, loaded at the first tap). */
+  handout?(page: LoopyHandoutPage): { open(): void; print(): void; sheet(tapped: number): void };
   levelsTable?: any;
   /** { at, of, base, name }: the level a child of `age` starts `game` on (loopy-levels.js). */
   levelOf?(game: string, age: number): any;
