@@ -19,6 +19,7 @@ What it writes, from what each page already says (its <title>, its description a
 Nothing here is tracking and nothing loads from another website: the tags are plain text.
 
 Rules checked (--check): one title per page of 10 to 60 characters, a description of 60 to 200, both unique;
+a game page and its guide page do not share half of their description words;
 the share card is a 1200 x 630 PNG under 60 KB; no page in the sitemap is noindex; the AI search bots
 (ChatGPT, Perplexity, Claude) may read every page.
 """
@@ -247,6 +248,35 @@ def guide_problems():
     return out
 
 
+NEAR = 0.5  # share of the same words (of all words in both) at which two descriptions count as almost the same
+
+
+def words(text):
+    """The words of a description that count when comparing two: lower case, 3 letters or more."""
+    return {w for w in re.findall(r"\w+", text.lower()) if len(w) > 2}
+
+
+def overlap_problems(found):
+    """A game page says "play it", its guide page says "how it works and what it teaches". When their descriptions share
+    NEAR or more of their words, search and AI answers see two pages for one question. English only: a game page's German
+    description is made in the browser, so the German guide has nothing in the page to be compared with."""
+    out, guide = [], guide_pages(files=True)
+    moved = {"mix/daily-mix/": "todays-10", "mix/class-test/": "math/class-test"}  # games whose guide page is not under their own folder
+    for path in ages():
+        f = guide.get("guide/games/" + moved.get(path, path.rstrip("/")) + "/")
+        page = found.get(path)
+        if not f or not page:
+            continue
+        d, g = DESC.search(page.read_text(encoding="utf-8")), re.search(r"^description: (.*)$", f.read_text(encoding="utf-8").split("\n---", 2)[0], re.M)
+        if not d or not g:
+            continue
+        a, b = words(html.unescape(d.group(1))), words(g.group(1).strip("\"'"))
+        if len(a & b) / len(a | b) >= NEAR:
+            out.append(f"{f.relative_to(ROOT)}: the description is almost the same as {page.relative_to(ROOT)} "
+                       f"({len(a & b)} of {len(a | b)} words). The game page says what to play, the guide says how it works and what it teaches.")
+    return out
+
+
 def sitemap(found):
     def entry(url, alternates):
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{SITE}{target}"/>' for lang, target in alternates)
@@ -348,7 +378,7 @@ def main():
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(text, encoding="utf-8")
             print(f"{f.relative_to(ROOT)}: updated")
-    bad = problems(found, age) + guide_problems()
+    bad = problems(found, age) + guide_problems() + overlap_problems(found)
     for line in bad:
         print(line)
     if check and not stale and not bad:
