@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 22 December 2026
+
+- **Pick the level yourself.** In every game's Settings, a **Level** picker now sits in the same row as **Age**. Tap **−** for an easier level or **+** for a harder one. The level next to the score follows. [Levels](/loopy/guide/playing/levels/).
+
 ## 21 December 2026
 
 - **Word Detective: clues are a stack of cards.** The clues now have their own row under the keyboard. When you open more than one, they are cards on top of each other. The newest is on top. Swipe left or right to read the others. The title, the case counter and the level share one row on a phone. The letter grid stays big. [How to play](/loopy/guide/games/languages/word-detective/).

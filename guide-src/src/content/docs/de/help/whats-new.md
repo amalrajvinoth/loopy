@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 22. Dezember 2026
+
+- **Wähle die Stufe selbst.** In den Einstellungen jedes Spiels steht jetzt eine **Stufe** in derselben Zeile wie das **Alter**. Tippe auf **−** für eine leichtere Stufe oder auf **+** für eine schwerere. Die Stufe neben dem Punktestand geht mit. [Stufen](/loopy/guide/de/playing/levels/).
+
 ## 21. Dezember 2026
 
 - **Wortdetektiv: Hinweise als Kartenstapel.** Die Hinweise haben jetzt eine eigene Zeile unter der Tastatur. Öffnest du mehr als einen, liegen sie wie Karten übereinander. Der neueste liegt oben. Wische nach links oder rechts, um die anderen zu lesen. Titel, Fall-Zähler und Stufe stehen auf dem Handy in einer Zeile. Das Gitter bleibt groß. [So wird gespielt](/loopy/guide/de/games/languages/word-detective/).

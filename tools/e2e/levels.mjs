@@ -9,6 +9,8 @@
 //   3. Birthday: a child who reached level 5 at age 8 opens the game at age 9 and is still on level 5, and the
 //      grown-ups' levels list says so too. A record without an age (from before) carries nothing.
 //   4. The Last 5 pill shows five dots at most, and old 5-long lists still load.
+//   6. The level stepper in Settings sits in the same row as the age picker, moves the level by hand (saved for the
+//      age, the pill follows), stops at the first and last level, and keeps its row at 360px wide.
 //   5. Today's 10 asks each game at the level the child reached there, draws 10 different games at age 8, and the
 //      chip says the level.
 import http from "node:http";
@@ -189,6 +191,23 @@ console.log("5. Today's 10 at the child's levels");
   // The chip above each problem in the page says the game and its level.
   const chip = await page.locator("#kind").innerText();
   check(/Level \d\/\d/i.test(chip), "the chip says the level: " + chip);
+  check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
+  await ctx.close();
+}
+
+console.log("6. The level stepper next to the age picker");
+{
+  const { ctx, page, errors } = await open("math/make-10/", { "mk.lv.a8": '"100"' });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.click("#settings-toggle");
+  const row = await page.evaluate(() => { const a = document.getElementById("age-picker").getBoundingClientRect(), l = document.getElementById("level-picker").getBoundingClientRect(); return { sameRow: Math.abs(a.top - l.top) < 4, fits: l.right <= innerWidth }; });
+  check(row.sameRow && row.fits, "level and age share one row at 360px: " + JSON.stringify(row));
+  check(await page.locator("#level-label").innerText() === "Level 4/5", "the stepper says Level 4/5");
+  await page.click("#level-up");
+  check((await level(page)).startsWith("Level 5 of 5") && await kid(page, "mk.lv.a8") === '"1000"', "+ goes to level 5 and saves it for age 8");
+  check(await page.locator("#level-up").isDisabled() && await page.locator("#level-label").innerText() === "Level 5/5", "+ stops at the last level");
+  for (let i = 0; i < 4; i++) await page.click("#level-down");
+  check((await level(page)).startsWith("Level 1 of 5") && await page.locator("#level-down").isDisabled(), "− goes down to level 1 and stops");
   check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
   await ctx.close();
 }

@@ -92,7 +92,7 @@ document.documentElement.classList.add("loopy-building");
     en: {
       theme: "Color theme", black: "Black", sunny: "Sunny", ocean: "Ocean", candy: "Candy", forest: "Forest", meadow: "Meadow", contrast: "High contrast",
       easyRead: "Easier to read", easyOn: "On", easyOff: "Off",
-      ageGroup: "Age", ageLabel: "Age {n}", ageTop: "Age {n}+", younger: "Younger", older: "Older",
+      ageGroup: "Age", ageLabel: "Age {n}", ageTop: "Age {n}+", younger: "Younger", older: "Older", levelGroup: "Level", levelEasier: "Easier level", levelHarder: "Harder level",
       soundOn: "Sound on", soundOff: "Sound off", settings: "Settings", language: "Language",
       starsEarned: "Stars earned", starLevel: "star level {n}", levelUp: "You are on star level {n} now!",
       b10: "First Steps", b25: "Rising Star", b50: "Super Learner", b100: "Brain Builder", b150: "Star Collector", b200: "Bright Spark", b250: "Champion",
@@ -114,7 +114,7 @@ document.documentElement.classList.add("loopy-building");
     de: {
       theme: "Farbthema", black: "Schwarz", sunny: "Sonnig", ocean: "Ozean", candy: "Bonbon", forest: "Wald", meadow: "Wiese", contrast: "Hoher Kontrast",
       easyRead: "Leichter lesen", easyOn: "An", easyOff: "Aus",
-      ageGroup: "Alter", ageLabel: "Alter {n}", ageTop: "Alter {n}+", younger: "Jünger", older: "Älter",
+      ageGroup: "Alter", ageLabel: "Alter {n}", ageTop: "Alter {n}+", younger: "Jünger", older: "Älter", levelGroup: "Stufe", levelEasier: "Leichtere Stufe", levelHarder: "Schwerere Stufe",
       soundOn: "Ton an", soundOff: "Ton aus", settings: "Einstellungen", language: "Sprache",
       starsEarned: "Gesammelte Sterne", starLevel: "Sternenstufe {n}", levelUp: "Du bist jetzt auf Sternenstufe {n}!",
       b10: "Erste Schritte", b25: "Aufsteiger", b50: "Super-Lerner", b100: "Denk-Profi", b150: "Sternesammler", b200: "Helles Köpfchen", b250: "Champion",
@@ -1547,7 +1547,37 @@ document.documentElement.classList.add("loopy-building");
     box.setAttribute("aria-label", Loopy.t("levelAria", { n: i + 1, m: n, name: name(i) }));
     var line = /** @type {any} */ (document.getElementById("set-level"));
     if (line && line.refresh) line.refresh();
+    picker();
     if (carry === null) note();
+  }
+  // The level stepper in Settings, in the same row as the age picker: "− Level 3/6 +". It changes the level
+  // by hand through the game's own set(), like the age picker does for the age. Built once, kept fresh by render().
+  function picker() {
+    var box = document.getElementById("level-picker");
+    if (!box) {
+      var age = document.getElementById("age-picker");
+      if (!age || !age.parentNode) return;
+      box = document.createElement("div");
+      box.id = "level-picker"; box.className = "age-picker level-picker";
+      box.setAttribute("role", "group");
+      [["level-down", "levelEasier", "\u2212", -1], ["level-label"], ["level-up", "levelHarder", "+", 1]].forEach(function (d) {
+        var el = document.createElement(d.length > 1 ? "button" : "span");
+        el.id = d[0];
+        if (d.length > 1) {
+          /** @type {HTMLButtonElement} */ (el).type = "button"; el.textContent = d[2];
+          el.addEventListener("click", function () { go(at() + d[3]); });
+        } else el.setAttribute("aria-live", "polite");
+        box.appendChild(el);
+      });
+      age.parentNode.insertBefore(box, age.nextSibling);
+    }
+    var i = at(), n = L.names.length;
+    box.setAttribute("aria-label", Loopy.t("levelGroup"));
+    document.getElementById("level-down").setAttribute("aria-label", Loopy.t("levelEasier"));
+    document.getElementById("level-up").setAttribute("aria-label", Loopy.t("levelHarder"));
+    document.getElementById("level-label").textContent = Loopy.t("levelShort", { n: i + 1, m: n });
+    /** @type {HTMLButtonElement} */ (document.getElementById("level-down")).disabled = i <= 0;
+    /** @type {HTMLButtonElement} */ (document.getElementById("level-up")).disabled = i >= n - 1;
   }
   function harder() {
     if (!L) return null;

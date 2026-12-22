@@ -30,7 +30,7 @@ Ja. In der Ansicht für Erwachsene wählst du unter **Start für die Kleinen** *
 
 ## Was heißt „Stufe 2 von 5“?
 
-Jedes Spiel hat Stufen von leicht bis schwer. Das Alter wählt den Anfang, und das Spiel geht hoch, wenn dein Kind so weit ist. Siehe [Stufen](/loopy/guide/de/playing/levels/).
+Jedes Spiel hat Stufen von leicht bis schwer. Das Alter wählt den Anfang, und das Spiel geht hoch, wenn dein Kind so weit ist. Tippe in den Einstellungen eines Spiels neben dem Alter auf − oder +, um sie von Hand zu ändern. Siehe [Stufen](/loopy/guide/de/playing/levels/).
 
 ## Was ist die Sternenstufe?
 
