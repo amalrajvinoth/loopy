@@ -284,6 +284,18 @@
 }
 .age-picker button:disabled { opacity: 0.35; cursor: default; }
 .age-picker button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+/* With a level stepper next to it (Loopy.levels) the age picker gives up its label's minimum width, so the two share one row;
+   under 400px the label is a little smaller and the round buttons are 32px (44px to tap, through a bigger ::after), so both
+   still fit 360px wide, also at "Age 16+" in German. */
+.controls:has(.level-picker) { column-gap: 8px; }
+.controls:has(.level-picker) .age-picker span { min-width: 0; }
+.level-picker span { white-space: nowrap; }
+@media (max-width: 399px) {
+  .controls:has(.level-picker) .age-picker { gap: 2px; padding: 3px; }
+  .controls:has(.level-picker) .age-picker span { font-size: .9rem; }
+  .controls:has(.level-picker) .age-picker button { width: 32px; height: 32px; }
+  .controls:has(.level-picker) .age-picker button::after { inset: -6px; }
+}
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Who is playing? One chip per child (picture and name), the child playing is filled in.

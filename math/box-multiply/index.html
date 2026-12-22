@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EI/rOkZXFhdlpEZ52AUrJu1sbzw8Tyi4/GKQJ/Lfh1o='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-87zjEkVsrzwPoAbSDoN/ZnW0StRKiyidSvqU1E5sMok=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-/+SNdVCrzG/ooleFrbRN0kaSq7M7xJixN2mgJHbzqzY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xodBbfAtogiY3edgw1A1PdcJKDgS/lSzRErVSFP6jjE='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-87zjEkVsrzwPoAbSDoN/ZnW0StRKiyidSvqU1E5sMok=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-/+SNdVCrzG/ooleFrbRN0kaSq7M7xJixN2mgJHbzqzY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -428,7 +428,7 @@ function hint(p, bx) {
     if (m) { lv = KINDS.indexOf(m[1]); Loopy.log.hint = ""; }
   }
   loadForAge();
-  Loopy.levels.init({ names: LEVELS.map((l, i) => "bmLv" + i),
+  Loopy.levels.init({ fresh: () => newRound(), names: LEVELS.map((l, i) => "bmLv" + i),
     get: () => lv, base: () => levelForAge(age),
     set: (i) => { lv = i; store.set("bm.level.a" + age, lv); recent = []; render(); } });
 

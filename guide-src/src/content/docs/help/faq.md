@@ -30,7 +30,7 @@ Yes. In the grown-up view, under **Little home**, pick **10**, **15** or **20 mi
 
 ## What does "Level 2 of 5" mean?
 
-Each game has levels from easy to hard. The age picks the start, and the game moves up when your child is ready. See [Levels](/loopy/guide/playing/levels/).
+Each game has levels from easy to hard. The age picks the start, and the game moves up when your child is ready. Tap − or + on the Level picker next to Age in a game's Settings to change it by hand. See [Levels](/loopy/guide/playing/levels/).
 
 ## What is the star level?
 

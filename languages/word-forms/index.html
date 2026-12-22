@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-65Fj6MVU4KHJxV0NSDJPlycZ4a+Vy46OQ52393I3F9I='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-FuPVUdNpirvmlYnl6UoNOAYpPUmA40mPEkW0E8pVEEA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0/OTeq973NXTiaoDqDOMFn+I/oZz4TMxx7/XL0do05I='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-FuPVUdNpirvmlYnl6UoNOAYpPUmA40mPEkW0E8pVEEA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -335,7 +335,7 @@ Loopy.addStrings({
   const levelForAge = (a) => a <= 7 ? 1 : a <= 8 ? 2 : a <= 10 ? 3 : a <= 12 ? 4 : 5;
   function loadForAge() { level = store.get("wf.level.a" + age, levelForAge(age), [1, 2, 3, 4, 5]); }
   loadForAge();
-  Loopy.levels.init({ names: ["wfL1", "wfL2", "wfL3", "wfL4", "wfL5"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["wfL1", "wfL2", "wfL3", "wfL4", "wfL5"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("wf.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;

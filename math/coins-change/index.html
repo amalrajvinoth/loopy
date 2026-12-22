@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-psjrHpzyVHi7smmWxmWZk2Yr/sXFjcmaNieT/lqKog4='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-bQpUtARxM3xCqmDUQTafvoINb67NNcHb/eLbwapWmdE='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GGhdnVALyOjYERujuxzrzGCmfo0MYIAfd7XDIbF6CQ8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-bQpUtARxM3xCqmDUQTafvoINb67NNcHb/eLbwapWmdE='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -582,7 +582,7 @@ function tagSvg(c, cur, px) {
     if (m) { lv = { small: "small", count: "count", ch10: "easy", ch: "change" }[m[1]]; Loopy.log.hint = ""; }
   }
   loadForAge();
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({ names: ["ccLvSmall", "ccLvCount", "ccLvEasy", "ccLvChange", "ccLvBig"],
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(), names: ["ccLvSmall", "ccLvCount", "ccLvEasy", "ccLvChange", "ccLvBig"],
     get: () => LEVELS.indexOf(lv), base: () => LEVELS.indexOf(levelForAge(age)),
     set: (i) => { lv = LEVELS[i]; store.set("cc.lv.a" + age, lv); recent = []; render(); } });
 

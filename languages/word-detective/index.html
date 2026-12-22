@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XkcJtDEO6chjqJ0Wkb5kHHrn0rCMaZhhgOtZbxtRXZU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-u0xDy17DTig7lsYlZ87GTWobOGZl4NImHtbCpY4eETY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-0VUMm27GNgQ2cNwUfGvw8ePo8tq8aCwd/HVohjZ0QEg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8TYEJnw08Z0/mMTgAbEbup3zOZdKypHT8SnQ4HMIipM='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-u0xDy17DTig7lsYlZ87GTWobOGZl4NImHtbCpY4eETY=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-0VUMm27GNgQ2cNwUfGvw8ePo8tq8aCwd/HVohjZ0QEg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -521,7 +521,7 @@ function marks(guess, answer) {
     if (m) { level = LENS.indexOf(+m[1]) + 1; Loopy.log.hint = ""; }
   }
   loadForAge();
-  Loopy.levels.init({ names: ["wdL1", "wdL2", "wdL3", "wdL4", "wdL5"],
+  Loopy.levels.init({ fresh: () => newCase(), names: ["wdL1", "wdL2", "wdL3", "wdL4", "wdL5"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("wd.level.a" + age, level); recent = []; render(); } });
   let right = 0, tried = 0, streak = 0;

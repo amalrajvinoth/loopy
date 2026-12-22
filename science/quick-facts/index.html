@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ncsBUTEJEQIW3KrFL2LVOBxSO/HysXuVmFKwKk4OmJY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9S1b5rzfcS000NPTlmiftNCXibHx73Yk+YhVxCRbSig=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-LstUd7eESOyweqqBNSJcJdkaB8gKa+A+DOZSVHlSAsY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rs40zTnGXFJmd6SYXp/HtvZvoTpd1C32V2gB0NBgtVA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9S1b5rzfcS000NPTlmiftNCXibHx73Yk+YhVxCRbSig=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-LstUd7eESOyweqqBNSJcJdkaB8gKa+A+DOZSVHlSAsY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -372,7 +372,7 @@ function makeProblem(lang, topic, level, avoid) {
   const levelForAge = (a) => a <= 8 ? 1 : a <= 10 ? 2 : 3;
   function loadForAge() { level = store.get("qf.level.a" + age, levelForAge(age), [1, 2, 3]); }
   loadForAge();
-  Loopy.levels.init({ names: ["qfL1", "qfL2", "qfL3"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["qfL1", "qfL2", "qfL3"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("qf.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TjNSCeJ3RsClURAAaW3pHcI99nwwKdMeAm/8MlCnwN8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-LxBqi/eylUzaCDuZIJkUZtdUXTbSWr6KCF8sQzqLcK0=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-qIwtPO8HqhGydguqq+3KyrNvMLXboouW6NRHUNmwzWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7k3wM4FhfXSX3UQQWKf0/4PVRmd1GkXXODfK2W7sYHI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-LxBqi/eylUzaCDuZIJkUZtdUXTbSWr6KCF8sQzqLcK0=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-qIwtPO8HqhGydguqq+3KyrNvMLXboouW6NRHUNmwzWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -428,7 +428,7 @@ Loopy.addStrings({
   loadForAge();
   // The first-time hint over the keys says "Tap the numbers": on Draw it the keys are a line and a dot instead.
   if (level === 3) Loopy.addStrings({ en: { hintPad: "Tap — and •, then Check!" }, de: { hintPad: "Tippe — und •, dann Prüfen!" } });
-  Loopy.levels.init({ names: ["toL1", "toL2", "toL3", "toL4", "toL5"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["toL1", "toL2", "toL3", "toL4", "toL5"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("to.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;

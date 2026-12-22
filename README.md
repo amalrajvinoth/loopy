@@ -20,6 +20,7 @@
 - 38 games in maths, words, science, geography and chess
 - English and German, switch any time
 - Games get easier or harder with the child's age
+- A Level picker next to the age in Settings makes a game with levels easier or harder by hand
 - No ads, no sign-up, no tracking
 - Works on phones, tablets and computers, and offline after one visit
 - Stars and progress stay on your device, unless a grown-up turns on Family sync (two families can merge into one)

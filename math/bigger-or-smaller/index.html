@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VlZk3y+X4qGmBf0ngIMvfb0/gapHQv6sUdkVKw+QwxA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-6McyZt8BhvL1IthNw9ITJslABKg9UOaVwnkCb4HsPh4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-nBU5rECe+dobg0TWh9czTumHd8e94lwyi2zXpSekJPs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xzQwzDardhkvqMKREYFD7w3yn3a3cuvNWVPX6RBsWAM='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-6McyZt8BhvL1IthNw9ITJslABKg9UOaVwnkCb4HsPh4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-nBU5rECe+dobg0TWh9czTumHd8e94lwyi2zXpSekJPs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -378,7 +378,7 @@ Loopy.addStrings({
   let mode = store.get("bs.mode.a" + age, modeForAge(age), MODES);
   // Opened from the grown-ups' page to practise one kind: set it for this visit, without saving.
   { const m = /^bs-(cmp|ord|rnd|dec|neg)$/.exec(Loopy.log.hint || ""); if (m) { mode = m[1] === "ord" ? "ord" : m[1] === "rnd" ? "rnd" : "cmp"; Loopy.log.hint = ""; } }
-  Loopy.levels.init({ names: LVS.map(i => i < 5 ? () => t("bsUpTo", { n: Loopy.num(LEVELS[i].max) }) : "bsDecNeg"),
+  Loopy.levels.init({ fresh: () => newRound(), names: LVS.map(i => i < 5 ? () => t("bsUpTo", { n: Loopy.num(LEVELS[i].max) }) : "bsDecNeg"),
     get: () => lv, base: () => levelForAge(age),
     set: (i) => { lv = i; store.set("bs.level.a" + age, lv); render(); } });
   let right = 0, tried = 0, streak = 0;

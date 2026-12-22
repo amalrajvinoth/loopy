@@ -15,7 +15,7 @@ Each game has levels, from easy to hard. Get 10 right in a row and you go up!
 
 ## Pick a level yourself
 
-In the game, open **Settings** and pick a level under **This game**.
+In a game with levels, open **Settings**. Under **Age, look and sound**, the **Level** picker sits in the same row as **Age**. Tap **−** for an easier level or **+** for a harder one. The game also lists its own choices under **This game**.
 
 ## Kept for each child
 
