@@ -369,6 +369,10 @@ Chess Puzzles draws a real wooden board: maple light squares and walnut dark one
 
 Each game has a top bar with the back button on the left, and the star counter, the flag (Report a problem), the child playing and the ⚙ Settings button on the right. The score row sits next to the title when it fits, else under it, on one line: the Last 5 pill, the level pill ("Level 2 of 5", from `Loopy.levels`), then the streak as "🔥 3". Under 420px wide the Last 5 pill drops its word and the level pill says "Level 2/5", with tighter padding, so all three still fit. The score (right out of tried) is kept for screen readers only; grown-ups see the numbers on the How it's going page.
 
+### About line
+
+Under the title and score row of every game except the six Little games sits one muted, centred line (`.about-line`, 0.9rem): "Sort It is a free science game for grades 1 to 7, in English and German, with no ads and no sign-up." It is for search and AI answers and for a grown-up on a big screen. It shows only from 600px wide and 700px tall, so a phone, a phone on its side and a short window keep the whole screen for the game. `tools/seo.py` writes it between `<!-- about -->` marks from the game's name and ages in `guide-src/src/games.ts`, in the same words as the first line of the game's guide page; `data-de` holds the German, which `loopy.js` swaps in.
+
 ### Report a problem
 
 - **Flag button:** a round 44px chip with a flag icon in `muted`, between the star counter and ⚙ Settings. Its name is "Report a problem" ("Problem melden"). If the top bar is too narrow, Settings first shows only its gear and the right-hand buttons sit 4px apart; if that is still too wide (small phones with many stars), the flag hides. After that the back button shows only its arrow, then a long child's name is cut short with "…", and last only the child's picture stays. `loopy.js` adds it to every page with a `.game-bar`.

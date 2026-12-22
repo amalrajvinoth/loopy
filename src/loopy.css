@@ -480,6 +480,12 @@ button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .game-bar.rp-tight .settings-toggle { padding: 0 12px; }
 .game-bar.rp-tight .bar-right { gap: 8px; } /* three same-looking round buttons: 8px keeps a thumb off the neighbour */
 .game-bar.rp-hide .report-toggle { display: none; }
+/* The one-line answer under a game's title (tools/seo.py): for search and AI answers and for a grown-up on a big screen.
+   Phones and short windows keep the whole screen for the game. */
+.about-line { display: none; }
+@media (min-width: 600px) and (min-height: 700px) {
+  .about-line { display: block; margin: 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+}
 .report-toggle:focus-visible, .report-dialog a:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .report-dialog { width: min(94vw, 440px); padding: 16px; }
 .report-dialog form { gap: 10px; }
