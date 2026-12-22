@@ -261,8 +261,9 @@ def overlap_problems(found):
     NEAR or more of their words, search and AI answers see two pages for one question. English only: a game page's German
     description is made in the browser, so the German guide has nothing in the page to be compared with."""
     out, guide = [], guide_pages(files=True)
+    moved = {"mix/daily-mix/": "todays-10", "mix/class-test/": "math/class-test"}  # games whose guide page is not under their own folder
     for path in ages():
-        f = guide.get("guide/games/" + ("todays-10" if path == "mix/daily-mix/" else path.rstrip("/")) + "/")
+        f = guide.get("guide/games/" + moved.get(path, path.rstrip("/")) + "/")
         page = found.get(path)
         if not f or not page:
             continue
