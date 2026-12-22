@@ -481,9 +481,9 @@ button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .game-bar.rp-tight .bar-right { gap: 8px; } /* three same-looking round buttons: 8px keeps a thumb off the neighbour */
 .game-bar.rp-hide .report-toggle { display: none; }
 /* The one-line answer under a game's title (tools/seo.py): for search and AI answers and for a grown-up on a big screen.
-   Phones, tablets on their side and laptops keep the whole screen for the game (Where Is It? lost room for its first-time hint at 1180 x 820). */
+   Phones, tablets and laptops keep the whole screen for the game (at 1180 x 820 Where Is It? lost room for its first-time hint, and at 820 x 1180 a two line German line pushed Times Table Grid's answer out of its card). */
 .about-line { display: none; }
-@media (min-width: 600px) and (min-height: 900px) {
+@media (min-width: 1100px) and (min-height: 900px) {
   .about-line { display: block; margin: 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
 }
 .report-toggle:focus-visible, .report-dialog a:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }

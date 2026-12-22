@@ -371,7 +371,7 @@ Each game has a top bar with the back button on the left, and the star counter, 
 
 ### About line
 
-Under the title and score row of every game except the six Little games sits one muted, centred line (`.about-line`, 0.9rem): "Sort It is a free science game for grades 1 to 7, in English and German, with no ads and no sign-up." It is for search and AI answers and for a grown-up on a big screen. It shows only from 600px wide and 900px tall (a tablet held upright, a tall monitor), so a phone, a tablet on its side and a laptop keep the whole screen for the game. At 1180 × 820 the line took the room the first-time hint needs in Where Is It?. `tools/seo.py` writes it between `<!-- about -->` marks from the game's name and ages in `guide-src/src/games.ts`, in the same words as the first line of the game's guide page; `data-de` holds the German, which `loopy.js` swaps in.
+Under the title and score row of every game except the six Little games sits one muted, centred line (`.about-line`, 0.9rem): "Sort It is a free science game for grades 1 to 7, in English and German, with no ads and no sign-up." It is for search and AI answers and for a grown-up on a big screen. It shows only from 1100px wide and 900px tall (a monitor), so every phone, tablet and laptop keeps the whole screen for the game: at 1180 × 820 the line took the room Where Is It? needs for its first-time hint, and at 820 × 1180 a two line German line pushed Times Table Grid's answer out of its card. `tools/seo.py` writes it between `<!-- about -->` marks from the game's name and ages in `guide-src/src/games.ts`, in the same words as the first line of the game's guide page; `data-de` holds the German, which `loopy.js` swaps in.
 
 ### Report a problem
 
