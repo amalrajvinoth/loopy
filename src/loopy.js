@@ -1560,14 +1560,12 @@ document.documentElement.classList.add("loopy-building");
       box = document.createElement("div");
       box.id = "level-picker"; box.className = "age-picker level-picker";
       box.setAttribute("role", "group");
-      [["level-down", "levelEasier", "\u2212", -1], ["level-label"], ["level-up", "levelHarder", "+", 1]].forEach(function (d) {
-        var el = document.createElement(d.length > 1 ? "button" : "span");
-        el.id = d[0];
-        if (d.length > 1) {
-          /** @type {HTMLButtonElement} */ (el).type = "button"; el.textContent = d[2];
-          el.addEventListener("click", function () { go(at() + d[3]); });
-        } else el.setAttribute("aria-live", "polite");
-        box.appendChild(el);
+      [["level-down", "\u2212", -1], ["level-up", "+", 1]].forEach(function (d, k) {
+        var b = document.createElement("button"), step = /** @type {number} */ (d[2]);
+        b.id = String(d[0]); b.type = "button"; b.textContent = String(d[1]);
+        b.addEventListener("click", function () { go(at() + step); });
+        if (k === 1) { var l = document.createElement("span"); l.id = "level-label"; l.setAttribute("aria-live", "polite"); box.appendChild(l); }
+        box.appendChild(b);
       });
       age.parentNode.insertBefore(box, age.nextSibling);
     }
