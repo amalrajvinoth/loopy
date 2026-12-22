@@ -141,7 +141,7 @@ document.documentElement.classList.add("loopy-building");
     var tt = document.querySelector("title[data-sfx]"); if (tt) tt.textContent += tt.getAttribute("data-sfx");
     document.querySelectorAll("[data-t-aria]").forEach(function (el) { el.setAttribute("aria-label", Loopy.t(el.getAttribute("data-t-aria"))); });
     // The one-line answer under a game's title (tools/seo.py writes it in English and keeps the German in data-de).
-    if (lang === "de") document.querySelectorAll(".about-line").forEach(function (el) { el.textContent = el.dataset.de; });
+    if (lang === "de") document.querySelectorAll(".about-line").forEach(function (el) { el.textContent = el.getAttribute("data-de"); });
     document.querySelectorAll("[data-t-placeholder]").forEach(function (el) { el.setAttribute("placeholder", Loopy.t(el.getAttribute("data-t-placeholder"))); });
     var box = document.getElementById("lang-picker");
     if (box) {
