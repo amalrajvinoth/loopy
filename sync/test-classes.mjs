@@ -83,7 +83,9 @@ export async function testClasses(ok) {
   ok(codes.join() === "200,200,200,200,200,200,429", "classes: one address makes 6 classes a minute (" + codes.join() + ")");
 
   const jammed = newEnv({ LIMIT_JOIN: limiter(0) });
-  ok((await call(jammed, "POST", "/c/" + b.id, b.body)).n === 429 && [...jammed.LIMIT_JOIN.seen.keys()].join() === "ab12" && count(jammed, "classes") + count(jammed, "pupils") === 0, "classes: making one counts once against its tag, before a 409 could tell of a taken id");
+  ok((await call(jammed, "POST", "/c/" + b.id, b.body)).n === 429 && [...jammed.LIMIT_JOIN.seen.keys()].join() === "ab12" && count(jammed, "classes") + count(jammed, "pupils") === 0, "classes: making one past the tag's limit is refused, before a 409 could tell of a taken id");
+  const calm = newEnv({ LIMIT_JOIN: limiter(60) });
+  ok((await call(calm, "POST", "/c/" + b.id, b.body)).n === 200 && calm.LIMIT_JOIN.seen.get("ab12") === 1, "classes: making one counts exactly once against its tag");
   const twice = newEnv();
   let other;
   twice.CLASSES.before = async () => { other = await call(twice, "POST", "/c/" + b.id, b.body); };
@@ -194,6 +196,8 @@ export async function testClasses(ok) {
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: the second of two teacher saves changes nothing: 412");
   x = await race("r5", g => g.pupil(1), g => g.pupil(2));
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: two devices of one pupil save at once: the second changes nothing: 412");
+  x = await race("r5b", g => g.pupil(1), g => g.pupil(1));
+  ok(x.inner === 200 && x.outer === 200 && x.same, "races: the same save twice at once: both 200, saved once");
   x = await race("r6", g => g.pupil(), g => g.remove());
   ok(x.inner === 200 && x.outer === 404 && x.left === 0, "races: a pupil's save after the class is deleted makes no row: 404");
   x = await race("r7", g => g.card(), g => g.remove());
@@ -228,7 +232,8 @@ export async function testClasses(ok) {
     && (await call(env, "POST", `/p/${c1.body.p[0].i}?e=${known}`, { k: KEY, b: copy("after") }, "11.0.0.4")).n === 200
     && (await call(env, "GET", "/p/" + c2.body.p[0].i, undefined, "11.0.0.4")).n === 200, "limits: a known copy and a save on top of it still work then, and the other class is not slowed");
   const again = { k: KEY, b: copy("after") };
-  ok((await call(env, "POST", `/p/${c1.body.p[0].i}?e=${known}`, again, "11.0.0.6")).n === 200, "limits: the same save again, after a lost answer, is 200 also past the limit");
+  const counts = () => JSON.stringify([...env.LIMIT_JOIN.seen]), was = counts();
+  ok((await call(env, "POST", `/p/${c1.body.p[0].i}?e=${known}`, again, "11.0.0.6")).n === 200 && counts() === was, "limits: the same save again, after a lost answer, is 200 also past the limit and not counted");
   const dead = { limit: async () => { throw new Error("down"); } };
   ok((await call({ ...env, LIMIT_JOIN: dead, LIMIT_CLASS: dead }, "GET", "/p/" + c1.body.p[0].i, undefined, "12.0.0.1")).n === 200, "limits: a limiter that fails lets the request through");
 

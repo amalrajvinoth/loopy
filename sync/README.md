@@ -142,7 +142,7 @@ A teacher's class with up to 30 pupil places. **This is only the server, and it 
 
 **Guessing.** There are 32 x 32 x 32 x 32 = 1,048,576 own codes. Someone who knows the class code and runs a script at 60 a minute without stopping needs about 9 hours to open any one of 30 pupils, and about 6 days for a chosen one. Cloudflare counts per location, so a script spread over many locations could be faster. A new code for a pupil (`/c/<id>/new`) shuts the old card at once. The limit also means a classmate could use up the minute for the whole class; devices that have the newest copy carry on. Teachers are trusted here: with a teacher's key, New code can ask whether an id in another class is taken.
 
-**For the pages that come next.** Read with the known hash first, then save. On `412` read once and merge. On `429` wait a few seconds and try again. A device that saves first and reads later uses the class's minute twice as fast.
+**For the pages that come next.** Read with the known hash first, then save. On `412` read once and merge. On `429` wait a few seconds, then longer each time, up to a minute. After a lost answer send the same locked copy again; do not lock it again. Every lock needs a new random IV, the first copies too: with a fixed one, a guesser could make the same copy and try codes without being counted. A device that saves first and reads later uses the class's minute twice as fast.
 
 **The end.** Every class has a delete date, at most 400 days ahead, which the teacher can move. From that moment it answers `404`. The nightly job then removes at most 200 ended classes a night (2 queries), so the end of a school year does not use up a day's writes. The rest go the next nights.
 

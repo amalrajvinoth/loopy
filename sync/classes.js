@@ -226,18 +226,19 @@ async function route(req, url, env, send, { lockedOk, over }) {
     if ((want && !HASH.test(want)) || !isKey(body.k) || !copy(body.b, MAX_COPY)) return send(400);
     const pid = await pupilId(p[1]), k = await keyHash(body.k);
     const row = await pupilRow(db, pid, now);
-    // Only a save on top of the newest copy proves the device was in before. Everything else is counted per tag, also the
-    // right key with an older hash: a guesser makes the key together with the id, so a 412 past the limit would tell a
+    // Only a save on top of the newest copy, or the same save again, proves the device was in before. Everything else is
+    // counted per tag, also the right key with an older hash: a guesser makes the key together with the id, so a 412 past the limit would tell a
     // hit from a miss. No row and a wrong key are one answer, and no row is ever made.
     const mine = !!row && row.k === k, e = await sha(body.b);
-    // The same save again, because its answer was lost. Every lock is different, so only a device that has this copy can send it.
+    // The same save again, because its answer was lost. Every lock has a new random IV, so only a device that has this very
+    // copy can send it.
     if (mine && e === row.e) return send(200, { e });
     if (!mine || want !== row.e) return await over(env.LIMIT_JOIN, tag) ? send(429) : mine ? send(412, { e: row.e }) : send(404);
     if (now - row.t < MIN_GAP) return send(429);
     const r = await db.prepare("UPDATE pupils SET e = ?1, b = ?2, t = ?3 WHERE id = ?4 AND k = ?5 AND e = ?6").bind(e, body.b, now, pid, k, row.e).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e });
     const cur = await pupilRow(db, pid, now);
-    return cur ? send(412, { e: cur.e }) : send(404);
+    return !cur ? send(404) : cur.e === e ? send(200, { e }) : send(412, { e: cur.e });
   }
 }
 
