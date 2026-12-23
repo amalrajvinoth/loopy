@@ -1342,5 +1342,8 @@ ok(authLimited.LIMIT_AUTH_START.seen.get("9.9.9.9") === 5 && authLimited.LIMIT_A
 
 globalThis.fetch = realFetch;
 
+// Class codes (sync/classes.js), with their own stand-in database.
+await (await import("./test-classes.mjs")).testClasses(ok);
+
 console.log(fails ? `${fails} failed` : "All sync server tests pass.");
 process.exit(fails ? 1 : 0);
