@@ -91,6 +91,12 @@ export async function testClasses(ok) {
   twice.CLASSES.before = async () => { other = await call(twice, "POST", "/c/" + b.id, b.body); };
   ok((await call(twice, "POST", "/c/" + b.id, b.body)).n === 200 && other.n === 200 && count(twice, "pupils") === 2, "classes: the same class made twice at once: both 200, one class");
 
+  // A body with no Content-Length is cut off at the limit, not read to its end
+  let pulled = 0;
+  const long = new ReadableStream({ pull(s) { if (++pulled > 1000) s.close(); else s.enqueue(new Uint8Array(10000).fill(65)); } });
+  const big413 = await worker.fetch(new Request("https://sync.test/p/ab12" + a.id, { method: "POST", body: long, duplex: "half", headers: { Origin: "https://loopykids.de" } }), env);
+  ok(big413.status === 413 && pulled < 20, "classes: a long body without a length is cut off: 413 after " + pulled + " parts");
+
   // The teacher record
   r = await call(env, "GET", "/c/" + a.id);
   ok(r.n === 200 && r.j.e === e1 && r.j.b === a.body.b && r.j.d === a.body.d && Object.keys(r.j).join() === "e,b,d", "classes: the teacher reads the record");
@@ -104,7 +110,11 @@ export async function testClasses(ok) {
   r = await call(env, "POST", `/c/${a.id}?e=${e1}`, rec);
   ok(r.n === 412 && r.j.e === e2, "classes: save over an older record: 412 with the new hash");
   const end = Date.now() + 200 * DAY;
-  ok((await call(env, "POST", `/c/${a.id}?e=${e2}`, { ...rec, d: end })).n === 200 && (await call(env, "GET", "/c/" + a.id)).j.d === end, "classes: a save can move the end date");
+  ok((await call(env, "POST", `/c/${a.id}?e=${e2}`, { ...rec, d: end })).n === 409 && (await call(env, "GET", "/c/" + a.id)).j.d === a.body.d, "classes: a new end date with the same copy: 409, nothing changed");
+  ok((await call(env, "POST", `/c/${a.id}?e=${e2}`, rec)).n === 200, "classes: the same teacher save again: 200");
+  const moved = { ...rec, b: copy("t3"), d: end };
+  r = await call(env, "POST", `/c/${a.id}?e=${e2}`, moved);
+  ok(r.n === 200 && (await call(env, "GET", `/c/${a.id}?e=${e2}`)).j.d === end && (await call(env, "POST", `/c/${a.id}?e=${r.j.e}`, moved)).n === 200, "classes: a save can move the end date, and a device with the old hash sees it");
 
   // The teacher's list of pupils
   r = await call(env, "GET", `/c/${a.id}/p`);
@@ -177,8 +187,8 @@ export async function testClasses(ok) {
     older(en);
     const go = {
       pupil: (w = 1) => call(en, "POST", `${at}?e=${ph}`, { k: KEY, b: copy("pupil saves " + w) }),
-      teacher: (w = 1) => call(en, "POST", `/c/${c.id}?e=${c.e}`, { k: KEY, b: copy("teacher saves " + w) }),
-      card: async (i = "new", w = "card") => call(en, "POST", `/c/${c.id}/new?e=${c.e}`, { k: KEY, b: copy("record " + w), n: 1, o: ph, i: i === "new" ? "5555" + await sha("new " + x) : i, w: OTHER, p: copy("moved") }),
+      teacher: (w = 1, d) => call(en, "POST", `/c/${c.id}?e=${c.e}`, { k: KEY, b: copy("teacher saves " + w), d }),
+      card: async (i = "new", key = OTHER, b = copy("record card")) => call(en, "POST", `/c/${c.id}/new?e=${c.e}`, { k: KEY, b, n: 1, o: ph, i: i === "new" ? "5555" + await sha("new " + x) : i, w: key, p: copy("moved") }),
       remove: () => call(en, "POST", `/c/${c.id}?del=1`, { k: KEY })
     };
     let inner;
@@ -194,6 +204,8 @@ export async function testClasses(ok) {
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: New code after a teacher's save changes nothing: 412");
   x = await race("r4", g => g.teacher(1), g => g.teacher(2));
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: the second of two teacher saves changes nothing: 412");
+  x = await race("r4b", g => g.teacher(1), g => g.teacher(2, Date.now() + 300 * DAY));
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: a teacher's save without a date never puts the old end date back: 412");
   x = await race("r5", g => g.pupil(1), g => g.pupil(2));
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: two devices of one pupil save at once: the second changes nothing: 412");
   x = await race("r5b", g => g.pupil(1), g => g.pupil(1));
@@ -207,6 +219,10 @@ export async function testClasses(ok) {
   // The new id is already another place's, and pupil 1 saves in between: the teacher record must not change alone.
   x = await race("r9", (g, c) => g.card(c.body.p[1].i), g => g.pupil());
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: New code with another place's id never changes the record alone");
+
+  // The one that gets in first sends the old teacher record again, so only its write key tells the two apart.
+  x = await race("r10", g => g.card(), (g, c) => g.card("new", KEY, c.body.b));
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: New code with the same id and another key changes nothing: 412");
 
   // A school: two classes behind one address, with the limiters at their real numbers
   env = newEnv(real());
@@ -290,4 +306,6 @@ export async function testClasses(ok) {
 
   const makes = file("../.github/workflows/sync.yml").split("\n").filter(l => !/^\s*#/.test(l) && l.includes("d1 create loopy-classes"));
   ok(makes.length === 1 && makes[0].replace(/#.*/, "").includes("--jurisdiction eu"), "classes: the deploy makes loopy-classes in the EU");
+  const yml = file("../.github/workflows/sync.yml"), stop = yml.indexOf('"$(find_place loopy-classes)" != eu');
+  ok(stop > 0 && stop < yml.indexOf("s/CLASSES_ID/") && stop < yml.indexOf("w deploy"), "classes: the deploy stops when loopy-classes is not in the EU");
 }

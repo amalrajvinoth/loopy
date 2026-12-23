@@ -13,7 +13,8 @@
 //                             200 {e} (also for an exact repeat), 403 wrong a or the id has another key, 409 the id or
 //                             a pupil id is taken, 503 no CLASS_KEY
 //   GET  /c/<id>?e=<hash>     200 {e, b, d} the teacher record, 204 unchanged, 404
-//   POST /c/<id>?e=<hash>     {k, b, d?} save the record: 200 {e}, 403, 404, 412 {e}
+//   POST /c/<id>?e=<hash>     {k, b, d?} save the record: 200 {e}, 403, 404, 412 {e}. A new date d
+//                             needs a newly locked b (409 without), so the hash changes and other devices see it
 //   GET  /c/<id>/p?after=<n>  200 {p: [{n, e, b, t}]} the pupils after place n, 10 at most, or 404
 //   POST /c/<id>/new?e=<hash> {k, b, n, o, i, w, p} a lost card: b the new record, n the place, o the hash of the
 //                             pupil copy the teacher read, i the new tag + id, w the new write key, p the copy locked
@@ -27,6 +28,7 @@
 // Every route: 400 bad shape, 405, 413, 429, and 503 when the database, a table or a binding is not there.
 // A class past d answers 404 everywhere at once, before the nightly job has removed it.
 import { sha } from "./auth.js";
+import { readCapped } from "./report.js";
 
 const CLASS = /^\/c\/([0-9a-f]{32})(\/p|\/new)?$/;
 const PUPIL = /^\/p\/([0-9a-f]{36})$/;
@@ -69,8 +71,8 @@ async function route(req, url, env, send, { lockedOk, over }) {
   const copy = (b, max) => typeof b === "string" && b.length <= max && lockedOk(b);
   const read = async () => {
     if (Number(req.headers.get("Content-Length") || 0) > MAX_BODY) return { status: 413 };
-    const text = await req.text();
-    if (text.length > MAX_BODY) return { status: 413 };
+    const text = await readCapped(req, MAX_BODY);
+    if (text === null) return { status: 413 };
     let body;
     try { body = JSON.parse(text); } catch (e) { return { status: 400 }; }
     return body && typeof body === "object" && !Array.isArray(body) ? { body } : { status: 400 };
@@ -137,7 +139,9 @@ async function route(req, url, env, send, { lockedOk, over }) {
     if (row.k !== k) return send(403);
     if (want !== row.e) return send(412, { e: row.e });
     const e = await sha(body.b), d = body.d === undefined ? row.d : body.d;
-    if (e === row.e && d === row.d) return send(200, { e });
+    // The date never changes without the hash. So a save that sends no date cannot put an old one back over a new one,
+    // and a device that asks with its hash hears of the new date.
+    if (e === row.e) return d === row.d ? send(200, { e }) : send(409);
     const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7").bind(e, body.b, d, now, id, k, row.e).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e });
     const cur = await teacherRow(db, id, now);
@@ -177,12 +181,12 @@ async function route(req, url, env, send, { lockedOk, over }) {
     let r;
     try {
       // Both change or neither: a batch is one transaction, and each statement asks for the other's row. The second one
-      // asks for exactly the row the first one wrote (id, place and copy), not just the id somewhere in the class.
+      // asks for exactly the row the first one wrote (id, place, copy and key), not just the id somewhere in the class.
       r = await db.batch([
         db.prepare("UPDATE pupils SET id = ?1, k = ?2, e = ?3, b = ?4, t = ?5 WHERE c = ?6 AND n = ?7 AND e = ?8 AND EXISTS (SELECT 1 FROM classes WHERE id = ?6 AND k = ?9 AND e = ?10 AND d > ?5)")
           .bind(pid, w, pe, body.p, now, id, body.n, body.o, k, first.row.e),
-        db.prepare("UPDATE classes SET e = ?1, b = ?2, t = ?3 WHERE id = ?4 AND k = ?5 AND e = ?6 AND EXISTS (SELECT 1 FROM pupils WHERE id = ?7 AND c = ?4 AND n = ?8 AND e = ?9)")
-          .bind(e, body.b, now, id, k, first.row.e, pid, body.n, pe)
+        db.prepare("UPDATE classes SET e = ?1, b = ?2, t = ?3 WHERE id = ?4 AND k = ?5 AND e = ?6 AND EXISTS (SELECT 1 FROM pupils WHERE id = ?7 AND c = ?4 AND n = ?8 AND e = ?9 AND k = ?10)")
+          .bind(e, body.b, now, id, k, first.row.e, pid, body.n, pe, w)
       ]);
     } catch (err) {
       if (!taken(err)) throw err;
