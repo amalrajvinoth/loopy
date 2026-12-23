@@ -198,8 +198,8 @@ export default {
     const now = Date.now();
     const cut = now - KEEP_DAYS * 86400000;
     // An email linked to a copy that expires would keep pointing at it: drop those links first, then delete the
-    // copies. Set-based, up to 99 ids per statement (D1 allows 100 bound values), all in one batch per database, so a night stays at most
-    // at most 48 of the free plan's 50 queries (with the testers delete and the 2 for ended classes at the end). At most 693 copies a
+    // copies. Set-based, up to 99 ids per statement (D1 allows 100 bound values), all in one batch per database, so a night stays
+    // at 48 or fewer of the free plan's 50 queries (with the testers delete and the 2 for ended classes at the end). At most 693 copies a
     // night; the rest go the next night.
     const old = await env.DB.prepare("SELECT id FROM families WHERE t < ? LIMIT 693").bind(cut).all();
     const ids = (old.results || []).map(r => r.id);

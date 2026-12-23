@@ -139,7 +139,7 @@ export async function testClasses(ok) {
   env.CLASSES.failOn = null;
   const join = { ...env, LIMIT_JOIN: limiter(0) };
   ok((await call(join, "POST", `/c/${a.id}/new?e=${cur}`, card)).n === 429 && (await call(join, "POST", `/c/${a.id}/new?e=${cur}`, { ...card, i: a.body.p[1].i })).n === 429
-    && join.LIMIT_JOIN.seen.get("ab12") === 2 && dump(env) === before, "new code: counts against the new tag before it says anything about the id");
+    && join.LIMIT_JOIN.seen.get("new:" + a.id) === 2 && join.LIMIT_JOIN.seen.size === 1 && dump(env) === before, "new code: has its own count per class, spent before it says anything about the id");
   ok(dump(env) === before, "new code: none of the refused ones changed anything");
   r = await to(card);
   ok(r.n === 200 && r.j.e === await sha(card.b), "new code: 200");
@@ -152,11 +152,47 @@ export async function testClasses(ok) {
   const rows = dump(env);
   const secrets = [fresh, fresh.slice(4), ...a.body.p.flatMap(x => [x.i, x.i.slice(4)]), KEY, OTHER, CLASS_KEY];
   ok(secrets.every(s => !rows.includes(s)), "classes: the tables hold no pupil address, no pupil id and no key");
+  // A new column needs a look here first: nothing made from the class code alone (such as the tag) may be stored. b is last.
+  const cols = t => env.CLASSES.db.prepare("SELECT name FROM pragma_table_info(?)").all(t).map(x => x.name).join();
+  ok(cols("classes") === "id,k,e,c,t,d,b" && cols("pupils") === "id,c,n,k,e,t,b", "classes: the tables have exactly these columns, the long copy last");
 
   // Delete
   ok((await call(env, "POST", `/c/${a.id}?del=1`, { k: OTHER })).n === 403 && count(env, "pupils") === 30, "classes: delete with a wrong key: 403");
   ok((await call(env, "POST", `/c/${a.id}?del=1`, { k: KEY })).n === 200 && count(env, "classes") + count(env, "pupils") === 0, "classes: delete takes the class and its pupils");
   ok((await call(env, "POST", `/c/${a.id}?del=1`, { k: KEY })).n === 404, "classes: delete again: 404");
+
+  // Two requests at once: before lets the second one in between the first one's read and its write
+  const race = async (x, first, second) => {
+    const en = newEnv(), c = await make(en, x, "5555", 3), at = "/p/" + c.body.p[0].i, ph = await sha(c.body.p[0].b);
+    older(en);
+    const go = {
+      pupil: () => call(en, "POST", `${at}?e=${ph}`, { k: KEY, b: copy("pupil saves") }),
+      teacher: (w = 1) => call(en, "POST", `/c/${c.id}?e=${c.e}`, { k: KEY, b: copy("teacher saves " + w) }),
+      card: async (i = "new", w = "card") => call(en, "POST", `/c/${c.id}/new?e=${c.e}`, { k: KEY, b: copy("record " + w), n: 1, o: ph, i: i === "new" ? "5555" + await sha("new " + x) : i, w: OTHER, p: copy("moved") }),
+      remove: () => call(en, "POST", `/c/${c.id}?del=1`, { k: KEY })
+    };
+    let inner;
+    en.CLASSES.before = async () => { inner = await second(go, c); en.snap = dump(en); };
+    const outer = await first(go, c);
+    return { outer: outer.n, inner: inner && inner.n, same: dump(en) === en.snap, left: count(en, "pupils"), en, c };
+  };
+  let x = await race("r1", g => g.pupil(), g => g.card());
+  ok(x.inner === 200 && x.outer === 404 && x.same, "races: a pupil's save after New code changes nothing: 404");
+  x = await race("r2", g => g.card(), g => g.pupil());
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: New code after a pupil's save changes nothing: 412");
+  x = await race("r3", g => g.card(), g => g.teacher());
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: New code after a teacher's save changes nothing: 412");
+  x = await race("r4", g => g.teacher(1), g => g.teacher(2));
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: the second of two teacher saves changes nothing: 412");
+  x = await race("r6", g => g.pupil(), g => g.remove());
+  ok(x.inner === 200 && x.outer === 404 && x.left === 0, "races: a pupil's save after the class is deleted makes no row: 404");
+  x = await race("r7", g => g.card(), g => g.remove());
+  ok(x.inner === 200 && x.outer === 404 && x.left === 0, "races: New code after the class is deleted makes no row: 404");
+  x = await race("r8", g => g.card(), g => g.card());
+  ok(x.inner === 200 && x.outer === 200 && x.same, "races: the same New code twice at once: both 200, changed once");
+  // The new id is already another place's, and pupil 1 saves in between: the teacher record must not change alone.
+  x = await race("r9", (g, c) => g.card(c.body.p[1].i), g => g.pupil());
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: New code with another place's id never changes the record alone");
 
   // A school: two classes behind one address, with the limiters at their real numbers
   env = newEnv(real());
@@ -172,14 +208,15 @@ export async function testClasses(ok) {
   const hit = await call(env, "GET", "/p/" + c1.body.p[0].i, undefined, "11.0.0.1");
   const miss = await call(env, "GET", "/p/1111" + await sha("miss"), undefined, "11.0.0.2");
   const wrongKey = await call(env, "POST", `/p/${c1.body.p[0].i}?e=`, { k: OTHER, b: copy(1) }, "11.0.0.3");
+  const oldHash = await call(env, "POST", `/p/${c1.body.p[0].i}?e=${"0".repeat(32)}`, { k: KEY, b: copy(1) }, "11.0.0.5");
   const same = x => x.n + "|" + x.text + "|" + x.h;
-  ok(hit.n === 429 && same(hit) === same(miss) && same(hit) === same(wrongKey), "limits: past 60 for one tag, a hit, a miss and a wrong key get the identical 429");
-  ok(env.CLASSES.log.length === 3 && env.CLASSES.log.every(q => !/SELECT[^]*?\bb\b[^]*?FROM/.test(q)), "limits: none of them read a copy");
+  ok(hit.n === 429 && same(hit) === same(miss) && same(hit) === same(wrongKey) && same(hit) === same(oldHash), "limits: past 60 for one tag, a hit, a miss, a wrong key and a right key with an old hash get the identical 429");
+  ok(env.CLASSES.log.length === 4 && env.CLASSES.log.every(q => !/SELECT[^]*?\bb\b[^]*?FROM/.test(q)), "limits: none of them read a copy");
   const known = await sha(c1.body.p[0].b);
   older(env);
   ok((await call(env, "GET", `/p/${c1.body.p[0].i}?e=${known}`, undefined, "11.0.0.4")).n === 204
     && (await call(env, "POST", `/p/${c1.body.p[0].i}?e=${known}`, { k: KEY, b: copy("after") }, "11.0.0.4")).n === 200
-    && (await call(env, "GET", "/p/" + c2.body.p[0].i, undefined, "11.0.0.4")).n === 200, "limits: a known copy and a right-key save still work then, and the other class is not slowed");
+    && (await call(env, "GET", "/p/" + c2.body.p[0].i, undefined, "11.0.0.4")).n === 200, "limits: a known copy and a save on top of it still work then, and the other class is not slowed");
   const dead = { limit: async () => { throw new Error("down"); } };
   ok((await call({ ...env, LIMIT_JOIN: dead, LIMIT_CLASS: dead }, "GET", "/p/" + c1.body.p[0].i, undefined, "12.0.0.1")).n === 200, "limits: a limiter that fails lets the request through");
 
@@ -234,5 +271,6 @@ export async function testClasses(ok) {
     ok(teacher.n === 503 && pupil.n === 503 && create.n === 503, "class routes answer 503 with " + what);
   }
 
-  ok(file("../.github/workflows/sync.yml").includes("w d1 create loopy-classes --jurisdiction eu --update-config=false"), "classes: the deploy makes loopy-classes in the EU");
+  const makes = file("../.github/workflows/sync.yml").split("\n").filter(l => !/^\s*#/.test(l) && l.includes("d1 create loopy-classes"));
+  ok(makes.length === 1 && makes[0].replace(/#.*/, "").includes("--jurisdiction eu"), "classes: the deploy makes loopy-classes in the EU");
 }

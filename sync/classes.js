@@ -19,9 +19,11 @@
 //                             pupil copy the teacher read, i the new tag + id, w the new write key, p the copy locked
 //                             again. All or nothing. 200 {e}, 403, 404, 409 the new id is taken, 412 {e, o}, 429
 //   POST /c/<id>?del=1        {k} delete the class and its pupils: 200, 403, 404
-//   GET  /p/<g><i>?e=<hash>   204 unchanged (never limited per tag), else 200 {e, b, n, d}, 404, 429
-//   POST /p/<g><i>?e=<hash>   {k, b} save: 200 {e}, 412 {e}, 429 within 3 seconds of the last save. No row or a wrong
-//                             key: 404 (or 429). Never 403, never makes a row
+//   GET  /p/<g><i>?e=<hash>   204 unchanged (never limited per tag), else 200 {e, b, n, d}, 404, 429. The end date d comes
+//                             only with a 200: a device asks without e before it acts on an old date
+//   POST /p/<g><i>?e=<hash>   {k, b} save on top of the newest copy (never limited per tag): 200 {e}, 429 within 3 seconds
+//                             of the last save. Anything else is counted per tag: 412 {e} an older copy, 404 no row or a
+//                             wrong key, 429. Never 403, never makes a row
 // Every route: 400 bad shape, 405, 413, 429, and 503 when the database, a table or a binding is not there.
 // A class past d answers 404 everywhere at once, before the nightly job has removed it.
 import { sha } from "./auth.js";
@@ -107,6 +109,9 @@ async function route(req, url, env, send, { lockedOk, over }) {
     const there = row => row.k !== k ? send(403) : row.e === e ? send(200, { e }) : send(409);
     const row = await teacherRow(db, id, now);
     if (row) return there(row);
+    // 409 below says that a pupil id is taken, so a class counts like a look-up with its tag. Only a brake: one request
+    // asks for 30 ids, but it takes the CLASS_KEY, and whoever has that is trusted.
+    if (await over(env.LIMIT_JOIN, list[0].i.slice(0, 4))) return send(429);
     const rows = await Promise.all(list.map(async x => ({ i: await pupilId(x.i), n: x.n, k: await keyHash(x.k), e: await sha(x.b), b: x.b })));
     try {
       // All or nothing. The pupils go in as one JSON value: D1 allows 100 bound values and 50 queries a request.
@@ -163,19 +168,21 @@ async function route(req, url, env, send, { lockedOk, over }) {
     const first = await find();
     if (!first.row) return send(404);
     if (first.row.k !== k) return send(403);
-    // 409 below says that a pupil id is taken, so asking counts like any other look-up with that tag.
-    if (await over(env.LIMIT_JOIN, body.i.slice(0, 4))) return send(429);
+    // 409 below says that a pupil id is taken, so asking is limited too. Counted per class, not per tag: a script that
+    // uses up the tag's minute must not stop the teacher from shutting the lost card.
+    if (await over(env.LIMIT_JOIN, "new:" + id)) return send(429);
     if (done(first)) return send(200, { e });
     if (!first.was || want !== first.row.e || first.was.e !== body.o) return stale(first);
     if (first.was.id === pid) return send(409);
     let r;
     try {
-      // Both change or neither: each statement asks for the other's row, and a batch is one transaction.
+      // Both change or neither: a batch is one transaction, and each statement asks for the other's row. The second one
+      // asks for exactly the row the first one wrote (id, place and copy), not just the id somewhere in the class.
       r = await db.batch([
         db.prepare("UPDATE pupils SET id = ?1, k = ?2, e = ?3, b = ?4, t = ?5 WHERE c = ?6 AND n = ?7 AND e = ?8 AND EXISTS (SELECT 1 FROM classes WHERE id = ?6 AND k = ?9 AND e = ?10 AND d > ?5)")
           .bind(pid, w, pe, body.p, now, id, body.n, body.o, k, first.row.e),
-        db.prepare("UPDATE classes SET e = ?1, b = ?2, t = ?3 WHERE id = ?4 AND k = ?5 AND e = ?6 AND EXISTS (SELECT 1 FROM pupils WHERE id = ?7 AND c = ?4)")
-          .bind(e, body.b, now, id, k, first.row.e, pid)
+        db.prepare("UPDATE classes SET e = ?1, b = ?2, t = ?3 WHERE id = ?4 AND k = ?5 AND e = ?6 AND EXISTS (SELECT 1 FROM pupils WHERE id = ?7 AND c = ?4 AND n = ?8 AND e = ?9)")
+          .bind(e, body.b, now, id, k, first.row.e, pid, body.n, pe)
       ]);
     } catch (err) {
       if (!taken(err)) throw err;
@@ -206,7 +213,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
     const tag = p[1].slice(0, 4);
     if (get) {
       const pid = await pupilId(p[1]);
-      // This first look-up never reads b, so a hit and a miss take about as long until the limit has let one through.
+      // This first look-up never reads b, so a hit and a miss take nearly as long until the limit has let one through.
       const row = await pupilRow(db, pid, now);
       if (row && want === row.e) return send(204);
       if (await over(env.LIMIT_JOIN, tag)) return send(429);
@@ -219,9 +226,11 @@ async function route(req, url, env, send, { lockedOk, over }) {
     if ((want && !HASH.test(want)) || !isKey(body.k) || !copy(body.b, MAX_COPY)) return send(400);
     const pid = await pupilId(p[1]), k = await keyHash(body.k);
     const row = await pupilRow(db, pid, now);
-    // No row and a wrong key are one answer, counted per tag: a guesser learns nothing, and no row is ever made.
-    if (!row || row.k !== k) return await over(env.LIMIT_JOIN, tag) ? send(429) : send(404);
-    if (want !== row.e) return send(412, { e: row.e });
+    // Only a save on top of the newest copy proves the device was in before. Everything else is counted per tag, also the
+    // right key with an older hash: a guesser makes the key together with the id, so a 412 past the limit would tell a
+    // hit from a miss. No row and a wrong key are one answer, and no row is ever made.
+    const mine = !!row && row.k === k;
+    if (!mine || want !== row.e) return await over(env.LIMIT_JOIN, tag) ? send(429) : mine ? send(412, { e: row.e }) : send(404);
     const e = await sha(body.b);
     if (e === row.e) return send(200, { e });
     if (now - row.t < MIN_GAP) return send(429);
