@@ -28,7 +28,7 @@ It takes a few minutes, prints a table with one row per game and age, and fails 
 
 ## What it does
 
-It serves the site at `/loopy/`, like GitHub Pages. Then, for every game, as a 5-year-old (English), an 8-year-old (German) and a 16-year-old (English), it answers 30 questions in a row. Today's 10 plays one set of 10. It picks the right answer when the game marks it (the multiple-choice games), otherwise the first answer, then presses Next. Box Multiplication is played in steps: while its card says `data-steps="on"`, the test types the answer the game puts on the box being filled (`data-a`), box by box and then the total. The Try again test does the same to finish or replay a sum. Word Trail is played by tracing: while its card says `data-trail="on"`, the test taps the boxes listed in `data-a` (row-col pairs, boxes carry `data-rc`); the word counts on its last box. The Try again test taps them backwards to miss on purpose. Life Cycles is played in order: while its card says `data-order="on"`, the test taps the tile marked `data-correct="true"` again and again until the chain is done (the Try again test taps a tile that is not marked, to miss on purpose).
+It serves the site at `/loopy/`, under that path prefix (a local test setup, not the live address). Then, for every game, as a 5-year-old (English), an 8-year-old (German) and a 16-year-old (English), it answers 30 questions in a row. Today's 10 plays one set of 10. It picks the right answer when the game marks it (the multiple-choice games), otherwise the first answer, then presses Next. Box Multiplication is played in steps: while its card says `data-steps="on"`, the test types the answer the game puts on the box being filled (`data-a`), box by box and then the total. The Try again test does the same to finish or replay a sum. Word Trail is played by tracing: while its card says `data-trail="on"`, the test taps the boxes listed in `data-a` (row-col pairs, boxes carry `data-rc`); the word counts on its last box. The Try again test taps them backwards to miss on purpose. Life Cycles is played in order: while its card says `data-order="on"`, the test taps the tile marked `data-correct="true"` again and again until the chain is done (the Try again test taps a tile that is not marked, to miss on purpose).
 
 It checks:
 
@@ -57,7 +57,7 @@ For each game, as an 8-year-old in English, it answers a question wrong on purpo
 
 ## Add a new game
 
-Nothing to add here: the test finds every `<subject>/<game>/index.html` by itself. In the game, make the next question with `Loopy.retry.fresh` (which calls `Loopy.fresh`), give each question a `key` that is the same for the same question, log a rebuild note with each wrong answer and rebuild from it (see the README's "Build a game"), and keep the usual ids: `score`, `next` (or `k-go` for a pad), and `choices`, `answers`, `pad`, `letters` or `map` for the answers.
+Nothing to add here: the test finds every `<subject>/<game>/index.html` by itself. In the game, make the next question with `Loopy.retry.fresh` (which calls `Loopy.fresh`), give each question a `key` that is the same for the same question, log a rebuild note with each wrong answer and rebuild from it (see the `docs/developers.md` "Add a new game"), and keep the usual ids: `score`, `next` (or `k-go` for a pad), and `choices`, `answers`, `pad`, `letters` or `map` for the answers.
 
 ## Picture test
 

@@ -4,7 +4,7 @@ Add a rule with the add-rule skill, in one or two lines; the how-to goes in the 
 
 ## Site
 - No ads, no sign-up, no tracking. Name is lowercase "loopy" on screen; docs may start a sentence with "Loopy".
-- Every page loads one shared `loopy.js` and `loopy.css`, and no other shared script. The `loopy-*.js` parts in `src/` load when needed, through `Loopy.load()` (scripts only); `print.css` and `little.css` come by a link tag; Little games and progress use a tag. Edit `src/`, run `python3 tools/build.py`; never commit built files. A new `Loopy` member also goes in `src/loopy.d.ts`.
+- Every page loads one shared `loopy.js` and `loopy.css`, and no other shared script. The `loopy-*.js` parts in `src/` load when needed, through `Loopy.load()` (scripts only); `print.css` and `little.css` come by a link tag; Little games and progress load their part (`loopy-little.js`, `loopy-levels.js`) by a script tag. Edit `src/`, run `python3 tools/build.py`; never commit built files. A new `Loopy` member also goes in `src/loopy.d.ts`.
 - A game is a folder `<subject>/<game>/index.html` plus one line in the home page GAMES list. Its word list or other content lives next to the page in `words.js` or `data.js` (Word Match and Word Trail share `languages/words.js`), loaded after `loopy.js`. A new game id goes in the `Loopy.GAMES` list in `src/loopy.js` and the progress page list. Change no other game or the layout unless asked.
 - Search and share tags (between `<!-- seo -->`), `robots.txt`, `sitemap.xml`: made by `tools/seo.py` through `build.py`, never by hand. Each page needs its own title (10 to 60 characters) and description (60 to 200).
 - English (default) and German for every word: `Loopy.addStrings({en,de})`, `data-t`, `data-t-aria`, `Loopy.t()`, `Loopy.num()`.
@@ -32,15 +32,15 @@ Add a rule with the add-rule skill, in one or two lines; the how-to goes in the 
 - Cloudflare Pages gets only the site: `src/`, `tools/`, `docs/`, `plugins/`, the workflows and the Markdown files are left out; a page never loads one from there.
 
 ## Every change
-- Run `python3 tools/check.py` before a pull request: the checks this change needs, with why a red one matters (`--list`, `--fast`). The GitHub check picks its jobs by the files changed too, runs the accessibility check and the play test in WebKit as well, and adds Lighthouse.
+- Run `python3 tools/check.py` before a pull request: the checks this change needs, with why a red one matters (`--list`, `--fast`). CI picks its jobs by the files changed too, runs the accessibility check and play test in WebKit as well, and adds Lighthouse.
 - Never skip, disable or loosen a check to get green. A finding that is right on purpose gets a comment with its reason on that line (`eslint-disable-next-line`, `stylelint-disable`, `# zizmor: ignore[...]`). A CSS or JavaScript feature that not every browser has had for 30 months gets a fallback, not an ignore entry. A red size budget means make it smaller. A red picture test gets the "refresh pictures" label only when the change is meant to look different.
-- Look for speed and size wins (scripts, saved data, page size, fonts, sw.js, Lighthouse); say in the PR what was found, or that nothing was.
+- Look for speed and size wins (scripts, saved data, page size, fonts, sw.js, Lighthouse); say in the PR what you found, or that nothing.
 - A pull request that changes how a page looks first runs the repo's own `/improve-ui <page>` (not a global skill of that name). Fix the findings in the same PR or say in the PR why not.
-- Outside skills (the copies listed in `.claude/skills/README.md`, and impeccable, Taste Skill, UI/UX Pro Max, claude-seo on the owner's Mac) are a second opinion at most: DESIGN.md decides the look; none of their scripts runs here.
-- Review with the loopy-review skill before a pull request is ready. CodeRabbit (`.coderabbit.yaml`) comments on every pull request: fix what is right, answer what is not. It is a second opinion, never the owner's approval.
+- Outside skills (the copies in `.claude/skills/README.md`; impeccable, Taste Skill, UI/UX Pro Max, claude-seo on the owner's Mac) are a second opinion at most: DESIGN.md decides the look; none of their scripts runs here.
+- Review with the loopy-review skill before a pull request is ready. CodeRabbit comments on every pull request: fix what is right, answer what is not. It is a second opinion, never the owner's approval.
 - A layout, speed or console bug: use the browser tools in `.mcp.json` before guessing from the source.
-- Docs keep up: every change people can see or use also updates the docs that describe it, in the same PR, with the loopy-docs skill: the guide (EN + DE), FAQ.md, the Help page, the game's own README, the main README and RELEASES.md (a parent-friendly row at the top after a major merge). Plain English: short sentences, simple words, kid friendly.
-- Skills stay short (`plugins/sync.py --check`: a `SKILL.md` up to 6 KB, its description 200 characters, `AGENTS.md` 10 KB). When a skill learns something, replace or shorten what is there. Rare detail goes in a page next to the skill; a fact lives in one place.
+- Docs keep up: a change people can see or use updates the docs that describe it in the same PR (loopy-docs skill): the guide (EN + DE), FAQ.md, the Help page, the game's own README, the main README and RELEASES.md (a parent-friendly row at the top after a major merge). Plain English: short sentences, simple words, kid friendly.
+- Skills stay short (`plugins/sync.py --check`: a `SKILL.md` up to 6 KB, its description 200 characters, `AGENTS.md` 10 KB). When a skill learns something, replace or shorten what is there. Rare detail goes in a page beside the skill; each fact lives once.
 
 ## Roadmap
 - GitHub issues, order in issue #21. "Start next", "Take next task", "Pickup next task", "take next 3 tasks", "Build #N" mean: build the next open issue(s) in that order, open a PR against main, close the issue on merge.

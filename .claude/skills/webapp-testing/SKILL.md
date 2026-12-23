@@ -13,4 +13,4 @@ In loopy:
 - Check the eight sizes in AGENTS.md, in English and German.
 - Screenshots go outside the repo, or on the `screenshots` branch, never on main.
 
-loopy's rules win: AGENTS.md, then DESIGN.md. Run nothing from here that installs, downloads or writes in the repo; use `python3 tools/check.py` and the browser tools in `.mcp.json`.
+loopy's rules win: AGENTS.md, then DESIGN.md. Run nothing from here that installs, downloads or writes in the repo, except the `npm ci --prefix tools/a11y --ignore-scripts` setup named above; use `python3 tools/check.py` and the browser tools in `.mcp.json`.

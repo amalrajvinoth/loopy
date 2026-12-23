@@ -1,6 +1,8 @@
 ---
 name: improve-ui
 description: Audit a page against its own design source (in loopy, DESIGN.md), prove its UI problems and write a plan another agent can build. Read-only. Use for "/improve-ui <page>" or "review the UI".
+context: fork
+background: false
 ---
 
 <!-- Copied from plugins/loopy/skills/improve-ui/ by plugins/sync.py. Edit the source there, then run python3 plugins/sync.py. -->
@@ -25,7 +27,7 @@ Audit one coherent product surface against the system that actually governs it. 
 - A surface is one page: the home page `index.html`, one game `<subject>/<game>/index.html`, the progress page, the Help page, a print (worksheet, weekly card). The traced path is that page, `src/loopy.css`, `src/loopy.js`, and any `Loopy.load()` part the page uses. The root `loopy.css` and `loopy.js` are built copies; cite `src/`.
 - A correction must keep loopy's own rules: no `style=` attributes, no `on*=` handlers, no outside requests, no new shared script, edits in `src/` followed by `python3 tools/build.py`. A plan that needs any of these is not a valid correction.
 - Rendered evidence: `node plugins/loopy/scripts/screens.mjs <page> --out <dir>` takes the page at the eight sizes in DESIGN.md "Screens", in English and German. `screen.md` in the loopy-review skill says what to look for.
-- Plans go under `design-plans/` in the repo. That folder is in `.gitignore`, because every file in the repo goes live on the site. In a project thread, also copy the plan to `/mnt/project-files/design-plans/`. Whoever builds a plan follows the `ship-pr` skill.
+- Plans go under `design-plans/` in the repo. That folder is in `.gitignore`, because every file in the repo goes live on the site. When this session has the folder `/mnt/project-files/` (a project thread), also copy the plan to `/mnt/project-files/design-plans/`. Whoever builds a plan follows the `ship-pr` skill.
 - Another design skill (impeccable, Taste Skill, UI/UX Pro Max): read `references/other-design-skills.md` first.
 
 ## 1. Select the surface
@@ -116,7 +118,7 @@ Under `Improve first`, select one surviving finding with the strongest evidence 
 
 If no candidate survives, write `No supported findings were found.` under `## Findings` and `No supported recommendation.` under `## Improve first`.
 
-If findings survive, stop and ask which to turn into plans. If the user already selected a finding or explicitly requested a plan for a described improvement, continue with that scope. If asked to fix or improve directly, offer a plan; never implement it.
+If findings survive, stop and ask which to turn into plans. With `--audit` in the arguments (`ship-pr` passes it) every surviving finding counts as selected: return them, write no plan, and the builder fixes them in the pull request. Without it, save the numbered findings to `design-plans/findings.md` before you stop and ask; a later `/improve-ui <number>` reads that file, because a fork cannot see the earlier chat. If the user already selected a finding or explicitly requested a plan for a described improvement, continue with that scope. If asked to fix or improve directly, offer a plan; never implement it.
 
 ## 6. Specify selected changes
 

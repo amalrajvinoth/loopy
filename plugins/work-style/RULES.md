@@ -15,7 +15,7 @@ Add a rule with the add-rule skill. Keep each rule one or two lines: the rule, t
 - A bug report asks for the fix: reproduce, find the cause, fix, open a pull request.
 
 ## Git and GitHub
-- No Claude attribution anywhere in the repo: no "Co-Authored-By: Claude" or "Claude-Session" lines in commits, no "Generated with Claude Code" line or session link in pull requests, issues or comments. If a tool adds one, remove it. (A hook blocks it.)
+- No Claude attribution anywhere in the repo: no "Co-Authored-By: Claude" or "Claude-Session" lines in commits, no "Generated with Claude Code" line or session link in pull requests, issues or comments (the "Requested by" line stays). If a tool adds one, remove it. (A hook blocks it.)
 - Use the repo's pull request template: a short, human list of changes, with before and after screenshots when the screen changes.
-- Never rewrite history on someone else's branch: merge main in to fix conflicts. Name a branch `<issue-number>-<short-title>` in lowercase kebab-case (`461-where-is-it-tap-targets`), filing the issue first.
+- Never rewrite history on someone else's branch: merge main in to fix conflicts. Name a branch `<issue-number>-<short-title>` in lowercase kebab-case (`461-where-is-it-tap-targets`), filing the issue first. A skill's own branch (`close-out/<date>`) or a cloud session's given one stays.
 - When the owner states a new rule ("from now on", "always", "never"), record it with the add-rule skill so it holds next time.

@@ -105,7 +105,7 @@ No skill sets `disable-model-invocation`. It would take a description out of eve
   /plugin install work-style@loopy-plugins
   /plugin install loopy@loopy-plugins
   ```
-  Only `work-style` makes sense outside loopy. Inside the loopy repo you don't need to install anything; if you do, the loopy hooks step aside for the repo's own copy.
+  The guard hooks block when they crash or time out; that needs Claude Code 2.1.295 or newer, so update first. Only `work-style` makes sense outside loopy. Inside the loopy repo you don't need to install anything; if you do, the loopy hooks step aside for the repo's own copy.
 
 ## Changing the plugins
 

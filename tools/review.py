@@ -241,7 +241,7 @@ BIG_FILE = 50 * 1024
 
 
 def sent(data, path):
-    """Bytes sent over the network: GitHub Pages compresses text, not fonts or pictures."""
+    """Bytes sent over the network: static hosts compress text, not fonts or pictures."""
     if data is None:
         return None
     return len(data) if path.endswith((".woff2", ".png")) else len(gzip.compress(data, 9))
