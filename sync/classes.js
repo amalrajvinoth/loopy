@@ -142,7 +142,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
     // The date never changes without the hash. So a save that sends no date cannot put an old one back over a new one,
     // and a device that asks with its hash hears of the new date.
     if (e === row.e) return d === row.d ? send(200, { e }) : send(409);
-    const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7").bind(e, body.b, d, now, id, k, row.e).run();
+    const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7 AND d = ?8").bind(e, body.b, d, now, id, k, row.e, row.d).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e });
     const cur = await teacherRow(db, id, now);
     return cur ? send(412, { e: cur.e }) : send(404);

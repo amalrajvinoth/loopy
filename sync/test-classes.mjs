@@ -188,6 +188,7 @@ export async function testClasses(ok) {
     const go = {
       pupil: (w = 1) => call(en, "POST", `${at}?e=${ph}`, { k: KEY, b: copy("pupil saves " + w) }),
       teacher: (w = 1, d) => call(en, "POST", `/c/${c.id}?e=${c.e}`, { k: KEY, b: copy("teacher saves " + w), d }),
+      back: (e, b) => call(en, "POST", `/c/${c.id}?e=${e}`, { k: KEY, b }),
       card: async (i = "new", key = OTHER, b = copy("record card")) => call(en, "POST", `/c/${c.id}/new?e=${c.e}`, { k: KEY, b, n: 1, o: ph, i: i === "new" ? "5555" + await sha("new " + x) : i, w: key, p: copy("moved") }),
       remove: () => call(en, "POST", `/c/${c.id}?del=1`, { k: KEY })
     };
@@ -206,6 +207,12 @@ export async function testClasses(ok) {
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: the second of two teacher saves changes nothing: 412");
   x = await race("r4b", g => g.teacher(1), g => g.teacher(2, Date.now() + 300 * DAY));
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: a teacher's save without a date never puts the old end date back: 412");
+  // Two saves in between: a new date with a new copy, then the first copy again. The hash is the old one, the date is not.
+  x = await race("r4c", g => g.teacher(1), async (g, c) => {
+    const r = await g.teacher(2, Date.now() + 300 * DAY);
+    return g.back(r.j.e, c.body.b);
+  });
+  ok(x.inner === 200 && x.outer === 412 && x.same, "races: also not when the old copy came back in between: 412");
   x = await race("r5", g => g.pupil(1), g => g.pupil(2));
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: two devices of one pupil save at once: the second changes nothing: 412");
   x = await race("r5b", g => g.pupil(1), g => g.pupil(1));
