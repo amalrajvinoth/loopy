@@ -21,8 +21,8 @@
 //   POST /c/<id>?del=1        {k} delete the class and its pupils: 200, 403, 404
 //   GET  /p/<g><i>?e=<hash>   204 unchanged (never limited per tag), else 200 {e, b, n, d}, 404, 429. The end date d comes
 //                             only with a 200: a device asks without e before it acts on an old date
-//   POST /p/<g><i>?e=<hash>   {k, b} save on top of the newest copy (never limited per tag): 200 {e}, 429 within 3 seconds
-//                             of the last save. Anything else is counted per tag: 412 {e} an older copy, 404 no row or a
+//   POST /p/<g><i>?e=<hash>   {k, b} save on top of the newest copy, or the same save again (never limited per tag): 200
+//                             {e}, 429 within 3 seconds of the last save. Anything else is counted per tag: 412 {e} an older copy, 404 no row or a
 //                             wrong key, 429. Never 403, never makes a row
 // Every route: 400 bad shape, 405, 413, 429, and 503 when the database, a table or a binding is not there.
 // A class past d answers 404 everywhere at once, before the nightly job has removed it.
@@ -229,10 +229,10 @@ async function route(req, url, env, send, { lockedOk, over }) {
     // Only a save on top of the newest copy proves the device was in before. Everything else is counted per tag, also the
     // right key with an older hash: a guesser makes the key together with the id, so a 412 past the limit would tell a
     // hit from a miss. No row and a wrong key are one answer, and no row is ever made.
-    const mine = !!row && row.k === k;
+    const mine = !!row && row.k === k, e = await sha(body.b);
+    // The same save again, because its answer was lost. Every lock is different, so only a device that has this copy can send it.
+    if (mine && e === row.e) return send(200, { e });
     if (!mine || want !== row.e) return await over(env.LIMIT_JOIN, tag) ? send(429) : mine ? send(412, { e: row.e }) : send(404);
-    const e = await sha(body.b);
-    if (e === row.e) return send(200, { e });
     if (now - row.t < MIN_GAP) return send(429);
     const r = await db.prepare("UPDATE pupils SET e = ?1, b = ?2, t = ?3 WHERE id = ?4 AND k = ?5 AND e = ?6").bind(e, body.b, now, pid, k, row.e).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e });

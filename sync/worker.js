@@ -81,7 +81,7 @@ async function tester(env, id, now) {
 }
 
 // Too many requests under one key? limiter is one of the Rate Limiting bindings in wrangler.toml; the key is the
-// caller address (tooMany), or a class tag (sync/classes.js). It keeps a flood away from the databases and the mailing list; it does not spare the
+// caller address (tooMany), or a class tag or class id (sync/classes.js). It keeps a flood away from the databases and the mailing list; it does not spare the
 // Worker's own daily request allowance, because it runs inside the Worker (see the top of this file). Without
 // the binding (sync/test.mjs, wrangler dev --local) nothing is limited, and if the binding itself fails the
 // request goes through: the limit is a brake, never a reason to lose a save.

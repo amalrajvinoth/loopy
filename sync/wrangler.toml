@@ -109,6 +109,7 @@ namespace_id = "1006"
 simple = { limit = 600, period = 60 }
 
 # LIMIT_JOIN is counted per class tag, not per address: it slows the guessing of a pupil's own code from anywhere.
+# New code for a lost card has its own count here, per class id.
 [[ratelimits]]
 name = "LIMIT_JOIN"
 namespace_id = "1007"
