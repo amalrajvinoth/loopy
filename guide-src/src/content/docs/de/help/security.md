@@ -17,7 +17,7 @@ Der Besitzer will innerhalb von 7 Tagen antworten, und dankt dir mit Namen, wenn
 
 ## Wie loopy sicher bleibt
 
-- **Keine persönlichen Daten über Kinder.** Keine Konten, keine Werbung, kein Tracking.
+- **Keine persönlichen Daten über Kinder.** Keine Konten, keine Werbung, kein Tracking. Klassen-Codes nutzen ein Tier, keinen Namen.
 - **Nichts von anderen Seiten.** Jede Datei kommt von loopy selbst.
 - **Strenge Sicherheitsregeln.** Jede Seite lädt nur loopys Dateien und führt nur eigenen Code aus.
 - **Kein fremder Code.** Keine Bibliotheken oder Pakete in den Spielen.

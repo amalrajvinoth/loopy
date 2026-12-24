@@ -772,7 +772,10 @@ async function teacherTests() {
   // 6. Forget: nothing left on the device.
   check("Untick and tick move the class", (await teach(C.page, "remember", e1.id, false)).ok === true && !(await bothStores(C.page))[0]["loopy.teacher"] && !(await idbText(C.page)).includes(e1.id)
     && (await teach(C.page, "remember", e1.id, true)).ok === true && !!(await bothStores(C.page))[0]["loopy.teacher"] && !(await bothStores(C.page))[1]["loopy.teacher"]?.includes('"i"'));
-  await A.page.evaluate(() => Loopy.kids.use(Loopy.kids.current().id));
+  await mark(A.page);
+  await A.page.evaluate(() => Loopy.kids.use(Loopy.kids.current().id));   // loads the page again: wait for it, or the next page is cut off now and then
+  await until(async () => !(await stayed(A.page)));
+  await A.page.waitForLoadState();
   await fresh(A);
   await wait(800);
   check("Before Forget the safe copy holds the class", (await idbText(A.page)).includes(id));

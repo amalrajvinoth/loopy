@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PvoqA5A6KqwaSTSME5VkAt1n/oRH1IBgUeCl+6hl9iI='; style-src 'self' 'sha256-CB017d+jg/4DxvUMJc+RKp0JXyEPgjq8k5+2+z9YcjI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q9rzhsV0JPzfPQW5a2pm2q+ecnCWK6pDzgwW7p7XpsU='; style-src 'self' 'sha256-CB017d+jg/4DxvUMJc+RKp0JXyEPgjq8k5+2+z9YcjI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
 <title data-t="tcTitle">Your class on loopy · loopy</title>
-<meta name="description" content="For teachers: make a class on loopy, print a card for each pupil and see what to practise next. No email, no account.">
+<meta name="description" content="For teachers: class codes on loopy, in testing with made-up pupils. Print a card for each pupil and see what to practise next.">
 <!-- seo -->
 <meta name="robots" content="noindex">
 <!-- /seo -->
@@ -270,7 +270,7 @@ td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle
       <div class="card">
         <div class="view">
           <h1 tabindex="-1" data-t="tcHead">Your class on loopy</h1>
-          <p class="muted small" data-t="tcLead">Make a class and print a card for each pupil. No email, no account.</p>
+          <p class="muted small" data-t="tcLead">Only a test, with made-up pupils. To make a class you need a key from loopy.</p>
           <p class="note" id="start-msg" role="status"></p>
           <div id="classes"></div>
           <button type="button" class="kid-btn" id="to-make" data-t="tcMake">Make a class</button>
@@ -370,7 +370,7 @@ td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle
 <script>
 Loopy.addStrings({
   en: {
-    tcTitle: "Your class on loopy · loopy", tcHead: "Your class on loopy", tcLead: "Make a class and print a card for each pupil. No email, no account.",
+    tcTitle: "Your class on loopy · loopy", tcHead: "Your class on loopy", tcLead: "Only a test, with made-up pupils. To make a class you need a key from loopy.",
     tcStill: "{name} is still in on this device. Tap I'm done first.", tcGames: "Go to the games", tcSomeone: "A pupil",
     tcMake: "Make a class", tcOpen: "Open my class", tcCode: "Teacher code (16 letters and numbers)", tcRememberTick: "Remember this class here. Only on your own computer.",
     tcClass: "Class {c}", tcUnmade: "Class {c}: not made yet",
@@ -407,7 +407,7 @@ Loopy.addStrings({
     tcNoPrint: "This app cannot print. Open this page in Safari and type your teacher code."
   },
   de: {
-    tcTitle: "Ihre Klasse auf loopy · loopy", tcHead: "Ihre Klasse auf loopy", tcLead: "Legen Sie eine Klasse an und drucken Sie für jedes Kind eine Karte. Ohne E-Mail, ohne Konto.",
+    tcTitle: "Ihre Klasse auf loopy · loopy", tcHead: "Ihre Klasse auf loopy", tcLead: "Nur ein Test mit erfundenen Kindern. Zum Anlegen brauchen Sie einen Schlüssel von loopy.",
     tcStill: "{name} ist hier noch angemeldet. Tippen Sie zuerst auf „Ich bin fertig“.", tcGames: "Zu den Spielen", tcSomeone: "Ein Kind",
     tcMake: "Klasse anlegen", tcOpen: "Meine Klasse öffnen", tcCode: "Lehrkraft-Code (16 Zeichen)", tcRememberTick: "Klasse hier merken. Nur an Ihrem eigenen Computer.",
     tcClass: "Klasse {c}", tcUnmade: "Klasse {c}: noch nicht angelegt",

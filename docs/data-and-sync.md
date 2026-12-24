@@ -4,7 +4,7 @@ Where loopy keeps a child's stars, how to move them, and what Family sync and th
 
 ## Saved on the device
 
-Stars, settings, children's names and the answers on the grown-ups' page are saved in your browser. Nothing is sent anywhere, unless a grown-up turns on Family sync (see below), leaves their email under **Email** (see below), signs in with Google (see below) or sends a report with the flag in a game. There are no ads and no tracking, and loopy's pages load nothing from outside, not even fonts. Signing in with Google sends the browser to Google's own page. The [privacy note](https://loopykids.de/privacy/) says it all in plain words, in English and German.
+Stars, settings, children's names and the answers on the grown-ups' page are saved in your browser. Nothing is sent anywhere, unless a grown-up turns on Family sync (see below), leaves their email under **Email** (see below), signs in with Google (see below) or sends a report with the flag in a game, or a pupil plays with a class card (in testing, see below). There are no ads and no tracking, and loopy's pages load nothing from outside, not even fonts. Signing in with Google sends the browser to Google's own page. The [privacy note](https://loopykids.de/privacy/) says it all in plain words, in English and German.
 Everything is saved twice in the browser: in IndexedDB (a bigger store) and in localStorage (quick to read when a page opens). If one is cleared, loopy brings it back from the other. Once a child has stars, loopy asks the browser to keep them (persistent storage). If IndexedDB is blocked, for example in a private window, loopy works from localStorage alone.
 ## Move stars to another device
 
@@ -18,9 +18,16 @@ Family sync keeps the stars the same on all a family's devices, by themselves. O
 
 ## Class codes
 
-Class codes for schools are being built and are **not open yet**: nobody can make a class. A pupil's stars are then kept on the school device and, locked, on the server until they tap **I'm done**, which saves and takes them off the device. The family's stars are not touched. A forgotten device does not roll the pupil back: a level, word list or setting it did not change since its last save comes from the server, and the higher best score wins. When both devices changed the same word list or level, the one that saves last keeps its own.
+Class codes for schools are in testing with made-up pupils and **not open for real classes yet**. A class can only be made with a key from loopy's owner. A pupil's stars are then kept on the school device and, locked, on the server until they tap **I'm done**, which saves and takes them off the device. The family's stars are not touched. A forgotten device does not roll the pupil back: a level, word list or setting it did not change since its last save comes from the server, and the higher best score wins. When both devices changed the same word list or level, the one that saves last keeps its own.
 
 The teacher's page (`class/teacher/`) makes a class of up to 30 places and prints a card for each pupil. A 16-letter teacher code opens it again. The server keeps the class locked and cannot read it. The device keeps the opened class until the tab closes or a pupil joins there, or longer if the teacher ticks **Remember this class here**. So that a pupil joining in another tab also closes it, the browser keeps a random mark (`loopy.teacherTab`) that the join removes. One exception: a new class whose teacher code the teacher may not have yet stays in the list of that tab, or it would be lost for good. Names a teacher types stay on that device and are never sent. **Forget here** removes the class and the names from the device. **Delete class** removes it and every pupil's stars from the server. After its last day a class is deleted by itself.
+
+### Switch class codes off (the owner)
+
+1. Cloudflare dashboard, Worker `loopy-sync`, **Settings**, **Variables and Secrets**: delete `CLASS_KEY`. From then on nobody can make a class. No merge is needed. A class that was being made at that moment can still arrive, so wait two minutes before step 2.
+2. Classes that exist go on until their last day, and their teacher can still move that day. To end one, open it with its teacher code and tap **Delete class**.
+3. To end all of them for good, first let every pupil who is still in tap **I'm done**, and check that the page says **All saved.** Stars that were never saved cannot be brought back. Then open the D1 Console, database `loopy-classes`, and run `UPDATE classes SET d = 1 WHERE e <> '';`. Run it again two minutes later: a teacher's save that was on its way can bring a class back. All codes stop at once, and the next nights delete the stars. Only a restore within 7 days (D1 Time Travel) brings them back.
+4. Never take the site back to before #603 while pupils are in. The old pages do not know a pupil, so **I'm done** is gone and unsaved stars stay stuck on that device. Fix forward. If you must go back, do it only after every device said **All saved.**
 
 ## News for grown-ups
 
