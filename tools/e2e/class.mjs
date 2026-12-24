@@ -96,7 +96,9 @@ async function watchStars() {
   }
 }
 
-let browser = await launch();
+// sync.test is answered by route(). A request that gets past it (a page closing) goes nowhere: no proxy, no name.
+const NOWHERE = ENGINE === "webkit" ? {} : { args: ["--no-proxy-server", `--host-resolver-rules=MAP ${HOST} ~NOTFOUND`] };
+let browser = await launch(NOWHERE);
 const sent = [];   // every request any device made: method, address, body
 const all = [];
 async function device(name, opts = {}) {
@@ -122,12 +124,18 @@ async function device(name, opts = {}) {
     const hit = re => !!re && method === "POST" && re.test(url.pathname + url.search) && (!/^\/c\/[0-9a-f]{32}$/.test(url.pathname) || !!url.search || (q.postData() || "").includes('"p":['));
     if (d.hold && (!d.hold.method || d.hold.method === method)) { d.held++; await d.hold.until; }
     if (hit(d.drop)) { d.drop = null; return route.abort("internetdisconnected").catch(() => {}); }
-    if (d.net === "offline") return route.abort("internetdisconnected").catch(() => {});
+    if (d.net === "offline" || method === "GET" && d.deaf && d.deaf.test(url.pathname + url.search)) return route.abort("internetdisconnected").catch(() => {});
+    // as412: a POST is answered as older, after the server took it (send) or without it ever arriving.
+    const older412 = d.as412 && d.as412.times > 0 && hit(d.as412.re);
+    if (older412) d.as412.times--;
+    if (older412 && !d.as412.send) return route.fulfill({ status: 412, headers: { "Access-Control-Allow-Origin": ORIGIN, "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     const headers = await q.allHeaders().catch(() => ({}));
     headers["cf-connecting-ip"] = "203.0.113.5";
     const r = await worker.fetch(new Request(q.url(), { method, headers, body: method === "POST" ? q.postData() : undefined }), env);
     d.log.push(method + " " + url.pathname.slice(0, 3) + " " + r.status);
     if (method === "POST" && url.pathname.startsWith("/p/")) await watchStars();
+    if (d.onPost && method === "POST") { d.onPost(); d.onPost = null; }
+    if (older412) return route.fulfill({ status: 412, headers: { "Access-Control-Allow-Origin": ORIGIN, "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     if (d.net === "lost" && method === "POST") { d.net = ""; return route.abort("connectionreset").catch(() => {}); }
     if (hit(d.lose)) { d.lose = null; return route.abort("connectionreset").catch(() => {}); }
     const out = {};
@@ -908,7 +916,7 @@ async function teacherPageTests() {
   check("Page, make offline", await says(page, "#make-msg", "No internet right now. Nothing is lost.") && classCount() === rows0 && await seen(page, "#f-name"));
   A.net = "";
   await fillClass(page, { name: "" });
-  check("Page, a class needs a name", await says(page, "#make-msg", "Give your class a name."));
+  check("Page, a class needs a name", await says(page, "#make-msg", "Give your class a name, up to 10 letters."));
   check("The class key is a password field with no autocomplete", await page.evaluate(() => { const k = document.getElementById("f-key"); return k.type === "password" && k.autocomplete === "off"; }));
   check("Every field has a label", await page.evaluate(() => [...document.querySelectorAll("input, select")].every(i => i.labels.length === 1 || i.getAttribute("aria-label"))));
   await oneScreen(page, "teacher make");
@@ -950,7 +958,7 @@ async function teacherPageTests() {
   check("The next key or tap takes the paper away", !(await paper(page)).pages);
   await page.click("#ready-sheet");
   sheet = await paper(page);
-  check("The teacher sheet: one page with a logo, the teacher code and 30 own codes", sheet.pages === 1 && sheet.logos === 1 && sheet.text.includes(code) && cards.every(c => sheet.text.includes(c.own)) && /Lock this sheet away\./.test(sheet.text));
+  check("The teacher sheet: one page with a logo, the teacher code with its label and address, and 30 own codes", sheet.pages === 1 && sheet.logos === 1 && sheet.text.includes(code) && /Teacher code[\s\S]*Type it at loopykids\.de\/class\/teacher/.test(sheet.text) && /own code/i.test(sheet.text) && !/your own code/i.test(sheet.text) && cards.every(c => sheet.text.includes(c.own)) && /Lock this sheet away\./.test(sheet.text));
   check("on one page of A4 and US Letter", await pdfPages(page, "A4") === 1 && await pdfPages(page, "Letter") === 1);
 
   // A printed card joins; the overview shows what the pupil did.
@@ -995,14 +1003,14 @@ async function teacherPageTests() {
   await B.page.click("#open-go");
   await until(() => seen(B.page, "#rows tr"));
   check("The teacher code opens the class in a second browser: numbers, no names", await B.page.inputValue("#name-1") === "" && (await B.page.textContent("#rows tr:nth-child(1)")).includes("60%") && await seen(B.page, "#goes"));
-  await B.page.click("#o-keep");
+  await tap(B, "#o-keep");
   await confirm(B.page);
   await closed(B.page);
-  check("Remember here keeps it", await until(async () => !!(await bothStores(B.page))[0]["loopy.teacher"] && await text(B.page, "#o-keep") === "Forget here"));
+  check("Remember here keeps it", await until(async () => !!(await bothStores(B.page))[0]["loopy.teacher"] && await B.page.evaluate(() => document.getElementById("o-keep").hidden && !document.getElementById("o-forget").hidden)));
 
   // New code.
   await page.click("#new-1");
-  check("New code asks first, and the focus is on Cancel", await text(page, "#dlg-text") === "New code: The old card stops at once. The stars stay." && await page.evaluate(() => document.activeElement.id === "dlg-cancel"));
+  check("New code asks first, and the focus is on Cancel", await text(page, "#dlg-title") === "New code for 1 Fox?" && await text(page, "#dlg-text") === "The old card stops at once. The stars stay." && await page.evaluate(() => document.activeElement.id === "dlg-cancel"));
   await page.click("#dlg-acts >> text=Print the same card again");
   let one = await paper(page);
   check("Print the same card again: one card, one page", one.cards.length === 1 && one.cards[0].own === cards[0].own && await pdfPages(page, "A4") === 1 && await pdfPages(page, "Letter") === 1);
@@ -1047,7 +1055,7 @@ async function teacherPageTests() {
   // The last day.
   const later = await page.evaluate(() => Loopy.teacher.dates().max);
   A.lose = DATE;
-  await page.click("#o-date");
+  await tap(A, "#o-date");
   await page.fill("#dlg-date", later);
   await confirm(page);
   check("A date with a lost answer says to try again", await says(page, "#dlg-msg", "No answer from the server. Try again: nothing is made twice."));
@@ -1056,8 +1064,8 @@ async function teacherPageTests() {
   check("and trying again saves it", await says(page, "#banner-text", /^Saved\. The class runs until \d+ \w+ \d{4}\.$/));
 
   // Forget.
-  await page.click("#o-keep");
-  check("Forget asks first", (await text(page, "#dlg-text")).startsWith("Forget here. Names typed here are deleted."));
+  await tap(A, "#o-forget");
+  check("Forget asks first", (await text(page, "#dlg-text")).startsWith("Names typed here are deleted."));
   await confirm(page);
   check("Forget goes back to the start", await atView(page, "start"));
   await wait(800);
@@ -1087,7 +1095,8 @@ async function teacherPageTests() {
   await again.goto(PLAIN);
   await again.goto(TEACHER);
   await atView(again, "over");
-  await again.click("#o-list");
+  await until(() => seen(again, "#rows tr"));
+  await tap(A, "#o-list");
   await fillClass(again, { name: "1d", places: 2 });
   await says(again, "#make-head", "Class 1d: not made yet");
   await again.fill("#f-key", CLASS_KEY);
@@ -1101,14 +1110,14 @@ async function teacherPageTests() {
   await again.click("#ready-over");
   await until(() => seen(again, "#rows tr"));
   const delCards = await again.evaluate(async () => { const r = await Loopy.teacher.load(Loopy.teacher.list().filter(c => c.open)[0].id); return { cc: r.classCode.replace("-", ""), own: r.pupils[0].own }; });
-  await again.click("#o-delete");
-  check("Delete class asks first, with what goes", await text(again, "#dlg-text") === "Delete class. This deletes class 1d, all 2 places and all their stars. Nobody can bring them back.");
+  await tap(A, "#o-delete");
+  check("Delete class asks first, with what goes", await text(again, "#dlg-text") === "This deletes class 1d, all 2 places and all their stars. Nobody can bring them back.");
   let n1 = posted(A, DEL).length;
   await again.click("#dlg-go", { force: true });
   await again.keyboard.press("Enter");
   await wait(500);
   check("A slip right away deletes nothing", posted(A, DEL).length === n1);
-  if (await again.evaluate(() => !document.getElementById("dlg").open)) await again.click("#o-delete");
+  if (await again.evaluate(() => !document.getElementById("dlg").open)) await tap(A, "#o-delete");
   A.lose = DEL;
   await confirm(again, true);
   await says(again, "#dlg-msg", "No answer from the server. Try again: nothing is made twice.");
@@ -1157,6 +1166,365 @@ async function teacherPageTests() {
 
 async function serverCopyOf(card, c, cc) {
   return serverCopy({ n: card.n, c, keys: await derive(cc, card.own) });
+}
+
+// ---- the first review of the page: each finding with the path that showed it ----
+const tap = (d, sel) => d.page.evaluate(() => { document.getElementById("more").open = true; }).then(() => d.page.click(sel));
+const entries = page => page.evaluate(() => [sessionStorage, localStorage].map(s => (JSON.parse(s.getItem("loopy.teacher") || "{}").c || []).map(c => c.n)).map(a => a.join()));
+const theirClass = name => makeClass({ name, pupils: 3, age: 8, days: 30 }, { key: CLASS_KEY, send: call });
+const ownAt = async (d, n) => (await paper(d.page)).cards[n || 0].own;
+async function openByCode(d, code, remember) {
+  await d.page.goto(TEACHER);
+  await atView(d.page, "start");
+  await d.page.fill("#code", code);
+  await d.page.locator("#open-remember").setChecked(!!remember);
+  await d.page.click("#open-go");
+  await until(() => seen(d.page, "#rows tr"));
+}
+// A pupil joins in this tab and says "I'm done".
+async function visit(d, page, cls, n = 0) {
+  await page.goto(PLAIN);
+  older();
+  const out = await engine(page, "join", cls.code, cls.pupils[n].own);
+  await page.goto(PLAIN);
+  await ready(page);
+  older();
+  await engine(page, "done");
+  await page.goto(CLASS);
+  await ready(page);
+  older();
+  await engine(page, "finish");
+  // class/ takes the pupil off too and may load again: wait until it has settled.
+  await until(async () => !(await joined(page)));
+  await wait(1000);
+  await ready(page);
+  return out;
+}
+
+async function teacherReviewTests() {
+  // B1. A class that is not ticked, on a browser the pupils use too.
+  const one = await theirClass("5a"), two = await theirClass("5b");
+  const A = await teacherDevice("shared browser"), page = A.page;
+  await openByCode(A, one.teacherCode);
+  check("B1: a class that is not ticked has Forget here and Remember here", await page.evaluate(() => !document.getElementById("o-forget").hidden && !document.getElementById("o-keep").hidden));
+  A.drop = NEWCODE;
+  await page.click("#new-2");
+  await confirm(page);
+  await says(page, "#dlg-msg", "No answer from the server. Try again: it never makes two codes.");
+  await page.click("#dlg-cancel");
+  await page.click("a.home-link");
+  await until(() => page.url() === BASE);
+  check("B1: a pupil joins in the same tab", (await visit(A, page, one)).ok === true);
+  check("and the class has left the tab, with its change on the way", !(await bothStores(page))[1]["loopy.teacher"], (await bothStores(page))[1]["loopy.teacher"]);
+  await page.goto(TEACHER);
+  check("After I'm done, I'm a teacher asks for the code", await atView(page, "start") && !(await seen(page, "#classes")) && !(await seen(page, "#rows tr")));
+
+  // A ticked class stays, but does not open by itself after a pupil was in.
+  await openByCode(A, two.teacherCode, true);
+  await visit(A, page, two);
+  await page.goto(TEACHER);
+  check("B1: a ticked class is in the list after a pupil, never open by itself", await atView(page, "start") && (await text(page, "#classes")) === "Class 5b" && await page.evaluate(() => !document.querySelector("#rows tr")), await view(page));
+
+  // Ready view, then a card is tried in another tab: the only copy of the teacher code stays.
+  const B = await teacherDevice("fresh class");
+  await B.page.goto(TEACHER);
+  await atView(B.page, "start");
+  await fillClass(B.page, { name: "6a", places: 2, remember: false });
+  await atView(B.page, "ready");
+  const code = await readyCode(B.page);
+  await B.page.click("#ready-cards");
+  const card = (await paper(B.page)).cards[0];
+  const tab = await B.ctx.newPage();
+  await tab.goto(PLAIN);
+  older();
+  await engine(tab, "join", card.cc, card.own);
+  check("B1: a card tried in another tab hides the class", await atView(B.page, "blocked"));
+  await wait(4000);
+  await tab.goto(PLAIN);
+  await ready(tab);
+  older();
+  await engine(tab, "done");
+  await tab.goto(CLASS);
+  await ready(tab);
+  older();
+  await engine(tab, "finish");
+  await until(async () => !(await joined(tab)));
+  await wait(1000);
+  await B.page.goto(TEACHER);
+  check("and the class is still there afterwards, in the list", await atView(B.page, "start") && await text(B.page, "#classes") === "Class 6a");
+  await B.page.click("#classes button");
+  await until(() => seen(B.page, "#rows tr"));
+  await tap(B, "#o-code");
+  check("S2: Show the teacher code shows it again", await atView(B.page, "ready") && await readyCode(B.page) === code, await readyCode(B.page));
+  await B.page.reload();
+  check("S2: a reload stays on it", await atView(B.page, "ready") && await readyCode(B.page) === code, await view(B.page));
+  await B.page.click("#settings-toggle");
+  await B.page.click("#lang-de");
+  check("and so does a new language", await atView(B.page, "ready") && await text(B.page, "#ready-over") === "Zur Übersicht", await view(B.page));
+  check("No code is in the address", !B.page.url().replace(/\D*:\d+/, "").includes(code.slice(0, 4)) && B.page.url().endsWith("#ready"));
+  await B.page.click("#ready-over");
+  await until(() => seen(B.page, "#rows tr"));
+  check("To the overview drops #ready", B.page.url() === TEACHER);
+  // Confirmed now: a join in another tab takes it off this one too.
+  older();
+  await engine(tab, "join", card.cc, card.own);
+  check("B1: a confirmed class leaves the teacher's tab when a pupil joins elsewhere", await atView(B.page, "blocked") && await until(async () => !(await bothStores(B.page))[1]["loopy.teacher"]));
+
+  // A class never made goes too.
+  const M = await teacherDevice("never made");
+  await M.page.goto(TEACHER);
+  await atView(M.page, "start");
+  M.drop = CREATE;
+  await fillClass(M.page, { name: "7a", places: 2, remember: false });
+  check("Small: offline at create is one message", await says(M.page, "#make-msg", "No internet right now. Nothing is lost.") && await says(M.page, "#make-head", "Class 7a: not made yet"), await text(M.page, "#make-msg"));
+  await M.page.click("#make-forget");
+  check("Small: Forget on a class never made speaks of no teacher code", await text(M.page, "#dlg-title") === "Forget class 7a here?" && await text(M.page, "#dlg-text") === "This class was not made yet. It is only removed from this device.");
+  await M.page.click("#dlg-cancel");
+  await visit(M, M.page, one, 1);
+  check("B1: a class never made leaves the tab when a pupil joins", !(await bothStores(M.page))[1]["loopy.teacher"]);
+
+  // B2. "Print the same card again" never prints a card a New code has shut.
+  const big = await theirClass("8a");
+  const C = await teacherDevice("cards");
+  await openByCode(C, big.teacherCode, true);
+  const same = async () => { await C.page.click("#dlg-acts >> text=Print the same card again"); return ownAt(C); };
+  const old1 = big.pupils[0].own;
+  C.onPost = () => { C.net = "offline"; };
+  await C.page.click("#new-1");
+  await confirm(C.page);
+  await says(C.page, "#dlg-text", "Fox has a new code.");
+  await C.page.click("#dlg-acts >> text=Print the new card");
+  const new1 = await ownAt(C);
+  await C.page.click("#dlg-acts >> text=Close");
+  await closed(C.page);
+  await says(C.page, "#over-msg", "No internet right now. Nothing is lost.");
+  await C.page.click("#new-1");
+  const got = await same();
+  check("B2: New code, offline, Close: the same row prints the new card", new1 !== old1 && got === new1, [old1, new1, got].join(" "));
+  await C.page.click("#dlg-cancel");
+  await wait(500);
+  C.net = "";
+  await C.page.click("#o-refresh");
+  await until(async () => await text(C.page, "#foot-msg") === "" && !(await C.page.locator("#o-refresh").isDisabled()));
+  // A lost answer.
+  C.lose = NEWCODE;
+  C.onPost = () => { C.net = "offline"; };
+  await C.page.click("#new-2");
+  await confirm(C.page);
+  await says(C.page, "#dlg-msg", "No answer from the server. Try again: it never makes two codes.");
+  const hidden = () => C.page.evaluate(() => [...document.querySelectorAll("#dlg-acts button")].filter(b => b.textContent === "Print the same card again").every(b => b.hidden));
+  check("B2: after a New code with a lost answer the old card is not offered", await hidden());
+  await C.page.click("#dlg-cancel");
+  await says(C.page, "#over-msg", "No internet right now. Nothing is lost.");
+  await C.page.click("#new-2");
+  check("nor when the box is opened again", await hidden());
+  await C.page.click("#dlg-cancel");
+  await C.page.click("#o-cards");
+  check("and the cards are not printed before a read", await says(C.page, "#over-msg", "Tap Refresh first. A card may have a new code.") && !(await paper(C.page)).pages);
+  C.net = "";
+  await C.page.click("#o-refresh");
+  check("U1: Refresh says at the bottom how it goes, and reads", await until(async () => await text(C.page, "#banner-text") === "Panda has a new code."), await text(C.page, "#banner-text"));
+  await C.page.click("#new-2");
+  check("After the read the card can be printed again, the new one", await same() !== big.pupils[1].own);
+  await C.page.click("#dlg-cancel");
+  C.net = "offline";
+  await C.page.click("#o-refresh");
+  check("U1: a Refresh that fails says so beside its button", await says(C.page, "#foot-msg", "No internet right now. Nothing is lost."));
+  C.net = "";
+
+  // S1 and B2: Escape closes the box while a change runs.
+  const escape = async () => { for (let i = 0; i < 3; i++) { await C.page.keyboard.press("Escape"); await wait(150); } return C.page.evaluate(() => !document.getElementById("dlg").open); };
+  let go = hold(C, "POST");
+  await C.page.click("#new-3");
+  await confirm(C.page);
+  await until(() => C.held === 1);
+  const shut = await escape();
+  await C.page.click("#new-3");
+  check("S1: while it runs no other box opens", await C.page.evaluate(() => !document.getElementById("dlg").open));
+  go();
+  check("S1: a New code whose box was closed shows when it ends", shut && await says(C.page, "#banner-text", "Tiger has a new code."), await text(C.page, "#banner-text"));
+  go = hold(C, "POST");
+  await tap(C, "#o-delete");
+  check("Small: the box asks the question", await text(C.page, "#dlg-title") === "Delete class 8a?" && await C.page.evaluate(() => document.getElementById("dlg").getAttribute("aria-describedby") === "dlg-text"));
+  await confirm(C.page, true);
+  await until(() => C.held === 1);
+  const shut2 = await escape();
+  go();
+  check("S1: a class deleted with the box closed leaves the screen", shut2 && await atView(C.page, "start") && await says(C.page, "#start-msg", "Class 8a is deleted."), await view(C.page));
+
+  // S7. Forget reaches the other windows.
+  const seven = await theirClass("9a");
+  const D = await teacherDevice("two windows");
+  await openByCode(D, seven.teacherCode, true);
+  await D.page.fill("#name-1", "Zoe");
+  const list = await D.ctx.newPage();
+  await list.goto(PLAIN);
+  await list.goto(TEACHER);
+  await atView(list, "over");
+  await until(() => seen(list, "#rows tr"));
+  await list.evaluate(() => { document.getElementById("more").open = true; });
+  await list.click("#o-list");
+  await list.fill("#code", "12");
+  await tap(D, "#o-forget");
+  check("S7: the box asks", await text(D.page, "#dlg-title") === "Forget class 9a here?");
+  await confirm(D.page);
+  await atView(D.page, "start");
+  check("S7: the other window's list loses the class, and keeps what was typed", await until(async () => !(await seen(list, "#classes"))) && await list.inputValue("#code") === "12");
+  await openByCode(D, seven.teacherCode, true);
+  await list.reload();
+  await until(async () => await view(list) === "start" || seen(list, "#rows tr"));
+  if (await view(list) === "start") { await list.click("#classes button"); await until(() => seen(list, "#rows tr")); }
+  await tap(D, "#o-forget");
+  await confirm(D.page);
+  check("S7: and a window that shows it leaves it", await atView(list, "start") && !(await seen(list, "#rows tr")), await view(list));
+  await list.evaluate(() => { window.stayed = 1; window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })); });
+  check("S7: a page from the back cache starts afresh", await until(() => list.evaluate(() => !window.stayed)));
+  await list.close();
+
+  // A class that has ended, a record from a newer loopy, and a date that came too late.
+  const nine = await theirClass("9b");
+  await openByCode(D, nine.teacherCode, true);
+  const rewrite = async (cls, change) => {
+    const s = await serverRecord(cls.id, cls.teacherCode);
+    change(s.rec);
+    classes.db.prepare("UPDATE classes SET b = ?, e = ? WHERE id = ?").run(await lock(s.keys.k, cls.id, JSON.stringify(s.rec)), Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), cls.id);
+  };
+  const edit = change => D.page.evaluate(`(() => { const s = JSON.parse(localStorage.getItem("loopy.teacher")); (${change})(s.c[0]); localStorage.setItem("loopy.teacher", JSON.stringify(s)); })()`);
+  await edit(`c => { c.q = { op: "end", last: "2020-01-01", d: 1577919599999, path: "/c/x", body: {} }; }`);
+  await D.page.reload();
+  await until(() => seen(D.page, "#rows tr"));
+  check("Small: a date that never arrived and is past is dropped", await text(D.page, "#banner-text") === "" && !(await bothStores(D.page))[0]["loopy.teacher"].includes('"q"'));
+  await rewrite(nine, r => { r.v = 2; });
+  await D.page.reload();
+  await until(() => seen(D.page, "#rows tr"));
+  check("S8: a newer record is only read on the page", await says(D.page, "#banner-text", "A newer loopy saved this class. You can only look.")
+    && await D.page.evaluate(() => !document.querySelector("#rows .link") && document.getElementById("o-date").hidden && document.getElementById("o-delete").hidden));
+  classes.db.prepare("DELETE FROM classes WHERE id = ?").run(nine.id);
+  await edit(`c => { c.d = Date.now() - 1000; }`);
+  await D.page.reload();
+  check("S8: an ended class says its last day is over", await says(D.page, "#banner-text", "The last day of this class is over. loopy has deleted it.") && !(await seen(D.page, "#banner-btn")) && await seen(D.page, "#o-forget"), await text(D.page, "#banner-text"));
+
+  // S4, S3 and S8 in the engine.
+  const ten = await theirClass("10a");
+  const E = await device("engine review");
+  await E.page.goto(CLASS);
+  await teach(E.page, "open", ten.teacherCode);
+  E.lose = NEWCODE;
+  await teach(E.page, "newCode", ten.id, 1);
+  E.deaf = /\/p\?after=/;
+  const failed = await teach(E.page, "load", ten.id);
+  E.deaf = null;
+  const next = await teach(E.page, "load", ten.id);
+  check("S4: the done note survives a look whose copies failed", failed.why === "offline" && next.done && next.done.op === "code" && next.done.n === 1, JSON.stringify([failed.why, next.done]));
+  await teach(E.page, "setName", ten.id, 1, "Ann");
+  const F = await E.ctx.newPage();
+  await F.goto(CLASS);
+  await teach(F, "open", ten.teacherCode);
+  await teach(F, "setName", ten.id, 2, "Ben");
+  await teach(E.page, "remember", ten.id, true);
+  await teach(F, "remember", ten.id, true);
+  const names = JSON.parse((await bothStores(F))[0]["loopy.teacher"]).c[0].names;
+  check("S3: two tabs keep both their names", names[1] === "Ann" && names[2] === "Ben", JSON.stringify(names));
+  await teach(F, "setName", ten.id, 2, "");
+  check("and a name taken out stays out", JSON.stringify(JSON.parse((await bothStores(F))[0]["loopy.teacher"]).c[0].names) === '{"1":"Ann"}');
+  await F.close();
+  // Refused as older, but it was this very change that arrived.
+  let n0 = posted(E, NEWCODE).length;
+  E.as412 = { re: NEWCODE, send: true, times: 1 };
+  let a = await teach(E.page, "newCode", ten.id, 2);
+  check("S8: a change refused as older that did arrive is not made twice", a.ok === true && posted(E, NEWCODE).length === n0 + 1 && a.pupil.own === (await serverRecord(ten.id, ten.teacherCode)).rec.p[1].o, JSON.stringify([a.why, posted(E, NEWCODE).length - n0]));
+  n0 = posted(E, NEWCODE).length;
+  E.as412 = { re: NEWCODE, send: false, times: 9 };
+  a = await teach(E.page, "newCode", ten.id, 3);
+  E.as412 = null;
+  check("S8: refused three times says busy", a.why === "busy" && posted(E, NEWCODE).length === n0 + 3, JSON.stringify([a.why, posted(E, NEWCODE).length - n0]));
+
+  const G = await device("limits");
+  await G.page.goto(CLASS);
+  await G.page.evaluate(() => {
+    const real = Storage.prototype.setItem;
+    window.full = () => { Storage.prototype.setItem = function (k, v) { if (k === "loopy.teacher") throw new Error("full"); return real.call(this, k, v); }; };
+    window.room = () => { Storage.prototype.setItem = real; };
+    window.full();
+  });
+  const soon = await G.page.evaluate(async () => { await Loopy.load("teacher"); return Loopy.teacher.dates(); });
+  const opts = { name: "1f", age: 7, places: 2, last: soon.value, key: CLASS_KEY };
+  const before = classCount();
+  let m = await teach(G.page, "make", opts);
+  check("S8: with a full device nothing is made", m.why === "full" && classCount() === before && !creates(G).length, JSON.stringify([m.why, creates(G).length]));
+  await G.page.evaluate(() => window.room());
+  const twelve = JSON.stringify({ v: 1, c: Array.from({ length: 12 }, (_, i) => ({ i: i.toString(16).padStart(32, "a"), w: "A".repeat(43), k: "A".repeat(43) + "=", n: "c" + i })) });
+  await G.page.evaluate(s => localStorage.setItem("loopy.teacher", s), twelve);
+  m = await teach(G.page, "make", opts);
+  check("S8: with 12 classes a thirteenth is not made or opened", m.why === "many" && (await teach(G.page, "open", ten.teacherCode)).why === "many" && classCount() === before, JSON.stringify(m));
+  const newer = '{"v":2,"c":[],"later":1}';
+  await G.page.evaluate(s => localStorage.setItem("loopy.teacher", s), newer);
+  const nope = [await teach(G.page, "make", { ...opts, remember: true }), await teach(G.page, "open", ten.teacherCode, { remember: true }), await teach(G.page, "forget", ten.id)];
+  check("S8: a newer loopy.teacher is never written over", nope.every(x => x.why === "old") && (await bothStores(G.page))[0]["loopy.teacher"] === newer && classCount() === before, JSON.stringify(nope));
+
+  // S5. A device whose child is in Little mode.
+  const H = await teacherDevice("little");
+  await H.page.goto(PLAIN);
+  await H.page.evaluate(() => { localStorage.setItem("loopy.kid.1.loopy.little", "on"); localStorage.setItem("loopy.kid.1.loopy.ageOffset", String(4 - Loopy.defaultAge())); });
+  await H.page.goto(TEACHER);
+  await wait(800);
+  check("S5: the teacher's page opens in Little mode", H.page.url() === TEACHER && await atView(H.page, "start"), H.page.url());
+
+  // "My classes" while the server asks for a wait.
+  await H.page.evaluate(() => localStorage.clear());
+  await openByCode(H, ten.teacherCode);
+  env.LIMIT_CLASS = { limit: async () => ({ success: false }) };
+  await H.page.reload();
+  await says(H.page, "#over-msg [aria-hidden]", /We try again in \d seconds\./);
+  await H.page.click("#o-list");
+  const left = await atView(H.page, "start");
+  delete env.LIMIT_CLASS;
+  await H.page.click("#classes button");
+  check("Small: My classes leaves a long wait, and the class opens at once after", left && await until(() => seen(H.page, "#rows tr"), 4000));
+
+  // S6 and U4. German, with every message, and a long list of classes.
+  const I = await teacherDevice("messages", { lang: "de" }), p = I.page;
+  await p.goto(TEACHER);
+  await atView(p, "start");
+  await p.click("#to-make");
+  await oneScreen(p, "teacher make, German");
+  const msg = async (what, want, set) => {
+    await fillClass(p, set || {});
+    check(`German make, ${what}`, await says(p, "#make-msg", want), await text(p, "#make-msg"));
+    await oneScreen(p, `teacher make, German, ${what}`);
+  };
+  await msg("no name", "Geben Sie Ihrer Klasse einen Namen, höchstens 10 Zeichen.", { name: "" });
+  await msg("a wrong key", "Dieser Schlüssel stimmt nicht. Bitte prüfen Sie ihn.", { key: "wrong".repeat(8) });
+  delete env.CLASS_KEY;
+  await msg("not open", "Neue Klassen sind noch nicht möglich. Es wurde nichts angelegt.");
+  env.CLASS_KEY = CLASS_KEY;
+  I.net = "offline";
+  await msg("offline", "Gerade kein Internet. Nichts ist verloren.");
+  I.net = "";
+  go = hold(I, "POST");
+  await fillClass(p, { places: 2 });
+  await until(() => I.held === 1);
+  await oneScreen(p, "teacher make, German, waiting for the key test");
+  go();
+  await atView(p, "ready");
+  await p.click("#ready-over");
+  await until(() => seen(p, "#rows tr"));
+  await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("loopy.teacher")), c = s.c[0];
+    delete s.on;
+    s.c = Array.from({ length: 12 }, (_, i) => ({ ...c, i: i.toString(16).padStart(32, "a"), n: "Sterne " + i }));
+    localStorage.setItem("loopy.teacher", JSON.stringify(s));
+  });
+  await p.reload();
+  await atView(p, "start");
+  await p.fill("#code", "2222-2222-2222-2222");
+  await p.click("#open-go");
+  check("German start with 12 classes: a thirteenth is said to be too many", await says(p, "#open-msg", "Hier sind 12 Klassen gespeichert. Vergessen Sie zuerst eine."));
+  await oneScreen(p, "teacher start, German, 12 classes and a message");
+  await p.setViewportSize({ width: 360, height: 640 });
+  await wait(100);
+  check("U4: a list with more classes shows a shadow", await p.evaluate(() => document.getElementById("classes").classList.contains("more")));
+  await p.setViewportSize({ width: 390, height: 844 });
 }
 
 // ---- the review's follow-ups ----
@@ -1818,7 +2186,7 @@ async function pageFollowUps() {
 // Chromium's back cache on (Playwright switches it off): a page left and shown again is the same page.
 async function backCache() {
   const off = browser;
-  browser = await launch({ ignoreDefaultArgs: ["--disable-back-forward-cache"] });
+  browser = await launch({ ...NOWHERE, ignoreDefaultArgs: ["--disable-back-forward-cache"] });
   try {
     const d = await device("back cache", { viewport: { width: 390, height: 844 } }), page = d.page;
     await d.ctx.addInitScript(() => window.addEventListener("pageshow", e => { if (e.persisted) sessionStorage.setItem("t.persisted", location.pathname); }));
@@ -2215,7 +2583,7 @@ try {
   if (PART !== "page") standIn = true;
   if (PART === "all" || PART === "engine") { await engineTests(); await followUps(); }
   if (PART === "all" || PART === "rare") await rareCases();
-  if (PART === "all" || PART === "teacher") { standIn = true; await teacherTests(); standIn = false; await teacherPageTests(); }
+  if (PART === "all" || PART === "teacher") { standIn = true; await teacherTests(); standIn = false; await teacherPageTests(); await teacherReviewTests(); }
   if (PART === "all" || PART === "page") {
     standIn = false;
     await pageTests();
