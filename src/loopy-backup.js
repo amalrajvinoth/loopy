@@ -567,6 +567,23 @@
     }).catch(function () { return null; });
   }
 
+  // For the teacher's page: the copy of a new, empty place, and a look into a pupil's copy. Neither touches storage.
+  function pupilNew(info, age) {
+    return pack({ v: 2, c: info, p: [sorted({
+      rewards: Loopy.rewards.clean(null), daily: Loopy.daily.clean(null), log: Loopy.log.clean(null), recent: Loopy.recent.clean(null),
+      age: cleanAge(age - Loopy.defaultAge()), read: null, g: {}
+    })] });
+  }
+  // A promise of { c: class info, stars, log }, or null when text is not a pupil's copy. What a newer loopy added is
+  // left out, not refused: nothing is written from this.
+  function pupilLook(text) {
+    return decode(text).then(function (got) {
+      var kids = kidsOf(got.v2);
+      if (!kids || !got.v2.c || typeof got.v2.c !== "object") return null;
+      return { c: got.v2.c, stars: Loopy.rewards.clean(kids[0].rewards).stars, log: Loopy.log.clean(kids[0].log) };
+    }).catch(function () { return null; });
+  }
+
   Loopy.backup = {
     // The fingerprints of what is here for the pupil now (see three).
     pupilPrints: function () { return prints(values(pupilChild())); },
@@ -732,6 +749,8 @@
     },
     pupilOut: pupilOut,
     pupilIn: pupilIn,
+    pupilNew: pupilNew,
+    pupilLook: pupilLook,
     // The link that opens the home page and offers to load code.
     link: function (code) { return Loopy.root + "#load=" + code; },
     // { n, path } for an SVG of the QR code of text, or null when it needs more than maxVersion (see qr above).

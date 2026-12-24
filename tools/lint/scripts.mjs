@@ -14,7 +14,7 @@ const require = createRequire(path.join(HERE, "package.json"));
 let ESLint;
 try { ({ ESLint } = require("eslint")); } catch { console.error("Missing ESLint. Run: npm ci --prefix tools/lint --ignore-scripts"); process.exit(2); }
 
-const files = process.argv.length > 2 ? process.argv.slice(2) : ["index.html", "*/*/index.html", "progress/index.html", "help/index.html", "privacy/index.html"];
+const files = process.argv.length > 2 ? process.argv.slice(2) : ["index.html", "*/*/index.html", "progress/index.html", "class/index.html", "class/teacher/index.html", "help/index.html", "privacy/index.html"];
 const eslint = new ESLint({ cwd: ROOT, overrideConfigFile: path.join(HERE, "eslint.config.mjs") });
 const results = await eslint.lintFiles(files);
 const formatter = await eslint.loadFormatter("stylish");

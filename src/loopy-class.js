@@ -1,5 +1,5 @@
 /* loopy: class codes, the pupil's side (Loopy.classes, issue #590). loopy.js loads it on every page while a pupil is
-   in ("loopy.class"); the class page loads it to join. */
+   in ("loopy.class"); the class page loads it to join, and the teacher's part for its kit. */
 // A pupil types two codes from a card: the class code (8 letters) and their own (OWN letters). All keys are made
 // here from both, and the codes are never saved or sent. The pupil's things are kept on this device under child
 // number 1000001 and, locked, on the server of Family sync (Loopy.syncHost, /p/ in sync/classes.js). Nothing of
@@ -39,7 +39,7 @@
     }
   });
   var Loopy = window.Loopy, CC = 8, OWN = 5, ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  var CLASS = "loopy.class", SYNC = "loopy.classSync", KID = "loopy.kid.1000001.", ROUNDS = 600000;
+  var CLASS = "loopy.class", SYNC = "loopy.classSync", TEACHER = "loopy.teacher", KID = "loopy.kid.1000001.", ROUNDS = 600000;
   var MAX = 29800;   // the longest code: locked, it stays under the server's 40,000 characters
   var WAIT = 20000, GAP = 120000, TIME = 15000, WAITS = [5, 10, 20, 40, 60];
   // The place number in the class picks the animal, so the order of this list can never change.
@@ -148,12 +148,18 @@
   function unb64(s) { var b = atob(s), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
   function hex(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16); return s; }
   function hash(text) { return crypto.subtle.digest("SHA-256", enc(text)).then(function (d) { return hex(new Uint8Array(d)).slice(0, 32); }); }
+  function letters(n) { return Array.from(crypto.getRandomValues(new Uint8Array(n)), function (x) { return ABC[x & 31]; }).join(""); }
+  // PBKDF2: 80 bytes, split into the id (16), the write key (32) and the lock key (32).
+  async function bits(secret, salt, rounds) {
+    var base = await crypto.subtle.importKey("raw", enc(secret), "PBKDF2", false, ["deriveBits"]);
+    var b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc(salt), iterations: rounds }, base, 640));
+    return { i: hex(b.subarray(0, 16)), w: b64(b.subarray(16, 48)).slice(0, 43).replace(/\+/g, "-").replace(/\//g, "_"), k: b64(b.subarray(48, 80)) };
+  }
   // cc: the 8 letters of the class code, own: the pupil's letters. { i: tag + id, w: write key, k: lock key }.
   async function derive(cc, own) {
-    var tag = (await hash("loopy-class-tag-1:" + cc)).slice(0, 4);
-    var base = await crypto.subtle.importKey("raw", enc(cc + ":" + own), "PBKDF2", false, ["deriveBits"]);
-    var b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc("loopy-class-pupil-1"), iterations: ROUNDS }, base, 640));
-    return { i: tag + hex(b.subarray(0, 16)), w: b64(b.subarray(16, 48)).slice(0, 43).replace(/\+/g, "-").replace(/\//g, "_"), k: b64(b.subarray(48, 80)) };
+    var tag = (await hash("loopy-class-tag-1:" + cc)).slice(0, 4), keys = await bits(cc + ":" + own, "loopy-class-pupil-1", ROUNDS);
+    keys.i = tag + keys.i;
+    return keys;
   }
   function aes(me) { return crypto.subtle.importKey("raw", unb64(me.k), "AES-GCM", false, ["encrypt", "decrypt"]); }
   async function lock(me, text) {
@@ -324,6 +330,27 @@
     return true;
   }
 
+  // ---- a teacher's classes on the same browser ----
+  // A pupil is in: classes that were not ticked "remember" leave this tab, or the next pupil could open them
+  // (loopy-teacher.js). One whose teacher code the teacher may not have yet stays (no s): it would be lost for good.
+  // One never made (m) goes: no card or sheet of it was ever printed, so nobody holds a code of it, and a copy the
+  // server may have goes after its last day. No class opens by itself afterwards.
+  function shut() {
+    // A tab that sleeps, or is at another site, drops its classes when it is next read (loopy-teacher.js "TAB").
+    try { localStorage.removeItem("loopy.teacherTab"); } catch (e) {}
+    [false, true].forEach(function (local) {
+      try {
+        var box = local ? localStorage : sessionStorage, raw = box.getItem(TEACHER), t = JSON.parse(raw);
+        if (!t || t.v !== 1 || !Array.isArray(t.c)) return;
+        if (!local) t.c = t.c.filter(function (c) { return c && !c.s && !c.m; });
+        delete t.on;
+        var text = JSON.stringify(t);
+        if (!t.c.length) box.removeItem(TEACHER); else if (text !== raw) box.setItem(TEACHER, text);
+        if (local && text !== raw) keepSoon();
+      } catch (e) {}
+    });
+  }
+
   // ---- joining ----
   function fail(why, more) { return Object.assign({ why: why }, more); }
   async function enter(keys) {
@@ -369,6 +396,7 @@
     // "loopy.class" last: until it is there, nobody has joined.
     try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) { return none(); }
     if (!writeClass(me)) return none();
+    shut();
     if (keep) announce(before); else keepSoon();
     return { ok: true };
   }
@@ -524,6 +552,8 @@
 
   Loopy.classes = {
     CC: CC, OWN: OWN, clean: clean, words: words,
+    // For the teacher's part (loopy-teacher.js): the same codes, keys, locking and server calls.
+    kit: { bits: bits, derive: derive, lock: lock, unlock: unlock, send: send, hash: hash, letters: letters, ANIMALS: ANIMALS, shut: shut },
     // A promise of { ok: true } (in: go to the games), or { why } with wait (seconds) for "busy", and name and
     // because for "other".
     join: join,
@@ -549,6 +579,7 @@
     }).catch(function () {});
     return;
   }
+  shut();
   if (mine.out) {
     if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
     return;
