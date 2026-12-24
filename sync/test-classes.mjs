@@ -277,6 +277,15 @@ export async function testClasses(ok) {
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: also not when the old copy came back in between: 412");
   x = await race("r4e", g => g.teacher(1), g => g.teacher(1));
   ok(x.inner === 200 && x.outer === 200 && x.same, "races: the same teacher save twice at once: both 200, saved once");
+  // A device that did not hear of the new date gets it with the answer
+  {
+    const en = newEnv(), c = await make(en, "heard", "5555", 1), late = Date.now() + 300 * DAY;
+    const w1 = await call(en, "POST", `/c/${c.id}?e=${c.e}`, { k: KEY, b: copy("one"), d: late });
+    const w2 = await call(en, "POST", `/c/${c.id}?e=${w1.j.e}`, { k: KEY, b: copy("two") }), w3 = await call(en, "POST", `/c/${c.id}?e=${w1.j.e}`, { k: KEY, b: copy("two") });
+    const card = { k: KEY, b: copy("three"), n: 1, o: await sha(c.body.p[0].b), i: "5555" + await sha("heard new"), w: OTHER, p: copy("moved") };
+    const w4 = await call(en, "POST", `/c/${c.id}/new?e=${w2.j.e}`, card), w5 = await call(en, "POST", `/c/${c.id}/new?e=${w2.j.e}`, card);
+    ok([w1, w2, w3, w4, w5].every(w => w.n === 200 && w.j.d === late), "classes: a teacher's save and New code answer with the date the class has now");
+  }
   // The same from a saved record: e must hold the date, or the old save would fit again and write the old date.
   let h1;
   x = await race("r4d", g => g.back(h1, copy("mine")), async g => {
