@@ -9,7 +9,7 @@
 //                     j: a random mark for this join, out: 0, 1 (saving to leave) or 2 (leave even if not saved) }
 //   loopy.classSync { j, e: the server's hash of the copy last read or saved, h: hash of the code last sent or got,
 //                     s: stars in the server's copy, t: time of the last save, d: the day the class ends,
-//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name, games }, unknown fields kept),
+//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name }, unknown fields kept),
 //                     g: the number of games of the newest loopy used here (an older one says "old"),
 //                     f: fingerprints of each g key, age and read aloud in that copy (loopy-backup.js "three"),
 //                     p: { e, h, s, f } of a copy on its way, the base when its answer got lost }
@@ -220,7 +220,6 @@
     announce(before);
     if (got.full) throw new Error("full");
     if (got.moved) stale = true;
-    got.c.games = Loopy.GAMES.length;
     sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c; sy.f = got.f; sy.p = null;
     sy.h = got.same ? await hash(await B.pupilOut(got.c, MAX)) : "";
   }
@@ -245,9 +244,8 @@
   // true when all that is here is saved. quick: the page is hidden, so no read and one POST at most.
   async function cycle(me, sy, quick) {
     var B = await backup(), games = Loopy.GAMES.length;
-    if (sy.g > games || sy.c && num(sy.c.games) > games) throw new Error("old");
+    if (sy.g > games) throw new Error("old");
     sy.g = games;
-    if (sy.c) sy.c.games = games;
     for (var turn = 0; turn < 2; turn++) {
       if (pending && pending.j === me.j) { await post(me, sy); if (quick) return false; }
       if (!quick) {
@@ -363,7 +361,6 @@
     if (res && res.old) return fail("old");
     if (!res || res.full) return none();
     var a = ANIMALS[n - 1];
-    res.c.games = Loopy.GAMES.length;
     var me = { v: 1, i: keys.i, w: keys.w, k: keys.k, n: n, pic: a[0], en: a[1], de: a[2], j: hex(crypto.getRandomValues(new Uint8Array(8))), out: 0 };
     var sy = { j: me.j, e: hex32(r.j.e), h: res.same ? await hash(await B.pupilOut(res.c, MAX)) : "", s: res.stars, t: Date.now(), d: num(r.j.d), x: res.same ? 0 : 1, c: res.c, f: res.f, g: Loopy.GAMES.length };
     // "loopy.class" last: until it is there, nobody has joined.

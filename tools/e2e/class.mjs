@@ -512,13 +512,6 @@ async function rewrite(p, change) {
   const b = await lock(p.keys.k, p.keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(data)).toString("base64"));
   classes.db.prepare("UPDATE pupils SET b = ?, e = ? WHERE c = ? AND n = ?").run(b, Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), p.c, p.n);
 }
-// The same for the class info in the copy.
-async function rewriteInfo(p, change) {
-  const data = await serverCopy(p);
-  change(data.c);
-  const b = await lock(p.keys.k, p.keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(data)).toString("base64"));
-  classes.db.prepare("UPDATE pupils SET b = ?, e = ? WHERE c = ? AND n = ?").run(b, Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), p.c, p.n);
-}
 const serverB = p => classes.db.prepare("SELECT b FROM pupils WHERE c = ? AND n = ?").get(p.c, p.n).b;
 const mine = (page, keys) => page.evaluate(keys => Object.fromEntries(keys.map(k => [k, localStorage.getItem("loopy.kid.1000001." + k)])), keys);
 const set = (page, values) => page.evaluate(v => Object.entries(v).forEach(([k, x]) => Loopy.store.set(k, x)), values);
@@ -871,16 +864,11 @@ async function followUps() {
   await set(O.page, { "st.mode": "one" });
   await save(O);
   const count = await O.page.evaluate(() => [Loopy.GAMES.length, JSON.parse(localStorage.getItem("loopy.classSync")).g]);
-  check("The number of games goes with the copy and is noted on the device", count[1] === count[0] && (await serverCopy(p15)).c.games === count[0], JSON.stringify([count, (await serverCopy(p15)).c]));
+  check("The number of games this loopy knows is noted on the device", count[1] === count[0], JSON.stringify(count));
   await O.page.evaluate(n => { const s = JSON.parse(localStorage.getItem("loopy.classSync")); s.g = n; localStorage.setItem("loopy.classSync", JSON.stringify(s)); }, count[0] + 1);
   await set(O.page, { "st.mode": "two" });
   const sentB = serverB(p15), why15 = await save(O);
   check("A newer loopy was used here: says old and saves nothing", why15 === "old" && serverB(p15) === sentB, why15);
-  const P = await device("count join");
-  await P.page.goto(PLAIN);
-  await rewriteInfo(p15, c => { c.games = count[0] + 1; });
-  const why16 = await engine(P.page, "join", big.made.code, p15.own);
-  check("A copy a newer loopy wrote cannot be joined by an older one", why16.why === "old" && !(await joined(P.page)), JSON.stringify(why16));
 }
 
 // What the home page's bar and the class page do in the follow-ups.

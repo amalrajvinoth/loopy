@@ -551,7 +551,7 @@
     return decode(text).then(function (got) {
       var d = got.v2, kids = kidsOf(d);
       if (!kids || !d.c || typeof d.c !== "object") return null;
-      if (d.c.games > Loopy.GAMES.length || newer(kids[0])) return { old: true };
+      if (newer(kids[0])) return { old: true };
       var out = /** @type {any} */ ({ c: d.c, stars: Loopy.rewards.clean(kids[0].rewards).stars });
       if (may && may()) {
         if (newerHere()) return { old: true };
