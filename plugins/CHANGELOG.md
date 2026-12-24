@@ -4,7 +4,7 @@ Newest first. One line per change: date, plugin and version, what it learned, an
 
 | Date | Plugin | What changed | Learned from |
 | --- | --- | --- | --- |
-| 2026-12-24 | loopy 1.28.3 | A new built part, `loopy-kinds.js` (names and weak spots of the answer log), joins the built files the hooks know. | Class codes, part 3b (#590) |
+| 2026-12-24 | loopy 1.28.3 | Two new built parts, `loopy-kinds.js` (names and weak spots, shared with the teacher's page) and `loopy-teacher.js` (class codes, the teacher's side), join the built files the hooks know. | Class codes, part 3b (#590) |
 | 2026-12-24 | loopy 1.28.2 | A new built part, `loopy-class.js` (class codes, the pupil's side), joins the built files the hooks know, with a heal recipe for its test. | Class codes, part 2b (#590) |
 | 2026-12-23 | loopy 1.28.1, work-style 1.5.4 | Three review follow-ups on PR #585. `improve-ui` saves its findings per page (`design-plans/findings-<page>.md`) and the owner answers with `/improve-ui <page> <number>`. `fix-dependabot` says what the merge workflow really does with an unreadable pair (it stays open and writes the reason in the job summary). `go` says to start the session in auto mode before `/goal`. | CodeRabbit on #585 |
 | 2026-12-23 | loopy 1.26.1 | A new built part, `loopy-handout.js` (the grown-ups' weekly card and practice sheet), joins the built files the hooks know. | The progress page was over its 100 KB budget (#587) |

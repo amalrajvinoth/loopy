@@ -82,6 +82,52 @@ interface LoopyClasses {
   stay(): Promise<void>;
   /** What a why word (or "saved" with a time) says to the pupil from info(). */
   words(why: string, info: { name: string; cls: string }, time?: number): string;
+  /** The crypto and server calls the teacher's part shares. */
+  kit: LoopyClassKit;
+}
+
+interface LoopyClassKit {
+  bits(secret: string, salt: string, rounds: number): Promise<{ i: string; w: string; k: string }>;
+  derive(cc: string, own: string): Promise<{ i: string; w: string; k: string }>;
+  /** me: { i: the extra data, k: the lock key }. */
+  lock(me: { i: string; k: string }, text: string): Promise<string>;
+  unlock(me: { i: string; k: string }, body: string): Promise<string>;
+  send(method: string, path: string, body?: any): Promise<{ n: number; j?: any }>;
+  hash(text: string): Promise<string>;
+  letters(n: number): string;
+  ANIMALS: string[][];
+}
+
+/** ok, or why not (loopy-teacher.js lists the words). */
+type LoopyTeacherResult = Promise<{ ok?: boolean; why?: string; field?: string; deleted?: boolean; [member: string]: any }>;
+type LoopyTeacherProgress = (p: { n?: number; of?: number; wait?: number }) => void;
+
+/** Class codes, the teacher's side (loopy-teacher.js). */
+interface LoopyTeacher {
+  MAX: number;
+  NAME: number;
+  PLACES: number;
+  dates(): { min: string; max: string; value: string };
+  list(): { id: string; name: string; d: number; last: string; remembered: boolean; pending: boolean; open: boolean }[];
+  probe(key: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  make(o: { name?: string; age?: number; places?: number; last?: string; key?: string; remember?: boolean; id?: string }, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  open(code: string, o?: { remember?: boolean; progress?: LoopyTeacherProgress }): LoopyTeacherResult;
+  load(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  newCode(id: string, n: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  setEnd(id: string, last: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  remove(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  close(): void;
+  setName(id: string, n: number, name: string): { ok?: boolean; why?: string };
+  remember(id: string, yes: boolean): LoopyTeacherResult;
+  forget(id: string): LoopyTeacherResult;
+}
+
+interface LoopyKinds {
+  weeks(): string[][];
+  totals(log: any, days: string[], game?: string): { r: number; w: number; n: number };
+  name(kind: string): string;
+  missed(log: any, days: string[]): { k: string; n: number; games: Record<string, number> }[];
+  weak(log: any): { k: string; n: number; games: Record<string, number>; last: boolean; c: any }[];
 }
 
 interface LoopyRewards {
@@ -140,7 +186,8 @@ interface LoopyLog {
   get(): { days: { [day: string]: { [game: string]: any } }; [field: string]: any };
   add(game: string, ok: boolean, detail?: Detail): void;
   clear(): void;
-  byKind(days: any, game?: string): any;
+  /** from: another cleaned log in place of this child's. */
+  byKind(days: any, game?: string, from?: any): any;
   kind(op: string, a: number, b: number): string;
   timeKind(m: number): string;
   practise(): any;
@@ -265,6 +312,9 @@ interface LoopyBackup {
   /** Class codes: the pupil's copy as a code (max: the longest it may be), and reading one. may() true writes it in. */
   pupilOut?(info: any, max?: number): Promise<string>;
   pupilPrints?(): Record<string, number>;
+  /** For the teacher's page, without touching storage: a new place's copy, and a look into one. */
+  pupilNew?(info: any, age: number): Promise<string>;
+  pupilLook?(text: string): Promise<{ c: any; stars: number; log: any } | null>;
   pupilIn?(text: string, may?: () => boolean, base?: (Record<string, number> | null)[]): Promise<{ c?: any; stars?: number; same?: boolean; f?: Record<string, number>; full?: boolean; old?: boolean } | null>;
   /** The QR code of `text` as { n: modules per side, path: an SVG path, v: version }, or null when it does not fit. */
   qr?(text: string, maxVersion?: number): any;
@@ -388,6 +438,10 @@ interface Loopy {
   install?: { open(o?: any): void };
   sync?: LoopySync;
   classes?: LoopyClasses;
+  /** The answer log in words (loopy-kinds.js): the grown-ups' page and the teacher's part. */
+  kinds?: LoopyKinds;
+  /** Class codes, the teacher's side (loopy-teacher.js). */
+  teacher?: LoopyTeacher;
   hello?: { read(): any; start(o?: any): void };
   /** The add and change box for a child and the "Who is playing?" sheet (loopy-kids.js, loaded at the first tap). */
   kidsUi?: { open(id: number | null): void; switcher(): void };
