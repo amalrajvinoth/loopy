@@ -1810,10 +1810,11 @@ document.documentElement.classList.add("loopy-building");
     clear: function () { data = clean(null); Loopy.store.remove(KEY); },
     // Right and wrong per kind over these days (keys like "2026-10-24"), for one game or all:
     // { "add-rg": { r: 7, w: 3, games: { "plus-minus": 10 } } }. Days before 24 Oct 2026 have no counts.
-    byKind: function (days, game) {
+    // from: another log, already cleaned (a class pupil's), in place of this child's.
+    byKind: function (days, game, from) {
       var out = {};
       days.forEach(function (d) {
-        var row = data.days[d];
+        var row = (from || data).days[d];
         if (!row) return;
         Object.keys(row).forEach(function (g) {
           var by = row[g][2];
