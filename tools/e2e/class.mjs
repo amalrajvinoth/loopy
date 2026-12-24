@@ -955,6 +955,22 @@ async function rareCases() {
   await formReady(V.page);
   check("A pupil's row left in IndexedDB goes when the class page opens", before === 1 && await until(async () => await rows() === 0, 5000), before + " " + await rows());
 
+  // A tab that slept while the pupils changed (it hears no storage event here): its next star goes nowhere.
+  const p20 = await big.pupil(20), p21 = await big.pupil(21), X = await device("slept");
+  await joinBig(X, p20, GAME);
+  const asleep = await X.ctx.newPage();
+  await asleep.addInitScript(() => { if (!sessionStorage.getItem("t.awake")) window.addEventListener("storage", e => e.stopImmediatePropagation(), true); sessionStorage.setItem("t.awake", "1"); });
+  await asleep.goto(GAME);
+  await ready(asleep);
+  await earn(asleep, 3);
+  await leave(X);
+  await joinBig(X, p21);
+  await mark(asleep);
+  await earn(asleep, 1).catch(() => {});   // the page is loaded again under this call
+  const fresh = await reloaded(asleep);
+  await save(X);
+  check("A tab that slept while the pupils changed writes nothing into the next one's stars", fresh && await stars(X.page) === 0 && await serverStars(p21) === 0 && await serverStars(p20) === 3, [fresh, await stars(X.page), await serverStars(p21), await serverStars(p20)].join());
+
   // A full storage: the page that still has the stars is not loaded again.
   const p19 = await big.pupil(19), U = await device("full and a new level");
   await joinBig(U, p19, GAME);

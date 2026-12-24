@@ -259,10 +259,16 @@ document.documentElement.classList.add("loopy-building");
   // in that moment: a timer still running in the game (a round clock, a level ask) could otherwise write
   // the old child's numbers under the new child's key.
   var switching = !!(pupil && pupil.out);
+  // True when nothing may be saved. All pupils share one number, so a page also looks whether its pupil is still in:
+  // a tab that slept through the change of pupils starts afresh and never writes into the next one's things.
+  function off() {
+    try { if (pupil && !switching && (localStorage.getItem(CLASS) || "").indexOf(pupil.j) < 0) { switching = true; location.reload(); } } catch (e) {}
+    return switching;
+  }
   Loopy.store = {
     get: function (k) { try { return localStorage.getItem(pre(data.on) + k); } catch (e) { return null; } },
-    set: function (k, v) { if (switching) return; try { localStorage.setItem(pre(data.on) + k, String(v)); } catch (e) { Loopy.store.full = true; } kept(); },
-    remove: function (k) { if (switching) return; try { localStorage.removeItem(pre(data.on) + k); } catch (e) {} kept(); },
+    set: function (k, v) { if (off()) return; try { localStorage.setItem(pre(data.on) + k, String(v)); } catch (e) { Loopy.store.full = true; } kept(); },
+    remove: function (k) { if (off()) return; try { localStorage.removeItem(pre(data.on) + k); } catch (e) {} kept(); },
     // fn(text) runs when another window of loopy (a game and the home page, the home screen app and a browser
     // tab) saves this child's key k. A part that keeps its numbers in memory takes them in there, so its next
     // save builds on what the other window wrote and never writes an older copy over it.
