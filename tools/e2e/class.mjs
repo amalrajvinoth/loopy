@@ -4,7 +4,8 @@
 //   npm ci --prefix tools/a11y --ignore-scripts   (once)
 //   node tools/e2e/class.mjs                      (exit code 1 if anything fails; about 6 minutes)
 //   PART=engine node tools/e2e/class.mjs          only the engine (Loopy.classes called by hand), PART=rare: its rare
-//                                                 cases, or PART=page: what a pupil sees (class/, the home page's bar)
+//                                                 cases, PART=page: what a pupil sees (class/, the home page's bar), or
+//                                                 PART=teacher: the teacher's engine (Loopy.teacher called by hand)
 //
 // As sync.mjs does it: the site is served at /loopy/ with Loopy.syncHost set to "sync.test", and requests to
 // https://sync.test go to the real server code (sync/worker.js), with the real class tables in Node's SQLite
@@ -19,14 +20,14 @@ import { fileURLToPath } from "node:url";
 import worker from "../../sync/worker.js";
 import { fakeD1 } from "../../sync/fake-d1.mjs";
 import { sqliteD1 } from "../../sync/sqlite-d1.mjs";
-import { makeClass, derive, lock } from "../test-class.mjs";
+import { makeClass, derive, lock, teacherKeys } from "../test-class.mjs";
 import { launch, ENGINE, body as pageBody } from "./engine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const HOST = "sync.test";
 const PART = process.env.PART || "all";
-if (!["all", "engine", "rare", "page"].includes(PART)) throw new Error("PART must be engine, rare or page");
+if (!["all", "engine", "rare", "page", "teacher"].includes(PART)) throw new Error("PART must be engine, rare, page or teacher");
 let standIn = false;
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
@@ -106,15 +107,20 @@ async function device(name, opts = {}) {
     if (lang) localStorage.setItem("loopy.lang", lang);
   }, lang || "");
   // net: "offline" (no answer), "lost" (the server takes the next save, its answer never comes), hold: a promise a
-  // request waits for.
-  const d = { ctx, net: "", hold: null, held: 0, log: [] };
+  // request waits for. drop and lose: a pattern of the next POST that never arrives, or whose answer never comes.
+  // posts: every POST, as sent.
+  const d = { ctx, net: "", hold: null, held: 0, log: [], posts: [], drop: null, lose: null };
   ctx.on("request", r => {
     sent.push(r.url() + " " + (r.postData() || ""));
     if (!r.url().startsWith(ORIGIN) && !r.url().startsWith(`https://${HOST}/`) && !/^(data|blob):/.test(r.url())) problems.push("outside request " + r.url());
   });
   await ctx.route(`https://${HOST}/**`, async route => {
     const q = route.request(), url = new URL(q.url()), method = q.method();
+    if (method === "POST") d.posts.push({ url: url.pathname + url.search, body: q.postData() || "" });
+    // A bare /c/<id> is the test of the key or a new class: only the one with places counts.
+    const hit = re => !!re && method === "POST" && re.test(url.pathname + url.search) && (!/^\/c\/[0-9a-f]{32}$/.test(url.pathname) || !!url.search || (q.postData() || "").includes('"p":['));
     if (d.hold && (!d.hold.method || d.hold.method === method)) { d.held++; await d.hold.until; }
+    if (hit(d.drop)) { d.drop = null; return route.abort("internetdisconnected").catch(() => {}); }
     if (d.net === "offline") return route.abort("internetdisconnected").catch(() => {});
     const headers = await q.allHeaders().catch(() => ({}));
     headers["cf-connecting-ip"] = "203.0.113.5";
@@ -122,6 +128,7 @@ async function device(name, opts = {}) {
     d.log.push(method + " " + url.pathname.slice(0, 3) + " " + r.status);
     if (method === "POST" && url.pathname.startsWith("/p/")) await watchStars();
     if (d.net === "lost" && method === "POST") { d.net = ""; return route.abort("connectionreset").catch(() => {}); }
+    if (hit(d.lose)) { d.lose = null; return route.abort("connectionreset").catch(() => {}); }
     const out = {};
     r.headers.forEach((v, k) => { out[k] = v; });
     await route.fulfill({ status: r.status, headers: out, body: Buffer.from(await r.arrayBuffer()) }).catch(() => {});
@@ -496,6 +503,304 @@ async function engineTests() {
     check("No request holds a class code or an own code", ![CC, made.code, fresh, ...made.pupils.map(p => p.own)].some(x => text.includes(x)), sent.length + " requests");
     await watchStars();
     check("No pupil's stars on the server ever dropped", !dropped, dropped);
+}
+
+// ---- the teacher's engine (Loopy.teacher), called by hand: the risks of step 3 that need no page ----
+// The server's record of a class, opened with the teacher code.
+async function serverRecord(id, code) {
+  const keys = await teacherKeys(code.replace(/-/g, "")), row = classes.db.prepare("SELECT b, d, e FROM classes WHERE id = ?").get(id);
+  const j = JSON.parse(row.b), key = await crypto.subtle.importKey("raw", keys.k, "AES-GCM", false, ["decrypt"]);
+  const text = await crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(j.iv, "base64"), additionalData: new TextEncoder().encode(id) }, key, Buffer.from(j.d, "base64"));
+  return { keys, rec: JSON.parse(Buffer.from(text).toString()), d: row.d, e: row.e };
+}
+// Calls Loopy.teacher[name](...args). A function that asks the server gets a progress callback, noted in window.told.
+const teach = (page, name, ...args) => page.evaluate(async ([name, args]) => {
+  await Loopy.load("teacher");
+  window.told = window.told || [];
+  const note = p => window.told.push(p), a = [...args];
+  if (["probe", "make", "load", "remove", "newCode", "setEnd"].includes(name)) a.push(note);
+  return Loopy.teacher[name](...a);
+}, [name, args]);
+const bothStores = page => page.evaluate(() => [localStorage, sessionStorage].map(s => Object.fromEntries(Object.keys(s).sort().map(k => [k, s.getItem(k)]))));
+const others = async page => JSON.stringify((await bothStores(page)).map(s => Object.entries(s).filter(([k]) => !["loopy.teacher", "loopy.hello", "loopy.device", "loopy.persistAsked"].includes(k))));
+const idbText = page => page.evaluate(() => new Promise(ok => {
+  const req = indexedDB.open("loopy", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("kv");
+  req.onsuccess = () => {
+    const store = req.result.transaction("kv").objectStore("kv"), keys = store.getAllKeys(), values = store.getAll();
+    values.onsuccess = () => { req.result.close(); ok(JSON.stringify([keys.result, values.result])); };
+  };
+}));
+const classRows = id => classes.db.prepare("SELECT COUNT(*) AS n FROM classes WHERE id = ?").get(id).n;
+const posted = (d, re) => d.posts.filter(p => re.test(p.url));
+const CREATE = /\/c\/[0-9a-f]{32}$/, NEWCODE = /\/new\?e=/, DATE = /\/c\/[0-9a-f]{32}\?e=/, DEL = /\?del=1$/;
+const creates = d => posted(d, CREATE).filter(p => p.body.includes('"p":['));
+const fresh = d => d.page.goto(CLASS);
+
+async function teacherTests() {
+  // 1. A device with a family on it. Nothing of it changes, whatever the teacher's side does.
+  const A = await device("teacher");
+  const logged = [];
+  A.page.on("console", m => logged.push(m.text()));
+  await earn(A.page, 3);
+  await A.page.evaluate(() => Loopy.kids.add("Mia", "🦊", 6));
+  await until(() => A.page.evaluate(() => Loopy.kids.list().length === 2));
+  await earn(A.page, 2);
+  await A.page.evaluate(() => sessionStorage.setItem("loopy.other", "kept"));
+  await fresh(A);
+  await wait(800);
+  const family0 = await others(A.page);
+  const untouched = async what => { const now = await others(A.page); check(`${what}: every other storage key is the same bytes`, now === family0, now === family0 ? "" : now.slice(0, 300)); };
+
+  const soon = await A.page.evaluate(async () => { await Loopy.load("teacher"); return Loopy.teacher.dates(); });
+  const opts = { name: "3b", age: 8, places: 30, last: soon.value, remember: true };
+  delete env.CLASS_KEY;
+  const off = [await teach(A.page, "probe", CLASS_KEY), await teach(A.page, "make", { ...opts, key: CLASS_KEY })];
+  check("With no CLASS_KEY, new classes are not open and nothing is made", off.every(x => x.why === "off") && !sent.some(s => s.includes('"p":[') && s.includes("/c/")) && (await teach(A.page, "list")).length === 0, JSON.stringify(off));
+  env.CLASS_KEY = CLASS_KEY;
+  const rows0 = classes.db.prepare("SELECT COUNT(*) AS n FROM classes").get().n;
+  check("A wrong class key says key", (await teach(A.page, "probe", "wrong".repeat(8))).why === "key" && (await teach(A.page, "make", { ...opts, key: "wrong".repeat(8) })).why === "key");
+  check("The right key passes the test", (await teach(A.page, "probe", CLASS_KEY)).ok === true);
+  const bad = [await teach(A.page, "make", { ...opts, name: " " }), await teach(A.page, "make", { ...opts, places: 31 }), await teach(A.page, "make", { ...opts, age: 2 }),
+    await teach(A.page, "make", { ...opts, last: "2001-01-01", key: CLASS_KEY })];
+  check("What is typed wrong is said before anything is sent", bad.map(x => x.why + (x.field || "")).join() === "badname,badplaces,badage,date" && classes.db.prepare("SELECT COUNT(*) AS n FROM classes").get().n === rows0, JSON.stringify(bad));
+
+  await A.page.evaluate(() => { window.told = []; });
+  const made = await teach(A.page, "make", { ...opts, key: CLASS_KEY });
+  const counts = (await A.page.evaluate(() => window.told)).filter(p => p.of).map(p => p.n);
+  check("A class of 30 is made and the count runs to 30", made.ok === true && made.pupils.length === 30 && counts.join() === Array.from({ length: 30 }, (_, i) => i + 1).join(), JSON.stringify([made.why, counts.length]));
+  const id = made.id, cc = made.classCode.replace("-", ""), owns = made.pupils.map(p => p.own);
+  check("and the server has its 30 places", classes.db.prepare("SELECT COUNT(*) AS n FROM pupils WHERE c = ?").get(id).n === 30);
+  let [local, session] = await bothStores(A.page);
+  const saved = JSON.parse(local["loopy.teacher"] || "{}"), entry = (saved.c || [])[0] || {};
+  check("A remembered class is in localStorage, with no change left on its way", !JSON.parse(session["loopy.teacher"] || '{"c":[]}').c.length && saved.v === 1 && saved.on === id && entry.i === id && !entry.m && !entry.q, JSON.stringify(entry).slice(0, 200));
+  await wait(800);
+  const kept = JSON.stringify([local, session]) + await idbText(A.page);
+  check("Neither the class key, the teacher code, the class code nor an own code is in storage",
+    ![CLASS_KEY, made.code, made.code.replace(/-/g, ""), made.classCode, cc, ...owns].some(x => kept.includes(x)) && kept.includes(entry.w));
+  await untouched("After make");
+
+  // 7. Pupils join a class the page made, and the page reads what they did.
+  const P = await device("pupil of the page");
+  const card = made.pupils[0];
+  check("A card's link holds both codes", card.link === "https://loopykids.de/class/#c=" + cc + card.own && card.pic === "🦊", card.link);
+  let out = await engine(P.page, "join", made.classCode, card.own);
+  check("A pupil joins a class the page made", out.ok === true, JSON.stringify(out));
+  await P.page.goto(PLAIN);
+  await ready(P.page);
+  await earn(P.page, 3);
+  await P.page.evaluate(() => { for (let i = 0; i < 2; i++) Loopy.rewards.wrong("plus-minus", { q: "38 + 2" + i, a: "1", y: "2", k: "add-rg" }); });
+  older();
+  await engine(P.page, "save");
+  older();
+  let view = await teach(A.page, "load", id);
+  let one = view.pupils && view.pupils[0];
+  check("The overview shows the pupil's stars, answers and what to practise next",
+    view.ok === true && one.ok && one.stars === 3 && one.answers === 5 && one.right === 3 && one.week && one.practise === "add-rg" && view.played === 1
+    && view.pupils[1].ok && view.pupils[1].answers === 0 && view.pupils[1].practise === "" && view.code === made.code && view.d === made.d, JSON.stringify([view.why, one, view.played]));
+  check("A typed name stays on this device", (await teach(A.page, "setName", id, 1, "Zoe")).ok === true && (await teach(A.page, "load", id)).pupils[0].name === "Zoe");
+  const before = sent.length;
+  view = await teach(A.page, "load", id);
+  check("A second look is one request for the record and three for the places", sent.length - before === 4 && view.pupils[0].stars === 3, sent.slice(before).map(s => s.split("test")[1].slice(0, 20)).join(" "));
+
+  // 7. The page opens a class made by tools/test-class.mjs.
+  const B = await device("second teacher");
+  await fresh(B);
+  const theirs = await makeClass({ name: "4a", pupils: 2, age: 9, days: 30 }, { key: CLASS_KEY, send: call });
+  let got = await teach(B.page, "open", theirs.teacherCode.toLowerCase().replace(/-/g, " "));
+  check("The page opens a class made by tools/test-class.mjs", got.ok === true && got.id === theirs.id && got.classCode === theirs.code && got.pupils.map(p => p.own).join() === theirs.pupils.map(p => p.own).join() && !got.remembered, JSON.stringify([got.why, got.name]));
+  check("A class that is not ticked is kept for the tab only", !(await bothStores(B.page))[0]["loopy.teacher"] && !!(await bothStores(B.page))[1]["loopy.teacher"]);
+  check("A code that is no class says gone, a short one bad", (await teach(B.page, "open", "2222-2222-2222-2222")).why === "gone" && (await teach(B.page, "open", "22")).why === "bad");
+  got = await teach(B.page, "open", made.code, { remember: false });
+  view = await teach(B.page, "load", id);
+  check("The teacher code opens the class in a second browser, with numbers but no names", got.ok === true && view.pupils[0].stars === 3 && view.pupils[0].name === "" && (await teach(B.page, "list")).length === 2);
+
+  // 4 and 11. A pupil saves while the teacher makes a new code.
+  const copy0 = JSON.stringify(await serverCopyOf(card, id, cc));
+  let go = hold(A, "POST");
+  const coming = teach(A.page, "newCode", id, 1);
+  await until(() => A.held === 1);
+  await earn(P.page, 2);
+  older();
+  await engine(P.page, "save");
+  older();
+  go();
+  let nc = await coming;
+  const tries = posted(A, NEWCODE);
+  check("A pupil saves during New code: it is refused once and tried again", nc.ok === true && tries.length === 2 && tries[0].body !== tries[1].body, JSON.stringify([nc.why, tries.length]));
+  check("The new card is for the same place, with a new own code", nc.pupil.n === 1 && nc.pupil.own !== card.own && nc.classCode === made.classCode);
+  const after = await serverCopyOf(nc.pupil, id, cc);
+  check("The new code holds the old copy as it was, stars and all", after.p[0].rewards.stars === 5 && JSON.stringify(after) !== copy0, after.p[0].rewards.stars);
+  const Q = await device("new card");
+  check("The old card fails", (await engine(Q.page, "join", made.classCode, card.own)).why === "no");
+  older();
+  out = await engine(Q.page, "join", made.classCode, nc.pupil.own);
+  await Q.page.goto(PLAIN);
+  await ready(Q.page);
+  check("and the new one joins with the same stars (a reused place keeps them)", out.ok === true && await stars(Q.page) === 5, JSON.stringify(out));
+  await untouched("After New code");
+
+  // 5. Two teacher devices: New code on one, the date on the other. Both stay.
+  const later = soon.max;
+  go = hold(A, "POST");
+  let a = teach(A.page, "newCode", id, 2);
+  await until(() => A.held === 1);
+  let b = await teach(B.page, "setEnd", id, later);
+  go();
+  a = await a;
+  let server = await serverRecord(id, made.code);
+  check("New code and the date from two devices both stay", a.ok === true && b.ok === true && server.d === b.d && server.rec.p[1].o === a.pupil.own && server.rec.p[0].o === nc.pupil.own, JSON.stringify([a.why, b.why]));
+  go = hold(B, "POST");
+  b = teach(B.page, "setEnd", id, soon.value);
+  await until(() => B.held === 1);
+  a = await teach(A.page, "newCode", id, 3);
+  go();
+  b = await b;
+  server = await serverRecord(id, made.code);
+  check("and the other way round", a.ok === true && b.ok === true && server.d === b.d && server.rec.p[2].o === a.pupil.own && server.rec.p[1].o !== owns[1], JSON.stringify([a.why, b.why]));
+
+  // Unknown fields stay; a newer record is only read.
+  const rewriteRecord = async change => {
+    const s = await serverRecord(id, made.code);
+    change(s.rec);
+    classes.db.prepare("UPDATE classes SET b = ?, e = ? WHERE id = ?").run(await lock(s.keys.k, id, JSON.stringify(s.rec)), Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), id);
+  };
+  await rewriteRecord(r => { r.later = { x: 1 }; r.p[3].more = 2; });
+  a = await teach(A.page, "newCode", id, 4);
+  server = await serverRecord(id, made.code);
+  check("Fields a newer loopy added to the record stay", a.ok === true && server.rec.later.x === 1 && server.rec.p[3].more === 2, JSON.stringify(a.why));
+  await rewriteRecord(r => { r.v = 2; });
+  const frozen = (await serverRecord(id, made.code)).e;
+  view = await teach(A.page, "load", id);
+  const no = [await teach(A.page, "newCode", id, 5), await teach(A.page, "setEnd", id, later), await teach(A.page, "remove", id)];
+  check("A record from a newer loopy is only read", view.readOnly === true && no.every(x => x.why === "old") && (await serverRecord(id, made.code)).e === frozen, JSON.stringify(no));
+  await rewriteRecord(r => { r.v = 1; });
+
+  // 3. Lost answers, and requests that never arrive.
+  // New code: the request never arrives, the page is reloaded, the same bytes go again.
+  A.drop = NEWCODE;
+  let n0 = posted(A, NEWCODE).length;
+  a = await teach(A.page, "newCode", id, 5);
+  await A.page.reload();
+  view = await teach(A.page, "load", id);
+  check("A New code that never arrived waits for a tap after the reload", a.why === "offline" && view.ok && view.pending && view.pending.op === "code" && view.pending.n === 5 && posted(A, NEWCODE).length === n0 + 1 && (await serverRecord(id, made.code)).rec.p[4].o === owns[4], JSON.stringify([a.why, view.pending]));
+  a = await teach(A.page, "newCode", id, 5);
+  let two = posted(A, NEWCODE).slice(n0);
+  check("and then sends the very same bytes", a.ok === true && two.length === 2 && two[0].body === two[1].body && two[0].url === two[1].url);
+  // New code: the answer is lost.
+  A.lose = NEWCODE;
+  n0 = posted(A, NEWCODE).length;
+  a = await teach(A.page, "newCode", id, 6);
+  server = await serverRecord(id, made.code);
+  const own6 = server.rec.p[5].o;
+  const again6 = await teach(A.page, "newCode", id, 6);
+  two = posted(A, NEWCODE).slice(n0);
+  check("A New code with a lost answer, tried again: one new code, the same bytes",
+    a.why === "offline" && again6.ok === true && again6.pupil.own === own6 && own6 !== owns[5] && two.length === 2 && two[0].body === two[1].body && (await serverRecord(id, made.code)).rec.p[5].o === own6, JSON.stringify([a.why, again6.why]));
+  A.lose = NEWCODE;
+  a = await teach(A.page, "newCode", id, 7);
+  await A.page.reload();
+  view = await teach(A.page, "load", id);
+  check("After a reload the overview finds that one new code, and says it is done", a.why === "offline" && view.done && view.done.op === "code" && view.done.n === 7 && !view.pending && view.pupils[6].own !== owns[6], JSON.stringify([view.done, view.pending]));
+  // The date.
+  A.lose = DATE;
+  a = await teach(A.page, "setEnd", id, later);
+  await A.page.reload();
+  view = await teach(A.page, "load", id);
+  check("A date with a lost answer is found after a reload", a.why === "offline" && view.done && view.done.op === "end" && view.last === later, JSON.stringify([a.why, view.done, view.last]));
+  A.drop = DATE;
+  n0 = posted(A, DATE).length;
+  a = await teach(A.page, "setEnd", id, soon.value);
+  await A.page.reload();
+  b = await teach(A.page, "setEnd", id, soon.value);
+  two = posted(A, DATE).slice(n0);
+  check("A date that never arrived goes again with the same bytes", a.why === "offline" && b.ok === true && two.length === 2 && two[0].body === two[1].body && (await serverRecord(id, made.code)).d === b.d);
+
+  // 8. Too many requests: the overview waits, then fills.
+  let asked = 0;
+  env.LIMIT_CLASS = { limit: async () => ({ success: asked++ > 0 }) };
+  await A.page.reload();
+  view = await teach(A.page, "load", id);
+  delete env.LIMIT_CLASS;
+  check("With too many requests the overview waits, then fills", view.ok === true && view.pupils.every(p => p.ok) && (await A.page.evaluate(() => window.told)).some(p => p.wait === 5), JSON.stringify([view.why]));
+
+  // 3. Create: the request never arrives, then the answer is lost. One class each.
+  const C = await device("make again");
+  await fresh(C);
+  const small = { name: "1c", age: 6, places: 2, last: soon.value };
+  C.drop = CREATE;
+  let m = await teach(C.page, "make", { ...small, key: CLASS_KEY });
+  let list = await teach(C.page, "list");
+  check("A class whose request never arrived is kept as not made", m.why === "offline" && list.length === 1 && list[0].pending === true, JSON.stringify([m.why, list]));
+  const newId = list[0].id;
+  check("It holds no class key", !JSON.stringify(await bothStores(C.page)).includes(CLASS_KEY));
+  await C.page.reload();
+  view = await teach(C.page, "load", newId);
+  check("After a reload it asks for the key again", view.why === "pending" && (await teach(C.page, "make", { id: newId })).why === "key" && classRows(newId) === 0, JSON.stringify(view));
+  m = await teach(C.page, "make", { id: newId, key: CLASS_KEY });
+  let both = creates(C);
+  check("With the key it is made, with the same bytes", m.ok === true && classRows(newId) === 1 && both.length === 2 && both[0].body === both[1].body && both[0].url === both[1].url, JSON.stringify([m.why, both.length]));
+  C.lose = CREATE;
+  m = await teach(C.page, "make", { ...small, name: "1d", key: CLASS_KEY });
+  list = await teach(C.page, "list");
+  const lostId = list.find(x => x.pending).id;
+  await C.page.close();
+  C.page = await C.open(CLASS);
+  check("A closed tab loses a class that was not ticked, and no more", (await teach(C.page, "list")).length === 0 && m.why === "offline" && classRows(lostId) === 1);
+  C.lose = CREATE;
+  m = await teach(C.page, "make", { ...small, name: "1e", key: CLASS_KEY, remember: true });
+  await C.page.close();
+  C.page = await C.open(CLASS);
+  list = await teach(C.page, "list");
+  view = await teach(C.page, "load", list[0].id);
+  check("A remembered class with a lost answer is found again after a closed tab, once", m.why === "offline" && list.length === 1 && view.ok === true && view.pupils.length === 2 && !(await teach(C.page, "list"))[0].pending && classRows(list[0].id) === 1, JSON.stringify([m.why, view.why]));
+  const e1 = view;
+
+  // 6. Forget: nothing left on the device.
+  check("Untick and tick move the class", (await teach(C.page, "remember", e1.id, false)).ok === true && !(await bothStores(C.page))[0]["loopy.teacher"] && !(await idbText(C.page)).includes(e1.id)
+    && (await teach(C.page, "remember", e1.id, true)).ok === true && !!(await bothStores(C.page))[0]["loopy.teacher"] && !(await bothStores(C.page))[1]["loopy.teacher"]?.includes('"i"'));
+  await A.page.evaluate(() => Loopy.kids.use(Loopy.kids.current().id));
+  await fresh(A);
+  await wait(800);
+  check("Before Forget the safe copy holds the class", (await idbText(A.page)).includes(id));
+  check("Forget answers ok", (await teach(A.page, "forget", id)).ok === true);
+  await wait(800);
+  const left = JSON.stringify(await bothStores(A.page)) + await idbText(A.page);
+  check("Forget leaves nothing in either storage or in IndexedDB", !left.includes(id) && !left.includes("Zoe") && (await teach(A.page, "list")).length === 0, left.includes(id) + " " + left.includes("Zoe"));
+  await A.page.reload();
+  check("After Forget and reload the class is not there", (await teach(A.page, "load", id)).why === "gone");
+  await untouched("After open and Forget");
+
+  // 3. Delete: the request never arrives, then the answer is lost.
+  await teach(A.page, "open", made.code, { remember: true });
+  A.drop = DEL;
+  let n1 = posted(A, DEL).length;
+  a = await teach(A.page, "remove", id);
+  await A.page.reload();
+  view = await teach(A.page, "load", id);
+  check("A delete that never arrived waits for a tap", a.why === "offline" && view.ok && view.pending && view.pending.op === "del" && classRows(id) === 1, JSON.stringify([a.why, view.pending]));
+  A.lose = DEL;
+  a = await teach(A.page, "remove", id);
+  await A.page.reload();
+  view = await teach(A.page, "load", id);
+  two = posted(A, DEL).slice(n1);
+  check("A delete with a lost answer is found after a reload, the same bytes both times", a.why === "offline" && view.why === "gone" && view.deleted === true && two.length === 2 && two[0].body === two[1].body && (await teach(A.page, "list")).length === 0, JSON.stringify([a.why, view]));
+  const R = await device("after delete");
+  check("After Delete the teacher code and the cards fail", (await teach(A.page, "open", made.code)).why === "gone" && (await engine(R.page, "join", made.classCode, nc.pupil.own)).why === "no");
+  await teach(B.page, "load", theirs.id);
+  const rm = await teach(B.page, "remove", theirs.id);
+  check("A delete takes the class off the server and the device", rm.ok === true && rm.name === "4a" && !(await teach(B.page, "list")).some(x => x.id === theirs.id) && classes.db.prepare("SELECT COUNT(*) AS n FROM pupils WHERE c = ?").get(theirs.id).n === 0, JSON.stringify(rm));
+  await untouched("After delete");
+
+  // 2. What left the device.
+  const text = sent.join("\n");
+  const secrets = [made.code, made.code.replace(/-/g, ""), theirs.teacherCode, made.classCode, cc, ...owns, nc.pupil.own, own6].filter(Boolean);
+  check("No request holds a teacher code, a class code or an own code", !secrets.some(x => text.includes(x)), sent.length + " requests");
+  check("The class key is only in the key test and the create body", sent.filter(s => s.includes(CLASS_KEY)).every(s => /\/c\/[0-9a-f]{32} \{"a":"[^"]*"[,}]/.test(s)) && sent.some(s => s.includes(CLASS_KEY)) && !logged.join("\n").includes(CLASS_KEY));
+}
+// A pupil's copy on the server, opened with keys made from the codes.
+async function serverCopyOf(card, c, cc) {
+  return serverCopy({ n: card.n, c, keys: await derive(cc, card.own) });
 }
 
 // ---- the review's follow-ups ----
@@ -1552,6 +1857,7 @@ try {
   if (PART !== "page") standIn = true;
   if (PART === "all" || PART === "engine") { await engineTests(); await followUps(); }
   if (PART === "all" || PART === "rare") await rareCases();
+  if (PART === "all" || PART === "teacher") { standIn = true; await teacherTests(); }
   if (PART === "all" || PART === "page") {
     standIn = false;
     await pageTests();
@@ -1567,7 +1873,7 @@ try {
   server.close();
 }
 
-console.log(`\nClass codes, pupil side (${ENGINE})`);
+console.log(`\nClass codes (${ENGINE})`);
 for (const r of rows) console.log(`  ${r[1].padEnd(4)}  ${r[0]}`);
 console.log(`\n${rows.length} checks, ${problems.length} problem(s).`);
 if (problems.length) { console.log(problems.join("\n")); process.exit(1); }

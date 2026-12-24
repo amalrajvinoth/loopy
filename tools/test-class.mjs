@@ -1,5 +1,5 @@
-// A class of made-up pupils on the class server (issue #590), to try class codes before the teacher's page exists.
-// It makes the class, prints each pupil's codes and link, and deletes the class when you say so.
+// A class of made-up pupils on the class server (issue #590), to try class codes from the command line.
+// It makes the class, prints the teacher code and each pupil's codes and link, and deletes the class when you say so.
 //
 //   node tools/test-class.mjs                      class "3b", 3 pupils, age 8, ends in 14 days
 //   node tools/test-class.mjs "4a" 30 9 30         name, pupils (1 to 30), age (3 to 16), days (1 to 400)
@@ -8,7 +8,8 @@
 // line, is not shown while you type and is not printed. The server is Loopy.syncHost of src/loopy.js; for a local
 // `wrangler dev` set CLASS_HOST=http://127.0.0.1:8787. Nothing here is a real child's: no names are sent.
 //
-// Keys and copies are made as src/loopy-class.js makes them; tools/e2e/class.mjs joins a class made here.
+// Keys and copies are made as src/loopy-class.js and src/loopy-teacher.js make them; tools/e2e/class.mjs joins and
+// opens a class made here.
 
 import { webcrypto as crypto } from "node:crypto";
 import { createInterface } from "node:readline";
@@ -37,6 +38,12 @@ export async function derive(cc, own) {
   const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc("loopy-class-pupil-1"), iterations: 600000 }, base, 640));
   return { i: tag + hex(b.subarray(0, 16)), w: url64(b.subarray(16, 48)), k: b.subarray(48, 80) };
 }
+// The teacher's id, write key and lock key, from the 16 letters of the teacher code.
+export async function teacherKeys(code) {
+  const base = await crypto.subtle.importKey("raw", enc(code), "PBKDF2", false, ["deriveBits"]);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc("loopy-class-teacher-1"), iterations: 200000 }, base, 640));
+  return { i: hex(b.subarray(0, 16)), w: url64(b.subarray(16, 48)), k: b.subarray(48, 80) };
+}
 export async function lock(keyBytes, extra, text) {
   const iv = random(12), key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["encrypt"]);
   const d = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc(extra) }, key, enc(text));
@@ -57,29 +64,32 @@ async function fetchSend(host, method, path, body) {
 
 /**
  * Makes a class of made-up pupils. key: the class key. send(method, path, body) answers { n, j }.
- * A promise of { id, code, pupils: [{ n, animal, own, link }], remove(), teacher: { k, e } } where remove() is a
- * promise of the server's status and teacher the write key and record hash (never printed). name: the class name in each copy. days: when the class ends.
+ * A promise of { id, code, teacherCode, pupils: [{ n, animal, own, link }], remove(), teacher: { k, e, lock } } where
+ * remove() is a promise of the server's status and teacher the write key, record hash and lock key (never printed).
+ * name: the class name. days: when the class ends.
  */
 export async function makeClass({ name = "3b", pupils = 3, age = 8, days = 14 } = {}, { key, send }) {
   if (!Number.isInteger(pupils) || pupils < 1 || pupils > 30) throw new Error("1 to 30 pupils");
   if (!Number.isInteger(age) || age < 3 || age > 16) throw new Error("age 3 to 16");
   if (!Number.isInteger(days) || days < 1 || days > 400) throw new Error("1 to 400 days");
-  const cc = letters(CC), id = hex(random(16)), teacher = url64(random(32)), owns = new Set();
+  const cc = letters(CC), code = letters(16), teacher = await teacherKeys(code), id = teacher.i, owns = new Set();
   while (owns.size < pupils) owns.add(letters(OWN));
-  const made = [], places = [];
+  const made = [], places = [], record = [];
   for (const own of owns) {
     const n = made.length + 1, keys = await derive(cc, own);
     const child = { rewards: { stars: 0 }, daily: {}, log: { days: {}, wrong: [] }, recent: {}, age: age - startAge(), read: null, g: {} };
-    const code = "LOOPY2-J" + b64(enc(JSON.stringify({ v: 2, c: { v: 1, n, name }, p: [child] })));
-    places.push({ n, i: keys.i, k: keys.w, b: await lock(keys.k, keys.i, code) });
+    const copy = "LOOPY2-J" + b64(enc(JSON.stringify({ v: 2, c: { v: 1, n, name }, p: [child] })));
+    places.push({ n, i: keys.i, k: keys.w, b: await lock(keys.k, keys.i, copy) });
+    record.push({ n, o: own, i: keys.i, k: b64(keys.k) });
     made.push({ n, animal: ANIMALS[n - 1].slice(0, 2).join(" "), own, link: SITE + "#c=" + cc + own });
   }
-  // The teacher's page (step 3) will say what a teacher record holds. This one holds only the class name, locked
-  // with a key nobody keeps.
-  const body = { a: key, k: teacher, b: await lock(random(32), id, JSON.stringify({ v: 1, name })), d: Date.now() + days * DAY, p: places };
+  // The record as the teacher's page writes it (src/loopy-teacher.js).
+  const b = await lock(teacher.k, id, JSON.stringify({ v: 1, code, cc, name, age, p: record }));
+  const body = { a: key, k: teacher.w, b, d: Date.now() + days * DAY, p: places };
   const r = await send("POST", "/c/" + id, body);
   if (r.n !== 200) throw new Error(r.n === 403 ? "That class key is wrong." : r.n === 503 ? "The server makes no classes: is CLASS_KEY set?" : "The server answered " + r.n + ".");
-  return { id, code: cc.slice(0, 4) + "-" + cc.slice(4), pupils: made, teacher: { k: teacher, e: r.j.e }, remove: async () => (await send("POST", "/c/" + id + "?del=1", { k: teacher })).n };
+  return { id, code: cc.slice(0, 4) + "-" + cc.slice(4), teacherCode: code.match(/.{4}/g).join("-"), pupils: made,
+    teacher: { k: teacher.w, e: r.j.e, lock: teacher.k }, remove: async () => (await send("POST", "/c/" + id + "?del=1", { k: teacher.w })).n };
 }
 
 // Asks a question. hidden: what is typed is not shown.
@@ -103,7 +113,7 @@ async function main() {
   const key = await ask("Class key (it does not show as you type): ", true);
   if (key.length < 32) { console.error("A class key has 32 characters or more."); process.exit(1); }
   const made = await makeClass({ name, pupils: Number(pupils), age: Number(age), days: Number(days) }, { key, send: (m, p, b) => fetchSend(host, m, p, b) });
-  console.log(`\nClass ${name} on ${host}. Class code: ${made.code}. It ends in ${days} days.\n`);
+  console.log(`\nClass ${name} on ${host}. Class code: ${made.code}. It ends in ${days} days.\nTeacher code: ${made.teacherCode}\n`);
   for (const p of made.pupils) console.log(`${String(p.n).padStart(2)}  ${p.animal.padEnd(14)}  own code ${p.own}   ${p.link}`);
   if ((await ask("\nType delete when you are done, or press Enter to keep the class until it ends: ")) !== "delete") return;
   const n = await made.remove();
