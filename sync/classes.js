@@ -13,12 +13,12 @@
 //                             200 {e} (also for an exact repeat), 403 wrong a or the id has another key, 409 the id
 //                             (also that of an ended or deleted class) or a pupil id is taken, 503 no CLASS_KEY
 //   GET  /c/<id>?e=<hash>     200 {e, b, d} the teacher record, 204 unchanged, 404
-//   POST /c/<id>?e=<hash>     {k, b, d?} save the record, and with d a new end date: 200 {e} (also for the same save
-//                             again), 403, 404, 412 {e}
+//   POST /c/<id>?e=<hash>     {k, b, d?} save the record, and with d a new end date: 200 {e, d} (also for the same save
+//                             again; d is the date the class has now), 403, 404, 412 {e}
 //   GET  /c/<id>/p?after=<n>  200 {p: [{n, e, b, t}]} the pupils after place n, 10 at most, or 404
 //   POST /c/<id>/new?e=<hash> {k, b, n, o, i, w, p} a lost card: b the new record, n the place, o the hash of the
 //                             pupil copy the teacher read, i the new tag + id, w the new write key, p the copy locked
-//                             again. All or nothing. 200 {e}, 403, 404, 409 the new id is taken, 412 {e, o}, 429
+//                             again. All or nothing. 200 {e, d}, 403, 404, 409 the new id is taken, 412 {e, o}, 429
 //   POST /c/<id>?del=1        {k} delete the class and its pupils: 200, 403, 404
 //   GET  /p/<g><i>?e=<hash>   204 unchanged (never limited per tag), else 200 {e, b, n, d}, 404, 429. The end date d comes
 //                             only with a 200: a device asks without e before it acts on an old date
@@ -150,13 +150,13 @@ async function route(req, url, env, send, { lockedOk, over }) {
     if (row.k !== k) return send(403);
     const d = body.d === undefined ? row.d : body.d, e = await recordHash(d, body.b);
     // The same save again, because its answer was lost: the class holds just this record and date already.
-    if (e === row.e) return send(200, { e });
+    if (e === row.e) return send(200, { e, d });
     if (want !== row.e) return send(412, { e: row.e });
     // e holds the date, so asking for the old e is enough: a save without a date cannot put an old one back.
     const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7").bind(e, body.b, d, now, id, k, row.e).run();
-    if (r.meta && r.meta.changes === 1) return send(200, { e });
+    if (r.meta && r.meta.changes === 1) return send(200, { e, d });
     const cur = await teacherRow(db, id, now);   // somebody saved in between, or this same save came twice at once
-    return !cur ? send(404) : cur.e === e ? send(200, { e }) : send(412, { e: cur.e });
+    return !cur ? send(404) : cur.e === e ? send(200, { e, d }) : send(412, { e: cur.e });
   }
 
   async function list() {
@@ -189,7 +189,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
     // uses up the tag's minute must not stop the teacher from shutting the lost card.
     if (await over(env.LIMIT_JOIN, "new:" + id)) return send(429);
     const e = first.e;
-    if (done(first)) return send(200, { e });
+    if (done(first)) return send(200, { e, d: first.row.d });
     if (!first.was || want !== first.row.e || first.was.e !== body.o) return stale(first);
     if (first.was.id === pid) return send(409);
     let r;
@@ -206,9 +206,9 @@ async function route(req, url, env, send, { lockedOk, over }) {
       if (!taken(err)) throw err;
       return send(409);
     }
-    if (r[0].meta && r[0].meta.changes === 1) return send(200, { e });
+    if (r[0].meta && r[0].meta.changes === 1) return send(200, { e, d: first.row.d });
     const cur = await find();   // somebody saved in between
-    return done(cur) ? send(200, { e: cur.e }) : stale(cur);
+    return done(cur) ? send(200, { e: cur.e, d: cur.row.d }) : stale(cur);
   }
 
   async function remove() {
