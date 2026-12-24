@@ -36,7 +36,7 @@ import json, pathlib, posixpath, re, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ALL = "all"
 JOBS = ("a11y", "play", "retry", "pictures")
-EXTRAS = ("offline", "sync", "levels", "switch", "hello", "taskbar", "tabs", "gate", "little", "move")
+EXTRAS = ("offline", "sync", "levels", "switch", "hello", "taskbar", "tabs", "gate", "little", "move", "class")
 # The extras that test only the pages a change touches (PAGES), like the JOBS: a change to one game opens that game only.
 SCOPED_EXTRAS = ("taskbar",)
 # The Try again test and the extras run in these parts, side by side, one CI job each. The long tests get a part
@@ -46,6 +46,7 @@ GROUPS = [
     ("taskbar", ["taskbar"]),
     ("sign-in card", ["gate"]),
     ("family sync", ["sync"]),
+    ("class codes", ["class"]),
     ("little, levels, tabs, move", ["little", "levels", "tabs", "move"]),
     ("try again, offline, switch, hello", ["retry", "offline", "switch", "hello"]),
 ]
@@ -70,12 +71,14 @@ GUIDE = re.compile(r"^(guide-src/.* | icon\.svg | tools/(csp|check_external|ci_c
 RULES = [
     (DOCS, {}),
     (GUIDE_ONLY, {}),
-    # The Family sync server: the sync test loads sync/worker.js (sync/test.mjs runs in the fast job).
-    (re.compile(r"^sync/"), {"sync": ALL}),
+    # The Family sync server: the sync and class tests load sync/worker.js (sync/test.mjs runs in the fast job).
+    (re.compile(r"^sync/"), {"sync": ALL, "class": ALL}),
+    # The class test makes its classes with it.
+    (re.compile(r"^tools/test-class\.mjs$"), {"class": True}),
     # A test, or the pictures the picture test compares with: that test on every page it covers.
     (re.compile(r"^tools/e2e/pictures(/.*|\.mjs)$"), {"pictures": ALL}),
     (re.compile(r"^tools/e2e/(play|retry)\.mjs$"), lambda m: {m.group(1): ALL}),
-    (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little|move)\.mjs$"), lambda m: {m.group(1): True}),
+    (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little|move|class)\.mjs$"), lambda m: {m.group(1): True}),
     (re.compile(r"^tools/a11y/check\.mjs$"), {"a11y": ALL}),
     (re.compile(r"^tools/lighthouse/"), {"lighthouse": True}),
     # Run by the fast job only, or on the owner's Mac: lints, the build and policy scripts (a change in what they
@@ -101,14 +104,14 @@ SAMPLE = ["math/make-10/", "languages/word-detective/", "progress/"]
 CONTENT = {"languages/words.js": ["languages/word-match/", "languages/word-trail/"]}
 OWN_CONTENT = re.compile(r"^([a-z]+/[a-z0-9-]+/)(words|data)\.js$")
 
-NOT_SUBJECTS = re.compile(r"^([._].*|docs|fonts|tools|src|help|little|privacy|progress|node_modules|guide-src|plugins|sync|images)$")
+NOT_SUBJECTS = re.compile(r"^([._].*|docs|fonts|tools|src|class|help|little|privacy|progress|node_modules|guide-src|plugins|sync|images)$")
 # A path a page loads from outside its own folder: "../words.js", "../spelling-quiz/words.js".
 LOADS = re.compile(r"""["'`]((?:\.\./)+[A-Za-z0-9_./-]+\.(?:js|json|css))["'`]""")
 
 
 def site_pages(root=ROOT):
-    """Every page at HEAD as a site path: "" (home), help/, little/ (the front door, not a subject), privacy/, progress/, then <subject>/<game>/."""
-    pages = [p for p in ["", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
+    """Every page at HEAD as a site path: "" (home), class/, help/, little/ (the front door, not a subject), privacy/, progress/, then <subject>/<game>/."""
+    pages = [p for p in ["", "class/", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
     for subject in sorted(d for d in root.iterdir() if d.is_dir() and not NOT_SUBJECTS.match(d.name)):
         pages += [f"{subject.name}/{g.name}/" for g in sorted(subject.iterdir()) if (g / "index.html").is_file()]
     return pages
@@ -138,7 +141,7 @@ def test_pages(root=ROOT):
     for name in EXTRAS:
         f = root / f"tools/e2e/{name}.mjs"
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
-        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|help/|little/(?:de/)?|privacy/|progress/)["'`]""", text)}
+        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|class/|help/|little/(?:de/)?|privacy/|progress/)["'`]""", text)}
         out[name] = [""] + sorted(p for p in named if p in pages)   # every one of them starts on the home page
     out["taskbar"] = [""] + games   # opens the Little home and every game, so a change to the home page or any game runs it
     return out

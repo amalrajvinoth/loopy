@@ -93,6 +93,15 @@ node tools/e2e/hello.mjs
 
 A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. CI runs it with the switch test.
 
+`class.mjs` checks class codes (not open yet) against the real server code with the real class tables:
+
+```sh
+node tools/e2e/class.mjs              # about 6 minutes
+PART=page node tools/e2e/class.mjs    # or PART=engine or PART=rare: one part
+```
+
+The engine half calls `Loopy.classes` by hand: a family with Family sync is not touched, no star on the server drops, every way "I'm done" can fail keeps the pupil, two devices add up, and no request holds a code. It also covers a forgotten tablet, a newer loopy's copy, a full storage and a new card after a crash. The page half uses `class/` and the home page's bar like a pupil, in English and German: typed and QR joins, every message, the bar, "Bye", offline and back, long animal names, no scrolling at the eight sizes, and one run with the offline helper on. In Chromium a last run keeps the back cache on (Playwright switches it off).
+
 `sync.mjs` checks Family sync with two browser profiles, one for each device (and, at the end, the family code row's Turn on and Join with a code on two more):
 
 ```sh

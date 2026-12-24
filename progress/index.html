@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-O/PEflDIb7wzUG8lWL5WrLsnttT1hgL6EbMciUEcbQA='; style-src 'self' 'sha256-jbhrd/C5iBo9eKHS75fcE48v5CxU7H8ext10ACEIoxw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MsI1rGxy8+wHfOJK5QtcveoGfZAmhzPR7Dou2JGgtGg='; style-src 'self' 'sha256-jbhrd/C5iBo9eKHS75fcE48v5CxU7H8ext10ACEIoxw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -241,6 +241,7 @@ Loopy.addStrings({
     prMore: "Show {n} more", prToday: "Today", prYesterday: "Yesterday",
     prClearTitle: "Your data", prClear: "Clear answers", prSure: "Tap again to clear all answers", prCleared: "Cleared. Stars and badges are kept.",
     prPrivacy: "These answers are saved only in this browser. Nothing is sent anywhere. They move with the stars code, and answers older than 30 days are deleted by themselves.",
+    prPupil: "Your stars are also saved for your class, locked.",
     prSumTitle: "This week, Monday to today", prSumAnswers: "{n} answers", prSumAnswer: "1 answer", prSumRight: "{p}% right", prSumNone: "Nothing played yet this week.", prSumNever: "Nothing played in the last 30 days.",
     prUp: "▲ up from {p}% last week", prDown: "▼ down from {p}% last week", prSame: "Same as last week", prNoLast: "Nothing played last week",
     prDaysPlayed: "Played {p} of {n} days", prBarsAria: "Right answers in the last four weeks: {list}", prBarWeek: "{p}% right", prBarNone: "not played",
@@ -446,6 +447,7 @@ Loopy.addStrings({
     prMore: "{n} weitere zeigen", prToday: "Heute", prYesterday: "Gestern",
     prClearTitle: "Deine Daten", prClear: "Antworten löschen", prSure: "Nochmal tippen, um alle Antworten zu löschen", prCleared: "Gelöscht. Sterne und Abzeichen bleiben.",
     prPrivacy: "Diese Antworten liegen nur in diesem Browser. Nichts wird gesendet. Sie ziehen mit dem Sterne-Code um, und Antworten älter als 30 Tage werden von selbst gelöscht.",
+    prPupil: "Deine Sterne werden auch für deine Klasse gespeichert, verschlüsselt.",
     prSumTitle: "Diese Woche, Montag bis heute", prSumAnswers: "{n} Antworten", prSumAnswer: "1 Antwort", prSumRight: "{p}% richtig", prSumNone: "Diese Woche noch nichts gespielt.", prSumNever: "In den letzten 30 Tagen nichts gespielt.",
     prUp: "▲ mehr als letzte Woche ({p}%)", prDown: "▼ weniger als letzte Woche ({p}%)", prSame: "Wie letzte Woche", prNoLast: "Letzte Woche nichts gespielt",
     prDaysPlayed: "An {p} von {n} Tagen gespielt", prBarsAria: "Richtige Antworten in den letzten vier Wochen: {list}", prBarWeek: "{p}% richtig", prBarNone: "nicht gespielt",
@@ -714,6 +716,12 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     const h1 = document.querySelector("h1");
     h1.removeAttribute("data-t");
     h1.textContent = t("prHeadingKid", { name: Loopy.kids.label(Loopy.kids.current()) });
+  }
+  // A pupil from a class code: their things are also sent, so the note about this browser is not true.
+  if (Loopy.kids.pupil) {
+    const note = document.querySelector('[data-t="prPrivacy"]');
+    note.dataset.t = "prPupil";
+    note.textContent = t("prPupil");
   }
   let log = Loopy.log.get();
 

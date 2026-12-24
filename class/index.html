@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XbnIz3Rp2SNl7wc4q5622a3HhBGA0Wi/1I9MyvHHi6s=' 'sha256-K7mMexvyCvJ7LhRpZ0fBEeaL9rKRUe7vhJ4ztPElOik='; style-src 'self' 'sha256-7Lbc6lXUD/DbeXcuhHHiu1eCDLD1PoTcATy7RxX95io='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<script>
+// A card's QR code opens class/#c=CODES. They are read here and taken off the address before anything else loads,
+// so they stay out of the address bar, the Back button and every request. They are never saved.
+(function () {
+  function take() {
+    if (location.hash.indexOf("#c=") !== 0) return false;
+    window.classLink = location.hash.slice(3);
+    history.replaceState(history.state, "", location.pathname + location.search);
+    return true;
+  }
+  take();
+  window.addEventListener("hashchange", function () { if (take() && window.classGo) window.classGo(); });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="cjTitle">Join my class · loopy</title>
+<meta name="description" content="For pupils: join your class on loopy with the two codes on your card. Your class stars come with you, and I'm done takes them off the device again.">
+<!-- seo -->
+<meta name="robots" content="noindex">
+<!-- /seo -->
+<link rel="preload" href="../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root {
+  --bg: #fff8ec; --card: #ffffff; --ink: #1d2a3f; --muted: #5d6b82; --line: #f0e2c8;
+  --c1: #2457c5; --c2: #e2622b; --c3: #1f8a4c; --c4: #b0359c; --c5: #d9a400; --chip: #fdeccc; --mark: #e2622b;
+  --good: #1f8a4c; --bad: #c92a2a;
+  --display: "Fredoka", "Lexend", "Segoe UI", Arial, sans-serif;
+  --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --box-h: 52px; --join-col: 480px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(var(--page-pad-top), var(--safe-top)) calc(var(--page-pad-bottom) + var(--safe-bottom));
+}
+.wrap { max-width: var(--join-col); margin: 0 auto; display: flex; flex-direction: column; gap: var(--row-gap); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.settings-panel { position: absolute; z-index: 5; top: 100%; right: 0; margin-top: 6px; max-width: 100%; }
+/* Nobody is in: the chip beside ⚙ would show a child of the family on a page for pupils. */
+:root:not([data-class]) .kid-chip { display: none; }
+[hidden] { display: none !important; }
+@media (max-width: 599px) {
+  .settings-toggle span { display: none; }
+  .settings-toggle { padding: 0 12px; }
+}
+/* The animal and ⚙ stay on one line beside the back button: a long name is cut short with "…". */
+.bar .kid-set-row { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; }
+.kid-set-row .kid-chip { min-width: 0; flex: 0 1 auto; }
+.kid-set-row .kid-chip-name { flex: 1 1 auto; min-width: 0; }
+.join { display: flex; flex-direction: column; gap: var(--row-gap); }
+h1, p { margin: 0; }
+h1 { font-family: var(--display); font-size: clamp(1.7rem, 8vw, 2.4rem); line-height: 1.1; overflow-wrap: anywhere; }
+h1:focus { outline: 0; }
+.muted { color: var(--muted); }
+.card { display: flex; flex-direction: column; gap: var(--row-gap); padding: var(--card-pad); background: var(--card); border: 2px solid var(--line); border-radius: 24px; }
+form, .field { display: flex; flex-direction: column; gap: var(--row-gap); }
+/* Room for the ring around a code field (5px), clear of its label and of what follows. */
+form { gap: max(var(--row-gap), 10px); }
+.field { gap: 8px; }
+label { font-weight: 700; }
+/* A code: one real input, seen through as boxes drawn under it. */
+.code { position: relative; display: flex; gap: 4px; height: var(--box-h); }
+.code i { flex: 1 1 0; max-width: 60px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); font-style: normal; font-weight: 700; font-size: 1.4rem; }
+.code b { align-self: center; color: var(--muted); }
+.code input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: transparent; caret-color: transparent; font: inherit;
+}
+.code input::selection { background: transparent; color: transparent; }
+.code input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.code:focus-within i.at { border: 3px solid var(--mark); }
+.kid-btn { min-height: 48px; width: 100%; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; }
+.kid-btn:disabled { opacity: 0.6; cursor: wait; }
+.note { padding: 6px 0 6px 10px; border-left: 4px solid var(--c2); font-weight: 600; }
+.good { border-left-color: var(--good); }
+.note:empty { display: none; }
+.acts { display: flex; flex-direction: column; gap: var(--row-gap); }
+.notes { display: flex; flex-direction: column; gap: var(--row-gap); font-size: 0.9rem; }
+/* S: short phones. */
+@media (max-height: 700px) {
+  :root { --box-h: 44px; }
+  h1 { font-size: 1.6rem; }
+  .notes { font-size: 0.82rem; line-height: 1.35; }
+  .note { font-size: 0.92rem; }
+  .kid-btn { min-height: 44px; }
+}
+/* Tablets and computers: bigger boxes. No orientation here: an open keyboard must not flip the layout. */
+@media (min-width: 600px) and (min-height: 700px) {
+  :root { --box-h: 68px; --join-col: 600px; }
+  .code i { max-width: 72px; font-size: 1.9rem; }
+  .code { gap: 8px; }
+  .kid-btn { min-height: 56px; }
+  .notes { font-size: 1rem; }
+}
+/* A phone on its side: the codes and the notes side by side. */
+@media (min-width: 640px) and (max-height: 499px) {
+  :root { --box-h: 44px; --join-col: 900px; }
+  .join { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .card { gap: 6px; }
+  form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); align-items: end; gap: 6px 12px; }
+  form .field:first-child { grid-column: 1 / -1; }
+  .notes { gap: 6px; }
+  .card:has(#msg:not(:empty)) #lead { display: none; }
+}
+</style>
+<link rel="stylesheet" href="../loopy.css">
+<script src="../loopy.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="home-link" href="../">&larr; loopy</a>
+    <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    <div class="settings-panel" id="settings-panel" hidden>
+      <div class="controls"><div id="theme-picker"></div><div id="lang-picker"></div></div>
+    </div>
+  </header>
+  <main class="join">
+    <div class="card">
+      <h1 id="head" tabindex="-1" data-t="cjHead">Join my class</h1>
+      <p class="muted" id="lead" data-t="cjLead">Both codes are on your card.</p>
+      <p class="note good" id="bye" role="status"></p>
+      <form id="form" novalidate>
+        <div class="field"><label for="cc" data-t="cjClass">Class code</label><div class="code"><input id="cc" name="cc" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next"></div></div>
+        <div class="field"><label for="own" data-t="cjOwn">Your own code</label><div class="code"><input id="own" name="own" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div></div>
+        <button type="submit" class="kid-btn" id="go" data-t="cjGo">Let's go</button>
+      </form>
+      <p class="note" id="msg" role="status"></p>
+      <div class="acts" id="acts" hidden><button type="button" class="kid-btn" id="first"></button><button type="button" class="kid-btn quiet" id="second"></button></div>
+    </div>
+    <div class="notes" id="notes">
+      <p class="muted" id="scan" data-t="cjScan">Or scan the QR code on your card with the camera.</p>
+      <p class="muted" data-t="cjKeep">Keep your own code to yourself. Lost your card? Your teacher has a new one.</p>
+      <p class="muted" id="without" data-t="cjWithout">You can play without a code. With no class, your stars stay on this device.</p>
+      <a class="kid-btn quiet" id="skip" data-t="cjSkip" href="../">Play without a class</a>
+    </div>
+  </main>
+</div>
+<script>
+Loopy.addStrings({
+  en: {
+    cjTitle: "Join my class · loopy", cjHead: "Join my class", cjLead: "Both codes are on your card.", cjClass: "Class code", cjOwn: "Your own code", cjGo: "Let's go",
+    cjScan: "Or scan the QR code on your card with the camera.", cjKeep: "Keep your own code to yourself. Lost your card? Your teacher has a new one.",
+    cjWithout: "You can play without a code. With no class, your stars stay on this device.", cjSkip: "Play without a class", cjGames: "Go to the games",
+    cjMoment: "One moment. We are getting your stars.", cjBad: "Some letters are missing. Look at your card again.",
+    cjNo: "That did not work. Check both codes on your card. If they are right, ask your teacher.",
+    cjOffline: "No internet right now. You need it to join your class.", cjBusy: "Lots of children are joining. We try again by ourselves in {n} seconds.",
+    cjBreak: "The class server needs a break. Please try again later.", cjOther: "The stars of {name} are not saved yet, so {name} stays here. Go to the games and tap I'm done.",
+    cjSaved: "All saved.", cjBye: "Bye, {name}! Who is next?", cjStay: "Keep playing"
+  },
+  de: {
+    cjTitle: "In meine Klasse · loopy", cjHead: "In meine Klasse", cjLead: "Beide Codes stehen auf deiner Karte.", cjClass: "Klassen-Code", cjOwn: "Dein eigener Code", cjGo: "Los geht's",
+    cjScan: "Oder scanne den QR-Code auf deiner Karte mit der Kamera.", cjKeep: "Verrate deinen eigenen Code niemandem. Karte weg? Deine Lehrkraft hat eine neue.",
+    cjWithout: "Zum Spielen brauchst du keinen Code. Ohne Klasse bleiben deine Sterne auf diesem Gerät.", cjSkip: "Ohne Klasse spielen", cjGames: "Zu den Spielen",
+    cjMoment: "Einen Moment. Wir holen deine Sterne.", cjBad: "Es fehlen noch Zeichen. Schau noch mal auf deine Karte.",
+    cjNo: "Das hat nicht geklappt. Prüfe beide Codes auf deiner Karte. Stimmen sie, frag deine Lehrkraft.",
+    cjOffline: "Gerade kein Internet. Du brauchst es, um in deine Klasse zu kommen.", cjBusy: "Gerade kommen viele Kinder rein. Wir versuchen es in {n} Sekunden von selbst noch mal.",
+    cjBreak: "Der Klassen-Server macht gerade Pause. Bitte versuche es später noch mal.", cjOther: "Die Sterne von {name} sind noch nicht gespeichert. Geh zu den Spielen und tippe auf „Ich bin fertig“.",
+    cjSaved: "Alles gespeichert.", cjBye: "Tschüss, {name}! Wer ist dran?", cjStay: "Weiterspielen"
+  }
+});
+(function () {
+  const t = Loopy.t, $ = id => document.getElementById(id), BYE = "loopy.bye";
+  const head = $("head"), lead = $("lead"), form = $("form"), msg = $("msg"), acts = $("acts"), first = $("first"), second = $("second"), go = $("go");
+  const cc = /** @type {HTMLInputElement} */ ($("cc")), own = /** @type {HTMLInputElement} */ ($("own")), button = /** @type {HTMLButtonElement} */ (go);
+  let C = null, working = false, timer = null, sure = 0, old = false;
+  if (Loopy.kids.pupil) document.documentElement.setAttribute("data-class", "");
+
+  // ---- the two codes, drawn as boxes ----
+  // What is typed or pasted as the card's letters: O counts as 0, I and L as 1; spaces and dashes go.
+  const letters = text => String(text).toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-HJKMNP-TV-Z]/g, "");
+  const boxes = input => input.parentNode.querySelectorAll("i");
+  function draw(input) {
+    const all = boxes(input), at = Math.min(input.value.length, all.length - 1);
+    all.forEach((box, i) => { box.textContent = input.value.charAt(i); box.classList.toggle("at", i === at); });
+  }
+  function typed(input) {
+    stopWaiting();
+    const v = letters(input.value), n = boxes(input).length;
+    if (v.length === C.CC + C.OWN) {   // both codes pasted into one box
+      cc.value = v.slice(0, C.CC); own.value = v.slice(C.CC);
+      draw(cc); draw(own); own.focus();
+      return;
+    }
+    input.value = v.slice(0, n);
+    draw(input);
+    if (input === cc && v.length >= n && document.activeElement === cc) own.focus();
+  }
+  function build(input, n) {
+    for (let i = 0; i < n; i++) {
+      if (input === cc && i === n / 2) input.parentNode.insertBefore(Loopy.el("b", "", "-"), input).setAttribute("aria-hidden", "true");
+      input.parentNode.insertBefore(Loopy.el("i"), input).setAttribute("aria-hidden", "true");
+    }
+    // A tap puts the cursor after the last letter. Letters marked to be replaced stay marked.
+    const end = () => { if (input.selectionStart === input.selectionEnd) input.setSelectionRange(input.value.length, input.value.length); };
+    input.addEventListener("input", () => typed(input));
+    input.addEventListener("click", end);
+    draw(input);
+  }
+
+  // ---- what the card shows ----
+  function say(text) { msg.textContent = text; $("scan").hidden = !!text; }
+  function show(view, title) {
+    head.textContent = title || t("cjHead");
+    const start = view === "form";
+    form.hidden = !start;
+    lead.hidden = !start || !!$("bye").textContent;
+    $("notes").hidden = !start && view !== "in";
+    $("scan").hidden = !start || !!msg.textContent;
+    $("without").hidden = !start;
+    $("skip").hidden = !start;
+    acts.hidden = true;
+  }
+  const who = () => { const i = C.info(); return i ? t("clsLine", { c: i.cls, pic: i.pic, name: i.name }) : ""; };
+  function actions(a, aDo, b, bDo) {
+    acts.hidden = false;
+    first.textContent = a; second.textContent = b;
+    first.onclick = aDo; second.onclick = bDo;
+    second.classList.remove("danger", "sure");
+  }
+  const home = () => location.replace(Loopy.root);
+  function busy(on) {
+    working = on;
+    button.disabled = on;
+    cc.readOnly = own.readOnly = on;
+    form.setAttribute("aria-busy", String(on));
+  }
+  function stopWaiting() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = null;
+    busy(false);
+    say("");
+  }
+  // Too many at once: counts down, then tries again. The number is for eyes; a screen reader hears the line once.
+  function wait(seconds) {
+    let n = seconds;
+    const line = () => t("cjBusy", { n }), sr = Loopy.el("span", "loopy-sr", line()), eyes = Loopy.el("span", "", line());
+    eyes.setAttribute("aria-hidden", "true");
+    msg.textContent = "";
+    msg.append(sr, eyes);
+    $("scan").hidden = true;
+    button.disabled = true;
+    timer = setInterval(() => {
+      n--;
+      if (n > 0) { eyes.textContent = line(); return; }
+      stopWaiting();
+      join();
+    }, 1000);
+  }
+
+  // "Play without a class", or "Go to the games" while a pupil is in.
+  function skip() {
+    const link = $("skip"), key = C.info() ? "cjGames" : "cjSkip";
+    link.dataset.t = key;
+    link.textContent = t(key);
+  }
+
+  // ---- joining ----
+  function join() {
+    if (old) { location.reload(); return; }
+    if (working || !C) return;
+    stopWaiting();
+    $("bye").textContent = "";
+    lead.hidden = false;
+    if (cc.value.length < C.CC || own.value.length < C.OWN) {
+      say(t("cjBad"));
+      (cc.value.length < C.CC ? cc : own).focus();
+      return;
+    }
+    busy(true);
+    say(t("cjMoment"));
+    C.join(cc.value, own.value).then(r => {
+      if (r.ok) { home(); return; }
+      busy(false);
+      if (r.why === "busy") { wait(r.wait); return; }
+      if (r.why === "other") say(t("cjOther", { name: r.name }));
+      else say(r.why === "no" ? t("cjNo") : r.why === "offline" ? t("cjOffline") : r.why === "bad" ? t("cjBad") : r.why === "copy" || r.why === "full" || r.why === "old" ? C.words(r.why, { name: "", cls: "" }) : t("cjBreak"));
+      if (r.why === "old") { old = true; button.textContent = t("clsAgain"); }
+      skip();
+      button.focus({ preventScroll: true });
+    });
+  }
+
+  // ---- a pupil is in ----
+  // "I'm done": save, then take them off the device.
+  function leaving() {
+    const title = who() || head.textContent;
+    show("wait", title);
+    say(C.words("saving", { name: "", cls: "" }));
+    head.focus({ preventScroll: true });
+    C.finish().catch(() => ({ ok: false, why: "offline" })).then(r => {
+      if (r.ok) {
+        try { sessionStorage.setItem(BYE, JSON.stringify({ name: r.name, forced: r.forced })); } catch (e) {}
+        location.reload();
+        return;
+      }
+      if (r.why === "changed") { if (C.info()) isIn(); else location.reload(); return; }
+      const i = C.info() || { name: r.name, cls: "" };
+      say(C.words(r.why, i));
+      actions(t("clsAgain"), r.why === "old" ? () => location.reload() : leaving, t("cjStay"), () => C.stay().then(home));
+      first.focus({ preventScroll: true });
+    });
+  }
+  function isIn() {
+    sure = 0;
+    show("in", who());
+    say("");
+    $("notes").hidden = true;
+    actions(t("cjGames"), home, t("clsDone"), () => {
+      // A second tap right after the warning is a slip, not a yes.
+      if (sure && Date.now() - sure < 1500) return;
+      first.disabled = second.disabled = true;
+      say(C.words("saving", { name: "", cls: "" }));
+      C.done(!!sure).catch(() => ({ ok: false, why: "offline", name: "" })).then(r => {
+        first.disabled = second.disabled = false;
+        if (r.ok) { leaving(); return; }
+        const i = C.info();
+        if (!i) { location.reload(); return; }
+        sure = r.why === "card" || r.why === "ended" ? Date.now() : 0;
+        say(C.words(r.why, i) + (sure ? " " + t("clsSure", { name: i.name }) : ""));
+        second.classList.toggle("danger", !!sure);
+        second.classList.toggle("sure", !!sure);
+        if (r.why === "old") { second.textContent = t("clsAgain"); second.onclick = () => location.reload(); }
+        second.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  // ---- start ----
+  // The codes of a QR link, if the page was opened or changed by one.
+  function link() {
+    const code = window.classLink;
+    window.classLink = "";
+    if (!code || !C) return false;
+    let text = code;
+    try { text = decodeURIComponent(code); } catch (e) {}
+    const v = letters(text);
+    show("form");
+    cc.value = v.slice(0, C.CC); own.value = v.slice(C.CC, C.CC + C.OWN);
+    draw(cc); draw(own);
+    join();
+    return true;
+  }
+  function start() {
+    C = Loopy.classes;
+    build(cc, C.CC);
+    build(own, C.OWN);
+    button.disabled = false;
+    skip();
+    let bye = null;
+    try { bye = JSON.parse(sessionStorage.getItem(BYE)); sessionStorage.removeItem(BYE); } catch (e) {}
+    if (link()) return;
+    const i = C.info();
+    if (i && i.out) leaving();
+    else if (i) isIn();
+    else if (bye && bye.name) {
+      show("form");
+      // "All saved" only when it was.
+      $("bye").textContent = (bye.forced ? "" : t("cjSaved") + " ") + t("cjBye", { name: bye.name });
+      lead.hidden = true;
+    }
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); if (C) join(); else load(); });
+  cc.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); own.focus(); } });
+  // The class part. Without it (no internet on the first visit) Let's go tries again.
+  function load() {
+    Loopy.load("class").then(() => { say(""); if (!C) start(); }, () => { button.disabled = false; say(t("cjOffline")); });
+  }
+  window.classGo = () => { link(); };
+  // Leaving the page empties the form, so the next child does not find the last one's codes with Back.
+  window.addEventListener("pagehide", () => {
+    stopWaiting();
+    cc.value = own.value = "";
+    if (C) { draw(cc); draw(own); }
+    window.classLink = "";
+  });
+  button.disabled = true;
+  load();
+})();
+</script>
+</body>
+</html>

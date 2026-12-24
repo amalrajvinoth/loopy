@@ -164,6 +164,8 @@ CHECKS = [
      SITE, BROWSER, "See the recipe.", "Offline copy keeps an old page"),
     ("sync", "node tools/e2e/sync.mjs", "Family sync keeps two devices in step and sends nothing when off; Report a problem sends only when Send is tapped",
      SITE, BROWSER, "See sync/README.md.", "Family sync fails"),
+    ("class", "node tools/e2e/class.mjs", "class codes: a pupil joins, plays and says I'm done; nothing of the family is touched and no star is lost",
+     SITE, BROWSER, "A star is never lost and nothing of the pupil stays on the device. Never loosen the test.", "Class codes test fails"),
     ("guide", f"npm run build --prefix guide-src && {PY} tools/csp.py --check && {PY} tools/check_external.py && node guide-src/scripts/check.mjs",
      "the guide builds; its policies, links, search and accessibility are right",
      GUIDE_JOB, GUIDE, "When a game looks different, also run npm run screens --prefix guide-src and commit the pictures.",
@@ -174,7 +176,7 @@ CHECKS = [
      "Look for layout that leans on dvh, :has(), dialogs, speech or audio.", "A browser test is red in WebKit only"),
 ]
 ENV = {"pictures": {"ENGINE": "pinned"}, "a11y-webkit": {"ENGINE": "webkit"}, "play-webkit": {"ENGINE": "webkit"}}
-SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
+SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "class", "guide", "a11y-webkit", "play-webkit"}
 
 
 # A browser test says this when its browser is not on the machine; the line after "Run:" installs it.
