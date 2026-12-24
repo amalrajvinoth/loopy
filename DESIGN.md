@@ -481,6 +481,15 @@ What **Print worksheet** prints. Only the sheet prints; the game is hidden. It i
 - **Bar (home page, `#class-bar`):** only while a pupil is in. A 2px `c1` pill on `card`: "Class 3b · 🦊 Fox" in bold, the muted save line, a solid "I'm done". Its height is kept (104px on phones, with the save line under the name and the two centred; 64px from 600px, in one row), so nothing below jumps when the words change. When the card no longer works and stars are not saved, the first tap says so and turns the button solid red; a second tap, 1.5 seconds later or more, clears. When a newer loopy saved things this one would drop, the line says loopy has an update and the button is "Try again", which loads the page again.
 - While a pupil is in, the family's parts are hidden: Move my stars, Not saved, the family row, Kids, For grown-ups. The progress page says the stars are also saved for the class, not that nothing is sent. A family or stars link does nothing.
 
+### Class codes: the teacher's page (not open yet)
+
+- **Page (`class/teacher/`):** for grown-ups, in German with "Sie". The join page links to it ("I'm a teacher", muted, beside ⚙; gone while a pupil is in). While a pupil is in on the device it shows only "… is still in on this device. Tap I'm done first." and "Go to the games".
+- **Start, make, ready:** one card, one screen, no scrolling at the eight sizes. The start card lists the classes of this device as pills, then "Make a class" and the teacher code. A phone on its side uses two columns. The ready card shows the teacher code large, in four groups.
+- **Overview:** like the progress page it scrolls down, never sideways. Wide screens (700px up) show a table: number, animal, name field, answers, right with a `c1` bar, practise next, "New code". A phone shows each pupil as a small block.
+- **Asking first:** New code, the last day, Forget, Remember and Delete open one `<dialog class="kid-dialog">`. The focus starts on Cancel. "Delete for good" waits 1.5 seconds, so a double tap deletes nothing.
+- **Lines that speak:** messages have a `c2` left edge (`good` when done) and `role="status"`. Never a browser dialog.
+- **Paper:** black on white in every theme, 10mm margins, for A4 and US Letter, the logo top right on every page. Cards: 2 × 5, rows of 47mm, dashed cut lines, the animal and number, both codes, `loopykids.de/class`, a name line and a QR code of the card's link. Teacher sheet: the teacher code large, a warning, one line per pupil (number, animal, own code, name line), the print date. One page for 30. Printing starts from the tap; the paper stays filled until the next tap.
+
 ### Who is playing? (children)
 
 Each child on the device has their own picture, name, age, stars, streaks, progress and game settings. Theme, sound and language are the same for everyone on the device.
