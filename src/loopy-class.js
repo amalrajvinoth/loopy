@@ -10,9 +10,10 @@
 //   loopy.classSync { j, e: the server's hash of the copy last read or saved, h: hash of the code last sent or got,
 //                     s: stars in the server's copy, t: time of the last save, d: the day the class ends,
 //                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name }, unknown fields kept),
-//                     g: the number of games of the newest loopy used here (an older one says "old"),
+//                     g: the number of games of the newest loopy used here (an older one reads the whole copy first),
+//                     r: goes up when a read changed what open pages keep in memory (a level, the age),
 //                     f: fingerprints of each g key, age and read aloud in that copy (loopy-backup.js "three"),
-//                     p: { e, h, s, f } of a copy on its way, the base when its answer got lost }
+//                     p: { e, f } of a copy on its way, a base when its answer got lost }
 // The "why" words the functions give: "bad" (not all letters), "no" (no such codes), "offline", "busy" (too many
 // requests, try again), "break" (the server or this page cannot), "card" (the card does not work any more), "ended",
 // "copy" (the copy does not open), "full" (no room here), "other" (another pupil could not be saved first),
@@ -51,8 +52,8 @@
   // The pupil this page started with (undefined on a page that started without one).
   var mine = Loopy.kids.pupil;
   var pending = null, timer = null, pushed = 0, changes = 0, tries = 0, joins = 0, tell = [];
-  // stale: a read changed what this page keeps in memory. held: "I'm done" or a join is running. met: the last read.
-  var stale = false, held = false, met = 0, FULL = "loopy.classFull";
+  // stale: a read changed what this page keeps in memory. seen: the last "r". held: "I'm done" or a join is running. met: the last read.
+  var stale = false, seen = 0, held = false, met = 0, FULL = "loopy.classFull";
   var spare = null;   // [what is stored, what should be] of "loopy.classSync" after a write that failed (storage full)
   var status = { state: "saved", time: 0 };
 
@@ -76,7 +77,7 @@
     } catch (e) { s = null; }
     if (!s || s.j !== me.j) s = {};
     return { j: me.j, e: hex32(s.e), h: hex32(s.h), s: num(s.s), t: num(s.t), d: num(s.d), x: s.x === 1 ? 1 : 0, c: s.c && typeof s.c === "object" ? s.c : null, f: s.f && typeof s.f === "object" ? s.f : null,
-      g: num(s.g), p: s.p && typeof s.p === "object" ? s.p : null };
+      g: num(s.g), r: num(s.r), p: s.p && typeof s.p === "object" ? s.p : null };
   }
   // false when it did not fit: this page then goes on from the one in memory.
   function writeSync(me, sy) {
@@ -211,15 +212,15 @@
 
   // ---- one round: send what was not answered, read and merge, then save if there is something new ----
   // Adds a read answer to what is here.
-  async function take(me, sy, r, B) {
+  async function take(me, sy, r, B, base) {
     var text = await unlock(me, r.j.b), before = things();
-    var got = await B.pupilIn(text, function () { return still(me); }, sy.f);
+    var got = await B.pupilIn(text, function () { return still(me); }, base);
     ensure(me);
     if (!got) throw new Error("copy");
     if (got.old) throw new Error("old");
     announce(before);
     if (got.full) throw new Error("full");
-    if (got.moved) stale = true;
+    if (got.moved) { stale = true; seen = ++sy.r; }
     sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c; sy.f = got.f; sy.p = null;
     sy.h = got.same ? await hash(await B.pupilOut(got.c, MAX)) : "";
   }
@@ -227,7 +228,7 @@
   async function post(me, sy) {
     var p = pending;
     // Noted before it goes, with the hash the server will give it: the answer may never come.
-    sy.p = { e: await hash(p.b), h: p.h, s: p.s, f: p.f };
+    sy.p = { e: await hash(p.b), f: p.f };
     keepSync(me, sy);
     var r = await send("POST", "/p/" + me.i + "?e=" + p.e, { k: me.w, b: p.b });
     ensure(me);
@@ -244,20 +245,23 @@
   // true when all that is here is saved. quick: the page is hidden, so no read and one POST at most.
   async function cycle(me, sy, quick) {
     var B = await backup(), games = Loopy.GAMES.length;
-    if (sy.g > games) throw new Error("old");
-    sy.g = games;
     for (var turn = 0; turn < 2; turn++) {
       if (pending && pending.j === me.j) { await post(me, sy); if (quick) return false; }
+      // An answer got lost, or a newer loopy was used here: nothing is sent before a read.
+      if (quick && (sy.p || sy.g > games)) return false;
       if (!quick) {
         // Fewer stars here than the server has: the whole copy comes first.
-        var r = await send("GET", "/p/" + me.i + "?e=" + (stars() < sy.s ? "" : sy.e));
+        var r = await send("GET", "/p/" + me.i + "?e=" + (stars() < sy.s || sy.g > games ? "" : sy.e));
         ensure(me);
         if (r.n === 200) {
-          if (sy.p && sy.p.e === r.j.e) sy.f = sy.p.f;   // the copy that got no answer did arrive
-          await take(me, sy, r, B);
+          // The copy that got no answer: it is what the server has, it never arrived, or another device saved after it.
+          var p = sy.p;
+          await take(me, sy, r, B, !p || r.j.e === sy.e ? [sy.f] : r.j.e === p.e ? [p.f] : [sy.f, p.f]);
+          sy.g = games;
           keepSync(me, sy);
         }
         else if (r.n !== 204) throw new Error(reason(r.n, sy));
+        else sy.p = null;
       }
       if (!sy.e || !sy.c) return false;   // never a save before a read
       // The fingerprints are of what is sent, so they are taken in the same moment.
@@ -275,12 +279,12 @@
   // A promise of "" or why it did not work. Call it inside locked().
   async function round(me, quick) {
     if (!still(me)) return "changed";
-    var sy = readSync(me), seen = changes, why = "", all = false;
+    var sy = readSync(me), was = changes, why = "", all = false;
     say("saving");
     try { all = await cycle(me, sy, quick); tries = 0; }
     catch (e) { why = /^(offline|busy|card|ended|copy|full|changed|old)$/.test(e.message) ? e.message : "break"; }
     if (!still(me)) return "changed";
-    sy.x = !why && all && changes === seen ? 0 : 1;
+    sy.x = !why && all && changes === was ? 0 : 1;
     if (!why && all) sy.t = Date.now();
     if (!writeSync(me, sy) && !why) why = "full";
     if (!why && !quick) met = Date.now();
@@ -338,20 +342,19 @@
     if (got.old) return fail("old");
     var n = [got.c.n, r.j.n].filter(function (x) { return ANIMALS[x - 1]; })[0];
     if (!n) return fail("copy");
-    var keep = false, base = null;
+    var keep = false, base = [];
     if (cur) {
-      if (readSync(cur).g > Loopy.GAMES.length) return fail("old");
       // A new card for the pupil who is in (same class and place, and the old card is shut): what is here stays. No
       // class info: a join with the new card stopped between writing "loopy.classSync" and "loopy.class".
       var old = readSync(cur), was = old.c;
-      base = old.f;
+      base = [old.f, old.p && old.p.f];
       keep = cur.i.slice(0, 4) === keys.i.slice(0, 4) && cur.n === n && (!was || was.name === got.c.name) && (await send("GET", "/p/" + cur.i)).n === 404;
       // Another pupil: saved and taken off first. If that fails, they stay.
       if (!keep) {
         var why = await push(cur);
         if (why && !(dead(why) && await saved(cur))) return fail("other", { name: cur[Loopy.lang], because: why });
         if (!await leave(cur, false)) return fail("other", { name: cur[Loopy.lang], because: "changed" });
-        base = null;
+        base = [];
       }
     }
     Loopy.store.stop();
@@ -388,7 +391,11 @@
     var job = locked(async function () {
       var name = me[Loopy.lang];
       // A full storage while playing: the newest stars never got onto the device, so they could not be saved.
-      if (lost(me)) return { why: "full", name: name };
+      // Said once: waiting does not bring them back.
+      if (lost(me)) {
+        try { sessionStorage.removeItem(FULL); } catch (e) {}
+        return { why: "full", name: name };
+      }
       var why = await push(me), out = /** @type {1 | 2} */ (1);
       // A dead card or a full device: they may still go when all of it is on the server.
       if (why && !((dead(why) || why === "full") && await saved(me))) {
@@ -437,7 +444,8 @@
   // ---- when to save ----
   // A read changed a level, the age or read aloud, which the open page keeps in memory and would write back.
   function again() {
-    if (!stale || held) return;
+    // Stars that did not fit on the device are only in this page.
+    if (!stale || held || Loopy.store.full && Loopy.rewards.get().stars > stars()) return;
     stale = false;
     Loopy.store.stop();
     location.reload();
@@ -547,6 +555,12 @@
   }
   var first = readSync(mine);
   pushed = first.t;
+  seen = first.r;
+  // Another window read something that this page keeps in memory.
+  window.addEventListener("storage", function (e) {
+    var me = e.key === SYNC && e.newValue ? current() : null, r = me ? readSync(me).r : 0;
+    if (r > seen) { seen = r; stale = true; again(); }
+  });
   if (first.g < Loopy.GAMES.length) { first.g = Loopy.GAMES.length; writeSync(mine, first); }
   lost(mine);
   status = { state: first.x ? "unsaved" : "saved", time: first.t };

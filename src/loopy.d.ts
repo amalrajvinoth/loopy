@@ -265,7 +265,7 @@ interface LoopyBackup {
   /** Class codes: the pupil's copy as a code (max: the longest it may be), and reading one. may() true writes it in. */
   pupilOut?(info: any, max?: number): Promise<string>;
   pupilPrints?(): Record<string, number>;
-  pupilIn?(text: string, may?: () => boolean, base?: Record<string, number> | null): Promise<{ c?: any; stars?: number; same?: boolean; f?: Record<string, number>; full?: boolean; old?: boolean } | null>;
+  pupilIn?(text: string, may?: () => boolean, base?: (Record<string, number> | null)[]): Promise<{ c?: any; stars?: number; same?: boolean; f?: Record<string, number>; full?: boolean; old?: boolean } | null>;
   /** The QR code of `text` as { n: modules per side, path: an SVG path, v: version }, or null when it does not fit. */
   qr?(text: string, maxVersion?: number): any;
   MAX_CODE: number;
