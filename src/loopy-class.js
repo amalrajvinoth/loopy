@@ -1,5 +1,5 @@
 /* loopy: class codes, the pupil's side (Loopy.classes, issue #590). loopy.js loads it on every page while a pupil is
-   in ("loopy.class"); the class page loads it to join. */
+   in ("loopy.class"); the class page loads it to join, and the teacher's part for its kit. */
 // A pupil types two codes from a card: the class code (8 letters) and their own (OWN letters). All keys are made
 // here from both, and the codes are never saved or sent. The pupil's things are kept on this device under child
 // number 1000001 and, locked, on the server of Family sync (Loopy.syncHost, /p/ in sync/classes.js). Nothing of
@@ -148,12 +148,18 @@
   function unb64(s) { var b = atob(s), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
   function hex(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16); return s; }
   function hash(text) { return crypto.subtle.digest("SHA-256", enc(text)).then(function (d) { return hex(new Uint8Array(d)).slice(0, 32); }); }
+  function letters(n) { return Array.from(crypto.getRandomValues(new Uint8Array(n)), function (x) { return ABC[x & 31]; }).join(""); }
+  // PBKDF2: 80 bytes, split into the id (16), the write key (32) and the lock key (32).
+  async function bits(secret, salt, rounds) {
+    var base = await crypto.subtle.importKey("raw", enc(secret), "PBKDF2", false, ["deriveBits"]);
+    var b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc(salt), iterations: rounds }, base, 640));
+    return { i: hex(b.subarray(0, 16)), w: b64(b.subarray(16, 48)).slice(0, 43).replace(/\+/g, "-").replace(/\//g, "_"), k: b64(b.subarray(48, 80)) };
+  }
   // cc: the 8 letters of the class code, own: the pupil's letters. { i: tag + id, w: write key, k: lock key }.
   async function derive(cc, own) {
-    var tag = (await hash("loopy-class-tag-1:" + cc)).slice(0, 4);
-    var base = await crypto.subtle.importKey("raw", enc(cc + ":" + own), "PBKDF2", false, ["deriveBits"]);
-    var b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc("loopy-class-pupil-1"), iterations: ROUNDS }, base, 640));
-    return { i: tag + hex(b.subarray(0, 16)), w: b64(b.subarray(16, 48)).slice(0, 43).replace(/\+/g, "-").replace(/\//g, "_"), k: b64(b.subarray(48, 80)) };
+    var tag = (await hash("loopy-class-tag-1:" + cc)).slice(0, 4), keys = await bits(cc + ":" + own, "loopy-class-pupil-1", ROUNDS);
+    keys.i = tag + keys.i;
+    return keys;
   }
   function aes(me) { return crypto.subtle.importKey("raw", unb64(me.k), "AES-GCM", false, ["encrypt", "decrypt"]); }
   async function lock(me, text) {
@@ -524,6 +530,8 @@
 
   Loopy.classes = {
     CC: CC, OWN: OWN, clean: clean, words: words,
+    // For the teacher's part (loopy-teacher.js): the same codes, keys, locking and server calls.
+    kit: { bits: bits, derive: derive, lock: lock, unlock: unlock, send: send, hash: hash, letters: letters, ANIMALS: ANIMALS },
     // A promise of { ok: true } (in: go to the games), or { why } with wait (seconds) for "busy", and name and
     // because for "other".
     join: join,
