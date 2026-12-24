@@ -51,6 +51,7 @@
     "checks.yml: A mistake comes back in every game until it is fixed",
     "checks.yml: After an update, phones save the new pages, never an old one",
     "checks.yml: Family sync keeps two devices in step, and sends nothing when it is off",
+    "checks.yml: \"Class codes: a pupil joins, plays and says I'm done; nothing of the family is touched and no star is lost\"",
     "checks.yml: \"Levels follow the child: up by itself when ready, kept over the birthday\"",
     "checks.yml: \"Switching the child mid-game: each child keeps their own stars, log and last game\"",
     "checks.yml: \"Two windows on one child: stars earned in one are never written over by the other\"",
@@ -143,6 +144,7 @@
     "tools/ci_changes.py",
     "tools/ci_changes_test.py",
     "tools/csp.py",
+    "tools/e2e/class.mjs",
     "tools/e2e/engine.mjs",
     "tools/e2e/fit.mjs",
     "tools/e2e/gate.mjs",
@@ -193,6 +195,7 @@
   "built_files": [
     "little.css",
     "loopy-backup.js",
+    "loopy-class.js",
     "loopy-handout.js",
     "loopy-hello.js",
     "loopy-hint.js",
@@ -226,5 +229,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "6eb8797"
+  "learned_at": "7c4f1e1"
 }

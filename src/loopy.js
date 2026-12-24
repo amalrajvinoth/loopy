@@ -809,8 +809,8 @@ document.documentElement.classList.add("loopy-building");
   // The grown-up view lasts ten minutes from the stamp (a stamp from the future does not count).
   function left() { try { var d = Date.now() - (+sessionStorage.getItem("loopy.grownup") || 0); return d >= 0 && d < 6e5 ? 6e5 - d : 0; } catch (e) { return 0; } }
   function grown() { return left() > 0; }
-  // Only the home and the Little games are for a child in Little mode; any other page goes back to the Little home.
-  var LITTLE_PAGE = /\/(?:count-along|colours|find-shapes|letters|pairs|more-or-fewer)\/(?:index\.html)?$/;
+  // Only the home, the Little games and the class page are for a child in Little mode; any other page goes back to the Little home.
+  var LITTLE_PAGE = /\/(?:count-along|colours|find-shapes|letters|pairs|more-or-fewer|class)\/(?:index\.html)?$/;
   function target() { return on() && !grown() ? (home ? "home" : "on") : ""; }
   function mark() {
     var m = target();

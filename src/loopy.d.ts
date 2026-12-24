@@ -78,6 +78,8 @@ interface LoopyClasses {
   done(anyway?: boolean): Promise<{ ok?: boolean; why?: string; name?: string }>;
   finish(): Promise<{ ok?: boolean; why?: string; name?: string; pic?: string }>;
   stay(): Promise<void>;
+  /** What a why word (or "saved" with a time) says to the pupil from info(). */
+  words(why: string, info: { name: string; cls: string }, time?: number): string;
 }
 
 interface LoopyRewards {

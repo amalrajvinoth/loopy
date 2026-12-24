@@ -15,6 +15,22 @@
 // "copy" (the copy does not open), "full" (no room here), "other" (another pupil could not be saved first),
 // "changed" (something was saved meanwhile, or another pupil is in now).
 (function () {
+  window.Loopy.addStrings({
+    en: {
+      clsLine: "Class {c} · {pic}\u00a0{name}", clsAt: "Saved at {time}", clsSaving: "Saving…", clsNot: "Not saved yet", clsDone: "I'm done",
+      clsOffline: "No internet. {name} stays here until it is saved. You can keep playing.", clsBusy: "Many children are saving. One moment.",
+      clsBreak: "Saving is taking a break. Your stars are safe on this device.", clsCard: "Your card does not work any more. Ask your teacher for a new one.",
+      clsEnded: "Class {c} has ended. Thank you for playing!", clsCopy: "We could not open your stars. Nothing is lost. Ask your teacher.",
+      clsFull: "This device has no room left. Ask your teacher.", clsSure: "{name}'s newest stars are not saved. Tap again to remove them from this device."
+    },
+    de: {
+      clsLine: "Klasse {c} · {pic}\u00a0{name}", clsAt: "Gespeichert um {time}", clsSaving: "Wird gespeichert…", clsNot: "Noch nicht gespeichert", clsDone: "Ich bin fertig",
+      clsOffline: "Kein Internet. {name} bleibt hier, bis gespeichert ist. Du kannst weiterspielen.", clsBusy: "Gerade speichern viele Kinder. Einen Moment.",
+      clsBreak: "Das Speichern macht Pause. Deine Sterne sind auf diesem Gerät sicher.", clsCard: "Deine Karte geht nicht mehr. Frag deine Lehrkraft nach einer neuen.",
+      clsEnded: "Klasse {c} ist zu Ende. Danke fürs Mitspielen!", clsCopy: "Wir konnten deine Sterne nicht öffnen. Nichts ist verloren. Frag deine Lehrkraft.",
+      clsFull: "Auf diesem Gerät ist kein Platz mehr. Frag deine Lehrkraft.", clsSure: "Die neuesten Sterne von {name} sind nicht gespeichert. Tippe noch mal, um sie hier zu löschen."
+    }
+  });
   var Loopy = window.Loopy, CC = 8, OWN = 5, ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
   var CLASS = "loopy.class", SYNC = "loopy.classSync", KID = "loopy.kid.1000001.", ROUNDS = 600000;
   var MAX = 29800;   // the longest code: locked, it stays under the server's 40,000 characters
@@ -382,8 +398,50 @@
     later();
   }
 
+  // ---- the words and the home page's bar ----
+  var WHY = { offline: "clsOffline", busy: "clsBusy", break: "clsBreak", card: "clsCard", ended: "clsEnded", copy: "clsCopy", full: "clsFull" };
+  // What a why word (or a state) says to the pupil in i (from info()).
+  function words(why, i, time) {
+    if (why === "saving") return Loopy.t("clsSaving");
+    if (why === "saved" && time) return Loopy.t("clsAt", { time: new Date(time).toLocaleTimeString(Loopy.lang === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }) });
+    return Loopy.t(WHY[why] || "clsNot", { name: i.name, c: i.cls });
+  }
+  // <div id="class-bar"> (the home page): the class, the animal, when it was saved and "I'm done".
+  function bar(box) {
+    var who = Loopy.el("p", "cb-who"), line = Loopy.el("p", "cb-state"), btn = Loopy.el("button", "kid-btn"), sure = false;
+    btn.type = "button";
+    line.setAttribute("role", "status");
+    var paint = function (why) {
+      var i = Loopy.classes.info();
+      if (!i) return;
+      who.textContent = Loopy.t("clsLine", { c: i.cls, pic: i.pic, name: i.name });
+      var text = sure ? Loopy.t("clsSure", { name: i.name }) : words(why, i, status.time);
+      if (line.textContent !== text) line.textContent = text;
+      btn.textContent = Loopy.t("clsDone");
+      btn.classList.toggle("danger", sure);
+      btn.classList.toggle("sure", sure);
+    };
+    btn.addEventListener("click", function () {
+      var anyway = sure;
+      btn.disabled = true;
+      done(anyway).catch(function () { return { why: "offline" }; }).then(function (r) {
+        if ("ok" in r) { location.href = Loopy.root + "class/"; return; }
+        btn.disabled = false;
+        // A card that no longer works, with things not saved: the next tap takes them off all the same.
+        sure = r.why === "card" || r.why === "ended";
+        paint(r.why);
+      });
+    });
+    box.append(who, line, btn);
+    tell.push(function (s) {
+      if (s.state !== "card" && s.state !== "ended") sure = false;
+      paint(s.state);
+    });
+    paint(status.state);
+  }
+
   Loopy.classes = {
-    CC: CC, OWN: OWN, clean: clean,
+    CC: CC, OWN: OWN, clean: clean, words: words,
     // A promise of { ok: true } (in: go to the games), or { why } with wait (seconds) for "busy", and name and
     // because for "other".
     join: join,
@@ -417,6 +475,8 @@
   pushed = first.t;
   status = { state: first.x ? "unsaved" : "saved", time: first.t };
   if (soon) Loopy.keep.soon = function () { soon(); changed(); };
+  var box = document.getElementById("class-bar");
+  if (box) bar(box);
   document.addEventListener("visibilitychange", function () {
     if (!waiting()) return;
     if (document.visibilityState !== "hidden") { later(); return; }

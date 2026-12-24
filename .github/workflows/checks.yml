@@ -296,6 +296,11 @@ jobs:
         run: node tools/e2e/sync.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
+      - name: "Class codes: a pupil joins, plays and says I'm done; nothing of the family is touched and no star is lost"
+        if: contains(matrix.group.tests, 'class')
+        run: node tools/e2e/class.mjs
+        env:
+          A11Y_DEPS: ${{ runner.temp }}/a11y
       - name: "Levels follow the child: up by itself when ready, kept over the birthday"
         if: contains(matrix.group.tests, 'levels')
         run: node tools/e2e/levels.mjs

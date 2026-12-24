@@ -26,10 +26,10 @@ const AXE = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 // Every theme in src/loopy.css (a theme sets its own --bg).
 const THEMES = [...new Set([...fs.readFileSync(path.join(ROOT, "src/loopy.css"), "utf8")
   .matchAll(/:root\[data-theme="([a-z]+)"\]\s*\{[^}]*--bg:/g)].map(m => m[1]))];
-const PAGES = ["", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"];
+const PAGES = ["", "class/", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"];
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|little|progress|node_modules|guide-src)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|class|help|little|progress|node_modules|guide-src)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     const file = path.join(dir, game, "index.html");
     // Old addresses that only forward to a new one (e.g. plus-minus-100) have nothing to check.
