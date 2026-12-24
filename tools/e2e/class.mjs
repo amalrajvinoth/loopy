@@ -774,7 +774,8 @@ async function teacherTests() {
     && (await teach(C.page, "remember", e1.id, true)).ok === true && !!(await bothStores(C.page))[0]["loopy.teacher"] && !(await bothStores(C.page))[1]["loopy.teacher"]?.includes('"i"'));
   await mark(A.page);
   await A.page.evaluate(() => Loopy.kids.use(Loopy.kids.current().id));   // loads the page again: wait for it, or the next page is cut off now and then
-  await reloaded(A.page);
+  await until(async () => !(await stayed(A.page)));
+  await A.page.waitForLoadState();
   await fresh(A);
   await wait(800);
   check("Before Forget the safe copy holds the class", (await idbText(A.page)).includes(id));

@@ -72,4 +72,4 @@ Keep pages short: bullets over paragraphs, no help-text examples, nothing the sh
 
 `npm run screens` takes every picture again from the current site (Playwright, a 390 × 844 phone, Black theme). Run it after a game looks different. A monthly Claude task runs it too, checks the text against the games, and opens a pull request.
 
-One picture is not redone by it: `class-overview.jpg` needs a class on a test server, with made-up pupils (`PART=teacher node tools/e2e/class.mjs` makes one). Take it by hand after the teacher's page looks different.
+One picture is not redone by it: `class-overview.jpg` needs a class with made-up pupils. `PART=teacher node tools/e2e/class.mjs` makes one, but closes its server at the end. So after the teacher's page looks different, add a `page.screenshot` there for a moment, while the overview is open, and take it out again.

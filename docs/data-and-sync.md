@@ -24,9 +24,10 @@ The teacher's page (`class/teacher/`) makes a class of up to 30 places and print
 
 ### Switch class codes off (the owner)
 
-1. Cloudflare dashboard, Worker `loopy-sync`, **Settings**, **Variables and Secrets**: delete `CLASS_KEY`. From then on nobody can make a class. No merge is needed.
-2. Classes that exist go on until their last day, and their teacher can still move that day. To end one, open it with its teacher code and tap **Delete class**. To end all of them for good: D1 Console, database `loopy-classes`, `UPDATE classes SET d = 1 WHERE e <> '';`. All codes stop at once, the next nights delete the stars, and only a restore within 7 days (D1 Time Travel) brings them back.
-3. Never take the site back to before #603 while pupils are in. The old pages do not know a pupil, so **I'm done** is gone and unsaved stars stay stuck on that device. Fix forward. If you must go back, every pupil first taps **I'm done**.
+1. Cloudflare dashboard, Worker `loopy-sync`, **Settings**, **Variables and Secrets**: delete `CLASS_KEY`. From then on nobody can make a class. No merge is needed. A class that was being made at that moment can still arrive, so wait two minutes before step 2.
+2. Classes that exist go on until their last day, and their teacher can still move that day. To end one, open it with its teacher code and tap **Delete class**.
+3. To end all of them for good, first let every pupil who is still in tap **I'm done**, and check that the page says **All saved.** Stars that were never saved cannot be brought back. Then open the D1 Console, database `loopy-classes`, and run `UPDATE classes SET d = 1 WHERE e <> '';`. Run it again two minutes later: a teacher's save that was on its way can bring a class back. All codes stop at once, and the next nights delete the stars. Only a restore within 7 days (D1 Time Travel) brings them back.
+4. Never take the site back to before #603 while pupils are in. The old pages do not know a pupil, so **I'm done** is gone and unsaved stars stay stuck on that device. Fix forward. If you must go back, do it only after every device said **All saved.**
 
 ## News for grown-ups
 
