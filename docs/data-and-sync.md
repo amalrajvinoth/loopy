@@ -25,7 +25,7 @@ The teacher's page (`class/teacher/`) makes a class of up to 30 places and print
 ### Switch class codes off (the owner)
 
 1. Cloudflare dashboard, Worker `loopy-sync`, **Settings**, **Variables and Secrets**: delete `CLASS_KEY`. From then on nobody can make a class. No merge is needed.
-2. Classes that exist go on until their last day. To end one sooner, open it with its teacher code and tap **Delete class**.
+2. Classes that exist go on until their last day, and their teacher can still move that day. To end one, open it with its teacher code and tap **Delete class**. To end all of them for good: D1 Console, database `loopy-classes`, `UPDATE classes SET d = 1 WHERE e <> '';`. All codes stop at once, the next nights delete the stars, and only a restore within 7 days (D1 Time Travel) brings them back.
 3. Never take the site back to before #603 while pupils are in. The old pages do not know a pupil, so **I'm done** is gone and unsaved stars stay stuck on that device. Fix forward. If you must go back, every pupil first taps **I'm done**.
 
 ## News for grown-ups

@@ -16,7 +16,7 @@ loopy behält deine Sterne auf deinem Gerät. Niemand sonst kann sie sehen, auß
 
 ## Was ein Erwachsener senden kann
 
-Nichts verlässt das Gerät, außer ein Erwachsener schaltet es ein:
+Nichts verlässt das Gerät, außer ihr nutzt eines davon:
 
 - **[Familien-Sync](/loopy/guide/de/stars/family-sync/):** eine verschlossene Kopie der Sterne. Der Server kann sie nicht lesen.
 - **Unseren Familien-Code bei meinem Konto speichern** oder **Sterne sichern** (aus, bis ein Erwachsener es wählt): Dann kann loopys Server die Familien-Kopie öffnen.
