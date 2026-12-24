@@ -9,7 +9,8 @@ Your stars live on this phone or computer. They stay here when you close loopy.
 ## On this device
 
 - Stars and progress are saved in this browser, twice. If one copy is cleared, loopy brings it back from the other.
-- Nothing is sent anywhere, unless a grown-up turns on [Family sync](/loopy/guide/stars/family-sync/).
+- Nothing is sent anywhere, unless a grown-up turns on [Family sync](/loopy/guide/stars/family-sync/) or a pupil uses a [class card](/loopy/guide/setup/class-codes/) (in testing).
+- With a class card, the class stars are kept apart from your family's stars.
 - Signing in with Google does not move stars.
 - Two loopy windows share the same stars.
 

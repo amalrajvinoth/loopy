@@ -9,7 +9,8 @@ Deine Sterne wohnen auf diesem Handy oder Computer. Sie bleiben da, wenn du loop
 ## Auf diesem Gerät
 
 - Sterne und Fortschritt liegen in diesem Browser, doppelt. Wird eine Kopie gelöscht, holt loopy sie aus der anderen zurück.
-- Nichts wird gesendet, außer ein Erwachsener schaltet den [Familien-Sync](/loopy/guide/de/stars/family-sync/) ein.
+- Nichts wird gesendet, außer ein Erwachsener schaltet den [Familien-Sync](/loopy/guide/de/stars/family-sync/) ein oder ein Kind nutzt eine [Klassen-Karte](/loopy/guide/de/setup/class-codes/) (im Test).
+- Mit einer Klassen-Karte bleiben die Klassen-Sterne von den Sternen deiner Familie getrennt.
 - Die Anmeldung mit Google bewegt keine Sterne.
 - Zwei loopy-Fenster teilen dieselben Sterne.
 

@@ -8,6 +8,11 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 24 December 2026
+
+- **Class codes, a first test.** Each pupil gets a card with two codes and finds their stars again on another device. loopy tests this with made-up pupils only. It is not open for real classes yet. [Class codes](/loopy/guide/setup/class-codes/).
+- **The privacy note** has a new part about class codes. [Privacy note](/loopy/privacy/).
+
 ## 22 December 2026
 
 - **Pick the level yourself.** In the Settings of every game with levels, a **Level** picker now sits in the same row as **Age**. Tap **−** for an easier level or **+** for a harder one. The level next to the score follows. [Levels](/loopy/guide/playing/levels/).

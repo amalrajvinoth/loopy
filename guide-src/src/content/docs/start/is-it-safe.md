@@ -4,7 +4,7 @@ description: What loopy saves, what it never sends, and what the Report a proble
 sidebar:
   order: 3
 ---
-loopy keeps your stars on your device. Nobody else can see them.
+loopy keeps your stars on your device. Nobody else can see them, unless you use a family code or a class card.
 
 ## In short
 
@@ -21,6 +21,7 @@ Nothing leaves the device unless a grown-up turns it on:
 - **[Family sync](/loopy/guide/stars/family-sync/):** a locked copy of the stars. The server can't read it.
 - **Keep the family code with my account** or **Save my stars** (off until a grown-up chooses it): then loopy's server can open the family copy.
 - **Your own email**, or **Sign in with Google**, to hear about new games. Nothing about the child.
+- **Class codes (in testing):** a locked copy of a pupil's stars. The teacher can open it, the server can't. See [Class codes](/loopy/guide/setup/class-codes/).
 - **A problem report**, sent with the flag. The child's name is taken out first.
 
 The [privacy note](/loopy/privacy/) says what is kept, where and for how long.

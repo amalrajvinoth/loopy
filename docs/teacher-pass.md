@@ -32,14 +32,15 @@ The four pass lists, written 1 December 2026. Each line is a pass, a fix made in
 | Which school topics loopy covers | Fixed. Five short lines on the page. |
 | Real grade 3 papers | Pass. Class Test. |
 | Tied to one state's Lehrplan | Open, on purpose. The page says the games are not tied to one state's curriculum. A Lehrplan table per state is a bigger job and needs a teacher to check it. |
-| No class lists, logins or teacher accounts | By design. Nothing to set up. |
+| No class lists, logins or teacher accounts | By design, playing needs none. Since 24 December 2026 there are optional class codes, tested with made-up pupils only (#590). No email, no teacher account. |
 
 ## Privacy officer
 
 | Check | Result |
 | --- | --- |
 | No tracking, no outside requests while playing | Pass. Checked in CI. |
-| Data stays on the device, EU database for the grown-ups' parts | Pass. |
+| Data stays on the device, EU database for the grown-ups' parts | Pass. Class copies (in testing) are locked, in their own EU database. |
+| A real class with class codes | Open. It needs a contract with the school, the head's yes and a lawyer's answer first. |
 | Deletion steps written down | Pass. |
 | The page is called "Datenschutzerklärung" | Fixed (was "Datenschutzhinweis"). |
 | Who is responsible is said plainly | Fixed. The privacy note and the teachers page say it is a private project of one parent, not a business. |

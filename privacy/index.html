@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WO2TTgEL5YVOIKkU8tUYErQxPn0Sosjm9aczKxAuV1k='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-55oRye2wuzVjsjw9mrJLSpyS3d/odaBY1fQmc79ovxY='; style-src 'self' 'sha256-c69NrP5A/i08qGJXJhjj1AnXh03NVErLxOIIYd2PxtQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
 <title data-t="pvTitle">Privacy note · loopy</title>
-<meta name="description" content="loopy privacy note in short bullets: what loopy keeps on your device, what Family sync, an email, Google sign-in and a problem report send, how long, and your rights.">
+<meta name="description" content="loopy privacy note in short bullets: what loopy keeps on your device, what Family sync, class codes, an email, Google sign-in and a problem report send, how long, and your rights.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/privacy/">
 <meta property="og:site_name" content="loopy">
@@ -78,15 +78,15 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
     <div class="controls"><div id="theme-picker"></div><div id="lang-picker"></div></div>
   </div>
   <h1 data-t="pvTitleShort">Privacy note</h1>
-  <p class="muted" data-t="pvLead">For grown-ups: what loopy keeps, where, for how long, and how to delete it. Last changed: 14 December 2026.</p>
+  <p class="muted" data-t="pvLead">For grown-ups: what loopy keeps, where, for how long, and how to delete it. Last changed: 24 December 2026.</p>
 
   <section class="short" aria-labelledby="short-title">
     <h2 id="short-title" data-t="shortTitle">In short</h2>
     <ul>
       <li data-t="short1">No ads, no tracking, no analytics.</li>
       <li data-t="short2">Children never need an account.</li>
-      <li data-t="short3">Stars and progress stay in this browser, on this device.</li>
-      <li data-t="short4">Stars, names and emails are sent only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report.</li>
+      <li data-t="short3">Stars and progress stay in this browser, on this device, unless you use a family code or a class code.</li>
+      <li data-t="short4">Stars, names and emails are sent only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report. A class code (in testing) sends a pupil's stars, locked.</li>
     </ul>
   </section>
 
@@ -101,7 +101,7 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   <section aria-labelledby="device-title">
     <h2 id="device-title" data-t="deviceTitle">On this device</h2>
     <ul>
-      <li data-t="dev1">Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on, a locked copy also goes to the sync server (see below).</li>
+      <li data-t="dev1">Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on or with a class code, a locked copy also goes to the sync server (see below).</li>
       <li data-t="dev2">A child's name leaves the device only inside the locked Family sync copy. Problem reports leave it out.</li>
       <li data-t="dev3">Read aloud uses your device's voice. On some browsers that voice works online, and the words go to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and never says a child's name with an online voice.</li>
     </ul>
@@ -126,6 +126,23 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
       <li data-t="sync5">Each night the server counts how many families use Family sync. Counts only: no ids, names or emails.</li>
       <li data-t="sync6">Test families (friends of the owner, only with their yes): their family id, a grown-up's name they agreed on, the dates and an end date. Removed at the end date, when asked, or with Turn off everywhere.</li>
       <li><b data-t="lbWhy">Why:</b> <span data-t="sync7">you asked for it by turning it on (consent). Turn it off at any time.</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="class-title">
+    <h2 id="class-title" data-t="classTitle">Class codes (in testing)</h2>
+    <ul>
+      <li data-t="class1">Not open for real classes yet. loopy tests them with made-up pupils. A class can only be made with a key from loopy's owner. Please enter no real pupils.</li>
+      <li><b data-t="lbWhat">What is kept:</b> <span data-t="class2">a locked copy for each pupil, with stars, badges, age, levels, game settings, word lists and the answers of the last 30 days, mistakes too. A pupil is only a number and an animal, such as 1 Fox.</span></li>
+      <li data-t="class3">For the teacher there is a locked list with the class name, the age, the class code, the teacher code and each pupil's own code. Not locked are id numbers, check values, the place numbers, the last day and the times of saving.</li>
+      <li><b data-t="lbWhere">Where:</b> <span data-t="class4">in a database of its own at Cloudflare, kept in the EU. Your family's stars stay apart from it.</span></li>
+      <li><b data-t="lbWho">Who can read it:</b> <span data-t="class5">Everything is locked on the device first. loopy's server never sees the codes and cannot open the copies. A pupil's card opens only that pupil's copy. The teacher code opens the whole class. Someone who stole the database and knew the class code could guess a pupil's own code.</span></li>
+      <li><b data-t="lbSees">What the teacher sees:</b> <span data-t="class6">how many answers each pupil gave in the last 30 days, how many were right and what to practise next. The page shows no single mistakes, but they are in the copy the teacher's device opens.</span></li>
+      <li data-t="class7">A pupil's things stay on the device until I'm done. That saves them and then takes them off. The codes are never saved there, but a browser may keep the link of a scanned card in its history. Names a teacher types stay in the teacher's browser and are never sent.</li>
+      <li data-t="class8">Cloudflare sees the IP address and the time of each request, as for every page. loopy keeps no IP addresses and no logs. To slow down guessing, requests are counted for one minute.</li>
+      <li><b data-t="lbLong">How long:</b> <span data-t="class9">until the last day the teacher picked, at most 399 days ahead. The teacher can change that day. After it no code works any more. The class and all its stars are deleted, usually in the same night.</span></li>
+      <li><b data-t="lbDel">Delete it:</b> <span data-t="class10">the teacher opens the class and taps Delete class. That deletes all copies at once. One pupil alone cannot be deleted. Lost the teacher code? Then the class goes after its last day. An empty row (an id, a check value and a date) stays a night or two longer.</span></li>
+      <li><b data-t="lbWhy">Why:</b> <span data-t="class11">to test class codes, with made-up pupils only. A real class needs a contract between its school and loopy first. There is none so far.</span></li>
     </ul>
   </section>
 
@@ -160,9 +177,10 @@ a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   <section aria-labelledby="who-gets-title">
     <h2 id="who-gets-title" data-t="svcTitle">Services loopy uses</h2>
     <ul>
-      <li data-t="svc1">Cloudflare: delivers the pages and runs the sync server. Emails and accounts sit in its database in Europe.</li>
+      <li data-t="svc1">Cloudflare: delivers the pages and runs the sync server. Emails and accounts sit in its database in Europe, class codes in one of their own in the EU.</li>
       <li data-t="svc2">Resend (USA): delivers loopy's emails and problem reports, under its data processing terms. It keeps a copy of each mail for a short time (for a report: the note, the screenshot and your email).</li>
       <li data-t="svc3">Google: only when you choose Sign in with Google.</li>
+      <li data-t="svc5">Cloudflare can set a database back to an earlier day to repair it. So something deleted may still be there for up to 7 days.</li>
       <li data-t="svc4">Nothing is ever sold or shared with anyone else.</li>
     </ul>
   </section>
@@ -188,23 +206,26 @@ Loopy.addStrings({
     pvTitleShort: "Privacy note",
     lbWhat: "What is kept:",
     lbSent: "What is sent:",
+    lbWhere: "Where:",
+    lbWho: "Who can read it:",
+    lbSees: "What the teacher sees:",
     lbWhy: "Why:",
     lbLong: "How long:",
     lbDel: "Delete it:",
     lbBasis: "Legal basis:",
     backHelp: "Help and feedback",
     guideSafe: "Is it safe? (the guide)",
-    pvLead: "For grown-ups: what loopy keeps, where, for how long, and how to delete it. Last changed: 14 December 2026.",
+    pvLead: "For grown-ups: what loopy keeps, where, for how long, and how to delete it. Last changed: 24 December 2026.",
     shortTitle: "In short",
     short1: "No ads, no tracking, no analytics.",
     short2: "Children never need an account.",
-    short3: "Stars and progress stay in this browser, on this device.",
-    short4: "Stars, names and emails are sent only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report.",
+    short3: "Stars and progress stay in this browser, on this device, unless you use a family code or a class code.",
+    short4: "Stars, names and emails are sent only when a grown-up chooses: Family sync, an email, Sign in with Google or a problem report. A class code (in testing) sends a pupil's stars, locked.",
     whoTitle: "Who is responsible",
     who1: "loopy is a free, open source project by one parent in Germany. No company, no business.",
     who2: "Questions about your data: privacy [at] loopykids.de. Please do not write your child's name.",
     deviceTitle: "On this device",
-    dev1: "Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on, a locked copy also goes to the sync server (see below).",
+    dev1: "Stars, badges, streaks, levels, settings and children's names are saved in this browser. With Family sync on or with a class code, a locked copy also goes to the sync server (see below).",
     dev2: "A child's name leaves the device only inside the locked Family sync copy. Problem reports leave it out.",
     dev3: "Read aloud uses your device's voice. On some browsers that voice works online, and the words go to the browser's maker. In Little mode loopy picks a voice that stays on the device when there is one, and never says a child's name with an online voice.",
     hostTitle: "Visiting the website",
@@ -219,6 +240,18 @@ Loopy.addStrings({
     sync5: "Each night the server counts how many families use Family sync. Counts only: no ids, names or emails.",
     sync6: "Test families (friends of the owner, only with their yes): their family id, a grown-up's name they agreed on, the dates and an end date. Removed at the end date, when asked, or with Turn off everywhere.",
     sync7: "you asked for it by turning it on (consent). Turn it off at any time.",
+    classTitle: "Class codes (in testing)",
+    class1: "Not open for real classes yet. loopy tests them with made-up pupils. A class can only be made with a key from loopy's owner. Please enter no real pupils.",
+    class2: "a locked copy for each pupil, with stars, badges, age, levels, game settings, word lists and the answers of the last 30 days, mistakes too. A pupil is only a number and an animal, such as 1 Fox.",
+    class3: "For the teacher there is a locked list with the class name, the age, the class code, the teacher code and each pupil's own code. Not locked are id numbers, check values, the place numbers, the last day and the times of saving.",
+    class4: "in a database of its own at Cloudflare, kept in the EU. Your family's stars stay apart from it.",
+    class5: "Everything is locked on the device first. loopy's server never sees the codes and cannot open the copies. A pupil's card opens only that pupil's copy. The teacher code opens the whole class. Someone who stole the database and knew the class code could guess a pupil's own code.",
+    class6: "how many answers each pupil gave in the last 30 days, how many were right and what to practise next. The page shows no single mistakes, but they are in the copy the teacher's device opens.",
+    class7: "A pupil's things stay on the device until I'm done. That saves them and then takes them off. The codes are never saved there, but a browser may keep the link of a scanned card in its history. Names a teacher types stay in the teacher's browser and are never sent.",
+    class8: "Cloudflare sees the IP address and the time of each request, as for every page. loopy keeps no IP addresses and no logs. To slow down guessing, requests are counted for one minute.",
+    class9: "until the last day the teacher picked, at most 399 days ahead. The teacher can change that day. After it no code works any more. The class and all its stars are deleted, usually in the same night.",
+    class10: "the teacher opens the class and taps Delete class. That deletes all copies at once. One pupil alone cannot be deleted. Lost the teacher code? Then the class goes after its last day. An empty row (an id, a check value and a date) stays a night or two longer.",
+    class11: "to test class codes, with made-up pupils only. A real class needs a contract between its school and loopy first. There is none so far.",
     mailTitle: "Your email and Sign in with Google",
     ac1: "Optional and for grown-ups only. loopy stays free without it.",
     ac2: "At most once a day, after 20 stars, a small strip says the stars live only in this browser, with Save my stars. It never stops play: ✕ or any tap closes it, and it stops once Family sync is on. Two things on this device decide when: a counter of answers (loopy.gate) and the day it last showed (loopy.nudge). They are never sent.",
@@ -238,9 +271,10 @@ Loopy.addStrings({
     pb5: "in the owner's mailbox until answered, 12 months at most. The server keeps only a count for one day, to stop spam.",
     pb6: "your consent. To delete a report, write to privacy [at] loopykids.de.",
     svcTitle: "Services loopy uses",
-    svc1: "Cloudflare: delivers the pages and runs the sync server. Emails and accounts sit in its database in Europe.",
+    svc1: "Cloudflare: delivers the pages and runs the sync server. Emails and accounts sit in its database in Europe, class codes in one of their own in the EU.",
     svc2: "Resend (USA): delivers loopy's emails and problem reports, under its data processing terms. It keeps a copy of each mail for a short time (for a report: the note, the screenshot and your email).",
     svc3: "Google: only when you choose Sign in with Google.",
+    svc5: "Cloudflare can set a database back to an earlier day to repair it. So something deleted may still be there for up to 7 days.",
     svc4: "Nothing is ever sold or shared with anyone else.",
     rightsTitle: "Your rights",
     r1: "Ask what loopy keeps about you, and have it corrected or deleted.",
@@ -255,23 +289,26 @@ Loopy.addStrings({
     pvTitleShort: "Datenschutzerklärung",
     lbWhat: "Was gespeichert wird:",
     lbSent: "Was gesendet wird:",
+    lbWhere: "Wo:",
+    lbWho: "Wer es lesen kann:",
+    lbSees: "Was die Lehrkraft sieht:",
     lbWhy: "Wozu:",
     lbLong: "Wie lange:",
     lbDel: "Löschen:",
     lbBasis: "Rechtsgrundlage:",
     backHelp: "Hilfe und Feedback",
     guideSafe: "Ist es sicher? (die Anleitung)",
-    pvLead: "Für Erwachsene: was loopy speichert, wo, wie lange, und wie du es löschst. Zuletzt geändert: 14. Dezember 2026.",
+    pvLead: "Für Erwachsene: was loopy speichert, wo, wie lange, und wie du es löschst. Zuletzt geändert: 24. Dezember 2026.",
     shortTitle: "Kurz gesagt",
     short1: "Keine Werbung, kein Tracking, keine Analyse.",
     short2: "Kinder brauchen nie ein Konto.",
-    short3: "Sterne und Fortschritt bleiben in diesem Browser, auf diesem Gerät.",
-    short4: "Sterne, Namen und E-Mails werden nur gesendet, wenn ein Erwachsener das will: Familien-Sync, eine E-Mail, Mit Google anmelden oder eine Problem-Meldung.",
+    short3: "Sterne und Fortschritt bleiben in diesem Browser, auf diesem Gerät, außer mit einem Familien-Code oder Klassen-Code.",
+    short4: "Sterne, Namen und E-Mails werden nur gesendet, wenn ein Erwachsener das will: Familien-Sync, eine E-Mail, Mit Google anmelden oder eine Problem-Meldung. Ein Klassen-Code (im Test) sendet die Sterne eines Kindes, verschlossen.",
     whoTitle: "Wer verantwortlich ist",
     who1: "loopy ist ein kostenloses Open-Source-Projekt von einem Elternteil in Deutschland. Keine Firma, kein Geschäft.",
     who2: "Fragen zu deinen Daten: privacy [at] loopykids.de. Schreib bitte nicht den Namen deines Kindes.",
     deviceTitle: "Auf diesem Gerät",
-    dev1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen und die Namen der Kinder liegen in diesem Browser. Mit Familien-Sync geht zusätzlich eine verschlossene Kopie an den Sync-Server (siehe unten).",
+    dev1: "Sterne, Abzeichen, Serien, Stufen, Einstellungen und die Namen der Kinder liegen in diesem Browser. Mit Familien-Sync oder einem Klassen-Code geht zusätzlich eine verschlossene Kopie an den Sync-Server (siehe unten).",
     dev2: "Der Name eines Kindes verlässt das Gerät nur in der verschlossenen Kopie des Familien-Syncs. Problem-Meldungen lassen ihn weg.",
     dev3: "Vorlesen nutzt die Stimme deines Geräts. In manchen Browsern ist diese Stimme online, dann gehen die Wörter an den Hersteller des Browsers. Im Kleinen-Modus nimmt loopy eine Stimme, die auf dem Gerät bleibt, wenn es eine gibt, und sagt den Namen eines Kindes nie mit einer Online-Stimme.",
     hostTitle: "Beim Besuch der Webseite",
@@ -286,6 +323,18 @@ Loopy.addStrings({
     sync5: "Jede Nacht zählt der Server, wie viele Familien den Familien-Sync nutzen. Nur Zahlen: keine Nummern, Namen oder E-Mails.",
     sync6: "Test-Familien (Freunde des Besitzers, nur mit ihrem Ja): ihre Familien-Nummer, ein abgesprochener Name eines Erwachsenen, die Daten und ein Enddatum. Gelöscht am Enddatum, auf Wunsch oder mit Überall ausschalten.",
     sync7: "Du hast es mit Einschalten gewollt (Einwilligung). Du kannst es jederzeit ausschalten.",
+    classTitle: "Klassen-Codes (im Test)",
+    class1: "Für echte Klassen noch nicht offen. loopy testet sie mit erfundenen Kindern. Eine Klasse lässt sich nur mit einem Schlüssel vom Besitzer von loopy anlegen. Bitte trag keine echten Kinder ein.",
+    class2: "für jedes Kind eine verschlossene Kopie mit Sternen, Abzeichen, Alter, Stufen, Spiel-Einstellungen, Wortlisten und den Antworten der letzten 30 Tage, auch den Fehlern. Ein Kind ist nur eine Nummer und ein Tier, zum Beispiel 1 Fuchs.",
+    class3: "Für die Lehrkraft gibt es eine verschlossene Liste mit Klassenname, Alter, Klassen-Code, Lehrkraft-Code und den eigenen Codes der Kinder. Nicht verschlossen sind Kennnummern, Prüfwerte, die Platznummern, der letzte Tag und die Zeiten des Speicherns.",
+    class4: "in einer eigenen Datenbank bei Cloudflare, in der EU. Die Sterne deiner Familie bleiben davon getrennt.",
+    class5: "Alles wird zuerst auf dem Gerät verschlossen. Der Server von loopy sieht die Codes nie und kann die Kopien nicht öffnen. Die Karte eines Kindes öffnet nur seine eigene Kopie. Der Lehrkraft-Code öffnet die ganze Klasse. Wer die Datenbank stiehlt und den Klassen-Code kennt, könnte den eigenen Code eines Kindes erraten.",
+    class6: "wie viele Aufgaben jedes Kind in den letzten 30 Tagen gelöst hat, wie viele richtig waren und was als Nächstes dran ist. Einzelne Fehler zeigt die Seite nicht. Sie stehen aber in der Kopie, die das Gerät der Lehrkraft öffnet.",
+    class7: "Die Sachen eines Kindes bleiben auf dem Gerät bis zu „Ich bin fertig“. Das speichert sie und nimmt sie dann vom Gerät. Die Codes werden dort nie gespeichert, aber ein Browser behält vielleicht den Link einer gescannten Karte im Verlauf. Namen, die eine Lehrkraft eintippt, bleiben in ihrem Browser und werden nie gesendet.",
+    class8: "Cloudflare sieht bei jeder Anfrage die IP-Adresse und die Zeit, wie bei jeder Seite. loopy speichert keine IP-Adressen und keine Logs. Gegen das Raten von Codes werden Anfragen eine Minute lang gezählt.",
+    class9: "bis zum letzten Tag, den die Lehrkraft gewählt hat, höchstens 399 Tage im Voraus. Sie kann den Tag ändern. Danach gilt kein Code mehr. Die Klasse wird mit allen Sternen gelöscht, meist noch in derselben Nacht.",
+    class10: "Die Lehrkraft öffnet die Klasse und tippt auf Klasse löschen. Das löscht sofort alle Kopien. Ein Kind allein lässt sich nicht löschen. Lehrkraft-Code verloren? Dann wird die Klasse nach ihrem letzten Tag gelöscht. Eine leere Zeile (Kennnummer, Prüfwert und Datum) bleibt noch ein bis zwei Nächte.",
+    class11: "um Klassen-Codes zu testen, nur mit erfundenen Kindern. Eine echte Klasse braucht zuerst einen Vertrag zwischen Schule und loopy. Bisher gibt es keinen.",
     mailTitle: "Deine E-Mail und Mit Google anmelden",
     ac1: "Freiwillig und nur für Erwachsene. loopy bleibt auch ohne kostenlos.",
     ac2: "Höchstens einmal am Tag, ab 20 Sternen, sagt ein kleiner Streifen, dass die Sterne nur in diesem Browser sind, mit Sterne sichern. Er hält das Spiel nie an: ✕ oder ein Tipp schließt ihn, und ist der Familien-Sync an, kommt er nicht mehr. Zwei Dinge auf diesem Gerät bestimmen, wann: ein Zähler der Antworten (loopy.gate) und der Tag, an dem er zuletzt kam (loopy.nudge). Sie werden nie gesendet.",
@@ -305,9 +354,10 @@ Loopy.addStrings({
     pb5: "im Postfach des Besitzers, bis sie beantwortet ist, höchstens 12 Monate. Der Server behält nur einen Zähler für einen Tag, gegen Spam.",
     pb6: "deine Einwilligung. Zum Löschen einer Meldung schreib an privacy [at] loopykids.de.",
     svcTitle: "Dienste, die loopy nutzt",
-    svc1: "Cloudflare: liefert die Seiten aus und betreibt den Sync-Server. E-Mails und Konten liegen in seiner Datenbank in Europa.",
+    svc1: "Cloudflare: liefert die Seiten aus und betreibt den Sync-Server. E-Mails und Konten liegen in seiner Datenbank in Europa, Klassen-Codes in einer eigenen in der EU.",
     svc2: "Resend (USA): stellt die E-Mails und Problem-Meldungen von loopy zu, nach seinen Bedingungen zur Auftragsverarbeitung. Resend behält jede Mail kurz (bei einer Meldung: die Nachricht, das Bildschirmfoto und deine E-Mail).",
     svc3: "Google: nur wenn du Mit Google anmelden wählst.",
+    svc5: "Cloudflare kann eine Datenbank zur Reparatur auf einen früheren Tag zurücksetzen. Darum kann Gelöschtes dort noch bis zu 7 Tage liegen.",
     svc4: "Nichts wird je verkauft oder an andere weitergegeben.",
     rightsTitle: "Deine Rechte",
     r1: "Frag, was loopy über dich speichert, und lass es berichtigen oder löschen.",

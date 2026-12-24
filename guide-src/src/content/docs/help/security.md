@@ -17,7 +17,7 @@ The owner aims to reply within 7 days, and thanks you by name if you want.
 
 ## How loopy stays safe
 
-- **No personal data about children.** No accounts, ads or tracking.
+- **No personal data about children.** No accounts, ads or tracking. Class codes use an animal, not a name.
 - **Nothing from other sites.** Every file comes from loopy itself.
 - **A strict security policy.** Each page loads only loopy's files and runs only its own code.
 - **No outside code.** No libraries or packages in the games.

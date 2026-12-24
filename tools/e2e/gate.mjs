@@ -363,7 +363,8 @@ console.log("4b. Little mode: a child of 4 is never asked");
 for (const mode of ["soft", "hard"]) {
   const w = await open({ mode });
   await go(w, "privacy/");   // a page with no game on it: the age is set before any game can ask
-  await w.page.evaluate(() => Loopy.setAge(4));
+  // The page flips to Little mode: it loads again and goes to the Little home. Opening the game before that is over fails now and then.
+  await Promise.all([w.page.waitForURL(w.origin + "/"), w.page.evaluate(() => Loopy.setAge(4))]);
   await go(w, "math/count-along/");
   await w.page.waitForSelector("#choices button");
   check(await w.page.evaluate(() => Loopy.little.on()), `${mode}: the child of 4 is in Little mode`);

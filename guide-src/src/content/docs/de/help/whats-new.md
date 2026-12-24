@@ -8,6 +8,11 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 24. Dezember 2026
+
+- **Klassen-Codes, ein erster Test.** Jedes Kind bekommt eine Karte mit zwei Codes und findet seine Sterne auf einem anderen Gerät wieder. loopy testet das nur mit erfundenen Kindern. Für echte Klassen ist es noch nicht offen. [Klassen-Codes](/loopy/guide/de/setup/class-codes/).
+- **Die Datenschutzerklärung** hat einen neuen Teil über Klassen-Codes. [Datenschutzerklärung](/loopy/privacy/).
+
 ## 22. Dezember 2026
 
 - **Wähle die Stufe selbst.** In den Einstellungen jedes Spiels mit Stufen steht jetzt eine **Stufe** in derselben Zeile wie das **Alter**. Tippe auf **−** für eine leichtere Stufe oder auf **+** für eine schwerere. Die Stufe neben dem Punktestand geht mit. [Stufen](/loopy/guide/de/playing/levels/).
