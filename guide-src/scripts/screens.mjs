@@ -117,6 +117,9 @@ for (const lang of ["en", "de"]) {
   await p.click(".shelf .transfer summary"); await pause(p, 800);
   await p.locator(".shelf .transfer").scrollIntoViewIfNeeded();
   await save(p, lang, "move-stars", { clip: await box(p, ".shelf .transfer", ".shelf .transfer") });
+  // Join my class. The class overview (class-overview.jpg) needs a class on a test server, so it is made by hand.
+  await p.goto(BASE + "class/"); await pause(p, 600);
+  await save(p, lang, "class-join");
   await ctx.close();
   console.log(`${lang} site pictures`);
 }

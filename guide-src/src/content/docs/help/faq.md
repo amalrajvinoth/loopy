@@ -14,7 +14,11 @@ Yes. No ads, no sign-up to play, nothing to buy. On loopykids.de a small strip m
 
 ## Does loopy collect data about my child?
 
-No. No accounts for children, no tracking, no ads. Stars stay on your device. See [Is it safe?](/loopy/guide/start/is-it-safe/).
+No. No accounts for children, no tracking, no ads. Without a code, stars stay on your device. See [Is it safe?](/loopy/guide/start/is-it-safe/).
+
+## Can a whole class use loopy?
+
+Yes, without any code. Class codes are only being tested, with made-up pupils. See [Class codes](/loopy/guide/setup/class-codes/).
 
 ## Which ages is loopy for?
 

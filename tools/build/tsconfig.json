@@ -24,6 +24,9 @@
     "../../src/loopy-hint.js",
     "../../src/loopy-little.js",
     "../../src/loopy-kids.js",
-    "../../src/loopy-handout.js"
+    "../../src/loopy-handout.js",
+    "../../src/loopy-class.js",
+    "../../src/loopy-kinds.js",
+    "../../src/loopy-teacher.js"
   ]
 }

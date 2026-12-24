@@ -14,7 +14,11 @@ Ja. Keine Werbung, keine Anmeldung zum Spielen, nichts zu kaufen. Auf loopykids.
 
 ## Sammelt loopy Daten über mein Kind?
 
-Nein. Keine Konten für Kinder, kein Tracking, keine Werbung. Die Sterne bleiben auf deinem Gerät. Siehe [Ist es sicher?](/loopy/guide/de/start/is-it-safe/).
+Nein. Keine Konten für Kinder, kein Tracking, keine Werbung. Ohne Code bleiben die Sterne auf deinem Gerät. Siehe [Ist es sicher?](/loopy/guide/de/start/is-it-safe/).
+
+## Kann eine ganze Klasse loopy nutzen?
+
+Ja, ganz ohne Code. Klassen-Codes sind nur im Test, mit erfundenen Kindern. Siehe [Klassen-Codes](/loopy/guide/de/setup/class-codes/).
 
 ## Für welches Alter ist loopy?
 

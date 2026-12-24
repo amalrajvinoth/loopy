@@ -28,11 +28,14 @@
   // ending: the pending "Turn off everywhere" delete; no round starts while it runs (a late save would make the copy again).
   /** @type {Promise<boolean> | null} */
   var ending = null;
+  // Class codes: while a pupil is in, this device has no family here. The state is empty and nothing is written or sent.
+  function withPupil() { try { return !!Loopy.kids.pupil || localStorage.getItem("loopy.class") !== null; } catch (e) { return false; } }
   var st = read(), busy = null, timer = null, idleTimer = null, touched = Date.now(), tapped = Date.now(), openedAt = tapped, pushed = st ? st.t : 0, pulled = 0, dirty = false, status = st ? "idle" : "off", tell = [];
 
   // ---- saved state ----
   function read() {
     var s;
+    if (withPupil()) return null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
     if (!s || typeof s !== "object" || !/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/.test(s.c) || !/^[0-9a-f]{32}$/.test(s.i)
       || !/^[A-Za-z0-9_-]{43}$/.test(s.w) || !/^[A-Za-z0-9+/]{43}=$/.test(s.k)) return null;
@@ -53,6 +56,7 @@
   // other save keeps the g that is stored for the same family, so a star saved here never writes an old g over a newer one.
   var gNew = false, mvNew = false;   // mvNew: this save sets or clears mv on purpose; any other save keeps the stored mv of the same family
   function write() {
+    if (withPupil()) return;
     var was = !!st;
     try {
       was = localStorage.getItem(KEY) !== null;
@@ -156,7 +160,7 @@
     // A read asked for while a write-only round runs waits for it and then reads (sharing a round that already reads).
     if (busy) return pull && !busyPull ? busy.then(function () { return round(pull); }) : busy;
     var s = st, changed = false, refused = false, moveTo = null;
-    if (!s || ending) return Promise.resolve({});
+    if (!s || ending || withPupil()) return Promise.resolve({});
     say("busy");
     busyPull = !!pull;
     // A copy read in a round: add it here, and remember which copy it was.
@@ -1051,7 +1055,7 @@
   // Trade v for a session. explicit: the page was opened by the return link, so say what happened.
   function finish(explicit) {
     var p = readSignin();
-    if (!p || finishing) return;
+    if (!p || finishing || withPupil()) return;
     finishing = true;
     var was = sessionOf();   // the session this device had when the trade began
     send("/auth/session", { v: p.v }).then(function (r) {
@@ -1686,9 +1690,9 @@
     // The sign-in part (tick, Google button, line) for the welcome sheet: a part to put in a form, or null when no way to sign in is on.
     // Options: back: true comes back to the game on screen (the home page otherwise); tick: a checkbox the page already has, so
     // the part adds none (the report box).
-    signinPart: function (o) { return WAYS.indexOf("google") >= 0 ? signinPart(o && o.back ? here() : "", o && o.tick, o && o.why) : null; },
+    signinPart: function (o) { return !withPupil() && WAYS.indexOf("google") >= 0 ? signinPart(o && o.back ? here() : "", o && o.tick, o && o.why) : null; },
     // The signed-in grown-up of this device, { m: email, s: session }, or null. The session is for the sync server only.
-    account: function () { var a = readAccount(); return a ? { m: a.m, s: a.s } : null; },
+    account: function () { var a = withPupil() ? null : readAccount(); return a ? { m: a.m, s: a.s } : null; },
     // The server said 401 for session s (Report a problem): this device forgets it, as Settings does.
     forget: function (s) { if (sessionOf() === s) writeAccount(null); },
     // Share the family link with the phone's share sheet or the clipboard.
@@ -1701,6 +1705,5 @@
     save: function (back) { saveSheet(back || ""); }
   };
 
-  start();
-  returned();
+  if (!withPupil()) { start(); returned(); }
 })();

@@ -19,9 +19,9 @@ class Picks(unittest.TestCase):
         p = plan("math/plus-minus/index.html", "sw.js")
         for job in ("a11y", "play", "retry", "pictures"):
             self.assertEqual(pages(p[job]), ["math/plus-minus/"], job)
-        # Sync and switch open Plus and Minus, the taskbar test every game; the offline test reads the built sw.js.
+        # Sync, switch and class open Plus and Minus, the taskbar test every game; the offline test reads the built sw.js.
         # The sign-in card test opens it too. Levels does not.
-        self.assertEqual(json.loads(p["extras"]), ["offline", "sync", "switch", "taskbar", "tabs", "gate", "move"])
+        self.assertEqual(json.loads(p["extras"]), ["offline", "sync", "switch", "taskbar", "tabs", "gate", "move", "class"])
         self.assertTrue(p["lighthouse"])
 
     def test_a_game_off_the_picture_list_has_no_picture_test(self):
@@ -81,8 +81,15 @@ class Picks(unittest.TestCase):
 
     def test_sync_server_runs_the_sync_test(self):
         p = plan("sync/package-lock.json")
-        self.assertEqual(json.loads(p["extras"]), ["sync"])
+        self.assertEqual(json.loads(p["extras"]), ["sync", "class"])
         self.assertEqual(p["play"], "none")
+
+    def test_class_codes_run_the_class_test(self):
+        for path in ("tools/test-class.mjs", "tools/e2e/class.mjs"):
+            self.assertEqual(json.loads(plan(path)["extras"]), ["class"], path)
+        for path in ("class/index.html", "class/teacher/index.html"):
+            self.assertIn("class", json.loads(plan(path)["extras"]), path)
+        self.assertEqual(plan("class/teacher/index.html")["play"], "none")   # not a game
 
     def test_chess_tools_belong_to_the_chess_page(self):
         self.assertEqual(pages(plan("tools/chess/build.mjs")["play"]), ["brain/chess-puzzles/"])
@@ -108,7 +115,7 @@ class Picks(unittest.TestCase):
         self.assertEqual({g["name"]: g["tests"] for g in one},
                          {"taskbar": ["taskbar"], "sign-in card": ["gate"], "try again, offline, switch, hello": ["retry"]})
         self.assertEqual(json.loads(plan("README.md")["groups"]), [])
-        self.assertEqual(json.loads(plan("sync/worker.js")["groups"]), [{"name": "family sync", "tests": ["sync"]}])
+        self.assertEqual(json.loads(plan("sync/worker.js")["groups"]), [{"name": "family sync", "tests": ["sync"]}, {"name": "class codes", "tests": ["class"]}])
 
     def test_repo_config_runs_no_browser_test(self):
         for path in (".coderabbit.yaml", ".mcp.json", ".talismanrc", ".claude-plugin/marketplace.json"):

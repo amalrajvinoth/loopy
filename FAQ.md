@@ -12,7 +12,7 @@ Yes. Loopy is free. There are no ads, no sign-up to play and nothing to buy. On 
 
 ## Does Loopy collect data about my child?
 
-No. Children never need an account. There are no ads, no tracking and no analytics. Stars and settings are saved only in this browser on this device. Even the fonts are stored on the Loopy site, so while a child plays, your browser talks only to Loopy. The exceptions are Family sync, only if a grown-up turns it on, and a report a grown-up sends with the flag, only when they tap **Send**. Family sync sends a copy of the stars. That copy is locked on your device first. The server can't read it, unless a signed-in grown-up chooses to keep the family code with their account (off by default). A grown-up can also leave their own email under **Email** in Settings; nothing about the child is in it. A grown-up can also sign in with Google instead; Loopy then keeps the checked email and nothing about the child (and, only if you tick it, the family code, sealed). The server counts how many families use Family sync and how many grown-ups left an email. Those counts are posted on GitHub every Monday. Counts only, never who. See the [privacy note](https://loopykids.de/privacy/).
+No. Children never need an account. There are no ads, no tracking and no analytics. Stars and settings are saved in this browser on this device. Even the fonts are stored on the Loopy site, so while a child plays, your browser talks only to Loopy. The exceptions are Family sync, only if a grown-up turns it on, and a report a grown-up sends with the flag, only when they tap **Send**. Class codes for schools are a third exception: they send a pupil's stars, locked. They are only being tested, with made-up pupils. Family sync sends a copy of the stars. That copy is locked on your device first. The server can't read it, unless a signed-in grown-up chooses to keep the family code with their account (off by default). A grown-up can also leave their own email under **Email** in Settings; nothing about the child is in it. A grown-up can also sign in with Google instead; Loopy then keeps the checked email and nothing about the child (and, only if you tick it, the family code, sealed). The server counts how many families use Family sync and how many grown-ups left an email. Those counts are posted on GitHub every Monday. Counts only, never who. See the [privacy note](https://loopykids.de/privacy/).
 
 ## Which ages is Loopy for?
 
@@ -65,6 +65,10 @@ It carries what a stars code carries: every child's name, stars, badges, streaks
 ## Is there a page for a teacher or a parents' meeting?
 
 Yes. Open https://loopykids.de/help/teachers/ (also called **For teachers** at the bottom of the home page). It says in German and English what children can practise, how privacy works in short and how to start. Tap **Print this page** for one A4 sheet with the loopy logo and a QR code. It is a private, free project, not a business.
+
+## Can a whole class use Loopy?
+
+Yes, without any code, as always. The stars then stay on that device. Class codes are new and only being tested: each pupil gets a card with two codes and finds their stars again on another device. Loopy tests them with made-up pupils. They are not open for real classes yet, and a class can only be made with a key from Loopy. See [Class codes](https://loopykids.de/guide/setup/class-codes/) in the guide.
 
 ## Can I hear about new games?
 

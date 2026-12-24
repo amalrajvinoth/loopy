@@ -4,7 +4,7 @@ description: Was loopy speichert, was es nie sendet und was die Flagge Problem m
 sidebar:
   order: 3
 ---
-loopy behält deine Sterne auf deinem Gerät. Niemand sonst kann sie sehen.
+loopy behält deine Sterne auf deinem Gerät. Niemand sonst kann sie sehen, außer mit einem Familien-Code oder einer Klassen-Karte.
 
 ## Kurz gesagt
 
@@ -16,11 +16,12 @@ loopy behält deine Sterne auf deinem Gerät. Niemand sonst kann sie sehen.
 
 ## Was ein Erwachsener senden kann
 
-Nichts verlässt das Gerät, außer ein Erwachsener schaltet es ein:
+Nichts verlässt das Gerät, außer ihr nutzt eines davon:
 
 - **[Familien-Sync](/loopy/guide/de/stars/family-sync/):** eine verschlossene Kopie der Sterne. Der Server kann sie nicht lesen.
 - **Unseren Familien-Code bei meinem Konto speichern** oder **Sterne sichern** (aus, bis ein Erwachsener es wählt): Dann kann loopys Server die Familien-Kopie öffnen.
 - **Deine eigene E-Mail**, oder **Mit Google anmelden**, um von neuen Spielen zu hören. Nichts über das Kind.
+- **Klassen-Codes (im Test):** eine verschlossene Kopie der Sterne eines Kindes. Die Lehrkraft kann sie öffnen, der Server nicht. Siehe [Klassen-Codes](/loopy/guide/de/setup/class-codes/).
 - **Eine Problem-Meldung** mit der Fahne. Der Name des Kindes wird vorher entfernt.
 
 Die [Datenschutzerklärung](/loopy/privacy/) sagt, was gespeichert wird, wo und wie lange.

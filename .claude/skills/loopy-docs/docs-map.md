@@ -24,6 +24,7 @@ Guide pages live in `guide-src/src/content/docs/`. Every English page has a Germ
 | Worksheets, practice sheet (`src/loopy-sheet.js`, print) | Each game's "Print a worksheet" in its README. Guide `grown-ups/practice-sheet.md`. |
 | Report a problem (`src/loopy-report.js`) | Guide `help/report-a-problem.mdx`. |
 | Safety, privacy, what is saved | SECURITY.md. Guide `start/is-it-safe.md`, `help/security.md`. |
+| Class codes (`class/`, `src/loopy-class.js`, `src/loopy-teacher.js`) | Guide `setup/class-codes.mdx`, the class part of `privacy/`, SECURITY.md, docs/data-and-sync.md. |
 | Something a parent would ask about | FAQ, see below. |
 | Shared code or tools | README.md "For developers". The comment at the top of the block in `src/loopy.js`. |
 | Anything people will notice | A row at the top of RELEASES.md and the guide `help/whats-new.md` (EN + DE). See below. |

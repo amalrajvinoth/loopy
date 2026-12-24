@@ -75,6 +75,11 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: a change to `sync/worker.js` or `src/loopy-sync.js` broke the request format (simple GET and text/plain POST, no custom headers), the merge, or loading only when on. A deploy failure is usually a missing or expired Cloudflare secret.
 - Fix: run both tests and fix what they name. Never make loopy.js load `loopy-sync.js` on a device where sync is off. For a deploy failure, ask the owner to check `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (sync/README.md). (22 Oct 2026)
 
+## Class codes test fails
+- Looks like: `node tools/e2e/class.mjs` fails, or CI "Class codes: a pupil joins, plays and says I'm done".
+- Cause: a change to `src/loopy-class.js`, `class/index.html`, `sync/classes.js` or the home page's bar broke joining, saving or leaving, or mixed the pupil's things with the family's.
+- Fix: run it (`PART=engine` or `PART=page` for one half) and fix what it names. A star is never lost and nothing of the pupil stays on the device: never loosen those checks. (24 Dec 2026)
+
 ## review.py "must"
 - Looks like: a `must` row in the `tools/review.py` table.
 - Fix: do what the row says (a missing GAMES entry, README, saved key nothing reads). For a saved key, add a migration from the old key, never just delete it.

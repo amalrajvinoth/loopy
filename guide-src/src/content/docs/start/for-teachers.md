@@ -14,12 +14,14 @@ loopy has one page to show at a parents' meeting. It is in English and German an
 ## What is on it
 
 - What children can practise, with the names they know from school.
-- Privacy in short: no account for children, stars stay on the device, no ads.
+- Privacy in short: no account for children, no ads. Without a code, stars stay on the device.
 - How to start: open loopy, set the age, add it to the home screen.
 - Who makes loopy: one parent, not a business.
 
 ## Print it
 
 Tap **Print this page**. You get one A4 sheet with the loopy logo and a QR code that opens loopy.
+
+Class codes for a whole class are only being tested. See [Class codes](/loopy/guide/setup/class-codes/).
 
 See also [Is it safe?](/loopy/guide/start/is-it-safe/).

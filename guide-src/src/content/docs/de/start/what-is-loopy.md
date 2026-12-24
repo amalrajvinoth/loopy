@@ -22,7 +22,7 @@ Nichts. Keine Werbung, keine Anmeldung zum Spielen, nichts zu kaufen.
 
 - Keine Konten für Kinder.
 - Kein Tracking und keine Werbung.
-- Kein fremder Code. Die Sterne bleiben auf deinem Gerät.
+- Kein fremder Code. Ohne Code bleiben die Sterne auf deinem Gerät.
 
 Ein Erwachsener kann sich mit Google anmelden, wenn er möchte. Auf loopykids.de schlägt vielleicht ein kleiner Streifen **Sterne sichern** vor; er hält das Spiel nie an. Siehe [Ist es sicher?](/loopy/guide/de/start/is-it-safe/).
 
