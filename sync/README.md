@@ -130,6 +130,28 @@ A grown-up can send the owner a note about a problem, with a screen picture (on 
 
 **The mail.** One plain-text mail to `REPORT_TO`, `reply_to` the grown-up's email, subject `[loopy problem] <game folder or home>: <English name of the kind>`. The first line says `Google-checked` for a signed-in grown-up, or `email not checked: do not mail it automatically` for a typed one: anyone can type any address, so a typed one is only a reply address. A fixed `Note:` line comes before the note, so a fake `From:` line typed inside it is plainly part of the note. The picture is attached as `loopy-<game>.png`. The request fields were written from Resend's API reference as remembered (`reply_to`, and `attachments` with `filename` and base64 `content`): check them against the live API with the first real report. Nothing in `report.js` logs, and the Worker's logs stay off.
 
+## Classes (issue #590)
+
+A teacher's class with up to 30 pupil places. **This is only the server, and it is switched off**: nobody can make a class until the owner sets the Worker secret `CLASS_KEY` (Cloudflare dashboard, 32 characters or more, `openssl rand -base64 32`). No page uses it yet. The pupils' pages come later.
+
+**What is kept.** A third database, `loopy-classes`, made with `--jurisdiction eu`, so it stays in the EU. That can only be set when the database is made. The deploy job stops if a database of that name is not in the EU. It has one row per class (`classes`) and one per place (`pupils`); the columns are explained at the top of `classes.sql`. All copies are locked on the devices. The server never sees a class code or a pupil's own code, and cannot read a copy. It keeps hashes of the write keys and of the pupil addresses, never the keys or the addresses. The class id and the teacher's write key must come from a long teacher code (16 letters, like a family code). They never come from the class code, because every pupil knows it.
+
+**The class tag.** A pupil's keys are made from the class code (8 letters) and the pupil's own code (4 letters) together. The device also sends a tag made from the class code alone (4 hex), in front of the pupil's id: `/p/<tag><id>`. The server stores only a hash of the two together. So a guess needs the right tag, and the server can count guesses per tag, from any address.
+
+**Limits** (`wrangler.toml`). A whole school shares one address, so `/c/` and `/p/` use `LIMIT_CLASS` (600 a minute per address) instead of `LIMIT`. `LIMIT_JOIN` allows 60 a minute per class tag for looking up a pupil, for a wrong key and for a save over an older copy; making a class counts once. A device that already has the newest copy, a save on top of the newest copy, and the same save again are not counted. New code has its own 60 a minute per class, so a script that uses up the tag's minute does not stop the teacher from shutting a lost card. A script on the school's own network can still use up that address's 600 a minute. The teacher can then use another connection, such as mobile data. `LIMIT_NEW` allows 6 new classes a minute per address. A missing or failing limit lets the request through.
+
+**Guessing.** There are 32 x 32 x 32 x 32 = 1,048,576 own codes. Someone who knows the class code and runs a script at 60 a minute without stopping needs about 9 hours to open any one of 30 pupils, and about 6 days for a chosen one. Cloudflare counts per location, so a script spread over many locations could be faster. A new code for a pupil (`/c/<id>/new`) shuts the old card at once. The limit also means a classmate could use up the minute for the whole class; devices that have the newest copy carry on. Teachers are trusted here: with a teacher's key, New code can ask whether an id in another class is taken.
+
+**For the pages that come next.** Read with the known hash first, then save. On `412` read once and merge. On `429` wait a few seconds, then longer each time, up to a minute. After a lost answer send the same locked copy again; do not lock it again. Every lock needs a new random IV, the first copies too: with a fixed one, a guesser could make the same copy and try codes without being counted. A device that saves first and reads later uses the class's minute twice as fast.
+
+**The end.** Every class has a delete date, at most 400 days ahead, which the teacher can move. From that moment it answers `404`. The nightly job then removes at most 200 ended classes a night (2 queries), so the end of a school year does not use up a day's writes. The rest go the next nights.
+
+**Count the classes** (D1 Console, database `loopy-classes`):
+
+```sql
+SELECT (SELECT COUNT(*) FROM classes) AS classes, (SELECT COUNT(*) FROM pupils) AS pupils;
+```
+
 ## See how many families use it
 
 Four ways, all counts only on GitHub. Nobody can see who: the server has no names, no family codes and no IP addresses.
@@ -169,14 +191,26 @@ Four ways, all counts only on GitHub. Nobody can see who: the server has no name
 | `GET /report/puzzle` | `200 {c, d}`: a signed puzzle and its size. `403 {why: "origin"}`, `405`, `429` (the address limit, no body, or `{why: "day"}` when the day is full), `503 {why: "off" or "db"}`. See **Report a problem by mail** |
 | `POST /report` with `{c, n, k, g, t, l, s or m, p?}` | `200 {ok: true}`: one mail to the owner. `400 {why: "shape" or "email"}`, `401 {why: "session"}`, `403 {why: "origin" or "puzzle"}`, `405`, `409 {why: "used"}`, `413 {why: "big"}`, `429` (no body, or `{why: "you" or "day"}`), `502 {why: "mail"}`, `503 {why: "off" or "db"}`. Every answer is `{why}` or `{ok}`, never an address |
 | `POST /g?del=1` with `{m, k}` | Deletes that email. `200` deleted. `404` no row with this email and this key: unknown, or saved first from another device (the same answer for both, on purpose) |
+| `POST /c/<id>` with `{a, k, b, d, p}` | Makes a class: `a` the `CLASS_KEY`, `k` the teacher's write key, `b` the locked record, `d` the delete date, `p` 1 to 30 places `{n, i, k, b}`. `200 {e}` (also for the same request again), `403` wrong `a` or the id has another key, `409` the class or a pupil id is taken, `503` no `CLASS_KEY` |
+| `GET /c/<id>?e=<hash>` | `200 {e, b, d}` the teacher's record, `204` unchanged, `404` |
+| `POST /c/<id>?e=<hash>` with `{k, b, d?}` | Saves the record: `200 {e}`, `403`, `404`, `412 {e}`. A new date `d` needs a newly locked `b`, or `409`: the hash then changes too, so no other device puts the old date back |
+| `GET /c/<id>/p?after=<n>` | `200 {p: [{n, e, b, t}]}`: the pupils after place `n`, 10 at most. `404` no class |
+| `POST /c/<id>/new?e=<hash>` with `{k, b, n, o, i, w, p}` | A lost card: the pupil at place `n` gets the new id `i` and write key `w`, all or nothing. `200 {e}`, `403`, `404`, `409` the new id is taken, `412 {e, o}` something changed since, `429` |
+| `POST /c/<id>?del=1` with `{k}` | Deletes the class and its pupils: `200`, `403`, `404` |
+| `GET /p/<tag><id>?e=<hash>` | `204` unchanged, or `200 {e, b, n, d}`, `404`, `429` (the limit per tag) |
+| `POST /p/<tag><id>?e=<hash>` with `{k, b}` | Saves the pupil's copy: `200 {e}`, also for the same save again. `412 {e}` an older copy (or `429`, the limit per tag). `429` less than 3 seconds since the last save. No pupil or a wrong key: `404` (or `429`). Never makes a row |
+| any `/c/` or `/p/` | `400` bad shape, `405`, `413` too big, `429` too often, `503` no class database or it failed |
 
-Requests are plain `GET` and `POST` with `text/plain`, so the browser sends them without an extra check first (no CORS preflight). Only the pages in `ORIGINS` (`wrangler.toml`) may read the answers. A copy is at most 70 KB. The server keeps a hash of the write key, never the key.
+Requests are plain `GET` and `POST` with `text/plain`, so the browser sends them without an extra check first (no CORS preflight). Only the pages in `ORIGINS` (`wrangler.toml`) may read the answers. A family copy is at most 70 KB, a pupil's copy 40,000 characters and a teacher record 20,000. The server keeps a hash of the write key, never the key.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `worker.js` | The server |
+| `classes.js` | Class codes: the routes under `/c/` and `/p/` and the nightly removal of ended classes |
+| `classes.sql` | The tables `classes` and `pupils` in `loopy-classes` (EU). Only `IF NOT EXISTS`, run on every deploy |
+| `sqlite-d1.mjs`, `test-classes.mjs` | The class tests, on the real `classes.sql` in Node's own SQLite (`node sync/test.mjs` runs them; it needs Node 22.13 or newer) |
 | `schema.sql` | The tables `families` and `stats` in `loopy-sync` |
 | `grownups.sql` | The table `grownups` in `loopy-grownups` (EU) |
 | `accounts.sql` | The tables `accounts`, `identities`, `sessions`, `signin_state`, `signin_report` and `kept` in `loopy-grownups` (EU): Sign in with Google and the kept family code. Only `IF NOT EXISTS`, so the deploy job runs it every time |
@@ -186,7 +220,7 @@ Requests are plain `GET` and `POST` with `text/plain`, so the browser sends them
 | `reports.sql` | The table `report_day` (the counts of Report a problem) in `loopy-grownups`. Only `IF NOT EXISTS`, run on every deploy |
 | `report.js` | Report a problem by mail: `/report/puzzle` and `/report` |
 | `grownups-link.sql` | Adds the `f` column (the linked family id) to a `grownups` table made before it existed; the deploy job runs it once when the column is missing |
-| `wrangler.toml` | Cloudflare settings. `DATABASE_ID` and `GROWNUPS_ID` are filled in by the deploy job |
+| `wrangler.toml` | Cloudflare settings. `DATABASE_ID`, `GROWNUPS_ID` and `CLASSES_ID` are filled in by the deploy job |
 | `package.json`, `package-lock.json` | wrangler, the deploy tool, pinned to one exact version with every package it needs. The deploy job and the Monday usage job install it with `npm ci --prefix sync --ignore-scripts`; Dependabot proposes updates after a 7-day wait, and a major version waits for a person |
 | `test.mjs`, `fake-d1.mjs` | Tests with a stand-in database: `node sync/test.mjs` (CI runs it on every change) |
 | `../tools/sync-usage.mjs` | The Monday report the **Family sync usage** job posts to the **Family sync and grown-ups** issue (counts only); `../tools/sync-usage.test.mjs` tests it |
@@ -200,7 +234,7 @@ The browser side is `src/loopy-sync.js` and the Family sync part of ⚙ Settings
 
 Cloudflare's free plan allows 100,000 requests a day, and D1 allows 100,000 saves and 5 million reads a day with 5 GB of space. A family that plays every day uses a few dozen requests. So the free plan covers thousands of families.
 
-One address may make 60 requests a minute (6 a minute to Stay in touch, 20 a minute to `/auth`, `LIMIT_AUTH`, and 6 a minute to the sign-in start, `LIMIT_AUTH_START`); past that the server answers `429` until the minute is over (`[[ratelimits]]` in `wrangler.toml`, Cloudflare's rate-limiting binding, free). A family's devices on one Wi-Fi use a few a minute, so they never see it. A flood from one computer is cut to 60 database requests a minute, or 6 new rows a minute in the Stay in touch list. For one address the sign-in start adds at most 6 rows a minute; many addresses can still add up. The requests under the limit still go through, and a missing or failing binding lets everything through (`tooMany` returns false then), so the limit slows a flood down rather than stopping it. The check runs inside the Worker, so each `429` still counts as one of the day's 100,000 Worker requests; keeping a flood off that allowance needs a rule in front of the Worker, which Cloudflare offers for a domain of its own (planned with loopykids.de). The count is per Cloudflare location, so it is roughly 60, not exact. A family copy that gets a `429` stays in the browser and the device tries again later (`src/loopy-sync.js` treats it like a short outage). Turn off everywhere keeps the code and keys until the server answers `200` or `404`, so after a `429` the page says to try again in a moment. A Stay in touch email that gets a `429` is not saved; the page asks to wait a moment and tap Save again.
+One address may make 60 requests a minute (6 a minute to Stay in touch, 20 a minute to `/auth`, `LIMIT_AUTH`, and 6 a minute to the sign-in start, `LIMIT_AUTH_START`); past that the server answers `429` until the minute is over (`[[ratelimits]]` in `wrangler.toml`, Cloudflare's rate-limiting binding, free). A family's devices on one Wi-Fi use a few a minute, so they never see it. Class codes (`/c/` and `/p/`) allow 600 a minute instead, because a whole school shares one address (see **Classes**). A flood from one computer is cut to 60 database requests a minute (600 on the class routes), or 6 new rows a minute in the Stay in touch list. For one address the sign-in start adds at most 6 rows a minute; many addresses can still add up. The requests under the limit still go through, and a missing or failing binding lets everything through (`tooMany` returns false then), so the limit slows a flood down rather than stopping it. The check runs inside the Worker, so each `429` still counts as one of the day's 100,000 Worker requests; keeping a flood off that allowance needs a rule in front of the Worker, which Cloudflare offers for a domain of its own (planned with loopykids.de). The count is per Cloudflare location, so it is roughly 60, not exact. A family copy that gets a `429` stays in the browser and the device tries again later (`src/loopy-sync.js` treats it like a short outage). Turn off everywhere keeps the code and keys until the server answers `200` or `404`, so after a `429` the page says to try again in a moment. A Stay in touch email that gets a `429` is not saved; the page asks to wait a moment and tap Save again.
 
 ## Set it up (the repo owner, once)
 
@@ -209,7 +243,7 @@ One address may make 60 requests a minute (6 a minute to Stay in touch, 20 a min
 3. Make an API token with only what the deploy needs: profile icon, **My Profile**, **API Tokens**, **Create Token**, **Create Custom Token**. Add four **Account** permissions: **Workers Scripts: Edit**, **D1: Edit**, **Cloudflare Pages: Edit** (the site's own address, README "Two addresses") and **Account Settings: Read**. Under Account Resources include only your account. Add no zone permissions and no IP filter (GitHub's runners change address). **Continue to summary**, **Create Token**, and copy it.
 4. Copy the **Account ID** from the right side of the Workers & Pages overview.
 5. In GitHub: **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-6. Run the **Family sync server** workflow (Actions tab, **Run workflow**), or push a change to `sync/`. It makes the `loopy-sync` database the first time (and `loopy-grownups` in the EU), sets up their tables (`accounts.sql` runs on every deploy) and deploys the server.
+6. Run the **Family sync server** workflow (Actions tab, **Run workflow**), or push a change to `sync/`. It makes the `loopy-sync` database the first time (and `loopy-grownups` and `loopy-classes` in the EU), sets up their tables (`accounts.sql` runs on every deploy) and deploys the server.
 7. Turn it on in the site: set `Loopy.syncHost = "loopy-sync.<name>.workers.dev";` in `src/loopy.js`, then run `python3 tools/build.py` and `python3 tools/csp.py`. The page policy now allows that one address. Until this step, the site shows nothing about Family sync and sends nothing. Done for loopy on 22 Oct 2026: the server is `loopy-sync.loopy-1e2.workers.dev`.
 
 ## Try it on your computer
@@ -222,6 +256,7 @@ node_modules/.bin/wrangler d1 execute loopy-grownups --local --file grownups.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --file accounts.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --file news.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --file reports.sql
+node_modules/.bin/wrangler d1 execute loopy-classes --local --file classes.sql
 node_modules/.bin/wrangler d1 execute loopy-grownups --local --command "SELECT f FROM grownups LIMIT 0" > /dev/null 2>&1 \
   || node_modules/.bin/wrangler d1 execute loopy-grownups --local --file grownups-link.sql   # a local table from before the f column
 node_modules/.bin/wrangler dev --local

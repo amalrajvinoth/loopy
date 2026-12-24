@@ -2,7 +2,7 @@
 #
 # One-time setup by the repo owner (sync/README.md has the steps): two repository secrets,
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Until they are set, this job does nothing and passes.
-# It makes the databases the first time (loopy-sync, and loopy-grownups in the EU), sets up their tables,
+# It makes the databases the first time (loopy-sync, and loopy-grownups and loopy-classes in the EU), sets up their tables,
 # and deploys the Worker.
 name: Family sync server
 
@@ -52,6 +52,7 @@ jobs:
         run: |
           w() { node_modules/.bin/wrangler "$@"; }
           find_id() { w d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const d=JSON.parse(s).find(x=>x.name===process.argv[1]);process.stdout.write(d?d.uuid:"")})' "$1"; }
+          find_place() { w d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const d=JSON.parse(s).find(x=>x.name===process.argv[1]);process.stdout.write(d&&d.jurisdiction||"")})' "$1"; }
           id=$(find_id loopy-sync)
           if [ -z "$id" ]; then
             w d1 create loopy-sync --update-config=false
@@ -75,4 +76,18 @@ jobs:
           # The f column (linked family id, issue #169) once, on a table made before it existed
           w d1 execute loopy-grownups --remote --yes --command "SELECT f FROM grownups LIMIT 0" > /dev/null 2>&1 \
             || w d1 execute loopy-grownups --remote --yes --file grownups-link.sql
+          # Class codes (issue #590). The EU jurisdiction can only be set when a database is made, never changed later,
+          # so never make loopy-classes without it.
+          cid=$(find_id loopy-classes)
+          if [ -z "$cid" ]; then
+            w d1 create loopy-classes --jurisdiction eu --update-config=false
+            cid=$(find_id loopy-classes)
+          fi
+          test -n "$cid"
+          if [ "$(find_place loopy-classes)" != eu ]; then
+            echo "::error::The database loopy-classes is not in the EU jurisdiction. Nothing was deployed. See sync/README.md, Classes."
+            exit 1
+          fi
+          sed -i "s/CLASSES_ID/$cid/" wrangler.toml
+          w d1 execute loopy-classes --remote --yes --file classes.sql
           w deploy
