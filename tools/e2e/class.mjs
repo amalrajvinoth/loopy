@@ -531,7 +531,7 @@ const teach = (page, name, ...args) => page.evaluate(async ([name, args]) => {
   return Loopy.teacher[name](...a);
 }, [name, args]);
 const bothStores = page => page.evaluate(() => [localStorage, sessionStorage].map(s => Object.fromEntries(Object.keys(s).sort().map(k => [k, s.getItem(k)]))));
-const others = async page => JSON.stringify((await bothStores(page)).map(s => Object.entries(s).filter(([k]) => !["loopy.teacher", "loopy.hello", "loopy.device", "loopy.persistAsked"].includes(k))));
+const others = async page => JSON.stringify((await bothStores(page)).map(s => Object.entries(s).filter(([k]) => !["loopy.teacher", "loopy.teacherTab", "loopy.hello", "loopy.device", "loopy.persistAsked"].includes(k))));
 const idbText = page => page.evaluate(() => new Promise(ok => {
   const req = indexedDB.open("loopy", 1);
   req.onupgradeneeded = () => req.result.createObjectStore("kv");
@@ -811,7 +811,7 @@ async function teacherTests() {
 // A pupil's copy on the server, opened with keys made from the codes.
 // ---- what a teacher sees: class/teacher/ ----
 const TEACHER = CLASS + "teacher/";
-const seen = (page, sel) => page.evaluate(sel => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; }, sel);
+const seen = (page, sel) => page.evaluate(sel => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0 && e.checkVisibility(); }, sel);
 const view = page => page.evaluate(() => ["blocked", "start", "make", "ready", "over"].filter(v => !document.getElementById(v).hidden).join());
 const atView = (page, want) => until(async () => await view(page) === want, 60000);
 // Every line the page's make message ever showed.
@@ -1426,7 +1426,8 @@ async function teacherReviewTests() {
   const names = JSON.parse((await bothStores(F))[0]["loopy.teacher"]).c[0].names;
   check("S3: two tabs keep both their names", names[1] === "Ann" && names[2] === "Ben", JSON.stringify(names));
   await teach(F, "setName", ten.id, 2, "");
-  check("and a name taken out stays out", JSON.stringify(JSON.parse((await bothStores(F))[0]["loopy.teacher"]).c[0].names) === '{"1":"Ann"}');
+  const after = JSON.parse((await bothStores(F))[0]["loopy.teacher"]).c[0].names;
+  check("and a name taken out stays out", after[1] === "Ann" && !after[2], JSON.stringify(after));
   await F.close();
   // Refused as older, but it was this very change that arrived.
   let n0 = posted(E, NEWCODE).length;
@@ -1525,6 +1526,146 @@ async function teacherReviewTests() {
   await wait(100);
   check("U4: a list with more classes shows a shadow", await p.evaluate(() => document.getElementById("classes").classList.contains("more")));
   await p.setViewportSize({ width: 390, height: 844 });
+}
+
+// ---- the second review of the page ----
+async function teacherSecondReview() {
+  const cls = await theirClass("11a"), own = cls.pupils.map(p => p.own);
+  const ownNow = async n => (await serverRecord(cls.id, cls.teacherCode)).rec.p[n - 1].o;
+  const A = await teacherDevice("try again"), page = A.page;
+  await openByCode(A, cls.teacherCode, true);
+  const printed = async n => { await page.click("#o-cards"); return ownAt(A, n); };
+  const unanswered = async n => {
+    A.drop = NEWCODE;
+    await page.click("#new-" + n);
+    await confirm(page);
+    await says(page, "#dlg-msg", "No answer from the server. Try again: it never makes two codes.");
+    await page.click("#dlg-cancel");
+    await until(async () => /No answer/.test(await text(page, "#banner-text")) && await seen(page, "#banner-btn") && !(await page.locator("#banner-btn").isDisabled()));
+  };
+
+  // Row 1: "Try again" on the overview, and the read after it fails.
+  await unanswered(1);
+  A.deaf = new RegExp("^/c/" + cls.id);
+  await page.click("#banner-btn");
+  await says(page, "#banner-text", "Fox has a new code.");
+  const card = await printed(0);
+  check("Row 1: after Try again with no read, the new card is printed", card === await ownNow(1) && card !== own[0], [own[0], card].join(" "));
+  A.deaf = null;
+  await page.click("#o-refresh");
+  await until(async () => !(await page.locator("#o-refresh").isDisabled()) && await text(page, "#over-msg") === "");
+  await unanswered(2);
+  A.lose = NEWCODE;
+  A.onPost = () => { A.net = "offline"; };
+  await page.click("#banner-btn");
+  await says(page, "#over-msg", "No answer from the server. Try again: it never makes two codes.");
+  await page.click("#o-cards");
+  check("Row 1: after Try again with a lost answer nothing is printed before a read", await says(page, "#over-msg", "Tap Refresh first. A card may have a new code.") && !(await paper(page)).pages);
+
+  // Row 5: a good Refresh ends what an older look said.
+  A.net = "";
+  await page.click("#o-refresh");
+  await says(page, "#banner-text", "Panda has a new code.");
+  check("Row 5: after a good Refresh no old message stays", await text(page, "#over-msg") === "" && await text(page, "#foot-msg") === "", await text(page, "#over-msg"));
+
+  // Row 4: the note of a change nobody has seen yet, over "Show the teacher code".
+  A.lose = NEWCODE;
+  A.onPost = () => { A.net = "offline"; };
+  await page.click("#new-3");
+  await confirm(page);
+  await says(page, "#dlg-msg", "No answer from the server. Try again: it never makes two codes.");
+  await page.click("#dlg-cancel");
+  await says(page, "#over-msg", "No internet right now. Nothing is lost.");
+  A.net = "";
+  await tap(A, "#o-code");
+  await atView(page, "ready");
+  await page.reload();
+  await atView(page, "ready");
+  await page.click("#ready-over");
+  await until(() => seen(page, "#rows tr"));
+  check("Row 4: Show the teacher code, then To the overview, still says who has a new code", await says(page, "#banner-text", "Tiger has a new code."), await text(page, "#banner-text"));
+
+  // Row 8: two windows on the same ticked class.
+  const other = await A.ctx.newPage();
+  await other.goto(TEACHER);
+  await until(() => seen(other, "#rows tr"));
+  await page.click("#new-1");
+  await confirm(page);
+  await says(page, "#dlg-text", "Fox has a new code.");
+  await other.click("#o-cards");
+  check("Row 8: a New code in one window stops the other from printing the old card", await says(other, "#over-msg", "Tap Refresh first. A card may have a new code.") && !(await paper(other)).pages);
+  await other.close();
+  await page.click("#dlg-acts >> text=Close");
+  await closed(page);
+
+  // Row 7: the ways out after "No internet", over a turn of the phone.
+  A.net = "offline";
+  await page.reload();
+  await says(page, "#banner-text", "No internet right now. Nothing is lost.");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await wait(200);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await wait(200);
+  check("Row 7: a phone turned upright keeps My classes and Forget here", await seen(page, "#o-list") && await seen(page, "#o-forget"));
+  A.net = "";
+
+  // Row 11: a page kept for Back shows nothing, and starts afresh.
+  await page.evaluate(() => { window.stayed = 1; window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })); });
+  const hid = !(await seen(page, "#over-head"));
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  check("Row 11: a page kept for Back is hidden, and Back brings it again", hid && await until(async () => await page.evaluate(() => !window.stayed) && await seen(page, "#over-head")));
+
+  // Row 2: the tab is at another website while a pupil joins and leaves in a second one.
+  const B = await teacherDevice("away");
+  await openByCode(B, cls.teacherCode);
+  const tab = await B.ctx.newPage();
+  await openByCode({ page: tab }, (await theirClass("11b")).teacherCode);
+  await B.page.reload();
+  check("Row 2: a second teacher tab leaves the first one's class open", await atView(B.page, "over") && await until(() => seen(B.page, "#rows tr")));
+  await tab.close();
+  await B.page.goto(BASE + "icon.svg");   // no loopy script runs there, as on another website
+  const pupil = await B.ctx.newPage(), five = await theirClass("11c");
+  check("Row 2: a pupil joins in a second tab and leaves", (await visit(B, pupil, five)).ok === true);
+  await B.page.goto(TEACHER);
+  check("Row 2: the class does not open by itself in the tab that was away", await atView(B.page, "start") && !(await seen(B.page, "#classes")) && !(await seen(B.page, "#rows tr")), await view(B.page));
+
+  // Row 3: a print box closed with nothing printed, then a card is tried. And a sheet printed before leaving counts.
+  const C = await teacherDevice("cancelled print");
+  const make = async name => {
+    await C.page.goto(TEACHER);
+    await atView(C.page, "start");
+    await fillClass(C.page, { name, places: 2, remember: false });
+    await atView(C.page, "ready");
+    await C.page.click("#ready-cards");
+    const one = (await paper(C.page)).cards[0];
+    await C.page.click("#ready-sheet");
+    return one;
+  };
+  let one = await make("12a");
+  const second = await C.ctx.newPage();
+  check("Row 3: the card is tried in a second tab", (await visit(C, second, { code: one.cc, pupils: [one] })).ok === true);
+  await C.page.goto(TEACHER);
+  check("Row 3: after a cancelled print box the only copy of the code stays", await atView(C.page, "start") && await text(C.page, "#classes") === "Class 12a", await view(C.page));
+  await C.page.evaluate(() => sessionStorage.clear());
+  one = await make("12b");
+  await C.page.goto(PLAIN);
+  await visit(C, C.page, { code: one.cc, pupils: [one] });
+  check("Row 3: a printed sheet counts once the teacher has left the page", !(await bothStores(C.page))[1]["loopy.teacher"], (await bothStores(C.page))[1]["loopy.teacher"]);
+
+  // Row 9: a name taken out in one tab, while another tab's copy still holds it.
+  const ten = await theirClass("13a");
+  const E = await device("cleared name");
+  await E.page.goto(CLASS);
+  await teach(E.page, "open", ten.teacherCode);
+  await teach(E.page, "setName", ten.id, 2, "Ben");
+  const F = await E.ctx.newPage();
+  await F.goto(CLASS);
+  await teach(F, "open", ten.teacherCode, { remember: true });
+  await teach(F, "setName", ten.id, 2, "Ben");
+  await teach(F, "setName", ten.id, 2, "");
+  await teach(E.page, "setName", ten.id, 1, "Ann");
+  const names = (await teach(E.page, "load", ten.id)).pupils.map(p => p.name);
+  check("Row 9: a cleared name does not come back from another tab's copy", names[0] === "Ann" && names[1] === "", JSON.stringify(names));
 }
 
 // ---- the review's follow-ups ----
@@ -2583,7 +2724,7 @@ try {
   if (PART !== "page") standIn = true;
   if (PART === "all" || PART === "engine") { await engineTests(); await followUps(); }
   if (PART === "all" || PART === "rare") await rareCases();
-  if (PART === "all" || PART === "teacher") { standIn = true; await teacherTests(); standIn = false; await teacherPageTests(); await teacherReviewTests(); }
+  if (PART === "all" || PART === "teacher") { standIn = true; await teacherTests(); standIn = false; await teacherPageTests(); await teacherReviewTests(); await teacherSecondReview(); }
   if (PART === "all" || PART === "page") {
     standIn = false;
     await pageTests();
