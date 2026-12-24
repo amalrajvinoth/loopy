@@ -1284,7 +1284,7 @@ async function pageTests() {
 
     env.LIMIT_CLASS = { limit: async () => ({ success: false }) };
     await page.click("#go");
-    check(`${L} Too many at once: a countdown, the button waits`, await says(page, "#msg [aria-hidden]", new RegExp("^" + w.busy.replace(/\./g, "\\.") + "\\d")) && await page.locator("#go").isDisabled());
+    check(`${L} Too many at once: a countdown, the button waits`, await says(page, "#msg [aria-hidden]", new RegExp("^" + w.busy.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\d")) && await page.locator("#go").isDisabled());
     const n = () => page.evaluate(() => +document.querySelector("#msg [aria-hidden]").textContent.match(/\d+/)[0]);
     const first = await n();
     check(`${L} and it counts down`, await until(async () => await n() < first, 3000));
