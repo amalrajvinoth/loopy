@@ -1,0 +1,431 @@
+/* loopy: class codes, the pupil's side (Loopy.classes, issue #590). loopy.js loads it on every page while a pupil is
+   in ("loopy.class"); the class page loads it to join. */
+// A pupil types two codes from a card: the class code (8 letters) and their own (OWN letters). All keys are made
+// here from both, and the codes are never saved or sent. The pupil's things are kept on this device under child
+// number 1000001 and, locked, on the server of Family sync (Loopy.syncHost, /p/ in sync/classes.js). Nothing of
+// the family is read or written. "I'm done" saves and then takes everything of the pupil off the device.
+// Saved for the device, never in a stars code:
+//   loopy.class     { v: 1, i: class tag + pupil id, w: write key, k: lock key, n: place, pic, en, de: the animal,
+//                     j: a random mark for this join, out: 0, 1 (saving to leave) or 2 (leave even if not saved) }
+//   loopy.classSync { j, e: the server's hash of the copy last read or saved, h: hash of the code last sent or got,
+//                     s: stars in the server's copy, t: time of the last save, d: the day the class ends,
+//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name }, unknown fields kept) }
+// The "why" words the functions give: "bad" (not all letters), "no" (no such codes), "offline", "busy" (too many
+// requests, try again), "break" (the server or this page cannot), "card" (the card does not work any more), "ended",
+// "copy" (the copy does not open), "full" (no room here), "other" (another pupil could not be saved first),
+// "changed" (something was saved meanwhile, or another pupil is in now).
+(function () {
+  var Loopy = window.Loopy, CC = 8, OWN = 5, ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  var CLASS = "loopy.class", SYNC = "loopy.classSync", KID = "loopy.kid.1000001.", ROUNDS = 600000;
+  var MAX = 29800;   // the longest code: locked, it stays under the server's 40,000 characters
+  var WAIT = 20000, GAP = 120000, TIME = 15000, WAITS = [5, 10, 20, 40, 60];
+  // The place number in the class picks the animal, so the order of this list can never change.
+  var ANIMALS = [["🦊", "Fox", "Fuchs"], ["🐼", "Panda", "Panda"], ["🐯", "Tiger", "Tiger"], ["🐸", "Frog", "Frosch"], ["🦄", "Unicorn", "Einhorn"],
+    ["🐙", "Octopus", "Krake"], ["🦖", "Dino", "Dino"], ["🐝", "Bee", "Biene"], ["🐧", "Penguin", "Pinguin"], ["🦁", "Lion", "Löwe"],
+    ["🐨", "Koala", "Koala"], ["🐰", "Rabbit", "Hase"], ["🐻", "Bear", "Bär"], ["🐱", "Cat", "Katze"], ["🐶", "Dog", "Hund"],
+    ["🐮", "Cow", "Kuh"], ["🐷", "Pig", "Schwein"], ["🐵", "Monkey", "Affe"], ["🐔", "Hen", "Huhn"], ["🦉", "Owl", "Eule"],
+    ["🐢", "Turtle", "Schildkröte"], ["🐬", "Dolphin", "Delfin"], ["🐳", "Whale", "Wal"], ["🦋", "Butterfly", "Falter"], ["🐞", "Ladybird", "Marienkäfer"],
+    ["🐌", "Snail", "Schnecke"], ["🦔", "Hedgehog", "Igel"], ["🐿️", "Squirrel", "Eichhörnchen"], ["🦒", "Giraffe", "Giraffe"], ["🐘", "Elephant", "Elefant"]];
+  // The pupil this page started with (undefined on a page that started without one).
+  var mine = Loopy.kids.pupil;
+  var pending = null, timer = null, pushed = 0, changes = 0, tries = 0, joins = 0, tell = [];
+  var status = { state: "saved", time: 0 };
+
+  // ---- saved state ----
+  var num = function (n) { return typeof n === "number" && isFinite(n) && n > 0 ? n : 0; };
+  var hex32 = function (s) { return /^[0-9a-f]{32}$/.test(s) ? s : ""; };
+  function readClass() {
+    var c;
+    try { c = JSON.parse(localStorage.getItem(CLASS)); } catch (e) { return null; }
+    return c && c.v === 1 && /^[0-9a-f]{36}$/.test(c.i) && /^[A-Za-z0-9_-]{43}$/.test(c.w) && /^[A-Za-z0-9+/]{43}=$/.test(c.k) && typeof c.j === "string" && c.j ? c : null;
+  }
+  // The pupil to work for: the saved one, unless this page started with another (it is about to reload).
+  function current() { var c = readClass(); return c && (!mine || mine.j === c.j) ? c : null; }
+  function still(me) { var c = readClass(); return !!c && c.j === me.j; }
+  function ensure(me) { if (!still(me)) throw new Error("changed"); }
+  function readSync(me) {
+    var s;
+    try { s = JSON.parse(localStorage.getItem(SYNC)); } catch (e) { s = null; }
+    if (!s || s.j !== me.j) s = {};
+    return { j: me.j, e: hex32(s.e), h: hex32(s.h), s: num(s.s), t: num(s.t), d: num(s.d), x: s.x === 1 ? 1 : 0, c: s.c && typeof s.c === "object" ? s.c : null };
+  }
+  function writeSync(me, sy) { if (still(me)) try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) {} }
+  function writeClass(me) { try { localStorage.setItem(CLASS, JSON.stringify(me)); return true; } catch (e) { return false; } }
+  // Everything saved for the pupil, { full key: text }, in key order.
+  function things() {
+    var keys = [], out = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(KID) === 0) keys.push(k); }
+    keys.sort().forEach(function (k) { out[k] = localStorage.getItem(k); });
+    return out;
+  }
+  // Takes the pupil's things off this device. "loopy.class" is removed by the caller, first.
+  function clear() { Object.keys(things()).concat(SYNC).forEach(function (k) { localStorage.removeItem(k); }); }
+  function stars() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KID + "loopy.rewards")); } catch (e) {}
+    return Loopy.rewards.clean(raw).stars;
+  }
+
+  // ---- the copy into IndexedDB (loopy.js "Safe keeping") ----
+  var soon = Loopy.keep && Loopy.keep.soon;
+  function keepSoon() { if (soon) soon(); }
+  // Takes the pupil out of IndexedDB too, and waits for it.
+  function wipe() {
+    return new Promise(function (ok) {
+      var end = function () { clearTimeout(stop); ok(undefined); }, stop = setTimeout(end, 3000);
+      try {
+        var req = indexedDB.open("loopy", 1);
+        req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+        req.onerror = end;
+        req.onsuccess = function () {
+          var db = req.result, tx = db.transaction("kv", "readwrite"), store = tx.objectStore("kv"), all = store.getAllKeys();
+          all.onsuccess = function () {
+            all.result.forEach(function (k) { if (k === CLASS || k === SYNC || String(k).indexOf(KID) === 0) store.delete(k); });
+          };
+          tx.oncomplete = tx.onabort = function () { db.close(); end(); };
+        };
+      } catch (e) { end(); }
+    });
+  }
+
+  // ---- codes and keys (the teacher's page and tools/test-class.mjs must make the same) ----
+  // The family code's letters: O counts as 0, I and L as 1; dashes and spaces do not matter. "" when not `length` letters.
+  function clean(code, length) {
+    var s = String(code || "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1").replace(/[^0-9A-Z]/g, "");
+    if (s.length !== length) return "";
+    for (var i = 0; i < s.length; i++) if (ABC.indexOf(s[i]) < 0) return "";
+    return s;
+  }
+  var enc = function (s) { return new TextEncoder().encode(s); };
+  function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+  function hex(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16); return s; }
+  function hash(text) { return crypto.subtle.digest("SHA-256", enc(text)).then(function (d) { return hex(new Uint8Array(d)).slice(0, 32); }); }
+  // cc: the 8 letters of the class code, own: the pupil's letters. { i: tag + id, w: write key, k: lock key }.
+  async function derive(cc, own) {
+    var tag = (await hash("loopy-class-tag-1:" + cc)).slice(0, 4);
+    var base = await crypto.subtle.importKey("raw", enc(cc + ":" + own), "PBKDF2", false, ["deriveBits"]);
+    var b = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc("loopy-class-pupil-1"), iterations: ROUNDS }, base, 640));
+    return { i: tag + hex(b.subarray(0, 16)), w: b64(b.subarray(16, 48)).slice(0, 43).replace(/\+/g, "-").replace(/\//g, "_"), k: b64(b.subarray(48, 80)) };
+  }
+  function aes(me) { return crypto.subtle.importKey("raw", unb64(me.k), "AES-GCM", false, ["encrypt", "decrypt"]); }
+  async function lock(me, text) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var d = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: enc(me.i) }, await aes(me), enc(text));
+    return JSON.stringify({ v: 1, iv: b64(iv), d: b64(new Uint8Array(d)) });
+  }
+  async function unlock(me, body) {
+    try {
+      var j = JSON.parse(body);
+      if (j.v !== 1) throw new Error("copy");
+      var d = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(j.iv), additionalData: enc(me.i) }, await aes(me), unb64(j.d));
+      return new TextDecoder("utf-8", { fatal: true }).decode(d);
+    } catch (e) { throw new Error("copy"); }
+  }
+
+  // ---- the server: GET and text/plain POST only ----
+  // A promise of { n: status (0 when the server can't be reached), j: the answer }.
+  /** @returns {Promise<{n: number, j?: any}>} */
+  function send(method, path, body) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null, stop = setTimeout(function () { if (ctl) ctl.abort(); }, TIME);
+    var opt = /** @type {RequestInit} */ ({ method: method, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl ? ctl.signal : undefined });
+    if (body) { opt.headers = { "Content-Type": "text/plain" }; opt.body = JSON.stringify(body); opt.keepalive = opt.body.length < 60000; }
+    return fetch("https://" + Loopy.syncHost + path, opt).then(function (r) {
+      if (r.status !== 200 && r.status !== 412) return { n: r.status };
+      return r.json().then(function (j) { return { n: r.status, j: j || {} }; });
+    }).then(function (out) { clearTimeout(stop); return out; }, function () { clearTimeout(stop); return { n: 0 }; });
+  }
+  // What a server answer that is no good means. A 404 says "ended" past the class's last day.
+  function reason(n, sy) { return n === 0 ? "offline" : n === 429 ? "busy" : n === 404 ? (sy && sy.d && Date.now() > sy.d ? "ended" : "card") : "break"; }
+  var dead = function (why) { return why === "card" || why === "ended"; };
+  var pause = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  function backup() { return Loopy.load("backup").then(function () { return Loopy.backup; }, function () { throw new Error("offline"); }); }
+  // One thing at a time, also across windows.
+  var queue = Promise.resolve();
+  function locked(fn) {
+    var run = function () { return navigator.locks ? navigator.locks.request(CLASS, fn) : fn(); };
+    var p = queue.then(run);
+    queue = p.then(function () {}, function () {});
+    return p;
+  }
+  function say(state, time) {
+    status = { state: state, time: time === undefined ? status.time : time };
+    tell.slice().forEach(function (f) { try { f(status); } catch (e) {} });
+  }
+  // The open page takes in what a read brought, as it does for another window's save (Loopy.store.watch).
+  function announce(before) {
+    var now = things(), any = false;
+    Object.keys(now).forEach(function (k) {
+      if (now[k] === before[k]) return;
+      any = true;
+      window.dispatchEvent(new StorageEvent("storage", { key: k, newValue: now[k] }));
+    });
+    if (any) keepSoon();
+  }
+
+  // ---- one round: send what was not answered, read and merge, then save if there is something new ----
+  // Adds a read answer to what is here.
+  async function take(me, sy, r, B) {
+    var text = await unlock(me, r.j.b), before = things();
+    var got = await B.pupilIn(text, function () { return still(me); });
+    ensure(me);
+    if (!got) throw new Error("copy");
+    announce(before);
+    if (got.full) throw new Error("full");
+    sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c;
+    sy.h = got.same ? await hash(await B.pupilOut(got.c, MAX)) : "";
+  }
+  // Sends the locked copy in pending: 200 (saved) or 412 (the server has another one). Anything else throws.
+  async function post(me, sy) {
+    var p = pending, r = await send("POST", "/p/" + me.i + "?e=" + p.e, { k: me.w, b: p.b });
+    ensure(me);
+    if (r.n === 200) {
+      sy.e = hex32(r.j.e); sy.h = p.h; sy.s = p.s;
+      pushed = Date.now(); pending = null;
+      return 200;
+    }
+    // Kept for 429, no answer and a server that fails: the same bytes go again, which the server takes as done.
+    if (r.n === 412 || r.n === 404 || r.n === 400 || r.n === 413) pending = null;
+    if (r.n !== 412) throw new Error(reason(r.n, sy));
+    return 412;
+  }
+  // true when all that is here is saved. quick: the page is hidden, so no read and one POST at most.
+  async function cycle(me, sy, quick) {
+    var B = await backup();
+    for (var turn = 0; turn < 2; turn++) {
+      if (pending && pending.j === me.j) { await post(me, sy); if (quick) return false; }
+      if (!quick) {
+        // Fewer stars here than the server has: the whole copy comes first.
+        var r = await send("GET", "/p/" + me.i + "?e=" + (stars() < sy.s ? "" : sy.e));
+        ensure(me);
+        if (r.n === 200) await take(me, sy, r, B);
+        else if (r.n !== 204) throw new Error(reason(r.n, sy));
+      }
+      if (!sy.e || !sy.c) return false;   // never a save before a read
+      var text = await B.pupilOut(sy.c, MAX), h = await hash(text);
+      ensure(me);
+      if (h === sy.h) return true;
+      var have = stars();
+      if (have < sy.s) { if (quick) return false; throw new Error("copy"); }
+      pending = { j: me.j, b: await lock(me, text), e: sy.e, h: h, s: have };
+      if (await post(me, sy) === 200) return true;
+      if (quick) return false;
+    }
+    throw new Error("busy");
+  }
+  // A promise of "" or why it did not work. Call it inside locked().
+  async function round(me, quick) {
+    if (!still(me)) return "changed";
+    var sy = readSync(me), seen = changes, why = "", all = false;
+    say("saving");
+    try { all = await cycle(me, sy, quick); tries = 0; }
+    catch (e) { why = /^(offline|busy|card|ended|copy|full|changed)$/.test(e.message) ? e.message : "break"; }
+    if (!still(me)) return "changed";
+    sy.x = !why && all && changes === seen ? 0 : 1;
+    if (!why && all) sy.t = Date.now();
+    writeSync(me, sy);
+    say(why || (sy.x ? "unsaved" : "saved"), sy.t);
+    if (why === "busy") later(WAITS[Math.min(tries++, 4)] * 1000);
+    else if (!why && sy.x) later();
+    return why;
+  }
+  // As round, and once more after a moment when the server is busy.
+  async function push(me) {
+    var why = await round(me);
+    if (why !== "busy") return why;
+    await pause(WAITS[0] * 1000);
+    return round(me);
+  }
+  // Is what is here the same as what was last saved or read?
+  async function saved(me) {
+    var sy = readSync(me), B = await backup();
+    return !!sy.c && !!sy.h && await hash(await B.pupilOut(sy.c, MAX)) === sy.h;
+  }
+  // Takes the pupil off this device. Only when all is saved (or force) and nothing changed meanwhile. A promise of true.
+  async function leave(me, force) {
+    var before = JSON.stringify(things());
+    if (!force && !await saved(me)) return false;
+    var c = readClass();
+    if (!c) return true;
+    // In one go from here: nothing is awaited between the check and the removal.
+    if (c.j !== me.j || c.out !== me.out || JSON.stringify(things()) !== before) return false;
+    Loopy.store.stop();
+    localStorage.removeItem(CLASS);
+    clear();
+    try { sessionStorage.removeItem("loopy.report"); } catch (e) {}
+    pending = null;
+    clearTimeout(timer); timer = null;
+    keepSoon();
+    await wipe();
+    return true;
+  }
+
+  // ---- joining ----
+  function fail(why, more) { return Object.assign({ why: why }, more); }
+  async function enter(keys) {
+    var cur = readClass();
+    // The same card again: nothing to do.
+    if (cur && cur.i === keys.i) {
+      if (cur.out) { cur.out = 0; writeClass(cur); }
+      return { ok: true };
+    }
+    var r = await send("GET", "/p/" + keys.i);
+    if (r.n === 429) return fail("busy", { wait: WAITS[Math.min(joins++, 4)] });
+    if (r.n !== 200) return fail(r.n === 404 ? "no" : reason(r.n, null));
+    joins = 0;
+    var B = await backup(), text = await unlock(keys, r.j.b), got = await B.pupilIn(text);
+    if (!got) return fail("copy");
+    var n = [got.c.n, r.j.n].filter(function (x) { return ANIMALS[x - 1]; })[0];
+    if (!n) return fail("copy");
+    var keep = false;
+    if (cur) {
+      // A new card for the pupil who is in (same class and place, and the old card is shut): what is here stays.
+      var was = readSync(cur).c;
+      keep = cur.i.slice(0, 4) === keys.i.slice(0, 4) && cur.n === n && !!was && was.name === got.c.name && (await send("GET", "/p/" + cur.i)).n === 404;
+      // Another pupil: saved and taken off first. If that fails, they stay.
+      if (!keep) {
+        var why = await push(cur);
+        if (why && !(dead(why) && await saved(cur))) return fail("other", { name: cur[Loopy.lang], because: why });
+        if (!await leave(cur, false)) return fail("other", { name: cur[Loopy.lang], because: "changed" });
+      }
+    }
+    Loopy.store.stop();
+    if (!keep) clear();
+    var before = things(), res = await B.pupilIn(text, function () { return true; });
+    var none = function () { if (!keep) clear(); return fail("full"); };
+    if (!res || res.full) return none();
+    var a = ANIMALS[n - 1];
+    var me = { v: 1, i: keys.i, w: keys.w, k: keys.k, n: n, pic: a[0], en: a[1], de: a[2], j: hex(crypto.getRandomValues(new Uint8Array(8))), out: 0 };
+    var sy = { j: me.j, e: hex32(r.j.e), h: res.same ? await hash(await B.pupilOut(res.c, MAX)) : "", s: res.stars, t: Date.now(), d: num(r.j.d), x: res.same ? 0 : 1, c: res.c };
+    // "loopy.class" last: until it is there, nobody has joined.
+    try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) { return none(); }
+    if (!writeClass(me)) return none();
+    if (keep) announce(before); else keepSoon();
+    return { ok: true };
+  }
+  function join(classCode, ownCode) {
+    var cc = clean(classCode, CC), own = clean(ownCode, OWN);
+    if (!cc || !own) return Promise.resolve(fail("bad"));
+    return derive(cc, own).then(function (keys) { return locked(function () { return enter(keys); }); })
+      .catch(function (e) { return fail(/^(offline|copy|full)$/.test(e.message) ? e.message : "break"); });
+  }
+
+  // ---- "I'm done" ----
+  // Saves, then marks the pupil as leaving. The caller then goes to class/, which calls finish(). anyway: a second
+  // tap, for a card that no longer works with things not saved.
+  function done(anyway) {
+    var me = current();
+    if (!me) return Promise.resolve({ ok: true });
+    return locked(async function () {
+      var name = me[Loopy.lang], why = await push(me), out = /** @type {1 | 2} */ (1);
+      if (why && !dead(why)) return { why: why, name: name };
+      if (why && !await saved(me)) {
+        if (!anyway) return { why: why, name: name };
+        out = 2;
+      }
+      var c = readClass();
+      if (!c || c.j !== me.j) return { why: "changed", name: name };
+      c.out = out;
+      if (!writeClass(c)) return { why: "full", name: name };
+      Loopy.store.stop();
+      return { ok: true };
+    });
+  }
+  // On class/ with a pupil who is leaving: checks once more, then takes them off. { ok, name, pic } or { why, name }
+  // ("Try again" calls it again, "Keep playing" calls stay()).
+  function finish() {
+    return locked(async function () {
+      var me = readClass(), who = me || mine;
+      var kid = { name: who ? who[Loopy.lang] : "", pic: who ? who.pic : "" };
+      if (!me) return Object.assign({ ok: true }, kid);
+      if (!me.out) return Object.assign({ why: "changed" }, kid);
+      var why = "";
+      for (var turn = 0; turn < 3; turn++) {
+        why = await push(me);
+        var force = dead(why) && me.out === 2;
+        if (why && !(dead(why) && (force || await saved(me)))) break;
+        if (await leave(me, force)) return Object.assign({ ok: true }, kid);
+        why = "changed";
+      }
+      return Object.assign({ why: why }, kid);
+    });
+  }
+  function stay() {
+    return locked(function () {
+      var c = readClass();
+      if (c && c.out) { c.out = 0; writeClass(c); }
+      return Promise.resolve();
+    });
+  }
+
+  // ---- when to save ----
+  function save() {
+    var me = current();
+    return me && !me.out ? locked(function () { return round(me); }) : Promise.resolve("changed");
+  }
+  // 20 to 30 seconds after a change, at most every 2 minutes. ms: a wait the server asked for.
+  function later(ms) {
+    if (!mine || mine.out) return;
+    if (ms) { clearTimeout(timer); timer = null; }
+    if (timer) return;
+    var wait = ms || Math.max(WAIT + Math.random() * 10000, GAP - (Date.now() - pushed));
+    timer = setTimeout(function () { timer = null; save(); }, wait);
+  }
+  function waiting() { var me = current(); return !!me && !me.out && readSync(me).x === 1; }
+  function changed() {
+    var me = current();
+    if (!me || me.out) return;
+    changes++;
+    var sy = readSync(me);
+    if (!sy.x) { sy.x = 1; writeSync(me, sy); }
+    say("unsaved");
+    later();
+  }
+
+  Loopy.classes = {
+    CC: CC, OWN: OWN, clean: clean,
+    // A promise of { ok: true } (in: go to the games), or { why } with wait (seconds) for "busy", and name and
+    // because for "other".
+    join: join,
+    // { name, pic, cls: the class name, out } of the pupil who is in, or null.
+    info: function () {
+      var c = current();
+      if (!c) return null;
+      var sy = readSync(c);
+      return { name: c[Loopy.lang], pic: c.pic, cls: sy.c && typeof sy.c.name === "string" ? sy.c.name : "", out: c.out };
+    },
+    // { state: "saved", "saving", "unsaved" or a why word, time: of the last save }. listen(f) hears each change.
+    state: function () { return { state: status.state, time: status.time }; },
+    listen: function (f) { tell.push(f); },
+    save: save, done: done, finish: finish, stay: stay
+  };
+
+  if (!mine) {
+    // Nobody is in: things left by a join that did not finish go.
+    locked(function () {
+      if (localStorage.getItem(CLASS) !== null || (localStorage.getItem(SYNC) === null && !Object.keys(things()).length)) return Promise.resolve();
+      clear();
+      return wipe();
+    }).catch(function () {});
+    return;
+  }
+  if (mine.out) {
+    if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
+    return;
+  }
+  var first = readSync(mine);
+  pushed = first.t;
+  status = { state: first.x ? "unsaved" : "saved", time: first.t };
+  if (soon) Loopy.keep.soon = function () { soon(); changed(); };
+  document.addEventListener("visibilitychange", function () {
+    if (!waiting()) return;
+    if (document.visibilityState !== "hidden") { later(); return; }
+    var me = current();
+    clearTimeout(timer); timer = null;
+    locked(function () { return round(me, true); });
+  });
+  window.addEventListener("online", function () { if (waiting()) save(); });
+  // The home page saves and reads when it opens; other pages only when something here is not saved yet.
+  if (Loopy.little.isHome) save();
+  else backup().then(function () { return saved(mine); }).then(function (same) { if (!same) later(); }, function () {});
+})();

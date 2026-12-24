@@ -224,7 +224,7 @@ document.documentElement.classList.add("loopy-building");
     return out;
   }
   function pre(id) { return "loopy.kid." + id + "."; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} if (Loopy.keep) Loopy.keep.soon(); }
+  function save() { if (pupil) return; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} if (Loopy.keep) Loopy.keep.soon(); }
 
   var data = clean(null), stored = null;
   try { stored = localStorage.getItem(KEY); data = clean(JSON.parse(stored)); } catch (e) {}
@@ -241,12 +241,21 @@ document.documentElement.classList.add("loopy-building");
     } catch (e) {}
   }
 
+  // A pupil who joined with class codes (src/loopy-class.js): while "loopy.class" is there they are the only child,
+  // under number 1000001 (family numbers stop before it), and "loopy.kids" is not written.
+  var CLASS = "loopy.class", joined = null, pupil = null;
+  try { joined = localStorage.getItem(CLASS); var c = JSON.parse(joined); if (c.v === 1 && c.i && c.j) pupil = c; } catch (e) {}
+  if (pupil) data = { on: BIG_ID + 1, next: 2, list: [{ id: BIG_ID + 1, name: String(pupil[Loopy.lang]), pic: String(pupil.pic) }] };
+  // A page shown again from the browser's Back cache misses the storage event below: a join or leave since it loaded
+  // starts it afresh, so one child's page never saves under another.
+  window.addEventListener("pageshow", function (e) { try { if (e.persisted && localStorage.getItem(CLASS) !== joined) { switching = true; location.reload(); } } catch (e) {} });
+
   // Every save also asks Loopy.keep to copy to IndexedDB.
   var kept = function () { if (Loopy.keep) Loopy.keep.soon(); };
   // True from the moment a switch to another child starts until the page has reloaded. Nothing is saved
   // in that moment: a timer still running in the game (a round clock, a level ask) could otherwise write
   // the old child's numbers under the new child's key.
-  var switching = false;
+  var switching = !!(pupil && pupil.out);
   Loopy.store = {
     get: function (k) { try { return localStorage.getItem(pre(data.on) + k); } catch (e) { return null; } },
     set: function (k, v) { if (switching) return; try { localStorage.setItem(pre(data.on) + k, String(v)); } catch (e) {} kept(); },
@@ -254,10 +263,13 @@ document.documentElement.classList.add("loopy-building");
     // fn(text) runs when another window of loopy (a game and the home page, the home screen app and a browser
     // tab) saves this child's key k. A part that keeps its numbers in memory takes them in there, so its next
     // save builds on what the other window wrote and never writes an older copy over it.
-    watch: function (k, fn) { (watchers[k] = watchers[k] || []).push(fn); }
+    watch: function (k, fn) { (watchers[k] = watchers[k] || []).push(fn); },
+    // Ends saving until the reload.
+    stop: function () { switching = true; }
   };
   var watchers = {};
   window.addEventListener("storage", function (e) {
+    if (e.key === CLASS) { switching = true; location.reload(); return; }
     if (switching || !e.key || typeof e.newValue !== "string") return;
     // The children changed in another window (a child added, renamed or switched): start this page afresh, with
     // nothing saved from now on, so an old list of children never replaces the new one.
@@ -339,6 +351,9 @@ document.documentElement.classList.add("loopy-building");
     }
   };
 
+  // A pupil: nothing about the children can be changed.
+  if (pupil) { var K = Loopy.kids; K.pupil = pupil; K.use = K.pick = K.add = K.create = K.edit = K.remove = function () {}; }
+
   var el = Loopy.el;
   function round(cls, label, text) {
     var b = el("button", "kid-round " + cls, text);
@@ -388,7 +403,7 @@ document.documentElement.classList.add("loopy-building");
   // The "Kids" part of Settings: one row per child with ✎, then "Add a child".
   function settings() {
     var box = document.getElementById("kid-settings");
-    if (!box || typeof HTMLDialogElement !== "function") return;
+    if (!box || pupil || typeof HTMLDialogElement !== "function") return;
     box.className = "set-kids";
     box.textContent = "";
     var head = el("p", "set-head", Loopy.t("kidsHead"));
@@ -425,7 +440,7 @@ document.documentElement.classList.add("loopy-building");
     if (!gear) return;
     var k = find(data.on), can = typeof HTMLDialogElement === "function", many = data.list.length > 1;
     // In Little mode a single child's chip opens nothing (changing the name is for grown-ups).
-    var live = can && (many || !document.documentElement.hasAttribute("data-little"));
+    var live = can && !pupil && (many || !document.documentElement.hasAttribute("data-little"));
     var b = el(live ? "button" : "span", "kid-chip");
     b.appendChild(el("span", "kid-pic", k.pic)).setAttribute("aria-hidden", "true");
     if (k.name) b.appendChild(el("span", "kid-chip-name", k.name));
@@ -608,12 +623,13 @@ document.documentElement.classList.add("loopy-building");
 // off, nothing more happens, so pages open exactly as fast as without it.
 (function () {
   Loopy.syncHost = "loopy-sync.loopy-1e2.workers.dev";
-  var on = false;
+  // A pupil from a class code saves to their class instead (src/loopy-class.js).
+  var on = false, pupil = Loopy.kids.pupil;
   // Also the way back from the sign-in card (#signin=back): loopy-sync.js says thank you.
-  try { on = !!Loopy.syncHost && /"i":"[0-9a-f]{32}"|^#signin=back/.test(location.hash + (localStorage.getItem("loopy.sync") || "")); } catch (e) {}
+  try { on = !!pupil || !!Loopy.syncHost && /"i":"[0-9a-f]{32}"|^#signin=back/.test(location.hash + (localStorage.getItem("loopy.sync") || "")); } catch (e) {}
   if (!on) return;
   var go = function () {
-    var load = function () { Loopy.load("sync").catch(function () {}); };
+    var load = function () { Loopy.load(pupil ? "class" : "sync").catch(function () {}); };
     if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 3000 }); else setTimeout(load, 500);
   };
   if (document.readyState === "complete") go(); else window.addEventListener("load", go);
@@ -789,7 +805,7 @@ document.documentElement.classList.add("loopy-building");
   var KEY = "loopy.little", html = document.documentElement, me = /** @type {HTMLScriptElement} */ (document.currentScript);
   var home = !!me && !!me.src && new URL(".", me.src).pathname === location.pathname.replace(/index\.html$/, "");
   function saved() { var v = Loopy.store.get(KEY); return v === "on" || v === "off" ? v : null; }
-  function on() { var a = Loopy.getAge(), v = saved(); return a <= 5 && (v === "on" || (v === null && a <= 4)); }
+  function on() { var a = Loopy.getAge(), v = saved(); return !Loopy.kids.pupil && a <= 5 && (v === "on" || (v === null && a <= 4)); }
   // The grown-up view lasts ten minutes from the stamp (a stamp from the future does not count).
   function left() { try { var d = Date.now() - (+sessionStorage.getItem("loopy.grownup") || 0); return d >= 0 && d < 6e5 ? 6e5 - d : 0; } catch (e) { return 0; } }
   function grown() { return left() > 0; }
@@ -1361,7 +1377,7 @@ document.documentElement.classList.add("loopy-building");
   document.addEventListener("contextmenu", mailto, true);   // a long-press "copy link" gets the address too
   // Without count nothing is counted: a hard game page that opens with a card due asks at once, so a reload does not get past it.
   function gate(count, g) {   // count: 1 for an answer, nothing for a hard game page opening; g: the saved numbers
-    if (GATE === "off" || location.hostname !== GATE_HOST || window.top !== window || Loopy.little.on()) return;
+    if (GATE === "off" || location.hostname !== GATE_HOST || window.top !== window || Loopy.little.on() || Loopy.kids.pupil) return;
     try { g = JSON.parse(localStorage.getItem("loopy.gate")); } catch (e) {}
     g = { n: Loopy.whole(g && g.n, 1e9) + (count ? 1 : 0), next: Loopy.whole(g && g.next, 1e9) || 5 };
     try { if (count) localStorage.setItem("loopy.gate", JSON.stringify(g)); } catch (e) { return; }

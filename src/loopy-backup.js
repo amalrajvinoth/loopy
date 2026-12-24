@@ -31,7 +31,8 @@
   var keyOf = function (k, id) { return DEVICE[k] ? KEYS[k] : Loopy.kids.key(id, KEYS[k]); };
   var get = function (k, id) { try { return localStorage.getItem(keyOf(k, id)); } catch (e) { return null; } };
   var read = function (k, id) { try { return JSON.parse(get(k, id)); } catch (e) { return null; } };
-  var put = function (k, v, id) { try { localStorage.setItem(keyOf(k, id), typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} };
+  var full = false;   // a write failed (storage full), see pupilIn
+  var put = function (k, v, id) { try { localStorage.setItem(keyOf(k, id), typeof v === "string" ? v : JSON.stringify(v)); } catch (e) { full = true; } };
   var cleanAge = function (n) { return typeof n === "number" && isFinite(n) && Math.abs(n) <= 13 ? Math.round(n) : null; };
   // Old values that still import: Clean became Meadow (2026-12).
   var RENAMED = { theme: { clean: "meadow" } };
@@ -70,18 +71,21 @@
     })();
   }
 
+  // Class codes: the pupil's number on this device, and what only their copy carries in g (the stars code leaves these out).
+  var PUPIL = 1000001, PKEY = /^(?:ct\.best2|fc-walk|so-seen)$/;
   // A child's game settings, last game and seen games, from this device or from a code: only known keys and short text.
-  function cleanG(raw) {
+  // pupil: also the PKEY ones.
+  function cleanG(raw, pupil) {
     var out = {}, n = 0;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
     Object.keys(raw).forEach(function (k) {
-      if (n >= MAX_G || !GKEY.test(k) || typeof raw[k] !== "string" || raw[k].length > MAX_GV) return;
+      if (n >= MAX_G || !(GKEY.test(k) || pupil && PKEY.test(k)) || typeof raw[k] !== "string" || raw[k].length > MAX_GV) return;
       if (k === "loopy.last" && !Loopy.last.clean(raw[k])) return;
       out[k] = raw[k]; n++;
     });
     return out;
   }
-  function gOf(id) {
+  function gOf(id, pupil) {
     var raw = {}, pre = Loopy.kids.key(id, "");
     try {
       for (var i = 0; i < localStorage.length; i++) {
@@ -89,7 +93,7 @@
         if (k && k.indexOf(pre) === 0) raw[k.slice(pre.length)] = localStorage.getItem(k);
       }
     } catch (e) {}
-    return cleanG(raw);
+    return cleanG(raw, pupil);
   }
 
   // ---- who is who: ids, version counts, "these two are one child" ----
@@ -238,7 +242,7 @@
   // mx: a family merge (Family sync): the first 10 hex of the merged family's id. A child in both keeps the bigger star count, so
   // what the join counted twice goes into rewards.m[mx] and comes off again (once: with m[mx] there, new stars stay). strict or mx: another
   // copy's m never lowers stars here.
-  function merge(got, id, mx, strict) {
+  function merge(got, id, mx, strict, pupil) {
     // Stars add up device by device, and a copy read twice adds nothing (Loopy.rewards.join).
     var R = Loopy.rewards, mine = R.clean(read("rewards", id)), g = R.clean(got.rewards), j = R.join(mine, got.rewards);
     if ((strict || mx) && got.rewards && got.rewards.m && j.stars < Math.max(mine.stars, g.stars)) {
@@ -291,10 +295,10 @@
     if (get("read", id) === null && choice("read", got.read)) put("read", got.read, id);
 
     // Game levels and settings, the last game and seen games: only taken when this device has none for that key.
-    var G = cleanG(got.g);
+    var G = cleanG(got.g, pupil);
     Object.keys(G).forEach(function (k) {
-      var full = Loopy.kids.key(id, k);
-      try { if (localStorage.getItem(full) === null) localStorage.setItem(full, G[k]); } catch (e) {}
+      var at = Loopy.kids.key(id, k);
+      try { if (localStorage.getItem(at) === null) localStorage.setItem(at, G[k]); } catch (e) { full = true; }
     });
   }
   // A child with no name and no stars, alone on the device: a new device, ready to take a child from a code.
@@ -428,6 +432,59 @@
     if (!can) return Promise.resolve("LOOPY2-J" + b64(bytes));
     return pipe(bytes, new CompressionStream("deflate-raw")).then(function (z) { return "LOOPY2-Z" + b64(z); });
   }
+  // ---- class codes: one pupil's copy (issue #590) ----
+  // The stars code of { v: 2, c: class info, p: [child] }: no names, theme, language or family ids, and nothing here
+  // reads or writes "loopy.kidmeta". Keys are sorted, so the same things always give the same text.
+  function sorted(d) {
+    return JSON.parse(JSON.stringify(d, function (k, v) {
+      if (!v || typeof v !== "object" || Array.isArray(v)) return v;
+      var o = {};
+      Object.keys(v).sort().forEach(function (x) { o[x] = v[x]; });
+      return o;
+    }));
+  }
+  function pupilChild() {
+    var age = get("age", PUPIL);
+    return sorted({
+      rewards: Loopy.rewards.clean(read("rewards", PUPIL)), daily: Loopy.daily.clean(read("daily", PUPIL)),
+      log: Loopy.log.clean(read("log", PUPIL)), recent: Loopy.recent.clean(read("recent", PUPIL)),
+      age: age === null ? null : cleanAge(parseInt(age, 10) || 0), read: choice("read", get("read", PUPIL)), g: gOf(PUPIL, true)
+    });
+  }
+  // Does the copy's child say all that the child here says? The last answer dots do not count.
+  function same(c) {
+    var text = function (x) { return JSON.stringify(sorted(Object.assign({}, x, { recent: 0 }))); };
+    return text(c) === text(pupilChild());
+  }
+  // A promise of the pupil's code. Longer than max: the oldest wrong answers go until it fits.
+  function pupilOut(info, max) {
+    var d = { v: 2, c: info, p: [pupilChild()] };
+    return pack(d).then(function fit(code) {
+      if (!max || code.length <= max) return code;
+      var wrong = d.p[0].log.wrong;
+      if (!wrong.length) throw new Error("too big");
+      wrong.splice(0, Math.ceil(wrong.length / 4));
+      return pack(d).then(fit);
+    });
+  }
+  // A promise of { c: class info, stars } from a pupil's code, or null when it is not one. may(): asked once the code is
+  // open; true adds the copy to the pupil here (stars add up, nothing is taken away). Then also same (see above) and
+  // full (a write failed).
+  function pupilIn(text, may) {
+    return decode(text).then(function (got) {
+      var d = got.v2, kids = kidsOf(d);
+      if (!kids || !d.c || typeof d.c !== "object") return null;
+      var out = /** @type {any} */ ({ c: d.c, stars: Loopy.rewards.clean(kids[0].rewards).stars });
+      if (may && may()) {
+        full = false;
+        merge(kids[0], PUPIL, undefined, true, true);
+        out.full = full || Loopy.rewards.clean(read("rewards", PUPIL)).stars < out.stars;
+        out.same = same(kids[0]);
+      }
+      return out;
+    }).catch(function () { return null; });
+  }
+
   Loopy.backup = {
     // A promise of the code for everything saved in this browser; with a child's id, for just that child.
     // light (1 or 2, see snapshot): with less in it, so the code stays short enough for a QR code.
@@ -589,12 +646,26 @@
       if (Loopy.keep) Loopy.keep.soon();
       return Promise.resolve(true);
     },
+    pupilOut: pupilOut,
+    pupilIn: pupilIn,
     // The link that opens the home page and offers to load code.
     link: function (code) { return Loopy.root + "#load=" + code; },
     // { n, path } for an SVG of the QR code of text, or null when it needs more than maxVersion (see qr above).
     qr: qr,
     MAX_CODE: MAX_CODE
   };
+
+  // While a pupil is in (class codes), nothing of the family is read or written: each family function says no.
+  var NO = { exportCode: undefined, importCode: false, peek: null, mergeCode: false, fitsCode: false, markMoved: undefined,
+    reconcile: { join: null, ask: null, maybe: null, undo: null }, apart: false, joinKids: false, undo: false };
+  function withPupil() { try { return !!Loopy.kids.pupil || localStorage.getItem("loopy.class") !== null; } catch (e) { return false; } }
+  Object.keys(NO).forEach(function (name) {
+    var run = Loopy.backup[name];
+    Loopy.backup[name] = function () {
+      if (!withPupil()) return run.apply(null, arguments);
+      return NO[name] === undefined ? Promise.reject(new Error("a pupil is in")) : Promise.resolve(NO[name]);
+    };
+  });
 
   // The QR code for the stars link, drawn here so no picture is fetched from anywhere. Byte mode, the smallest
   // version (size) that holds the text, error level L (M when it fits the same size), the best of the 8 masks.
