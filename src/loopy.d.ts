@@ -76,7 +76,7 @@ interface LoopyClasses {
   listen(f: (state: { state: string; time: number }) => void): void;
   save(): Promise<string>;
   done(anyway?: boolean): Promise<{ ok?: boolean; why?: string; name?: string }>;
-  finish(): Promise<{ ok?: boolean; why?: string; name?: string; pic?: string }>;
+  finish(): Promise<{ ok?: boolean; forced?: boolean; why?: string; name?: string; pic?: string }>;
   stay(): Promise<void>;
   /** What a why word (or "saved" with a time) says to the pupil from info(). */
   words(why: string, info: { name: string; cls: string }, time?: number): string;
@@ -262,7 +262,8 @@ interface LoopyBackup {
   link(code: string): string;
   /** Class codes: the pupil's copy as a code (max: the longest it may be), and reading one. may() true writes it in. */
   pupilOut?(info: any, max?: number): Promise<string>;
-  pupilIn?(text: string, may?: () => boolean): Promise<{ c: any; stars: number; same?: boolean; full?: boolean } | null>;
+  pupilPrints?(): Record<string, number>;
+  pupilIn?(text: string, may?: () => boolean, base?: Record<string, number> | null): Promise<{ c?: any; stars?: number; same?: boolean; f?: Record<string, number>; full?: boolean; old?: boolean } | null>;
   /** The QR code of `text` as { n: modules per side, path: an SVG path, v: version }, or null when it does not fit. */
   qr?(text: string, maxVersion?: number): any;
   MAX_CODE: number;

@@ -33,15 +33,16 @@ export function body(file) {
   return bytes;
 }
 
-export async function launch() {
+// opts: more launch options (class.mjs keeps Chromium's back cache on).
+export async function launch(opts = {}) {
   if (ENGINE === "webkit") {
-    try { return await playwright.webkit.launch(); }
+    try { return await playwright.webkit.launch(opts); }
     catch (e) {
       throw new Error("WebKit is not installed for ENGINE=webkit. Run: node tools/a11y/node_modules/playwright-core/cli.js install --with-deps webkit\n" + e.message);
     }
   }
   if (ENGINE === "pinned") {
-    try { return await playwright.chromium.launch(); }
+    try { return await playwright.chromium.launch(opts); }
     catch (e) {
       throw new Error("Playwright's Chromium is not installed for ENGINE=pinned. Run: node tools/a11y/node_modules/playwright-core/cli.js install chromium-headless-shell\n" + e.message);
     }
@@ -51,7 +52,7 @@ export async function launch() {
   for (const p of ["/opt/pw-browsers/chromium-1194/chrome-linux/chrome", "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"])
     if (fs.existsSync(p)) tries.push({ executablePath: p });
   tries.push({ channel: "chrome" });
-  for (const t of tries) { try { return await playwright.chromium.launch(t); } catch (e) { /* try the next one */ } }
+  for (const t of tries) { try { return await playwright.chromium.launch({ ...t, ...opts }); } catch (e) { /* try the next one */ } }
   throw new Error("No Chrome or Chromium found. Set CHROME=/path/to/chrome.");
 }
 

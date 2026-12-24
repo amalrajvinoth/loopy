@@ -2,7 +2,7 @@
 // no star on the server is lost and nothing of the pupil stays on the device. See tools/e2e/README.md.
 //
 //   npm ci --prefix tools/a11y --ignore-scripts   (once)
-//   node tools/e2e/class.mjs                      (exit code 1 if anything fails; about 3 minutes)
+//   node tools/e2e/class.mjs                      (exit code 1 if anything fails; about 6 minutes)
 //   PART=engine node tools/e2e/class.mjs          only the engine (Loopy.classes called by hand), or PART=page: only
 //                                                 what a pupil sees (class/ and the home page's bar)
 //
@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import worker from "../../sync/worker.js";
 import { fakeD1 } from "../../sync/fake-d1.mjs";
 import { sqliteD1 } from "../../sync/sqlite-d1.mjs";
-import { makeClass, derive } from "../test-class.mjs";
+import { makeClass, derive, lock } from "../test-class.mjs";
 import { launch, ENGINE, body as pageBody } from "./engine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -71,11 +71,11 @@ const call = async (method, url, body) => {
 const made = await makeClass({ name: "3b", pupils: 4, age: 8, days: 30 }, { key: CLASS_KEY, send: call });
 const CC = made.code.replace("-", "");
 const [FOX, PANDA, TIGER, FROG] = made.pupils;
-for (const p of made.pupils) p.keys = await derive(CC, p.own);
+for (const p of made.pupils) { p.keys = await derive(CC, p.own); p.c = made.id; }
 const OWN = FOX.own.length;
 const older = () => classes.db.exec("UPDATE pupils SET t = t - 4000");   // past the server's 3 seconds between saves
 async function serverCopy(p) {
-  const row = classes.db.prepare("SELECT b FROM pupils WHERE n = ?").get(p.n);
+  const row = classes.db.prepare("SELECT b FROM pupils WHERE c = ? AND n = ?").get(p.c, p.n);
   const j = JSON.parse(row.b), key = await crypto.subtle.importKey("raw", p.keys.k, "AES-GCM", false, ["decrypt"]);
   const code = Buffer.from(await crypto.subtle.decrypt({ name: "AES-GCM", iv: Buffer.from(j.iv, "base64"), additionalData: new TextEncoder().encode(p.keys.i) }, key, Buffer.from(j.d, "base64"))).toString();
   const data = Buffer.from(code.slice(8), "base64");
@@ -94,7 +94,7 @@ async function watchStars() {
   }
 }
 
-const browser = await launch();
+let browser = await launch();
 const sent = [];   // every request any device made: method, address, body
 const all = [];
 async function device(name, opts = {}) {
@@ -420,9 +420,9 @@ async function engineTests() {
     const record = made.teacher;
     const fresh = "Z9Y8X7".slice(0, OWN), keys = await derive(CC, fresh);
     const row = classes.db.prepare("SELECT e, b FROM pupils WHERE n = ?").get(FROG.n);
-    const old = await serverCopy(FROG), { lock } = await import("../test-class.mjs");
+    const old = await serverCopy(FROG);
     const relocked = await lock(keys.k, keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(old)).toString("base64"));
-    const rec = classes.db.prepare("SELECT b FROM classes").get();
+    const rec = classes.db.prepare("SELECT b FROM classes WHERE id = ?").get(made.id);
     const nc = await call("POST", "/c/" + made.id + "/new?e=" + record.e, { k: record.k, b: rec.b, n: FROG.n, o: row.e, i: keys.i, w: keys.w, p: relocked });
     FROG.keys = keys;
     const again = await engine(D.page, "join", made.code, fresh);
@@ -455,7 +455,8 @@ async function engineTests() {
     check("and a second tap clears", (await engine(E.page, "done", true)).ok === true && (await joined(E.page)).out === 2);
     await E.page.goto(CLASS);
     await ready(E.page);
-    check("class/ then takes the pupil off", (await engine(E.page, "finish")).ok === true && !pupilKeys(await store(E.page)).length);
+    const gone = await engine(E.page, "finish");
+    check("class/ then takes the pupil off, and says it was forced", gone.ok === true && gone.forced === true && !pupilKeys(await store(E.page)).length, JSON.stringify(gone));
     classes.db.exec("UPDATE classes SET d = " + (Date.now() + 86400000) + " WHERE e <> ''");
 
     // 6. Storage full while joining: nobody is in, the family is as it was.
@@ -490,6 +491,419 @@ async function engineTests() {
     check("No pupil's stars on the server ever dropped", !dropped, dropped);
 }
 
+// ---- the review's follow-ups ----
+// A class of 30 pupils called 10b, for the long animals (21 Turtle, 25 Ladybird, 28 Squirrel).
+async function bigClass() {
+  const made = await makeClass({ name: "10b", pupils: 30, age: 8, days: 30 }, { key: CLASS_KEY, send: call });
+  const cc = made.code.replace("-", "");
+  const pupil = async n => { const p = made.pupils[n - 1]; p.c = made.id; p.keys = p.keys || await derive(cc, p.own); return p; };
+  return { made, cc, pupil };
+}
+// Writes a changed copy to the server, as a newer loopy or another device would.
+async function rewrite(p, change) {
+  const data = await serverCopy(p);
+  change(data.p[0]);
+  const b = await lock(p.keys.k, p.keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(data)).toString("base64"));
+  classes.db.prepare("UPDATE pupils SET b = ?, e = ? WHERE c = ? AND n = ?").run(b, Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), p.c, p.n);
+}
+const serverB = p => classes.db.prepare("SELECT b FROM pupils WHERE c = ? AND n = ?").get(p.c, p.n).b;
+const mine = (page, keys) => page.evaluate(keys => Object.fromEntries(keys.map(k => [k, localStorage.getItem("loopy.kid.1000001." + k)])), keys);
+const set = (page, values) => page.evaluate(v => Object.entries(v).forEach(([k, x]) => Loopy.store.set(k, x)), values);
+
+async function followUps() {
+  const big = await bigClass();
+  const joinBig = async (d, p, url = PLAIN) => {
+    await d.page.goto(PLAIN);
+    const out = await engine(d.page, "join", big.made.code, p.own);
+    await d.page.goto(url);
+    await ready(d.page);
+    return out;
+  };
+  const save = async d => { older(); return engine(d.page, "save"); };
+
+  // A forgotten tablet does not roll the pupil back (three ways: the copy read or saved last is the base).
+  const KEYS = ["bm.level.a8", "ct.best", "ct.best2", "mw.listEn", "loopy.ageOffset", "st.mode"];
+  const first = { "bm.level.a8": "1", "ct.best": "5", "ct.best2": "6", "mw.listEn": "[\"cat\"]", "loopy.ageOffset": "0", "st.mode": "a" };
+  const later = { "bm.level.a8": "4", "ct.best": "15", "ct.best2": "16", "mw.listEn": "[\"dog\",\"fish\"]", "loopy.ageOffset": "3", "st.mode": "b" };
+  const p1 = await big.pupil(1), one = await device("forgotten"), two = await device("other tablet");
+  await joinBig(one, p1);
+  await set(one.page, first);
+  await save(one);
+  await one.page.close();   // forgotten: nobody said "I'm done"
+  await joinBig(two, p1);
+  await set(two.page, later);
+  older();
+  await leave(two);
+  older();
+  one.page = await one.open(BASE);
+  await ready(one.page);
+  await until(async () => JSON.stringify(await mine(one.page, KEYS)) === JSON.stringify(later), 15000);
+  await wait(1500);
+  const onTablet = await mine(one.page, KEYS), onServer = (await serverCopy(p1)).p[0];
+  check("A forgotten tablet takes the pupil's newer things", JSON.stringify(onTablet) === JSON.stringify(later), JSON.stringify(onTablet));
+  check("and does not roll them back on the server", onServer.g["bm.level.a8"] === "4" && onServer.g["ct.best"] === "15" && onServer.g["ct.best2"] === "16" && onServer.g["mw.listEn"] === later["mw.listEn"] && onServer.age === 3 && onServer.g["st.mode"] === "b", JSON.stringify([onServer.g, onServer.age]));
+
+  // And the other way: its own change that is not saved yet stays, the rest comes from the server.
+  await joinBig(two, p1);
+  await set(one.page, { "st.mode": "mine", "ct.best": "40" });
+  await set(two.page, { "bm.level.a8": "5", "ct.best": "30", "ct.best2": "26", "loopy.ageOffset": "2" });
+  await save(two);
+  await save(one);
+  const own = await mine(one.page, KEYS), srv = (await serverCopy(p1)).p[0];
+  check("A tablet's own unsaved change stays, the other keys come from the server", own["st.mode"] === "mine" && own["bm.level.a8"] === "5" && own["ct.best2"] === "26" && own["loopy.ageOffset"] === "2" && srv.g["st.mode"] === "mine", JSON.stringify(own));
+  check("A best score changed in both places keeps the higher number", own["ct.best"] === "40" && srv.g["ct.best"] === "40", own["ct.best"]);
+  await set(one.page, { "ct.best": "50" });
+  await set(two.page, { "ct.best": "60" });
+  await save(two);
+  await save(one);
+  check("also when the other one is higher", (await mine(one.page, ["ct.best"]))["ct.best"] === "60" && (await serverCopy(p1)).p[0].g["ct.best"] === "60");
+  await two.page.goto(PLAIN);
+  await ready(two.page);
+  await leave(two);
+
+  // A newer loopy's keys pass through.
+  await set(one.page, { "zz.level.a8": "7" });
+  await save(one);
+  await joinBig(two, p1);
+  check("A key this loopy does not know goes to the server and to the next device", (await serverCopy(p1)).p[0].g["zz.level.a8"] === "7" && (await mine(two.page, ["zz.level.a8"]))["zz.level.a8"] === "7");
+  const main = await two.page.evaluate(async () => {
+    await Loopy.load("backup");
+    Loopy.store.set("loopy.theme", "sunny");
+    const code = await Loopy.backup.pupilOut({ v: 1 });
+    localStorage.removeItem("loopy.kid.1000001.loopy.theme");
+    return JSON.parse(await new Response(new Blob([Uint8Array.from(atob(code.slice(8)), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()).p[0].g;
+  });
+  check("but none of a child's main keys", !("loopy.theme" in main) && !("loopy.rewards" in main), Object.keys(main).join());
+  older(); await leave(two);
+
+  // What a newer loopy made is left alone.
+  const kinds = await one.page.evaluate(async () => {
+    await Loopy.load("backup");
+    const pack = child => "LOOPY2-J" + btoa(JSON.stringify({ v: 2, c: { v: 1 }, p: [child] }));
+    const day = Loopy.dayKey(0), ask = async child => !!(await Loopy.backup.pupilIn(pack(child))).old;
+    return [await ask({ rewards: { best: { "new-game": 1 } } }), await ask({ rewards: { played: ["new-game"] } }), await ask({ recent: { "new-game": [1] } }),
+      await ask({ log: { days: { [day]: { "new-game": [1, 0] } } } }), await ask({ log: { wrong: [{ d: day, g: "new-game" }] } }), await ask({ newField: 1 }),
+      await ask({ rewards: { best: { clock: 1 } }, daily: {}, log: { days: {}, wrong: [] }, recent: { clock: [1] }, age: 0, read: null, g: {} })].join();
+  });
+  check("A game this loopy does not know, or a new field, reads as newer; a normal copy does not", kinds === "true,true,true,true,true,true,false", kinds);
+  const p2 = await big.pupil(2), D = await device("older loopy");
+  await joinBig(D, p2);
+  await earn(D.page, 2);
+  await save(D);
+  await rewrite(p2, c => { c.rewards.best["new-game"] = 9; });
+  await earn(D.page, 1);
+  const before = JSON.stringify(await store(D.page)), there = serverB(p2);
+  const why = await save(D);
+  const same = async () => JSON.stringify(Object.entries(await store(D.page)).filter(([k]) => k.startsWith("loopy.kid.1000001."))) === JSON.stringify(Object.entries(JSON.parse(before)).filter(([k]) => k.startsWith("loopy.kid.1000001.")));
+  check("A newer copy on the server: says old, changes nothing here and saves nothing", why === "old" && await same() && serverB(p2) === there, why);
+  older();
+  let out = await engine(D.page, "done", true);
+  check("I'm done then never leaves and keeps the unsaved star", out.why === "old" && !(await joined(D.page)).out && await stars(D.page) === 3, JSON.stringify(out));
+  const E = await device("older too");
+  await E.page.goto(PLAIN);
+  out = await engine(E.page, "join", big.made.code, p2.own);
+  check("A newer copy cannot be joined", out.why === "old" && !(await joined(E.page)), JSON.stringify(out));
+  // Saved here by a newer loopy, the server's copy unchanged.
+  const p3 = await big.pupil(3);
+  await joinBig(E, p3);
+  await E.page.evaluate(() => localStorage.setItem("loopy.kid.1000001.loopy.recent", '{"new-game":[1]}'));
+  const kept = serverB(p3);
+  await earn(E.page, 1);
+  await E.page.evaluate(() => localStorage.setItem("loopy.kid.1000001.loopy.recent", '{"new-game":[1]}'));
+  older();
+  out = await engine(E.page, "done", true);
+  check("What a newer loopy saved on the device is not sent over either", out.why === "old" && serverB(p3) === kept && !!(await joined(E.page)), JSON.stringify(out));
+
+  // A full storage while playing: the newest stars are only in the page.
+  const p4 = await big.pupil(4), F = await device("fills up");
+  await joinBig(F, p4);
+  await earn(F.page, 1);
+  await save(F);
+  await F.page.evaluate(() => {
+    let i = 0;
+    for (let size = 1 << 20; size; size >>= 1) for (;;) try { localStorage.setItem("fill" + i++, "x".repeat(size)); } catch (e) { break; }
+  });
+  await earn(F.page, 12);
+  older();
+  out = await engine(F.page, "done");
+  check("Stars that did not fit on the device: I'm done says full and stays", out.why === "full" && !(await joined(F.page)).out, JSON.stringify([out, await stars(F.page)]));
+  await F.page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("fill")).forEach(k => localStorage.removeItem(k)));
+
+  // A clock that went back: a time in the future does not put off the next save.
+  const p5 = await big.pupil(5), G = await device("clock");
+  await joinBig(G, p5);
+  await G.page.evaluate(() => { const s = JSON.parse(localStorage.getItem("loopy.classSync")); s.t = Date.now() + 3600000; localStorage.setItem("loopy.classSync", JSON.stringify(s)); });
+  await G.page.reload();
+  await ready(G.page);
+  older();
+  await earn(G.page, 2);
+  check("A saved time in the future counts as 0 for the wait", await until(async () => await serverStars(p5) === 2, 45000), await serverStars(p5));
+
+  // A new card, and the join stops between writing loopy.classSync and loopy.class.
+  const p6 = await big.pupil(6), H = await device("crash");
+  await joinBig(H, p6);
+  await earn(H.page, 2);
+  const card = "Z8Y7X6".slice(0, OWN), keys = await derive(big.cc, card);
+  const row = classes.db.prepare("SELECT e FROM pupils WHERE c = ? AND n = ?").get(p6.c, p6.n), rec = classes.db.prepare("SELECT b FROM classes WHERE id = ?").get(p6.c);
+  const nc = await call("POST", "/c/" + p6.c + "/new?e=" + big.made.teacher.e, { k: big.made.teacher.k, b: rec.b, n: p6.n, o: row.e, i: keys.i, w: keys.w,
+    p: await lock(keys.k, keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(await serverCopy(p6))).toString("base64")) });
+  await H.page.evaluate(() => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k === "loopy.class") { Storage.prototype.setItem = real; throw new Error("stop"); } return real.call(this, k, v); };
+  });
+  const stopped = await engine(H.page, "join", big.made.code, card);
+  await H.page.reload();
+  await ready(H.page);
+  out = await engine(H.page, "join", big.made.code, card);
+  check("After that stop the new card still joins, and the unsaved stars stay", nc.n === 200 && !stopped.ok && out.ok === true && (await joined(H.page)).i === keys.i && await stars(H.page) === 2, JSON.stringify([nc.n, stopped, out]));
+
+  // A copy too long even without wrong answers leaves out the oldest days, never stars.
+  const cut = await H.page.evaluate(async () => {
+    const key = "loopy.kid.1000001.loopy.log", was = localStorage.getItem(key), days = {};
+    for (let i = 0; i < 30; i++) days[Loopy.dayKey(-i)] = Object.fromEntries(Loopy.GAMES.map((g, n) => [g, [i * 97 + n, n * 31 + i]]));
+    localStorage.setItem(key, JSON.stringify({ days, wrong: [] }));
+    await Loopy.load("backup");
+    const full = await Loopy.backup.pupilOut({ v: 1 }), max = Math.round(full.length / 2);
+    const code = await Loopy.backup.pupilOut({ v: 1 }, max), got = await Loopy.backup.pupilIn(code);
+    const none = await Loopy.backup.pupilOut({ v: 1 }, 20).then(() => "code", e => e.message);
+    localStorage.setItem(key, was || "{}");
+    return { full: full.length, max, got: code.length, stars: got.stars, none };
+  });
+  check("A long answer log loses its oldest days until the copy fits, and no stars", cut.full > cut.max && cut.got <= cut.max && cut.stars === 2 && cut.none === "too big", JSON.stringify(cut));
+
+  // A new loopy language ends only the pupil's own "Words in" pick.
+  const words = () => H.page.evaluate(() => [localStorage.getItem("loopy.kid.1.wm.words"), localStorage.getItem("loopy.kid.1000001.wm.words")].join());
+  await H.page.evaluate(() => { localStorage.setItem("loopy.kid.1.wm.words", "de"); localStorage.setItem("loopy.kid.1000001.wm.words", "de"); Loopy.setLang("de"); });
+  await until(() => H.page.evaluate(() => Loopy.lang === "de"));
+  check("A new language with a pupil in clears only the pupil's Words in pick", await words() === "de,", await words());
+  const I = await device("no pupil");
+  await I.page.evaluate(() => { localStorage.setItem("loopy.kid.1.wm.words", "de"); localStorage.setItem("loopy.kid.1000001.wm.words", "de"); Loopy.setLang("de"); });
+  await until(() => I.page.evaluate(() => Loopy.lang === "de"));
+  check("and without a pupil every pick, as before", await I.page.evaluate(() => !localStorage.getItem("loopy.kid.1.wm.words") && !localStorage.getItem("loopy.kid.1000001.wm.words")));
+}
+
+// What the home page's bar and the class page do in the follow-ups.
+async function pageFollowUps() {
+  const big = await bigClass();
+  const inAs = async (d, p) => {
+    older();
+    await d.page.goto(CLASS + "#c=" + big.cc + p.own);
+    return atHome(d.page);
+  };
+
+  // Long names in German at the eight sizes.
+  const w = WORDS.de, A = await device("long names", { lang: "de", viewport: { width: 390, height: 844 } }), page = A.page;
+  // The heights of the bar at the eight sizes: 104px on phones, 64px from 600px.
+  const want = SIZES.map(([width]) => width < 600 ? 104 : 64).join();
+  for (const [n, name] of [[21, "Schildkröte"], [25, "Marienkäfer"], [28, "Eichhörnchen"]]) {
+    const p = await big.pupil(n);
+    await inAs(A, p);
+    await says(page, ".cb-state", w.at);
+    const tall = async what => { const got = await barHeights(page); check(`DE ${name}: the bar is 104 or 64px high: ${what}`, got === want, got); };
+    await tall("saved");
+    await page.evaluate(() => Loopy.rewards.correct("plus-minus", 1, null));
+    await tall("not saved");
+    A.net = "offline"; older();
+    await page.click("#class-bar button");
+    await says(page, ".cb-state", w.offlineBar(name));
+    await tall("offline");
+    A.net = "";
+    env.CLASSES = undefined; older();
+    await page.click("#class-bar button");
+    await says(page, ".cb-state", w.breakBar);
+    await tall("server down");
+    env.CLASSES = classes;
+    await page.goto(CLASS);
+    await until(() => page.locator("#first").isVisible());
+    const row = [];
+    for (const [width, height] of SIZES) {
+      await page.setViewportSize({ width, height });
+      await wait(60);
+      row.push(await page.evaluate(() => {
+        const a = document.querySelector(".kid-chip").getBoundingClientRect(), b = document.getElementById("settings-toggle").getBoundingClientRect();
+        return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 4 && a.right <= b.left;
+      }));
+    }
+    check(`DE ${name}: the chip and the gear stay in one row on the class page`, row.every(Boolean), row.join());
+    await oneScreen(page, `de ${name}, already in`);
+    // Another card while this one cannot be saved.
+    await page.goto(PLAIN);
+    await page.evaluate(() => Loopy.load("class"));
+    await page.evaluate(() => Loopy.rewards.correct("plus-minus", 2, null));
+    env.CLASSES = noSaves; older();
+    await page.goto(CLASS + "#c=" + big.cc + (await big.pupil(7)).own);
+    await says(page, "#msg", w.other(name));
+    await oneScreen(page, `de ${name}, another pupil is still in`);
+    env.CLASSES = classes;
+    // The warning.
+    await page.goto(BASE);
+    await ready(page);
+    await says(page, ".cb-state", w.at);
+    await page.evaluate(() => Loopy.rewards.correct("plus-minus", 3, null));
+    const gone = classes.db.prepare("SELECT * FROM pupils WHERE c = ? AND n = ?").get(p.c, p.n);
+    classes.db.prepare("DELETE FROM pupils WHERE c = ? AND n = ?").run(p.c, p.n);
+    older();
+    await page.evaluate(() => Loopy.classes.save());
+    await says(page, ".cb-state", w.card);
+    await tall("card");
+    await page.click("#class-bar button");
+    check(`DE ${name}: the short warning`, await says(page, ".cb-state", w.sure(name)));
+    await tall("tap again");
+    await wait(1600);
+    await page.click("#class-bar button");
+    await until(async () => await text(page, "#bye") === w.byeForced(name), 25000);
+    await oneScreen(page, `de ${name}, bye`);
+    classes.db.prepare("INSERT INTO pupils (id, c, n, k, e, b, t) VALUES (?, ?, ?, ?, ?, ?, ?)").run(gone.id, gone.c, gone.n, gone.k, gone.e, gone.b, gone.t);
+  }
+
+  // The newer copy, as a pupil sees it: the bar, the class page and joining, in both languages.
+  for (const lang of ["en", "de"]) {
+    const W = WORDS[lang], L = lang.toUpperCase(), again = { en: "Try again", de: "Noch mal versuchen" }[lang];
+    const p = await big.pupil(lang === "en" ? 8 : 9), B = await device("update " + lang, { lang, viewport: { width: 390, height: 844 } }), page = B.page;
+    await page.goto(PLAIN);
+    await inAs(B, p);
+    await says(page, ".cb-state", W.at);
+    await rewrite(p, c => { c.rewards.best["new-game"] = 9; });
+    older();
+    await page.click("#class-bar button");
+    check(`${L} The bar says loopy has an update`, await says(page, ".cb-state", W.old) && await says(page, "#class-bar button", again) && !(await joined(page)).out);
+    const loads = async (p2, button, what) => {
+      await p2.evaluate(() => { window.stayed = 1; });
+      await p2.click(button);
+      check(`${L} ${what}: Try again loads the page again`, await until(async () => !(await p2.evaluate(() => window.stayed))));
+    };
+    await loads(page, "#class-bar button", "bar");
+    await page.goto(CLASS);
+    await formReady(page);
+    older();
+    await page.click("#second");
+    check(`${L} I'm done on the class page says so too`, await says(page, "#msg", W.old) && await says(page, "#second", again) && !(await joined(page)).out);
+    await oneScreen(page, `${lang} update, I'm done`);
+    await loads(page, "#second", "class page");
+    await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("loopy.class")); c.out = 1; localStorage.setItem("loopy.class", JSON.stringify(c)); });
+    older();
+    await page.goto(CLASS);
+    check(`${L} A pupil who is leaving stays too`, await says(page, "#msg", W.old) && await says(page, "#first", again) && !!(await joined(page)));
+    await loads(page, "#first", "leaving");
+    const C = await device("update join " + lang, { lang, viewport: { width: 390, height: 844 } });
+    await C.page.goto(CLASS);
+    await formReady(C.page);
+    await type(C.page, p.own, big.made.code);
+    older();
+    await C.page.click("#go");
+    check(`${L} Joining says so as well`, await says(C.page, "#msg", W.old) && await says(C.page, "#go", again) && !(await joined(C.page)));
+    await oneScreen(C.page, `${lang} update, joining`);
+    await loads(C.page, "#go", "join");
+
+    // The progress page's note.
+    await page.goto(BASE + "progress/");
+    const note = () => page.evaluate(() => [...document.querySelectorAll("p[data-t^=pr]")].map(e => e.textContent).find(t => /browser|Browser|class|Klasse/.test(t)) || "");
+    check(`${L} The progress page with a pupil in says the stars are saved for the class`, await until(async () => await note() === W.privacy), await note());
+    await C.page.goto(BASE + "progress/");
+    check(`${L} and without one it says nothing is sent`, await until(async () => await C.page.evaluate(() => /Nothing is sent|Nichts wird gesendet/.test(document.querySelector("[data-t=prPrivacy]")?.textContent || ""))));
+
+    // A family or stars link while a pupil is in: off the address, nothing else.
+    await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("loopy.class")); c.out = 0; localStorage.setItem("loopy.class", JSON.stringify(c)); });
+    for (const link of ["#load=LOOPY-eyJzIjo5OX0=", "#family=7K2MQX9D4HPTW3RA", "?to=math/plus-minus/#load=LOOPY-eyJzIjo5OX0="]) {
+      await page.goto(PLAIN);
+      await page.goto(BASE + link);
+      await ready(page);
+      await wait(900);
+      const got = await page.evaluate(() => ({ url: location.href, box: !!document.querySelector("dialog[open]"), stars: Loopy.rewards.get().stars }));
+      check(`${L} A ${link.split("=")[0]} link with a pupil in: the code goes, nothing changes`, got.url === BASE && !got.box && got.stars === 0, JSON.stringify(got));
+    }
+    await page.evaluate(() => { location.hash = "#family=7K2MQX9D4HPTW3RA"; });
+    check(`${L} also one typed on the open page`, await until(() => !page.url().includes("#"), 3000), page.url());
+
+    // "Play without a class" is in the page's language before the class part has loaded.
+    const S = await device("slow " + lang, { lang });
+    await S.ctx.route("**/loopy-class.js*", r => r.abort());
+    await S.page.goto(CLASS);
+    check(`${L} The skip link is translated before the class part loads`, await says(S.page, "#skip", W.skip));
+  }
+
+  // The ring around a code field keeps clear of its label and of the button, at the eight sizes.
+  const R = await device("ring", { viewport: { width: 390, height: 844 } });
+  await R.page.goto(CLASS);
+  await formReady(R.page);
+  const tight = [];
+  for (const [width, height] of SIZES) {
+    await R.page.setViewportSize({ width, height });
+    await wait(60);
+    for (const id of ["cc", "own"]) {
+      await R.page.locator("#" + id).focus();
+      const room = await R.page.evaluate(id => {
+        const input = document.getElementById(id), s = getComputedStyle(input), out = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+        const a = input.getBoundingClientRect();
+        // Every label and the button, above, below or beside it.
+        return Math.min(...[...document.querySelectorAll("#form label, #go")].map(e => {
+          const b = e.getBoundingClientRect();
+          return Math.max(a.top - b.bottom, b.top - a.bottom, a.left - b.right, b.left - a.right);
+        })) - out;
+      }, id);
+      if (room < 1) tight.push(`${width}x${height} ${id}: ${room}px`);
+    }
+  }
+  check("The focus ring around a code field clears its label and the button", !tight.length, tight.join(" "));
+}
+
+// Chromium's back cache on (Playwright switches it off): a page left and shown again is the same page.
+async function backCache() {
+  const off = browser;
+  browser = await launch({ ignoreDefaultArgs: ["--disable-back-forward-cache"] });
+  try {
+    const d = await device("back cache", { viewport: { width: 390, height: 844 } }), page = d.page;
+    await d.ctx.addInitScript(() => window.addEventListener("pageshow", e => { if (e.persisted) sessionStorage.setItem("t.persisted", location.pathname); }));
+    const persisted = () => page.evaluate(() => { const v = sessionStorage.getItem("t.persisted"); sessionStorage.removeItem("t.persisted"); return v; });
+    // A page from the back cache fires no load event.
+    const back = async () => { await page.goBack({ waitUntil: "commit" }); await wait(800); };
+    await page.goto(CLASS);
+    await formReady(page);
+    await page.locator("#cc").fill("ABCD1234");
+    await page.locator("#own").fill("XY");
+    await page.click("a.home-link");
+    await until(() => page.url() === BASE);
+    await back();
+    const from = await persisted();
+    check("The class page really came from the back cache", from === "/loopy/class/", from || "not persisted");
+    const form = await page.evaluate(() => ({ v: [...document.querySelectorAll("#form input")].map(i => i.value).join(""), boxes: [...document.querySelectorAll("#form .code i")].map(i => i.textContent).join(""),
+      link: window.classLink || "", on: !document.getElementById("go").disabled && !document.getElementById("cc").readOnly }));
+    check("It is an empty form again: no code in the fields or the boxes", !form.v && !form.boxes && !form.link && form.on, JSON.stringify(form));
+    await type(page, "2".repeat(OWN));
+    await page.click("#go");
+    check("and it still works", await says(page, "#msg", WORDS.en.no));
+
+    // Away in a countdown: it stops.
+    env.LIMIT_CLASS = { limit: async () => ({ success: false }) };
+    await page.click("#go");
+    await until(async () => (await text(page, "#msg")).startsWith(WORDS.en.busy));
+    await page.click("a.home-link");
+    await until(() => page.url() === BASE);
+    delete env.LIMIT_CLASS;
+    await back();
+    check("A countdown does not go on after Back", await persisted() === "/loopy/class/" && await text(page, "#msg") === "" && !(await page.locator("#go").isDisabled()));
+
+    // The home page, left and shown again after a join: it starts afresh. Chromium itself drops a cached page when
+    // another page changes storage (Safari may keep it), so here the cached page's own read of "loopy.class" is
+    // changed instead, before it is left.
+    await page.goto(BASE);
+    await ready(page);
+    await wait(1500);
+    await page.evaluate(() => {
+      window.stayed = 1;
+      const real = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (k) { return k === "loopy.class" ? "{}" : real.call(this, k); };
+    });
+    await page.goto(PLAIN);
+    await back();
+    const home = await persisted();
+    check("The home page from the back cache starts afresh after a join", home === "/loopy/" && await until(async () => !(await page.evaluate(() => window.stayed)), 8000), home || "not persisted");
+  } finally {
+    await browser.close();
+    browser = off;
+  }
+}
+
 // ---- what a pupil sees: class/ and the home page's bar ----
 const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [820, 1180], [1180, 820], [1280, 800], [1920, 1080]];
 // The class page is one screen: no scrolling either way, at all eight sizes.
@@ -521,22 +935,24 @@ const WORDS = {
     no: "That did not work. Check both codes on your card. If they are right, ask your teacher.", offline: "No internet right now. You need it to join your class.",
     busy: "Lots of children are joining. We try again by ourselves in ", break: "The class server needs a break. Please try again later.",
     copy: "We could not open your stars. Nothing is lost. Ask your teacher.", full: "This device has no room left. Ask your teacher.",
-    other: n => `The stars of ${n} are not saved yet, so ${n} stays here.`, saving: "Saving…", not: "Not saved yet", at: /^Saved at \d\d:\d\d$/,
-    line: n => `Class 3b · ${n}`, done: "I'm done", bye: n => `All saved. Bye, ${n}! Who is next?`, games: "Go to the games", again: "Try again", stay: "Keep playing",
+    other: n => `The stars of ${n} are not saved yet, so ${n} stays here. Go to the games and tap I'm done.`, saving: "Saving…", not: "Not saved yet", at: /^Saved at \d\d:\d\d$/,
+    line: n => `Class 3b · ${n}`, done: "I'm done", bye: n => `All saved. Bye, ${n}! Who is next?`, byeForced: n => `Bye, ${n}! Who is next?`, games: "Go to the games", again: "Try again", stay: "Keep playing",
     offlineBar: n => `No internet. ${n} stays here until it is saved. You can keep playing.`, busyBar: "Many children are saving. One moment.",
     breakBar: "Saving is taking a break. Your stars are safe on this device.", card: "Your card does not work any more. Ask your teacher for a new one.",
-    ended: "Class 3b has ended. Thank you for playing!", sure: n => `${n}'s newest stars are not saved. Tap again to remove them from this device.`
+    ended: "Class 3b has ended. Thank you for playing!", sure: n => `${n}'s newest stars are not saved. Tap again to remove them from this device.`,
+    old: "loopy has an update. Load this page again.", skip: "Play without a class", privacy: "Your stars are also saved for your class, locked."
   },
   de: {
     head: "In meine Klasse", moment: "Einen Moment. Wir holen deine Sterne.", bad: "Es fehlen noch Zeichen. Schau noch mal auf deine Karte.",
     no: "Das hat nicht geklappt. Prüfe beide Codes auf deiner Karte. Stimmen sie, frag deine Lehrkraft.", offline: "Gerade kein Internet. Du brauchst es, um in deine Klasse zu kommen.",
     busy: "Gerade kommen viele Kinder rein. Wir versuchen es in ", break: "Der Klassen-Server macht gerade Pause. Bitte versuche es später noch mal.",
     copy: "Wir konnten deine Sterne nicht öffnen. Nichts ist verloren. Frag deine Lehrkraft.", full: "Auf diesem Gerät ist kein Platz mehr. Frag deine Lehrkraft.",
-    other: n => `Die Sterne von ${n} sind noch nicht gespeichert. Deshalb bleibt ${n} hier.`, saving: "Wird gespeichert…", not: "Noch nicht gespeichert", at: /^Gespeichert um \d\d:\d\d$/,
-    line: n => `Klasse 3b · ${n}`, done: "Ich bin fertig", bye: n => `Alles gespeichert. Tschüss, ${n}! Wer ist dran?`, games: "Zu den Spielen", again: "Noch mal versuchen", stay: "Weiterspielen",
+    other: n => `Die Sterne von ${n} sind noch nicht gespeichert. Geh zu den Spielen und tippe auf „Ich bin fertig“.`, saving: "Wird gespeichert…", not: "Noch nicht gespeichert", at: /^Gespeichert um \d\d:\d\d$/,
+    line: n => `Klasse 3b · ${n}`, done: "Ich bin fertig", bye: n => `Alles gespeichert. Tschüss, ${n}! Wer ist dran?`, byeForced: n => `Tschüss, ${n}! Wer ist dran?`, games: "Zu den Spielen", again: "Noch mal versuchen", stay: "Weiterspielen",
     offlineBar: n => `Kein Internet. ${n} bleibt hier, bis gespeichert ist. Du kannst weiterspielen.`, busyBar: "Gerade speichern viele Kinder. Einen Moment.",
     breakBar: "Das Speichern macht Pause. Deine Sterne sind auf diesem Gerät sicher.", card: "Deine Karte geht nicht mehr. Frag deine Lehrkraft nach einer neuen.",
-    ended: "Klasse 3b ist zu Ende. Danke fürs Mitspielen!", sure: n => `Die neuesten Sterne von ${n} sind nicht gespeichert. Tippe noch mal, um sie hier zu löschen.`
+    ended: "Klasse 3b ist zu Ende. Danke fürs Mitspielen!", sure: n => `Neue Sterne von ${n} sind nicht gespeichert. Noch mal tippen löscht sie.`,
+    old: "loopy hat ein Update. Lade diese Seite neu.", skip: "Ohne Klasse spielen", privacy: "Deine Sterne werden auch für deine Klasse gespeichert, verschlüsselt."
   }
 };
 const text = (page, sel) => page.evaluate(sel => { const e = document.querySelector(sel); return e && e.getClientRects().length ? e.textContent.replace(/\u00a0/g, " ").trim() : ""; }, sel);
@@ -707,7 +1123,7 @@ async function pageTests() {
     env.CLASSES = noSaves;
     older();
     await page.goto(CLASS + "#c=" + CC + ONE.own);
-    check(`${L} Another card while the one in cannot be saved says so`, await until(async () => (await text(page, "#msg")).endsWith(w.other(animal(TWO)))) && (await joined(page)).n === TWO.n, await text(page, "#msg"));
+    check(`${L} Another card while the one in cannot be saved says so, and nothing else`, await says(page, "#msg", w.other(animal(TWO))) && (await joined(page)).n === TWO.n, await text(page, "#msg"));
     await oneScreen(page, `${lang} another pupil is still in`);
     env.CLASSES = classes;
 
@@ -767,10 +1183,24 @@ async function pageTests() {
         await formReady(page);
         await page.click("#second");
         check(`${L} The class page warns too`, await says(page, "#msg", `${line} ${w.sure(animal(p))}`));
-        await oneScreen(page, `${lang} card does not work`);
+        // A second tap (or Enter) right after the warning does nothing.
         await page.click("#second");
-      } else await page.click("#class-bar button");
-      check(`${L} ${what}: the second tap takes the pupil off`, await until(async () => await text(page, "#bye") === w.bye(animal(p)), 25000) && !pupilKeys(await store(page)).length, await text(page, "#bye"));
+        await page.keyboard.press("Enter");
+        await wait(400);
+        check(`${L} The class page ignores a second tap right after the warning`, !!(await joined(page)) && !(await joined(page)).out && await text(page, "#msg") === `${line} ${w.sure(animal(p))}`);
+        await oneScreen(page, `${lang} card does not work`);
+        await wait(1600);
+        await page.click("#second");
+      } else {
+        await page.click("#class-bar button");
+        await page.keyboard.press("Enter");
+        await wait(400);
+        check(`${L} The bar ignores a second tap right after the warning`, !!(await joined(page)) && !(await joined(page)).out && await text(page, ".cb-state") === w.sure(animal(p)));
+        await wait(1600);
+        await page.click("#class-bar button");
+      }
+      check(`${L} ${what}: the second tap takes the pupil off, and Bye does not say all was saved`,
+        await until(async () => await text(page, "#bye") === w.byeForced(animal(p)), 25000) && !pupilKeys(await store(page)).length, await text(page, "#bye"));
       if (what === "card") classes.db.prepare("INSERT INTO pupils (id, c, n, k, e, b, t) VALUES (?, ?, ?, ?, ?, ?, ?)").run(row.id, row.c, row.n, row.k, row.e, row.b, row.t);
       else classes.db.exec("UPDATE classes SET d = " + (Date.now() + 86400000) + " WHERE e <> ''");
       older();
@@ -811,8 +1241,13 @@ async function pageTests() {
 }
 
 try {
-  if (PART !== "page") { standIn = true; await engineTests(); }
-  if (PART !== "engine") { standIn = false; await pageTests(); }
+  if (PART !== "page") { standIn = true; await engineTests(); await followUps(); }
+  if (PART !== "engine") {
+    standIn = false;
+    await pageTests();
+    await pageFollowUps();
+    if (ENGINE === "chromium") await backCache();
+  }
 } catch (e) {
   problems.push(e.stack || String(e));
   console.log(e.stack || e);

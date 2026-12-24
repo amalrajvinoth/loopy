@@ -77,13 +77,16 @@ document.documentElement.classList.add("loopy-building");
   Loopy.whole = function (n, max) { return typeof n === "number" && isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : 0; };
   // Every game id, oldest first. Stars, the progress log, the last answers and backups keep only these.
   // A new game goes in here, the progress page list and the home page GAMES list.
+  // Never take one out: an older loopy knows a newer one's copy of a pupil by an id it does not know (loopy-backup.js).
   Loopy.GAMES = ["plus-minus", "times-share", "clock", "sound-spell", "daily-mix", "make-10", "bigger-smaller", "pizza-fractions", "coins-change", "word-match", "spell-it", "quick-facts", "where-is-it", "equation-balance", "flags-capitals", "times-sprint", "percent-ratio", "sentence-builder", "sort-it", "graphs-data", "box-multiply", "step-by-step", "spelling-quiz", "shapes-angles", "word-detective", "word-trail", "my-words", "calendar-dates", "number-patterns", "word-forms", "read-answer", "times-grid", "tens-ones", "enough-money", "which-way", "class-test", "measure-it", "chess-puzzles", "count-along", "colours", "find-shapes", "letters", "life-cycles", "pairs", "more-or-fewer", "number-lab"];
   Loopy.setLang = function (l) {
     if (LANGS.indexOf(l) === -1 || l === lang) return;
     try {
       localStorage.setItem(KEY, l);
       // A "Words in" pick is for practising the other language: a new loopy language ends it, for every child.
-      for (var i = localStorage.length, k; i--;) if (/^loopy\.kid\..+\.words$/.test(k = localStorage.key(i))) localStorage.removeItem(k);
+      // A pupil from a class code changes only their own: the family's picks stay.
+      var p = Loopy.kids.pupil ? ".1000001." : ".";
+      for (var i = localStorage.length, k; i--;) if (/^loopy\.kid\..+\.words$/.test(k = localStorage.key(i)) && k.indexOf(p) > 0) localStorage.removeItem(k);
     } catch (e) {}
     location.reload();
   };

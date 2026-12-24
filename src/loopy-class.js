@@ -9,11 +9,13 @@
 //                     j: a random mark for this join, out: 0, 1 (saving to leave) or 2 (leave even if not saved) }
 //   loopy.classSync { j, e: the server's hash of the copy last read or saved, h: hash of the code last sent or got,
 //                     s: stars in the server's copy, t: time of the last save, d: the day the class ends,
-//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name }, unknown fields kept) }
+//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name }, unknown fields kept),
+//                     f: fingerprints of each g key, age and read aloud in that copy (loopy-backup.js "three") }
 // The "why" words the functions give: "bad" (not all letters), "no" (no such codes), "offline", "busy" (too many
 // requests, try again), "break" (the server or this page cannot), "card" (the card does not work any more), "ended",
 // "copy" (the copy does not open), "full" (no room here), "other" (another pupil could not be saved first),
-// "changed" (something was saved meanwhile, or another pupil is in now).
+// "changed" (something was saved meanwhile, or another pupil is in now), "old" (a newer loopy saved things this one
+// would drop: nothing is changed or saved until the page is loaded again).
 (function () {
   window.Loopy.addStrings({
     en: {
@@ -21,14 +23,16 @@
       clsOffline: "No internet. {name} stays here until it is saved. You can keep playing.", clsBusy: "Many children are saving. One moment.",
       clsBreak: "Saving is taking a break. Your stars are safe on this device.", clsCard: "Your card does not work any more. Ask your teacher for a new one.",
       clsEnded: "Class {c} has ended. Thank you for playing!", clsCopy: "We could not open your stars. Nothing is lost. Ask your teacher.",
-      clsFull: "This device has no room left. Ask your teacher.", clsSure: "{name}'s newest stars are not saved. Tap again to remove them from this device."
+      clsFull: "This device has no room left. Ask your teacher.", clsSure: "{name}'s newest stars are not saved. Tap again to remove them from this device.",
+      clsOld: "loopy has an update. Load this page again.", clsAgain: "Try again"
     },
     de: {
       clsLine: "Klasse {c} · {pic}\u00a0{name}", clsAt: "Gespeichert um {time}", clsSaving: "Wird gespeichert…", clsNot: "Noch nicht gespeichert", clsDone: "Ich bin fertig",
       clsOffline: "Kein Internet. {name} bleibt hier, bis gespeichert ist. Du kannst weiterspielen.", clsBusy: "Gerade speichern viele Kinder. Einen Moment.",
       clsBreak: "Das Speichern macht Pause. Deine Sterne sind auf diesem Gerät sicher.", clsCard: "Deine Karte geht nicht mehr. Frag deine Lehrkraft nach einer neuen.",
       clsEnded: "Klasse {c} ist zu Ende. Danke fürs Mitspielen!", clsCopy: "Wir konnten deine Sterne nicht öffnen. Nichts ist verloren. Frag deine Lehrkraft.",
-      clsFull: "Auf diesem Gerät ist kein Platz mehr. Frag deine Lehrkraft.", clsSure: "Die neuesten Sterne von {name} sind nicht gespeichert. Tippe noch mal, um sie hier zu löschen."
+      clsFull: "Auf diesem Gerät ist kein Platz mehr. Frag deine Lehrkraft.", clsSure: "Neue Sterne von {name} sind nicht gespeichert. Noch mal tippen löscht sie.",
+      clsOld: "loopy hat ein Update. Lade diese Seite neu.", clsAgain: "Noch mal versuchen"
     }
   });
   var Loopy = window.Loopy, CC = 8, OWN = 5, ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -63,7 +67,7 @@
     var s;
     try { s = JSON.parse(localStorage.getItem(SYNC)); } catch (e) { s = null; }
     if (!s || s.j !== me.j) s = {};
-    return { j: me.j, e: hex32(s.e), h: hex32(s.h), s: num(s.s), t: num(s.t), d: num(s.d), x: s.x === 1 ? 1 : 0, c: s.c && typeof s.c === "object" ? s.c : null };
+    return { j: me.j, e: hex32(s.e), h: hex32(s.h), s: num(s.s), t: num(s.t), d: num(s.d), x: s.x === 1 ? 1 : 0, c: s.c && typeof s.c === "object" ? s.c : null, f: s.f && typeof s.f === "object" ? s.f : null };
   }
   function writeSync(me, sy) { if (still(me)) try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) {} }
   function writeClass(me) { try { localStorage.setItem(CLASS, JSON.stringify(me)); return true; } catch (e) { return false; } }
@@ -171,7 +175,7 @@
   // The open page takes in what a read brought, as it does for another window's save (Loopy.store.watch).
   function announce(before) {
     var now = things(), any = false;
-    Object.keys(now).forEach(function (k) {
+    Object.keys(Object.assign({}, before, now)).forEach(function (k) {
       if (now[k] === before[k]) return;
       any = true;
       window.dispatchEvent(new StorageEvent("storage", { key: k, newValue: now[k] }));
@@ -183,12 +187,13 @@
   // Adds a read answer to what is here.
   async function take(me, sy, r, B) {
     var text = await unlock(me, r.j.b), before = things();
-    var got = await B.pupilIn(text, function () { return still(me); });
+    var got = await B.pupilIn(text, function () { return still(me); }, sy.f);
     ensure(me);
     if (!got) throw new Error("copy");
+    if (got.old) throw new Error("old");
     announce(before);
     if (got.full) throw new Error("full");
-    sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c;
+    sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c; sy.f = got.f;
     sy.h = got.same ? await hash(await B.pupilOut(got.c, MAX)) : "";
   }
   // Sends the locked copy in pending: 200 (saved) or 412 (the server has another one). Anything else throws.
@@ -196,7 +201,7 @@
     var p = pending, r = await send("POST", "/p/" + me.i + "?e=" + p.e, { k: me.w, b: p.b });
     ensure(me);
     if (r.n === 200) {
-      sy.e = hex32(r.j.e); sy.h = p.h; sy.s = p.s;
+      sy.e = hex32(r.j.e); sy.h = p.h; sy.s = p.s; sy.f = p.f;
       pushed = Date.now(); pending = null;
       return 200;
     }
@@ -218,12 +223,13 @@
         else if (r.n !== 204) throw new Error(reason(r.n, sy));
       }
       if (!sy.e || !sy.c) return false;   // never a save before a read
-      var text = await B.pupilOut(sy.c, MAX), h = await hash(text);
+      // The fingerprints are of what is sent, so they are taken in the same moment.
+      var f = B.pupilPrints(), text = await B.pupilOut(sy.c, MAX), h = await hash(text);
       ensure(me);
       if (h === sy.h) return true;
       var have = stars();
       if (have < sy.s) { if (quick) return false; throw new Error("copy"); }
-      pending = { j: me.j, b: await lock(me, text), e: sy.e, h: h, s: have };
+      pending = { j: me.j, b: await lock(me, text), e: sy.e, h: h, s: have, f: f };
       if (await post(me, sy) === 200) return true;
       if (quick) return false;
     }
@@ -235,7 +241,7 @@
     var sy = readSync(me), seen = changes, why = "", all = false;
     say("saving");
     try { all = await cycle(me, sy, quick); tries = 0; }
-    catch (e) { why = /^(offline|busy|card|ended|copy|full|changed)$/.test(e.message) ? e.message : "break"; }
+    catch (e) { why = /^(offline|busy|card|ended|copy|full|changed|old)$/.test(e.message) ? e.message : "break"; }
     if (!still(me)) return "changed";
     sy.x = !why && all && changes === seen ? 0 : 1;
     if (!why && all) sy.t = Date.now();
@@ -255,7 +261,7 @@
   // Is what is here the same as what was last saved or read?
   async function saved(me) {
     var sy = readSync(me), B = await backup();
-    return !!sy.c && !!sy.h && await hash(await B.pupilOut(sy.c, MAX)) === sy.h;
+    return !!sy.c && !!sy.h && await B.pupilOut(sy.c, MAX).then(hash, function () { return ""; }) === sy.h;
   }
   // Takes the pupil off this device. Only when all is saved (or force) and nothing changed meanwhile. A promise of true.
   async function leave(me, force) {
@@ -291,28 +297,33 @@
     joins = 0;
     var B = await backup(), text = await unlock(keys, r.j.b), got = await B.pupilIn(text);
     if (!got) return fail("copy");
+    if (got.old) return fail("old");
     var n = [got.c.n, r.j.n].filter(function (x) { return ANIMALS[x - 1]; })[0];
     if (!n) return fail("copy");
-    var keep = false;
+    var keep = false, base = null;
     if (cur) {
-      // A new card for the pupil who is in (same class and place, and the old card is shut): what is here stays.
-      var was = readSync(cur).c;
-      keep = cur.i.slice(0, 4) === keys.i.slice(0, 4) && cur.n === n && !!was && was.name === got.c.name && (await send("GET", "/p/" + cur.i)).n === 404;
+      // A new card for the pupil who is in (same class and place, and the old card is shut): what is here stays. No
+      // class info: a join with the new card stopped between writing "loopy.classSync" and "loopy.class".
+      var old = readSync(cur), was = old.c;
+      base = old.f;
+      keep = cur.i.slice(0, 4) === keys.i.slice(0, 4) && cur.n === n && (!was || was.name === got.c.name) && (await send("GET", "/p/" + cur.i)).n === 404;
       // Another pupil: saved and taken off first. If that fails, they stay.
       if (!keep) {
         var why = await push(cur);
         if (why && !(dead(why) && await saved(cur))) return fail("other", { name: cur[Loopy.lang], because: why });
         if (!await leave(cur, false)) return fail("other", { name: cur[Loopy.lang], because: "changed" });
+        base = null;
       }
     }
     Loopy.store.stop();
     if (!keep) clear();
-    var before = things(), res = await B.pupilIn(text, function () { return true; });
+    var before = things(), res = await B.pupilIn(text, function () { return true; }, base);
     var none = function () { if (!keep) clear(); return fail("full"); };
+    if (res && res.old) return fail("old");
     if (!res || res.full) return none();
     var a = ANIMALS[n - 1];
     var me = { v: 1, i: keys.i, w: keys.w, k: keys.k, n: n, pic: a[0], en: a[1], de: a[2], j: hex(crypto.getRandomValues(new Uint8Array(8))), out: 0 };
-    var sy = { j: me.j, e: hex32(r.j.e), h: res.same ? await hash(await B.pupilOut(res.c, MAX)) : "", s: res.stars, t: Date.now(), d: num(r.j.d), x: res.same ? 0 : 1, c: res.c };
+    var sy = { j: me.j, e: hex32(r.j.e), h: res.same ? await hash(await B.pupilOut(res.c, MAX)) : "", s: res.stars, t: Date.now(), d: num(r.j.d), x: res.same ? 0 : 1, c: res.c, f: res.f };
     // "loopy.class" last: until it is there, nobody has joined.
     try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) { return none(); }
     if (!writeClass(me)) return none();
@@ -323,7 +334,7 @@
     var cc = clean(classCode, CC), own = clean(ownCode, OWN);
     if (!cc || !own) return Promise.resolve(fail("bad"));
     return derive(cc, own).then(function (keys) { return locked(function () { return enter(keys); }); })
-      .catch(function (e) { return fail(/^(offline|copy|full)$/.test(e.message) ? e.message : "break"); });
+      .catch(function (e) { return fail(/^(offline|copy|full|old)$/.test(e.message) ? e.message : "break"); });
   }
 
   // ---- "I'm done" ----
@@ -333,7 +344,10 @@
     var me = current();
     if (!me) return Promise.resolve({ ok: true });
     return locked(async function () {
-      var name = me[Loopy.lang], why = await push(me), out = /** @type {1 | 2} */ (1);
+      var name = me[Loopy.lang];
+      // A full storage while playing: the newest stars are only in the page, so they could not be saved.
+      if (Loopy.rewards.get().stars > stars()) return { why: "full", name: name };
+      var why = await push(me), out = /** @type {1 | 2} */ (1);
       if (why && !dead(why)) return { why: why, name: name };
       if (why && !await saved(me)) {
         if (!anyway) return { why: why, name: name };
@@ -347,20 +361,21 @@
       return { ok: true };
     });
   }
-  // On class/ with a pupil who is leaving: checks once more, then takes them off. { ok, name, pic } or { why, name }
+  // On class/ with a pupil who is leaving: checks once more, then takes them off. { ok, forced: not all was saved,
+  // name, pic } or { why, name }
   // ("Try again" calls it again, "Keep playing" calls stay()).
   function finish() {
     return locked(async function () {
       var me = readClass(), who = me || mine;
       var kid = { name: who ? who[Loopy.lang] : "", pic: who ? who.pic : "" };
-      if (!me) return Object.assign({ ok: true }, kid);
+      if (!me) return Object.assign({ ok: true, forced: !!who && who.out === 2 }, kid);
       if (!me.out) return Object.assign({ why: "changed" }, kid);
       var why = "";
       for (var turn = 0; turn < 3; turn++) {
         why = await push(me);
         var force = dead(why) && me.out === 2;
         if (why && !(dead(why) && (force || await saved(me)))) break;
-        if (await leave(me, force)) return Object.assign({ ok: true }, kid);
+        if (await leave(me, force)) return Object.assign({ ok: true, forced: force }, kid);
         why = "changed";
       }
       return Object.assign({ why: why }, kid);
@@ -384,7 +399,8 @@
     if (!mine || mine.out) return;
     if (ms) { clearTimeout(timer); timer = null; }
     if (timer) return;
-    var wait = ms || Math.max(WAIT + Math.random() * 10000, GAP - (Date.now() - pushed));
+    // A time in the future (the clock went back) counts as 0.
+    var wait = ms || Math.max(WAIT + Math.random() * 10000, GAP - (Date.now() - (pushed > Date.now() ? 0 : pushed)));
     timer = setTimeout(function () { timer = null; save(); }, wait);
   }
   function waiting() { var me = current(); return !!me && !me.out && readSync(me).x === 1; }
@@ -399,16 +415,17 @@
   }
 
   // ---- the words and the home page's bar ----
-  var WHY = { offline: "clsOffline", busy: "clsBusy", break: "clsBreak", card: "clsCard", ended: "clsEnded", copy: "clsCopy", full: "clsFull" };
+  var WHY = { offline: "clsOffline", busy: "clsBusy", break: "clsBreak", card: "clsCard", ended: "clsEnded", copy: "clsCopy", full: "clsFull", old: "clsOld" };
   // What a why word (or a state) says to the pupil in i (from info()).
   function words(why, i, time) {
     if (why === "saving") return Loopy.t("clsSaving");
     if (why === "saved" && time) return Loopy.t("clsAt", { time: new Date(time).toLocaleTimeString(Loopy.lang === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }) });
     return Loopy.t(WHY[why] || "clsNot", { name: i.name, c: i.cls });
   }
-  // <div id="class-bar"> (the home page): the class, the animal, when it was saved and "I'm done".
+  // <div id="class-bar"> (the home page): the class, the animal, when it was saved and "I'm done" ("Try again", which
+  // loads the page again, after "old").
   function bar(box) {
-    var who = Loopy.el("p", "cb-who"), line = Loopy.el("p", "cb-state"), btn = Loopy.el("button", "kid-btn"), sure = false;
+    var who = Loopy.el("p", "cb-who"), line = Loopy.el("p", "cb-state"), btn = Loopy.el("button", "kid-btn"), sure = 0, old = false;
     btn.type = "button";
     line.setAttribute("role", "status");
     var paint = function (why) {
@@ -417,24 +434,28 @@
       who.textContent = Loopy.t("clsLine", { c: i.cls, pic: i.pic, name: i.name });
       var text = sure ? Loopy.t("clsSure", { name: i.name }) : words(why, i, status.time);
       if (line.textContent !== text) line.textContent = text;
-      btn.textContent = Loopy.t("clsDone");
-      btn.classList.toggle("danger", sure);
-      btn.classList.toggle("sure", sure);
+      old = why === "old";
+      btn.textContent = Loopy.t(old ? "clsAgain" : "clsDone");
+      btn.classList.toggle("danger", !!sure);
+      btn.classList.toggle("sure", !!sure);
     };
     btn.addEventListener("click", function () {
-      var anyway = sure;
+      if (old) { location.reload(); return; }
+      // A second tap right after the warning is a slip, not a yes.
+      if (sure && Date.now() - sure < 1500) return;
+      var anyway = !!sure;
       btn.disabled = true;
       done(anyway).catch(function () { return { why: "offline" }; }).then(function (r) {
         if ("ok" in r) { location.href = Loopy.root + "class/"; return; }
         btn.disabled = false;
         // A card that no longer works, with things not saved: the next tap takes them off all the same.
-        sure = r.why === "card" || r.why === "ended";
+        sure = r.why === "card" || r.why === "ended" ? Date.now() : 0;
         paint(r.why);
       });
     });
     box.append(who, line, btn);
     tell.push(function (s) {
-      if (s.state !== "card" && s.state !== "ended") sure = false;
+      if (s.state !== "card" && s.state !== "ended") sure = 0;
       paint(s.state);
     });
     paint(status.state);
