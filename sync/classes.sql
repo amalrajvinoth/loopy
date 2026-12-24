@@ -5,12 +5,15 @@
 --
 -- classes, one row per class:
 --   id  the class id, 32 hex. The teacher's device makes it, and the write key, from the long teacher code (16 letters,
---       like a family code). Never from the class code, which every pupil knows, nor with a pupil's 4 letters.
+--       like a family code). Never from the class code, which every pupil knows, nor with a pupil's 5 letters.
 --   k   the hash of the teacher's write key, never the key
---   e   the hash of b, so a device can ask "has it changed?" and a save cannot overwrite a newer one
+--   e   a hash the server makes, so a device can ask "has it changed?" and a save cannot overwrite a newer one: of d
+--       and b, and when the class is made also of the places (sync/classes.js)
 --   c   when the class was made, ms
 --   t   when the record was last written, ms
---   d   delete at, ms: the class answers 404 from then on, and the nightly job removes it
+--   d   delete at, ms: the class answers 404 from then on. The nightly job deletes its pupils and empties the row, and
+--       removes the row once d is more than a day ago. A class the teacher deletes gets d = now
+--       An empty marker (ended or deleted) has e and b '' and c and t 0: only its id and k are left, so the id is taken
 --   b   the locked teacher record. Last, in both tables: SQLite reads a row from the front, so a look-up of the short
 --       columns never walks through a long copy, and a hit takes nearly as long as a miss
 CREATE TABLE IF NOT EXISTS classes (id TEXT PRIMARY KEY, k TEXT NOT NULL, e TEXT NOT NULL, c INTEGER NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, b TEXT NOT NULL);

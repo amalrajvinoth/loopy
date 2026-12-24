@@ -3,18 +3,18 @@
 // owner sets the Worker secret CLASS_KEY: with it unset nobody can make a class, so there is nothing to read.
 //
 // The devices make all keys from the codes. A pupil's keys need the class code (8 letters) and the pupil's own code
-// (4 letters) together. The device also sends a class tag g, 4 hex made from the class code alone, in front of the
+// (5 letters) together. The device also sends a class tag g, 4 hex made from the class code alone, in front of the
 // pupil's id i: the address is /p/<g><i>. The server stores only a hash of g and i together, so a guessed id finds
 // a row only with the right tag, and the limit counted per tag (LIMIT_JOIN) holds from any address.
 //
 //   POST /c/<id>              {a, k, b, d, p: [{n, i, k, b}]} make a class. a: the CLASS_KEY, k: the teacher's write
 //                             key, b: the locked teacher record, d: delete at (ms, at most 400 days ahead), p: 1 to 30
 //                             places (n 1 to 30, i = tag + pupil id, k the pupil's write key, b the first locked copy).
-//                             200 {e} (also for an exact repeat), 403 wrong a or the id has another key, 409 the id or
-//                             a pupil id is taken, 503 no CLASS_KEY
+//                             200 {e} (also for an exact repeat), 403 wrong a or the id has another key, 409 the id
+//                             (also that of an ended or deleted class) or a pupil id is taken, 503 no CLASS_KEY
 //   GET  /c/<id>?e=<hash>     200 {e, b, d} the teacher record, 204 unchanged, 404
-//   POST /c/<id>?e=<hash>     {k, b, d?} save the record: 200 {e}, 403, 404, 412 {e}. A new date d
-//                             needs a newly locked b (409 without), so the hash changes and other devices see it
+//   POST /c/<id>?e=<hash>     {k, b, d?} save the record, and with d a new end date: 200 {e} (also for the same save
+//                             again), 403, 404, 412 {e}
 //   GET  /c/<id>/p?after=<n>  200 {p: [{n, e, b, t}]} the pupils after place n, 10 at most, or 404
 //   POST /c/<id>/new?e=<hash> {k, b, n, o, i, w, p} a lost card: b the new record, n the place, o the hash of the
 //                             pupil copy the teacher read, i the new tag + id, w the new write key, p the copy locked
@@ -26,7 +26,11 @@
 //                             {e}, 429 within 3 seconds of the last save. Anything else is counted per tag: 412 {e} an older copy, 404 no row or a
 //                             wrong key, 429. Never 403, never makes a row
 // Every route: 400 bad shape, 405, 413, 429, and 503 when the database, a table or a binding is not there.
-// A class past d answers 404 everywhere at once, before the nightly job has removed it.
+// A class past d, or deleted, answers 404 everywhere at once (making it again: 403 or 409). Its row stays a while, so its
+// id cannot be taken again (nightly, below).
+//
+// The record hash e is made here; a device keeps what it gets and never works it out. It covers the end date, so a
+// device that asks with its hash hears of a new date, and a save over an older hash cannot put an old date back.
 import { sha } from "./auth.js";
 import { readCapped } from "./report.js";
 
@@ -41,12 +45,17 @@ const MAX_RECORD = 20000;        // the locked teacher record
 const PLACES = 30;
 const MAX_AHEAD = 400 * 86400000;
 const MIN_GAP = 3000;            // one save per pupil every 3 seconds at most
-const NIGHT = 200;               // ended classes removed a night
+const NIGHT = 200;               // ended classes a night, for each step of nightly()
+const DAY = 86400000;
 
-const teacherRow = (db, id, now) => db.prepare("SELECT k, e, d FROM classes WHERE id = ?1 AND d > ?2").bind(id, now).first();
+// e <> '' skips the marker of a deleted class: a request that began just before the delete has an older now than its d.
+const teacherRow = (db, id, now) => db.prepare("SELECT k, e, d FROM classes WHERE id = ?1 AND d > ?2 AND e <> ''").bind(id, now).first();
 const pupilRow = (db, id, now) => db.prepare("SELECT p.e, p.k, p.t, p.n, c.d FROM pupils p JOIN classes c ON c.id = p.c WHERE p.id = ?1 AND c.d > ?2").bind(id, now).first();
 const keyHash = k => sha("loopy-key:" + k);
 const pupilId = sent => sha("loopy-pupil:" + sent);
+const recordHash = (d, b) => sha("loopy-class:" + JSON.stringify([d, b]));
+// When a class is made, e covers the places too: the same record with other pupils is not "the same request again".
+const newHash = (d, b, places) => sha("loopy-class-new:" + JSON.stringify([d, b, [...places].sort((x, y) => x.n - y.n).map(x => [x.n, x.i, x.k, x.b])]));
 const isKey = k => typeof k === "string" && KEY.test(k);
 const isPlace = n => Number.isInteger(n) && n >= 1 && n <= PLACES;
 const isEnd = (d, now) => Number.isInteger(d) && d > now && d <= now + MAX_AHEAD;
@@ -83,7 +92,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
   if (sub === "/p") return list();
   if (sub === "/new") return newCode();
   if (get) {
-    const row = await db.prepare("SELECT e, b, d FROM classes WHERE id = ?1 AND d > ?2").bind(id, now).first();
+    const row = await db.prepare("SELECT e, b, d FROM classes WHERE id = ?1 AND d > ?2 AND e <> ''").bind(id, now).first();
     if (!row) return send(404);
     return want === row.e ? send(204) : send(200, { e: row.e, b: row.b, d: row.d });
   }
@@ -106,10 +115,12 @@ async function route(req, url, env, send, { lockedOk, over }) {
     if (!list.every(x => x && isPlace(x.n) && typeof x.i === "string" && SENT.test(x.i) && isKey(x.k) && copy(x.b, MAX_COPY))) return send(400);
     if (new Set(list.map(x => x.n)).size !== list.length || new Set(list.map(x => x.i)).size !== list.length) return send(400);
     if (new Set(list.map(x => x.i.slice(0, 4))).size !== 1) return send(400);   // one class, one tag
-    const k = await keyHash(body.k), e = await sha(body.b);
-    // The id is there already: the same request again (its answer was lost), or somebody else's.
-    const there = row => row.k !== k ? send(403) : row.e === e ? send(200, { e }) : send(409);
-    const row = await teacherRow(db, id, now);
+    const k = await keyHash(body.k), e = await newHash(body.d, body.b, list);
+    // The id is there already: the same request again (its answer was lost), somebody else's, or a class that has ended
+    // or been deleted. Such a class is never made again, so a late retry cannot bring its pupils back.
+    const taker = () => db.prepare("SELECT k, e, d FROM classes WHERE id = ?1").bind(id).first();
+    const there = row => row.k !== k ? send(403) : row.d > now && row.e === e ? send(200, { e }) : send(409);
+    const row = await taker();
     if (row) return there(row);
     // 409 below says that a pupil id is taken, so a class counts like a look-up with its tag. Only a brake: one request
     // asks for 30 ids, but it takes the CLASS_KEY, and whoever has that is trusted.
@@ -123,7 +134,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
       ]);
     } catch (err) {
       if (!taken(err)) throw err;
-      const made = await teacherRow(db, id, now);   // the same request twice at once
+      const made = await taker();   // the same request twice at once
       return made ? there(made) : send(409);
     }
     return send(200, { e });
@@ -137,12 +148,12 @@ async function route(req, url, env, send, { lockedOk, over }) {
     const row = await teacherRow(db, id, now);
     if (!row) return send(404);
     if (row.k !== k) return send(403);
+    const d = body.d === undefined ? row.d : body.d, e = await recordHash(d, body.b);
+    // The same save again, because its answer was lost: the class holds just this record and date already.
+    if (e === row.e) return send(200, { e });
     if (want !== row.e) return send(412, { e: row.e });
-    const e = await sha(body.b), d = body.d === undefined ? row.d : body.d;
-    // The date never changes without the hash. So a save that sends no date cannot put an old one back over a new one,
-    // and a device that asks with its hash hears of the new date.
-    if (e === row.e) return d === row.d ? send(200, { e }) : send(409);
-    const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7 AND d = ?8").bind(e, body.b, d, now, id, k, row.e, row.d).run();
+    // e holds the date, so asking for the old e is enough: a save without a date cannot put an old one back.
+    const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7").bind(e, body.b, d, now, id, k, row.e).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e });
     const cur = await teacherRow(db, id, now);
     return cur ? send(412, { e: cur.e }) : send(404);
@@ -162,12 +173,14 @@ async function route(req, url, env, send, { lockedOk, over }) {
     if (!HASH.test(want) || !isKey(body.k) || !copy(body.b, MAX_RECORD) || !isPlace(body.n)
       || typeof body.o !== "string" || !HASH.test(body.o) || typeof body.i !== "string" || !SENT.test(body.i)
       || !isKey(body.w) || !copy(body.p, MAX_COPY)) return send(400);
-    const k = await keyHash(body.k), w = await keyHash(body.w), e = await sha(body.b), pe = await sha(body.p), pid = await pupilId(body.i);
-    const find = async () => ({
-      row: await teacherRow(db, id, now),
-      was: await db.prepare("SELECT id, k, e FROM pupils WHERE c = ?1 AND n = ?2").bind(id, body.n).first()
-    });
-    const done = ({ row, was }) => !!row && !!was && row.e === e && was.id === pid && was.k === w;   // this very change is made
+    const k = await keyHash(body.k), w = await keyHash(body.w), pe = await sha(body.p), pid = await pupilId(body.i);
+    // e: the hash this change gives the record, with the date the class has at this look.
+    const find = async () => {
+      const row = await teacherRow(db, id, now);
+      const was = await db.prepare("SELECT id, k, e FROM pupils WHERE c = ?1 AND n = ?2").bind(id, body.n).first();
+      return { row, was, e: row && await recordHash(row.d, body.b) };
+    };
+    const done = ({ row, was, e }) => !!row && !!was && row.e === e && was.id === pid && was.k === w;   // this very change is made
     const stale = ({ row, was }) => !row || !was ? send(404) : send(412, { e: row.e, o: was.e });
     const first = await find();
     if (!first.row) return send(404);
@@ -175,6 +188,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
     // 409 below says that a pupil id is taken, so asking is limited too. Counted per class, not per tag: a script that
     // uses up the tag's minute must not stop the teacher from shutting the lost card.
     if (await over(env.LIMIT_JOIN, "new:" + id)) return send(429);
+    const e = first.e;
     if (done(first)) return send(200, { e });
     if (!first.was || want !== first.row.e || first.was.e !== body.o) return stale(first);
     if (first.was.id === pid) return send(409);
@@ -194,7 +208,7 @@ async function route(req, url, env, send, { lockedOk, over }) {
     }
     if (r[0].meta && r[0].meta.changes === 1) return send(200, { e });
     const cur = await find();   // somebody saved in between
-    return done(cur) ? send(200, { e }) : stale(cur);
+    return done(cur) ? send(200, { e: cur.e }) : stale(cur);
   }
 
   async function remove() {
@@ -205,9 +219,11 @@ async function route(req, url, env, send, { lockedOk, over }) {
     const row = await teacherRow(db, id, now);
     if (!row) return send(404);
     if (row.k !== k) return send(403);
+    // The pupils go at once. The row stays as an empty marker that ends now, for nightly() to remove: it keeps only the id
+    // and the hash of the write key, so a late "make this class" gets 409 and a late delete cannot hit a new class.
     await db.batch([
       db.prepare("DELETE FROM pupils WHERE c = ?1 AND EXISTS (SELECT 1 FROM classes WHERE id = ?1 AND k = ?2)").bind(id, k),
-      db.prepare("DELETE FROM classes WHERE id = ?1 AND k = ?2").bind(id, k)
+      db.prepare("UPDATE classes SET e = '', b = '', c = 0, t = 0, d = ?3 WHERE id = ?1 AND k = ?2").bind(id, k, now)
     ]);
     return send(200, {});
   }
@@ -246,13 +262,18 @@ async function route(req, url, env, send, { lockedOk, over }) {
   }
 }
 
-// Once a day (the end of the scheduled job in worker.js): classes past d go, with their pupils. 2 queries in one
-// batch, and at most NIGHT classes: most classes end with the school year, and removing all of them on one night
-// (about 30 pupils each) would eat that day's write allowance. The rest wait for the next night.
+// Once a day (the end of the scheduled job in worker.js), 3 queries in one batch, for classes past d:
+//   1. their pupils are deleted, the first night after the end;
+//   2. the class row is emptied to a marker, like after a delete, the same night;
+//   3. a marker goes once d is more than a day ago, so one or two nights later. Only then can its id be made again.
+// Each step takes at most NIGHT classes: most classes end with the school year, and removing all of them on one night
+// (about 30 pupils each) would eat that day's write allowance. The rest wait for the next night, so steps 1 and 2 skip
+// classes that are done already. Step 3 never leaves pupils without a class: step 1 takes the oldest first, too.
 export async function nightly(db, now) {
-  const ended = "(SELECT id FROM classes WHERE d <= ?1 ORDER BY d, id LIMIT " + NIGHT + ")";
+  const oldest = " ORDER BY d, id LIMIT " + NIGHT + ")";
   await db.batch([
-    db.prepare("DELETE FROM pupils WHERE c IN " + ended).bind(now),
-    db.prepare("DELETE FROM classes WHERE id IN " + ended).bind(now)
+    db.prepare("DELETE FROM pupils WHERE c IN (SELECT id FROM classes WHERE d <= ?1 AND EXISTS (SELECT 1 FROM pupils WHERE c = classes.id)" + oldest).bind(now),
+    db.prepare("UPDATE classes SET e = '', b = '', c = 0, t = 0 WHERE id IN (SELECT id FROM classes WHERE d <= ?1 AND e <> ''" + oldest).bind(now),
+    db.prepare("DELETE FROM classes WHERE id IN (SELECT id FROM classes WHERE d <= ?1" + oldest).bind(now - DAY)
   ]);
 }
