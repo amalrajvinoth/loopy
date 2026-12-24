@@ -941,6 +941,20 @@ async function rareCases() {
   await save(S);
   check("A level one window reads loads both windows again", await reloaded(S.page) && await reloaded(other));
 
+  // IndexedDB did not let go of a row when a pupil left (made by hand): the copy the next page makes clears it.
+  const V = await device("row left");
+  await V.page.goto(CLASS);
+  await formReady(V.page);
+  await V.page.evaluate(() => new Promise(ok => {
+    const req = indexedDB.open("loopy", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => { const tx = req.result.transaction("kv", "readwrite"); tx.objectStore("kv").put("{}", "loopy.kid.1000001.loopy.rewards"); tx.oncomplete = () => { req.result.close(); ok(); }; };
+  }));
+  const rows = async () => (await idb(V.page)).filter(k => PUPIL_KEY.test(k)).length, before = await rows();
+  await V.page.reload();
+  await formReady(V.page);
+  check("A pupil's row left in IndexedDB goes when the class page opens", before === 1 && await until(async () => await rows() === 0, 5000), before + " " + await rows());
+
   // A full storage: the page that still has the stars is not loaded again.
   const p19 = await big.pupil(19), U = await device("full and a new level");
   await joinBig(U, p19, GAME);
@@ -973,19 +987,19 @@ async function pageFollowUps() {
   for (const [n, name] of [[21, "Schildkröte"], [25, "Marienkäfer"], [28, "Eichhörnchen"]]) {
     const p = await big.pupil(n);
     await inAs(A, p);
-    await says(page, ".cb-state", w.at);
+    await shows(page, ".cb-state", w.at);
     const tall = async what => { const got = await barHeights(page); check(`DE ${name}: the bar is 104 or 64px high: ${what}`, got === want, got); };
     await tall("saved");
     await page.evaluate(() => Loopy.rewards.correct("plus-minus", 1, null));
     await tall("not saved");
     A.net = "offline"; older();
     await page.click("#class-bar button");
-    await says(page, ".cb-state", w.offlineBar(name));
+    await shows(page, ".cb-state", w.offlineBar(name));
     await tall("offline");
     A.net = "";
     env.CLASSES = undefined; older();
     await page.click("#class-bar button");
-    await says(page, ".cb-state", w.breakBar);
+    await shows(page, ".cb-state", w.breakBar);
     await tall("server down");
     env.CLASSES = classes;
     await page.goto(CLASS);
@@ -1007,26 +1021,26 @@ async function pageFollowUps() {
     await page.evaluate(() => Loopy.rewards.correct("plus-minus", 2, null));
     env.CLASSES = noSaves; older();
     await page.goto(CLASS + "#c=" + big.cc + (await big.pupil(7)).own);
-    await says(page, "#msg", w.other(name));
+    await shows(page, "#msg", w.other(name));
     await oneScreen(page, `de ${name}, another pupil is still in`);
     env.CLASSES = classes;
     // The warning.
     await page.goto(BASE);
     await ready(page);
-    await says(page, ".cb-state", w.at);
+    await shows(page, ".cb-state", w.at);
     await page.evaluate(() => Loopy.rewards.correct("plus-minus", 3, null));
     const gone = classes.db.prepare("SELECT * FROM pupils WHERE c = ? AND n = ?").get(p.c, p.n);
     classes.db.prepare("DELETE FROM pupils WHERE c = ? AND n = ?").run(p.c, p.n);
     older();
     await page.evaluate(() => Loopy.classes.save());
-    await says(page, ".cb-state", w.card);
+    await shows(page, ".cb-state", w.card);
     await tall("card");
     await page.click("#class-bar button");
     check(`DE ${name}: the short warning`, await says(page, ".cb-state", w.sure(name)));
     await tall("tap again");
     await wait(1600);
     await page.click("#class-bar button");
-    await until(async () => await text(page, "#bye") === w.byeForced(name), 25000);
+    await shows(page, "#bye", w.byeForced(name));
     await oneScreen(page, `de ${name}, bye`);
     classes.db.prepare("INSERT INTO pupils (id, c, n, k, e, b, t) VALUES (?, ?, ?, ?, ?, ?, ?)").run(gone.id, gone.c, gone.n, gone.k, gone.e, gone.b, gone.t);
   }
@@ -1037,7 +1051,7 @@ async function pageFollowUps() {
     const p = await big.pupil(lang === "en" ? 8 : 9), B = await device("update " + lang, { lang, viewport: { width: 390, height: 844 } }), page = B.page;
     await page.goto(PLAIN);
     await inAs(B, p);
-    await says(page, ".cb-state", W.at);
+    await shows(page, ".cb-state", W.at);
     await rewrite(p, c => { c.rewards.best["new-game"] = 9; });
     older();
     await page.click("#class-bar button");
@@ -1235,6 +1249,8 @@ const says = async (page, sel, want) => {
   const ok = await until(async () => { const got = await text(page, sel); return want instanceof RegExp ? want.test(got) : got === want; }, 25000);
   return ok || (console.log("  got:", JSON.stringify(await text(page, sel)), "wanted:", String(want)), false);
 };
+// A state the next steps need: a check of its own.
+const shows = async (page, sel, want) => check(`${sel} says "${want}"`, await says(page, sel, want));
 const formReady = page => until(() => page.evaluate(() => !document.getElementById("go").disabled && document.querySelectorAll("#form .code i").length > 0));
 async function type(page, own, classCode = made.code) {
   await page.locator("#cc").fill("");
@@ -1424,7 +1440,7 @@ async function pageTests() {
     check(`${L} Keep playing goes back to the games`, await atHome(page) && (await joined(page)).out === 0);
     await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("loopy.class")); c.out = 1; localStorage.setItem("loopy.class", JSON.stringify(c)); });
     await page.goto(CLASS);
-    await says(page, "#first", w.again);
+    await shows(page, "#first", w.again);
     A.net = "";
     older();
     await page.click("#first");
@@ -1436,7 +1452,7 @@ async function pageTests() {
       await type(page, p.own);
       await page.click("#go");
       await atHome(page);
-      await says(page, ".cb-state", w.at);
+      await shows(page, ".cb-state", w.at);
       await page.evaluate(() => Loopy.classes.save());   // the save of the page's start is over
       await page.evaluate(() => Loopy.rewards.correct("plus-minus", 1, null));
       const row = classes.db.prepare("SELECT * FROM pupils WHERE n = ?").get(p.n);

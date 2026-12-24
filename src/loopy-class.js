@@ -219,8 +219,8 @@
     if (!got) throw new Error("copy");
     if (got.old) throw new Error("old");
     announce(before);
-    if (got.full) throw new Error("full");
     if (got.moved) { stale = true; seen = ++sy.r; }
+    if (got.full) throw new Error("full");
     sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c; sy.f = got.f; sy.p = null;
     sy.h = got.same ? await hash(await B.pupilOut(got.c, MAX)) : "";
   }
