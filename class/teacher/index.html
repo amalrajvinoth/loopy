@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BaVaNxLbYMRlNXjMfb9jSzyAC7XQazM7DS2uk5Mw474='; style-src 'self' 'sha256-atb5I7c3X34kUHTtTptNdnSLKndR4CI/GaW/DfoiaCA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3K9/e33vihhOagsOHuDmpa9fDml1EJsDg8GU9Nihwkc='; style-src 'self' 'sha256-CB017d+jg/4DxvUMJc+RKp0JXyEPgjq8k5+2+z9YcjI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
@@ -159,7 +159,7 @@ td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle
 }
 /* The column names stay in sight while the list scrolls. */
 @media (min-width: 700px) {
-  th { position: sticky; top: 0; z-index: 1; background: var(--card); }
+  th { position: sticky; top: var(--safe-top); z-index: 1; background: var(--card); }
 }
 @media (max-width: 699px) {
   tr { grid-template-columns: 1.6em minmax(0, 7.4em) minmax(0, 1fr) auto; grid-template-areas: "no who name name" "ans ans right right" "next next next act"; gap: 2px 8px; padding: 6px 0; }
@@ -355,7 +355,7 @@ td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle
         <p id="asof"></p><button type="button" class="link" id="o-refresh" data-t="tcRefresh">Refresh</button><p class="note" id="foot-msg" role="status"></p>
       </div>
       <p class="muted small" id="locked" data-t="tcLocked">loopy cannot read these answers. Names stay on this device.</p>
-      <p class="muted small" id="goes" data-t="tcGoes" hidden>Names go when you close this tab. Remember this class to keep them.</p>
+      <p class="muted small" id="goes" data-t="tcGoes" hidden>Names go when you close this tab or a pupil joins here. Remember this class to keep them.</p>
     </section>
   </main>
 </div>
@@ -396,7 +396,7 @@ Loopy.addStrings({
     tcNo: "No.", tcPupil: "Pupil", tcNames: "Name (only on this device)", tcAnswers: "Answers", tcRight: "Right", tcNext: "Practise next",
     tcAddName: "+ name", tcNameFor: "Name for {animal}", tcPct: "{p}%", tcNotPlayed: "Not played in the last 30 days", tcNoOpen: "Could not be opened",
     tcAsof: "Last 30 days. As of {time}.", tcRefresh: "Refresh", tcLocked: "loopy cannot read these answers. Names stay on this device.",
-    tcGoes: "Names go when you close this tab. Remember this class to keep them.",
+    tcGoes: "Names go when you close this tab or a pupil joins here. Remember this class to keep them.",
     tcNewShort: "New code", tcNewFor: "New code for {animal}", tcNewTitle: "New code for {n} {animal}?", tcNewText: "The old card stops at once. The stars stay.", tcNewGo: "Make a new code",
     tcSame: "Print the same card again", tcNewCard: "Print the new card", tcNewDone: "{animal} has a new code.",
     tcCardClass: "Class code", tcCardOwn: "Your own code", tcCardName: "Name:",
@@ -433,7 +433,7 @@ Loopy.addStrings({
     tcNo: "Nr.", tcPupil: "Kind", tcNames: "Name (nur auf diesem Gerät)", tcAnswers: "Aufgaben", tcRight: "Richtig", tcNext: "Als Nächstes üben",
     tcAddName: "+ Name", tcNameFor: "Name für {animal}", tcPct: "{p} %", tcNotPlayed: "In den letzten 30 Tagen nicht gespielt", tcNoOpen: "Konnte nicht geöffnet werden",
     tcAsof: "Letzte 30 Tage. Stand: {time}.", tcRefresh: "Neu laden", tcLocked: "loopy kann diese Antworten nicht lesen. Namen bleiben auf diesem Gerät.",
-    tcGoes: "Die Namen sind weg, wenn Sie diesen Tab schließen. Merken Sie die Klasse, dann bleiben sie.",
+    tcGoes: "Die Namen sind weg, wenn Sie diesen Tab schließen oder hier ein Kind mitmacht. Merken Sie die Klasse, dann bleiben sie.",
     tcNewShort: "Neuer Code", tcNewFor: "Neuer Code für {animal}", tcNewTitle: "Neuer Code für {n} {animal}?", tcNewText: "Die alte Karte geht sofort nicht mehr. Die Sterne bleiben.", tcNewGo: "Neuen Code erstellen",
     tcSame: "Dieselbe Karte noch einmal drucken", tcNewCard: "Neue Karte drucken", tcNewDone: "{animal} hat einen neuen Code.",
     tcCardClass: "Klassen-Code", tcCardOwn: "Dein eigener Code", tcCardName: "Name:",
@@ -658,7 +658,7 @@ Loopy.addStrings({
   }
   const more = $("more"), wide = matchMedia("(min-width: 700px)");
   // From 700px "Print the cards" sits in the same row as the rest.
-  const fold = () => { more.open = wide.matches; (wide.matches ? more.querySelector(".acts") : $("over-acts")).prepend($("o-cards")); };
+  const fold = () => { more.open = wide.matches || $("over-acts").classList.contains("bare"); (wide.matches ? more.querySelector(".acts") : $("over-acts")).prepend($("o-cards")); };
   wide.addEventListener("change", fold);
   fold();
   // With no class on screen (loading, or it did not come): only the ways out, and no fold.
@@ -691,7 +691,7 @@ Loopy.addStrings({
     }
     const r = await busy($("over"), () => {
       say(box, t("tcMoment"));
-      return T.load(id, progress(box));
+      return T.load(id, progress(box), !!o.code);
     });
     if (!r || mine !== shown) return;
     say(box, "");
@@ -759,6 +759,9 @@ Loopy.addStrings({
   }
   function render(r, note) {
     view = r;
+    // What an older look said is over.
+    say($("over-msg"), "");
+    say($("foot-msg"), "");
     $("over-head").textContent = t("tcClass", { c: r.name });
     // The class code bold, the rest as the line's words say.
     const line = $("over-line"), parts = t("tcLine", { code: "\u0001", places: places(r.places), p: r.played, date: day(r.last) }).split("\u0001");
@@ -781,7 +784,7 @@ Loopy.addStrings({
   function pendingNote(r, note) {
     const q = r.pending, d = r.done, pupil = n => r.pupils.filter(p => p.n === n)[0];
     if (r.readOnly) banner(t("tcNewer"));
-    else if (q && q.op === "code") banner(animal(pupil(q.n)) + ": " + t("tcNoAnswer"), t("tcAgain"), () => again((id, tell) => T.newCode(id, q.n, tell), "tcNoAnswer"));
+    else if (q && q.op === "code") banner(animal(pupil(q.n)) + ": " + t("tcNoAnswer"), t("tcAgain"), () => again((id, tell) => T.newCode(id, q.n, tell), "tcNoAnswer", q.n));
     else if (q && q.op === "end") banner(t("tcNoAnswerOther"), t("tcAgain"), () => again((id, tell) => T.setEnd(id, q.last, tell), "tcNoAnswerOther"));
     else if (q) banner(t("tcNoAnswerOther"), t("tcAgain"), deleteClass);
     else if (d && d.op === "code") banner(t("tcNewDone", { animal: animal(pupil(d.n)) }), t("tcNewCard"), () => printCards([pupil(d.n)], $("over-msg")), true);
@@ -789,14 +792,17 @@ Loopy.addStrings({
     else banner(note || "", "", null, true);
   }
   // "Try again" on the overview: the same call, so the same bytes go. Then the class is read again.
-  async function again(call, lost) {
+  async function again(call, lost, n) {
     const id = view.id, box = $("over-msg");
+    // As for the row's New code: from here on the old card may be shut.
+    if (n) sentFor.add(n);
     const r = await busy($("over"), () => {
       say(box, t("tcMoment"));
       return call(id, progress(box));
     });
     // "My classes" may have been tapped meanwhile.
     if (!r || !here(id)) return;
+    if (r.ok && r.pupil) renewed(r.pupil);
     await overview(id, { quiet: true });
     if (r.ok && r.pupil) banner(t("tcNewDone", { animal: animal(r.pupil) }), t("tcNewCard"), () => printCards([r.pupil], box), true);
     else if (r.ok && r.last) banner(t("tcSaved", { date: day(r.last) }), "", null, true);
@@ -873,6 +879,11 @@ Loopy.addStrings({
   const here = id => cur === id && !$("over").hidden;
   const reread = (id, note) => () => here(id) ? overview(id, { quiet: true, note }) : null;
 
+  // The card of a New code takes the old one's place on screen.
+  function renewed(card) {
+    view.pupils = view.pupils.map(x => x.n === card.n ? Object.assign({}, x, card) : x);
+    sentFor.delete(card.n);
+  }
   function newCode(n) {
     if (!view) return;
     // Always the newest view's pupil: the row's own may still hold a card that a New code shut.
@@ -890,8 +901,7 @@ Loopy.addStrings({
         const r = await T.newCode(id, n, tell);
         if (r.ok && view && view.id === id) {
           const card = r.pupil, print = button(t("tcNewCard"), "", () => printCards([card], $("dlg-msg"))), close = button(t("tcClose"), "quiet", closeBox);
-          view.pupils = view.pupils.map(x => x.n === card.n ? Object.assign({}, x, card) : x);
-          sentFor.delete(n);
+          renewed(card);
           // Also after the box: it may be closed already (Escape).
           after = async () => {
             await reread(id)();
@@ -947,6 +957,7 @@ Loopy.addStrings({
   // ---- paper ----
   const inApp = navigator.standalone === true, SVG = "http://www.w3.org/2000/svg";
   let printed = null;
+  const sheets = new Set();   // classes whose teacher sheet was printed
   function emptyPaper() {
     html.classList.remove("tp-print");
     $("paper").textContent = "";
@@ -1021,12 +1032,19 @@ Loopy.addStrings({
       });
       page.appendChild(el("p", "tp-date", t("tcPrinted", { date: day(today) })));
     }, msg);
-    // The teacher has the code on paper now (not in an app that cannot print).
-    if (!inApp) T.seen(v.id);
+    // On paper now, unless the print box was cancelled: it counts when the teacher leaves the page (not in an app
+    // that cannot print).
+    if (!inApp) sheets.add(v.id);
   }
 
   // ---- start ----
-  window.addEventListener("pagehide", () => { $("f-key").value = ""; $("code").value = ""; });
+  window.addEventListener("pagehide", e => {
+    $("f-key").value = ""; $("code").value = "";
+    // Kept for Back: nothing of the class flashes there before "pageshow" loads the page again.
+    if (e.persisted) document.body.hidden = true;
+    // Not when a pupil who joined is what loads this page again: then nothing says the sheet is on paper.
+    if (sheets.size && localStorage.getItem("loopy.class") === null) sheets.forEach(T.seen);
+  });
   // Back from the browser's Back cache: what is saved may have changed meanwhile.
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   // Another window forgot, moved or added a class. Typed text and a running job are left alone.
@@ -1038,7 +1056,10 @@ Loopy.addStrings({
   window.addEventListener("storage", e => {
     // A pupil joined (loopy.js loads the page again): shut before that, they may be gone by then.
     if (e.key === "loopy.class" && e.newValue && Loopy.classes) Loopy.classes.kit.shut();
-    if (e.key === "loopy.teacher" && T) elsewhere();
+    if (e.key !== "loopy.teacher" || !T) return;
+    // A New code in another window may shut a card this one still shows.
+    try { JSON.parse(e.newValue).c.forEach(c => { if (c.i === cur && c.q && c.q.op === "code") sentFor.add(c.q.n); }); } catch (x) { /* nothing saved any more */ }
+    elsewhere();
   });
   if (inUse) {
     // A pupil is in: nothing of a class is read or shown. loopy.js loads the page again when that changes.

@@ -336,6 +336,8 @@
   // One never made (m) goes: no card or sheet of it was ever printed, so nobody holds a code of it, and a copy the
   // server may have goes after its last day. No class opens by itself afterwards.
   function shut() {
+    // A tab that sleeps, or is at another site, drops its classes when it is next read (loopy-teacher.js "TAB").
+    try { localStorage.removeItem("loopy.teacherTab"); } catch (e) {}
     [false, true].forEach(function (local) {
       try {
         var box = local ? localStorage : sessionStorage, raw = box.getItem(TEACHER), t = JSON.parse(raw);

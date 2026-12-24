@@ -12,7 +12,8 @@
 // so a code the teacher may not have yet is never lost). The record on the server holds the teacher code, locked:
 // whoever has the lock key kept here can read it again. q holds the very
 // bytes that were sent (locked, and write keys), so a try after a lost answer or a reload is taken as the same
-// request. The class key is never saved: for a new class it is typed again and put beside q.body as "a", which the
+// request. "loopy.teacherTab" (localStorage) is a random mark, copied into this tab's list as j: see TAB below.
+// The class key is never saved: for a new class it is typed again and put beside q.body as "a", which the
 // server leaves out when it compares.
 //
 // Every function that asks the server gives a promise of { ok: true, ... } or { why }:
@@ -63,14 +64,28 @@
 
   // ---- what is saved here ----
   function box(local) { return local ? localStorage : sessionStorage; }
+  // A random mark in localStorage, copied into this tab's own list as j. A pupil who joins, in any tab, takes the mark
+  // away (loopy-class.js "shut"): a tab that did not hear it finds another mark, or none, and shuts its classes too.
+  var TAB = "loopy.teacherTab";
+  function mark() { try { return localStorage.getItem(TAB) || ""; } catch (e) { return ""; } }
   // null when a newer loopy wrote it: it is then never written over.
   function read(local) {
     var s = null;
     try { s = JSON.parse(box(local).getItem(KEY)); } catch (e) {}
     if (s && s.v > 1) return null;
-    return s && s.v === 1 && Array.isArray(s.c) ? s : { v: 1, c: [] };
+    if (!s || s.v !== 1 || !Array.isArray(s.c)) return { v: 1, c: [] };
+    if (!local && (s.j || "") !== mark()) {
+      s.c = s.c.filter(function (c) { return c && !c.s && !c.m; });
+      delete s.on;
+    }
+    return s;
   }
   function write(local, s) {
+    if (!local && (s.c.length || s.on)) {
+      // No room for the mark: the class then stays as long as the tab.
+      if (!mark()) try { localStorage.setItem(TAB, String(Math.random()).slice(2)); } catch (e) {}
+      s.j = mark();
+    }
     try {
       if (!s.c.length && !s.on) box(local).removeItem(KEY); else box(local).setItem(KEY, JSON.stringify(s));
     } catch (e) { return false; }
@@ -343,7 +358,7 @@
     return q.op === "code" ? now.rec.p.some(function (x) { return x.n === q.n && x.i === q.i; }) : q.op === "end" && now.d === q.d;
   }
   // Nothing is sent from here: what got no answer waits for a tap ("pending").
-  async function overview(id, progress) {
+  async function overview(id, progress, look) {
     var c = need(id).c, now;
     setOn(id);
     if (c.m && c.q) {
@@ -366,7 +381,7 @@
     update(id, function (x) {
       x.n = now.rec.name;
       x.d = now.d;
-      if (!pending) delete x.q;
+      if (!pending && !(done && look)) delete x.q;
     });
     var out = /** @type {any} */ (view(id)), K = Loopy.kinds, week = K.weeks()[0];
     out.pupils.forEach(function (p) {
@@ -478,7 +493,7 @@
     probe: function (key, progress) { return run(async function () { await test(key, progress); return {}; }); },
     make: function (o, progress) { return run(function () { return o.id ? retry(o, progress) : build(o, progress); }); },
     open: function (code, o) { return run(function () { return enter(code, o); }); },
-    load: function (id, progress) { return run(function () { return overview(id, progress); }); },
+    load: function (id, progress, look) { return run(function () { return overview(id, progress, look); }); },
     newCode: function (id, n, progress) { return run(function () { return newCode(id, n, progress); }); },
     setEnd: function (id, last, progress) { return run(function () { return setEnd(id, last, progress); }); },
     remove: function (id, progress) { return run(function () { return remove(id, progress); }); },
@@ -494,7 +509,7 @@
       var text = String(name || "").slice(0, TYPED);
       return update(id, function (c) {
         c.names = c.names && typeof c.names === "object" ? c.names : {};
-        if (text) c.names[n] = text; else delete c.names[n];
+        c.names[n] = text;
       }) ? { ok: true } : { why: "full" };
     },
     remember: function (id, yes) {

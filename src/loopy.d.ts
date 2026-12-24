@@ -114,7 +114,8 @@ interface LoopyTeacher {
   probe(key: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   make(o: { name?: string; age?: number; places?: number; last?: string; key?: string; remember?: boolean; id?: string }, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   open(code: string, o?: { remember?: boolean; progress?: LoopyTeacherProgress }): LoopyTeacherResult;
-  load(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  /** look: only to show the teacher code, so a done note is kept for the overview. */
+  load(id: string, progress?: LoopyTeacherProgress, look?: boolean): LoopyTeacherResult;
   newCode(id: string, n: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   setEnd(id: string, last: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   remove(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
