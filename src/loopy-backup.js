@@ -81,7 +81,10 @@
     var out = {}, n = 0;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
     Object.keys(raw).forEach(function (k) {
-      if (n >= MAX_G || !(GKEY.test(k) || pupil && PKEY.test(k) && MAIN.indexOf(k) < 0) || typeof raw[k] !== "string" || raw[k].length > MAX_GV) return;
+      // A longer value is left out of the copy. No game writes one today (the longest, a word list, stops at MAX_GV).
+      // "age" and "read" are a pupil's own fields of the copy, never game keys.
+      if (n >= MAX_G || !(GKEY.test(k) || pupil && PKEY.test(k) && MAIN.indexOf(k) < 0 && k !== "age" && k !== "read")) return;
+      if (typeof raw[k] !== "string" || raw[k].length > MAX_GV) return;
       if (k === "loopy.last" && !Loopy.last.clean(raw[k])) return;
       out[k] = raw[k]; n++;
     });
@@ -321,29 +324,55 @@
     Object.keys(v).forEach(function (k) { out[k] = fnv(v[k], 2166136261); });
     return out;
   }
-  // Changed only in the copy: taken (also gone). Only here: kept. Both, or no base: the higher best score, else ours.
+  // A map of best scores, {"mul:2": 5}, or null.
+  function scores(text) {
+    try {
+      var m = JSON.parse(text);
+      return m && typeof m === "object" && !Array.isArray(m) && Object.keys(m).every(function (k) { return typeof m[k] === "number"; }) ? m : null;
+    } catch (e) { return null; }
+  }
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  // Changed only in the copy: taken (also gone). Only here: kept. Both, or no base: the higher best score (entry by
+  // entry in a map of them), else ours. A key the copy lacks stays when the copy is full of keys (it may be cut).
+  // True when something here changed.
   function three(got, base) {
-    var theirs = values(got), ours = values(pupilChild());
+    var theirs = values(got), ours = values(pupilChild()), moved = false;
+    var cut = Object.keys(got.g || {}).length >= MAX_G;
     Object.keys(Object.assign({}, ours, theirs)).forEach(function (k) {
-      var t = theirs[k], o = ours[k];
-      var old = function (v) { return !!base && (v === undefined ? base[k] === undefined : fnv(v, 2166136261) === base[k]); };
-      if (t === o || old(t)) return;
-      if (!old(o) && o !== undefined && !(/\.best\d*(\.|$)/.test(k) && Number(t) > Number(o))) return;
+      // Own keys only: a key may be called "constructor".
+      var t = has(theirs, k) ? theirs[k] : undefined, o = has(ours, k) ? ours[k] : undefined, was = base && has(base, k) ? base[k] : undefined;
+      var old = function (v) { return !!base && (v === undefined ? was === undefined : fnv(v, 2166136261) === was); };
+      if (t === o || old(t) || t === undefined && cut && k !== "age" && k !== "read") return;
+      if (!old(o) && o !== undefined) {
+        if (!/\.best\d*(\.|$)/.test(k)) return;
+        var a = scores(o), b = scores(t);
+        if (a && b) {
+          Object.keys(b).forEach(function (x) { if (!has(a, x) || b[x] > a[x]) a[x] = b[x]; });
+          t = JSON.stringify(a);
+          if (t === o) return;
+        } else if (!(Number(t) > Number(o))) return;
+      }
       var at = Loopy.kids.key(PUPIL, k === "age" ? KEYS.age : k === "read" ? KEYS.read : k);
-      try { if (t === undefined) localStorage.removeItem(at); else localStorage.setItem(at, t); } catch (e) { full = true; }
+      try { if (t === undefined) localStorage.removeItem(at); else localStorage.setItem(at, t); moved = true; } catch (e) { full = true; }
     });
+    return moved;
   }
   // Does a child hold what this loopy would drop: a game it does not know, or a field? Then a newer loopy wrote it.
+  // The fields are those the clean functions in loopy.js keep.
+  var REWARDS = /^(stars|best|played|brave|b|c|m)$/, STREAK = /^(last|streak|best)$/, LOG = /^(days|wrong)$/, ROW = /^[dgqaykrf]$/;
+  var extra = function (o, known) { return !!o && typeof o === "object" && Object.keys(o).some(function (k) { return !known.test(k); }); };
   function newer(c) {
     var r = c.rewards || {}, l = c.log || {}, days = l.days || {};
     var ids = Object.keys(r.best || {}).concat(r.played || [], Object.keys(c.recent || {}),
       (Array.isArray(l.wrong) ? l.wrong : []).map(function (w) { return w && w.g; }));
     Object.keys(days).forEach(function (d) { ids = ids.concat(Object.keys(days[d] || {})); });
     return Object.keys(c).some(function (k) { return !/^(rewards|daily|log|recent|age|read|g)$/.test(k); })
+      || extra(c.rewards, REWARDS) || extra(c.daily, STREAK) || extra(c.log, LOG)
+      || (Array.isArray(l.wrong) ? l.wrong : []).some(function (w) { return extra(w, ROW); })
       || ids.some(function (g) { return g && Loopy.GAMES.indexOf(g) < 0; });
   }
   // The same for what is saved here for the pupil.
-  function newerHere() { return newer({ rewards: read("rewards", PUPIL), log: read("log", PUPIL), recent: read("recent", PUPIL) }); }
+  function newerHere() { return newer({ rewards: read("rewards", PUPIL), daily: read("daily", PUPIL), log: read("log", PUPIL), recent: read("recent", PUPIL) }); }
   // A child with no name and no stars, alone on the device: a new device, ready to take a child from a code.
   function blank() {
     var here = Loopy.kids.list();
@@ -516,17 +545,18 @@
   // A promise of { c: class info, stars } from a pupil's code, null when it is not one, or { old: true } when a newer
   // loopy made it, or saved things here: then nothing is changed. may(): asked once the code is open; true adds the
   // copy to the pupil here (stars add up; g, age and read aloud three ways, see three; base: its fingerprints, or
-  // null). Then also same (see above), f (the copy's fingerprints) and full (a write failed).
+  // null). Then also same (see above), f (the copy's fingerprints), full (a write failed) and moved (a g key, age or
+  // read aloud changed here).
   function pupilIn(text, may, base) {
     return decode(text).then(function (got) {
       var d = got.v2, kids = kidsOf(d);
       if (!kids || !d.c || typeof d.c !== "object") return null;
-      if (newer(kids[0])) return { old: true };
+      if (d.c.games > Loopy.GAMES.length || newer(kids[0])) return { old: true };
       var out = /** @type {any} */ ({ c: d.c, stars: Loopy.rewards.clean(kids[0].rewards).stars });
       if (may && may()) {
         if (newerHere()) return { old: true };
         full = false;
-        merge(kids[0], PUPIL, undefined, true, { f: base });
+        out.moved = merge(kids[0], PUPIL, undefined, true, { f: base });
         out.f = prints(values(kids[0]));
         out.full = full || Loopy.rewards.clean(read("rewards", PUPIL)).stars < out.stars;
         out.same = same(kids[0]);

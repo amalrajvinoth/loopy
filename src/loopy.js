@@ -261,7 +261,7 @@ document.documentElement.classList.add("loopy-building");
   var switching = !!(pupil && pupil.out);
   Loopy.store = {
     get: function (k) { try { return localStorage.getItem(pre(data.on) + k); } catch (e) { return null; } },
-    set: function (k, v) { if (switching) return; try { localStorage.setItem(pre(data.on) + k, String(v)); } catch (e) {} kept(); },
+    set: function (k, v) { if (switching) return; try { localStorage.setItem(pre(data.on) + k, String(v)); } catch (e) { Loopy.store.full = true; } kept(); },
     remove: function (k) { if (switching) return; try { localStorage.removeItem(pre(data.on) + k); } catch (e) {} kept(); },
     // fn(text) runs when another window of loopy (a game and the home page, the home screen app and a browser
     // tab) saves this child's key k. A part that keeps its numbers in memory takes them in there, so its next
@@ -270,7 +270,7 @@ document.documentElement.classList.add("loopy-building");
     // Ends saving until the reload.
     stop: function () { switching = true; }
   };
-  var watchers = {};
+  var watchers = Object.create(null);   // a key may be called "constructor"
   window.addEventListener("storage", function (e) {
     if (e.key === CLASS) { switching = true; location.reload(); return; }
     if (switching || !e.key || typeof e.newValue !== "string") return;

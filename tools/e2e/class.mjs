@@ -138,7 +138,12 @@ async function device(name, opts = {}) {
 }
 const hold = (d, method) => { let go; d.held = 0; d.hold = { method, until: new Promise(r => { go = r; }) }; return () => { d.hold = null; go(); }; };
 // Calls the engine on the page: Loopy.classes[name](...args).
-const engine = (page, name, ...args) => page.evaluate(async ([name, args]) => { await Loopy.load("class"); return Loopy.classes[name](...args); }, [name, args]);
+const engine = async (page, name, ...args) => {
+  const out = await page.evaluate(async ([name, args]) => { await Loopy.load("class"); return Loopy.classes[name](...args); }, [name, args]);
+  // A save that brought a new level or age loads the page again: wait for that page.
+  if (name === "save") { await wait(500); await ready(page); }
+  return out;
+};
 const ready = page => until(() => page.evaluate(() => !!(window.Loopy && Loopy.classes && !document.documentElement.classList.contains("loopy-building"))));
 const stars = page => page.evaluate(() => Loopy.rewards.get().stars);
 const earn = (page, n) => page.evaluate(n => { for (let i = 0; i < n; i++) Loopy.rewards.correct("plus-minus", i + 1, null); }, n);
@@ -320,6 +325,7 @@ async function engineTests() {
     await ready(game);
     older();
     const both = await Promise.all([engine(B.page, "finish"), engine(game, "finish").catch(e => ({ why: e.message }))]);
+    await wait(1000);   // the window that was not first reloads: the pupil is gone
     check("Two class/ windows finishing: the pupil is saved and cleared once", both[0].ok === true && await serverStars(PANDA) === 7 && !pupilKeys(await store(B.page)).length, JSON.stringify(both));
 
     // 4. The next pupil is not cleared by a window still finishing the last one.
@@ -506,9 +512,33 @@ async function rewrite(p, change) {
   const b = await lock(p.keys.k, p.keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(data)).toString("base64"));
   classes.db.prepare("UPDATE pupils SET b = ?, e = ? WHERE c = ? AND n = ?").run(b, Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), p.c, p.n);
 }
+// The same for the class info in the copy.
+async function rewriteInfo(p, change) {
+  const data = await serverCopy(p);
+  change(data.c);
+  const b = await lock(p.keys.k, p.keys.i, "LOOPY2-J" + Buffer.from(JSON.stringify(data)).toString("base64"));
+  classes.db.prepare("UPDATE pupils SET b = ?, e = ? WHERE c = ? AND n = ?").run(b, Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("hex"), p.c, p.n);
+}
 const serverB = p => classes.db.prepare("SELECT b FROM pupils WHERE c = ? AND n = ?").get(p.c, p.n).b;
 const mine = (page, keys) => page.evaluate(keys => Object.fromEntries(keys.map(k => [k, localStorage.getItem("loopy.kid.1000001." + k)])), keys);
 const set = (page, values) => page.evaluate(v => Object.entries(v).forEach(([k, x]) => Loopy.store.set(k, x)), values);
+// Marks the open page, to see whether it is loaded again.
+const mark = page => page.evaluate(() => { window.stayed = 1; });
+const stayed = page => page.evaluate(() => !!window.stayed);
+const reloaded = async (page, ms = 15000) => await until(async () => !(await stayed(page)), ms) && ready(page);
+// The page shown again after 130 seconds away, or hidden (the events are made here, the clock is moved).
+const show = (page, state = "visible") => page.evaluate(state => {
+  const real = Date.now;
+  Date.now = () => real() + 130000;
+  Object.defineProperty(document, "visibilityState", { get: () => state, configurable: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+  Date.now = real;
+}, state);
+// Fills the storage to the last letter.
+const fill = page => page.evaluate(() => {
+  let i = 0;
+  for (let size = 1 << 20; size; size >>= 1) for (;;) try { localStorage.setItem("fill" + i++, "x".repeat(size)); } catch (e) { break; }
+});
 
 async function followUps() {
   const big = await bigClass();
@@ -526,22 +556,35 @@ async function followUps() {
   const first = { "bm.level.a8": "1", "ct.best": "5", "ct.best2": "6", "mw.listEn": "[\"cat\"]", "loopy.ageOffset": "0", "st.mode": "a" };
   const later = { "bm.level.a8": "4", "ct.best": "15", "ct.best2": "16", "mw.listEn": "[\"dog\",\"fish\"]", "loopy.ageOffset": "3", "st.mode": "b" };
   const p1 = await big.pupil(1), one = await device("forgotten"), two = await device("other tablet");
-  await joinBig(one, p1);
+  await joinBig(one, p1, BASE);
   await set(one.page, first);
   await save(one);
-  await one.page.close();   // forgotten: nobody said "I'm done"
+  await mark(one.page);   // forgotten: nobody said "I'm done", the home page stays open
   await joinBig(two, p1);
   await set(two.page, later);
   older();
   await leave(two);
   older();
-  one.page = await one.open(BASE);
-  await ready(one.page);
+  await show(one.page);
+  check("A page shown again after 2 minutes reads the server, and a newer age loads it again", await reloaded(one.page));
   await until(async () => JSON.stringify(await mine(one.page, KEYS)) === JSON.stringify(later), 15000);
   await wait(1500);
   const onTablet = await mine(one.page, KEYS), onServer = (await serverCopy(p1)).p[0];
   check("A forgotten tablet takes the pupil's newer things", JSON.stringify(onTablet) === JSON.stringify(later), JSON.stringify(onTablet));
   check("and does not roll them back on the server", onServer.g["bm.level.a8"] === "4" && onServer.g["ct.best"] === "15" && onServer.g["ct.best2"] === "16" && onServer.g["mw.listEn"] === later["mw.listEn"] && onServer.age === 3 && onServer.g["st.mode"] === "b", JSON.stringify([onServer.g, onServer.age]));
+
+  const ages = await one.page.evaluate(() => {
+    const was = Loopy.getAge() - Loopy.defaultAge();
+    document.getElementById("age-up").click();
+    const up = localStorage.getItem("loopy.kid.1000001.loopy.ageOffset");
+    document.getElementById("age-down").click();
+    return [was, up].join();
+  });
+  check("and one tap on + counts from the new age, not the old one", ages === "3,4", ages);
+  await mark(one.page);
+  await save(one);
+  await wait(1500);
+  check("The next read changes nothing, so the page stays", await stayed(one.page));
 
   // And the other way: its own change that is not saved yet stays, the rest comes from the server.
   await joinBig(two, p1);
@@ -557,6 +600,13 @@ async function followUps() {
   await save(two);
   await save(one);
   check("also when the other one is higher", (await mine(one.page, ["ct.best"]))["ct.best"] === "60" && (await serverCopy(p1)).p[0].g["ct.best"] === "60");
+  // A map of best scores is merged entry by entry.
+  await set(one.page, { "tt.best": '{"mul:2":9,"mul:3":4}' });
+  await set(two.page, { "tt.best": '{"mul:2":5,"div:5":7}' });
+  await save(two);
+  await save(one);
+  const tt = JSON.parse((await serverCopy(p1)).p[0].g["tt.best"]);
+  check("Best scores of Times Sprint changed in both places: the higher one for each choice", tt["mul:2"] === 9 && tt["mul:3"] === 4 && tt["div:5"] === 7 && (await mine(one.page, ["tt.best"]))["tt.best"] === JSON.stringify(tt), JSON.stringify(tt));
   await two.page.goto(PLAIN);
   await ready(two.page);
   await leave(two);
@@ -583,9 +633,23 @@ async function followUps() {
     const day = Loopy.dayKey(0), ask = async child => !!(await Loopy.backup.pupilIn(pack(child))).old;
     return [await ask({ rewards: { best: { "new-game": 1 } } }), await ask({ rewards: { played: ["new-game"] } }), await ask({ recent: { "new-game": [1] } }),
       await ask({ log: { days: { [day]: { "new-game": [1, 0] } } } }), await ask({ log: { wrong: [{ d: day, g: "new-game" }] } }), await ask({ newField: 1 }),
-      await ask({ rewards: { best: { clock: 1 } }, daily: {}, log: { days: {}, wrong: [] }, recent: { clock: [1] }, age: 0, read: null, g: {} })].join();
+      await ask({ rewards: { best: { clock: 1 } }, daily: {}, log: { days: {}, wrong: [] }, recent: { clock: [1] }, age: 0, read: null, g: {} }),
+      await ask({ rewards: { x: 1 } }), await ask({ daily: { x: 1 } }), await ask({ log: { x: 1 } }), await ask({ log: { wrong: [{ d: day, x: 1 }] } })].join();
   });
-  check("A game this loopy does not know, or a new field, reads as newer; a normal copy does not", kinds === "true,true,true,true,true,true,false", kinds);
+  check("A game this loopy does not know, or a new field, reads as newer; a normal copy does not", kinds === "true,true,true,true,true,true,false,true,true,true,true", kinds);
+  const all = await one.page.evaluate(async () => {
+    Loopy.GAMES.forEach(g => {
+      Loopy.rewards.correct(g, 11, { k: "add" });
+      Loopy.rewards.wrong(g, { q: "1+1", a: "2", y: "3", k: "add", r: "1:1" });
+    });
+    const log = JSON.parse(Loopy.store.get("loopy.log"));
+    log.wrong[0].f = 1;
+    Loopy.store.set("loopy.log", JSON.stringify(log));
+    Loopy.daily.finish();
+    const got = await Loopy.backup.pupilIn(await Loopy.backup.pupilOut({ v: 1 }), () => true, null);
+    return { old: !!got.old, games: Loopy.GAMES.length, played: Loopy.rewards.get().played.length, wrong: log.wrong.length };
+  });
+  check("What this loopy saves for every game does not read as newer", !all.old && all.wrong === all.games && all.played >= all.games - 1, JSON.stringify(all));
   const p2 = await big.pupil(2), D = await device("older loopy");
   await joinBig(D, p2);
   await earn(D.page, 2);
@@ -608,26 +672,60 @@ async function followUps() {
   await joinBig(E, p3);
   await E.page.evaluate(() => localStorage.setItem("loopy.kid.1000001.loopy.recent", '{"new-game":[1]}'));
   const kept = serverB(p3);
-  await earn(E.page, 1);
-  await E.page.evaluate(() => localStorage.setItem("loopy.kid.1000001.loopy.recent", '{"new-game":[1]}'));
+  await set(E.page, { "st.mode": "to send" });
   older();
   out = await engine(E.page, "done", true);
   check("What a newer loopy saved on the device is not sent over either", out.why === "old" && serverB(p3) === kept && !!(await joined(E.page)), JSON.stringify(out));
 
-  // A full storage while playing: the newest stars are only in the page.
+  // A full storage while playing: the newest stars are only in the game's page.
   const p4 = await big.pupil(4), F = await device("fills up");
-  await joinBig(F, p4);
+  await joinBig(F, p4, GAME);
   await earn(F.page, 1);
   await save(F);
-  await F.page.evaluate(() => {
-    let i = 0;
-    for (let size = 1 << 20; size; size >>= 1) for (;;) try { localStorage.setItem("fill" + i++, "x".repeat(size)); } catch (e) { break; }
-  });
+  await fill(F.page);
   await earn(F.page, 12);
   older();
-  out = await engine(F.page, "done");
-  check("Stars that did not fit on the device: I'm done says full and stays", out.why === "full" && !(await joined(F.page)).out, JSON.stringify([out, await stars(F.page)]));
+  await F.page.goto(BASE);
+  await ready(F.page);
+  await F.page.click("#class-bar button");
+  check("Stars that did not fit in a game: I'm done on the home page says full and stays", await says(F.page, ".cb-state", WORDS.en.full) && !(await joined(F.page)).out && F.page.url() === BASE);
   await F.page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("fill")).forEach(k => localStorage.removeItem(k)));
+
+  // Memory ahead of the storage with no write that failed (as after a merge) is not a full device.
+  const p10 = await big.pupil(10), J = await device("memory ahead");
+  await joinBig(J, p10);
+  await earn(J.page, 5);
+  await save(J);
+  const five = await J.page.evaluate(() => localStorage.getItem("loopy.kid.1000001.loopy.rewards"));
+  await earn(J.page, 2);
+  await J.page.evaluate(v => localStorage.setItem("loopy.kid.1000001.loopy.rewards", v), five);
+  older();
+  let done = await engine(J.page, "done");
+  check("More stars in the page than on the device, nothing failed: I'm done does not say full", done.ok === true, JSON.stringify(done));
+
+  // All is on the server, but the note of it does not fit: the pupil can still leave.
+  const p11 = await big.pupil(11), K = await device("no room");
+  await K.ctx.addInitScript(() => {
+    const real = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === "loopy.classSync" && sessionStorage.getItem("t.full")) throw new Error("full");
+      return real.call(this, k, v);
+    };
+  });
+  await joinBig(K, p11, BASE);
+  await earn(K.page, 2);
+  older();
+  await K.page.evaluate(() => sessionStorage.setItem("t.full", "1"));
+  await set(K.page, { "st.mode": "sent" });
+  const why11 = await save(K);
+  check("A save that cannot be noted on the device says full", why11 === "full" && (await serverCopy(p11)).p[0].g["st.mode"] === "sent", why11);
+  older();
+  const d11 = await engine(K.page, "done");
+  await K.page.goto(CLASS);
+  await ready(K.page);
+  older();
+  const f11 = await engine(K.page, "finish");
+  check("I'm done still takes them off when all is on the server", d11.ok === true && f11.ok === true && !(await joined(K.page)), JSON.stringify([d11, f11]));
 
   // A clock that went back: a time in the future does not put off the next save.
   const p5 = await big.pupil(5), G = await device("clock");
@@ -680,6 +778,109 @@ async function followUps() {
   await I.page.evaluate(() => { localStorage.setItem("loopy.kid.1.wm.words", "de"); localStorage.setItem("loopy.kid.1000001.wm.words", "de"); Loopy.setLang("de"); });
   await until(() => I.page.evaluate(() => Loopy.lang === "de"));
   check("and without a pupil every pick, as before", await I.page.evaluate(() => !localStorage.getItem("loopy.kid.1.wm.words") && !localStorage.getItem("loopy.kid.1000001.wm.words")));
+  const asked = I.log.length;
+  await show(I.page, "hidden");
+  await show(I.page);
+  await I.page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await wait(1000);
+  check("With nobody in, showing or hiding a page asks nothing", I.log.length === asked, I.log.slice(asked).join());
+
+  // An open game whose level a read changed is loaded again, once.
+  const p12 = await big.pupil(12), L = await device("open game"), BOX = BASE + "math/box-multiply/";
+  const level = (p, v) => rewrite(p, c => { c.g["bm.level.a8"] = v; });
+  await joinBig(L, p12, BOX);
+  await set(L.page, { "bm.level.a8": "2" });
+  await save(L);
+  await level(p12, "5");
+  await mark(L.page);
+  await save(L);
+  check("A level from the server loads the open game again", await reloaded(L.page) && (await mine(L.page, ["bm.level.a8"]))["bm.level.a8"] === "5");
+  await mark(L.page);
+  await save(L);
+  await wait(1500);
+  check("and only once", await stayed(L.page));
+
+  // A page shown from the back cache (the event is made here) reads the server.
+  await level(p12, "3");
+  await mark(L.page);
+  await L.page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  check("A pageshow from the back cache reads the server and takes its level", await reloaded(L.page) && (await mine(L.page, ["bm.level.a8"]))["bm.level.a8"] === "3");
+
+  // "I'm done" that failed: the pupil can read why, the page is loaded again when it is next hidden.
+  await L.page.goto(BASE);
+  await ready(L.page);
+  await wait(1500);
+  await level(p12, "4");
+  await set(L.page, { "st.mode": "to send" });
+  env.CLASSES = noSaves;
+  older();
+  await mark(L.page);
+  await L.page.click("#class-bar button");
+  check("After an I'm done that failed the page stays, with the reason", await says(L.page, ".cb-state", WORDS.en.breakBar) && (await wait(1500), await stayed(L.page)));
+  env.CLASSES = classes;
+  older();
+  await show(L.page, "hidden");
+  check("and is loaded again once it is hidden", await reloaded(L.page));
+
+  // The answer to a save is lost, and the page closed: what was sent is still the base.
+  const p13 = await big.pupil(13), M = await device("lost answer");
+  await joinBig(M, p13);
+  await set(M.page, { "bm.level.a8": "3" });
+  await save(M);
+  await set(M.page, { "bm.level.a8": "4" });
+  M.net = "lost";
+  await save(M);
+  await M.page.reload();
+  await ready(M.page);
+  await set(M.page, { "bm.level.a8": "3" });
+  await save(M);
+  check("A level changed back after a lost answer stays", (await mine(M.page, ["bm.level.a8"]))["bm.level.a8"] === "3" && (await serverCopy(p13)).p[0].g["bm.level.a8"] === "3", (await mine(M.page, ["bm.level.a8"]))["bm.level.a8"]);
+
+  // The page closes right after a read, before anything is sent: what was read is the base.
+  await level(p13, "3");
+  await set(M.page, { "st.mode": "start" });
+  await save(M);
+  await level(p13, "5");
+  await set(M.page, { "st.mode": "to send" });
+  await M.page.evaluate(() => { window.held = 0; crypto.subtle.encrypt = () => { window.held = 1; return new Promise(() => {}); }; Loopy.classes.save(); });
+  await until(() => M.page.evaluate(() => window.held === 1));
+  await M.page.reload();
+  await ready(M.page);
+  await set(M.page, { "bm.level.a8": "3" });
+  await save(M);
+  check("A read is noted before anything is sent", (await serverCopy(p13)).p[0].g["bm.level.a8"] === "3", (await serverCopy(p13)).p[0].g["bm.level.a8"]);
+
+  // A copy full of keys may be cut: what it lacks stays.
+  await rewrite(p13, c => { c.g = Object.fromEntries(Array.from({ length: 300 }, (_, i) => ["zz.k" + i, "1"])); });
+  await save(M);
+  check("A key missing from a copy full of keys stays", (await mine(M.page, ["bm.level.a8"]))["bm.level.a8"] === "3", JSON.stringify(await mine(M.page, ["bm.level.a8"])));
+
+  // Keys with the names of built-in things, and "age" or "read" among the game keys.
+  const p14 = await big.pupil(14), N = await device("odd keys");
+  await joinBig(N, p14);
+  await set(N.page, { "loopy.ageOffset": "1", "loopy.readAloud": "off" });
+  await save(N);
+  await rewrite(p14, c => { c.g = JSON.parse('{"constructor":"a","toString":"b","__proto__":"c","age":"99","read":"zz"}'); });
+  const why14 = await save(N);
+  const odd = await mine(N.page, ["constructor", "toString", "loopy.ageOffset", "loopy.readAloud", "__proto__", "age", "read"]);
+  check("Game keys called constructor or toString arrive; age and read among them change nothing", why14 === "" && odd.constructor === "a" && odd.toString === "b" && odd["loopy.ageOffset"] === "1" && odd["loopy.readAloud"] === "off" && odd.age === null && odd.read === null, why14 + JSON.stringify(Object.entries(odd)));
+
+  // An older loopy, told by the number of games.
+  const p15 = await big.pupil(15), O = await device("count");
+  await joinBig(O, p15);
+  await set(O.page, { "st.mode": "one" });
+  await save(O);
+  const count = await O.page.evaluate(() => [Loopy.GAMES.length, JSON.parse(localStorage.getItem("loopy.classSync")).g]);
+  check("The number of games goes with the copy and is noted on the device", count[1] === count[0] && (await serverCopy(p15)).c.games === count[0], JSON.stringify([count, (await serverCopy(p15)).c]));
+  await O.page.evaluate(n => { const s = JSON.parse(localStorage.getItem("loopy.classSync")); s.g = n; localStorage.setItem("loopy.classSync", JSON.stringify(s)); }, count[0] + 1);
+  await set(O.page, { "st.mode": "two" });
+  const sentB = serverB(p15), why15 = await save(O);
+  check("A newer loopy was used here: says old and saves nothing", why15 === "old" && serverB(p15) === sentB, why15);
+  const P = await device("count join");
+  await P.page.goto(PLAIN);
+  await rewriteInfo(p15, c => { c.games = count[0] + 1; });
+  const why16 = await engine(P.page, "join", big.made.code, p15.own);
+  check("A copy a newer loopy wrote cannot be joined by an older one", why16.why === "old" && !(await joined(P.page)), JSON.stringify(why16));
 }
 
 // What the home page's bar and the class page do in the follow-ups.
@@ -897,7 +1098,7 @@ async function backCache() {
     await page.goto(PLAIN);
     await back();
     const home = await persisted();
-    check("The home page from the back cache starts afresh after a join", home === "/loopy/" && await until(async () => !(await page.evaluate(() => window.stayed)), 8000), home || "not persisted");
+    check("A home page from the back cache starts afresh when it reads another loopy.class (faked here)", home === "/loopy/" && await until(async () => !(await page.evaluate(() => window.stayed)), 8000), home || "not persisted");
   } finally {
     await browser.close();
     browser = off;

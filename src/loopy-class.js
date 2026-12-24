@@ -9,8 +9,10 @@
 //                     j: a random mark for this join, out: 0, 1 (saving to leave) or 2 (leave even if not saved) }
 //   loopy.classSync { j, e: the server's hash of the copy last read or saved, h: hash of the code last sent or got,
 //                     s: stars in the server's copy, t: time of the last save, d: the day the class ends,
-//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name }, unknown fields kept),
-//                     f: fingerprints of each g key, age and read aloud in that copy (loopy-backup.js "three") }
+//                     x: 1 when changes wait, c: the class info in the copy ({ v, n, name, games }, unknown fields kept),
+//                     g: the number of games of the newest loopy used here (an older one says "old"),
+//                     f: fingerprints of each g key, age and read aloud in that copy (loopy-backup.js "three"),
+//                     p: { e, h, s, f } of a copy on its way, the base when its answer got lost }
 // The "why" words the functions give: "bad" (not all letters), "no" (no such codes), "offline", "busy" (too many
 // requests, try again), "break" (the server or this page cannot), "card" (the card does not work any more), "ended",
 // "copy" (the copy does not open), "full" (no room here), "other" (another pupil could not be saved first),
@@ -49,6 +51,9 @@
   // The pupil this page started with (undefined on a page that started without one).
   var mine = Loopy.kids.pupil;
   var pending = null, timer = null, pushed = 0, changes = 0, tries = 0, joins = 0, tell = [];
+  // stale: a read changed what this page keeps in memory. held: "I'm done" or a join is running. met: the last read.
+  var stale = false, held = false, met = 0, FULL = "loopy.classFull";
+  var spare = null;   // [what is stored, what should be] of "loopy.classSync" after a write that failed (storage full)
   var status = { state: "saved", time: 0 };
 
   // ---- saved state ----
@@ -65,11 +70,22 @@
   function ensure(me) { if (!still(me)) throw new Error("changed"); }
   function readSync(me) {
     var s;
-    try { s = JSON.parse(localStorage.getItem(SYNC)); } catch (e) { s = null; }
+    try {
+      var raw = localStorage.getItem(SYNC);
+      s = JSON.parse(spare && spare[0] === raw ? spare[1] : raw);
+    } catch (e) { s = null; }
     if (!s || s.j !== me.j) s = {};
-    return { j: me.j, e: hex32(s.e), h: hex32(s.h), s: num(s.s), t: num(s.t), d: num(s.d), x: s.x === 1 ? 1 : 0, c: s.c && typeof s.c === "object" ? s.c : null, f: s.f && typeof s.f === "object" ? s.f : null };
+    return { j: me.j, e: hex32(s.e), h: hex32(s.h), s: num(s.s), t: num(s.t), d: num(s.d), x: s.x === 1 ? 1 : 0, c: s.c && typeof s.c === "object" ? s.c : null, f: s.f && typeof s.f === "object" ? s.f : null,
+      g: num(s.g), p: s.p && typeof s.p === "object" ? s.p : null };
   }
-  function writeSync(me, sy) { if (still(me)) try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) {} }
+  // false when it did not fit: this page then goes on from the one in memory.
+  function writeSync(me, sy) {
+    if (!still(me)) return true;
+    var text = JSON.stringify(sy);
+    try { localStorage.setItem(SYNC, text); spare = null; return true; } catch (e) { spare = [localStorage.getItem(SYNC), text]; return false; }
+  }
+  // In the middle of a round: a change noted meanwhile stays noted.
+  function keepSync(me, sy) { if (readSync(me).x) sy.x = 1; writeSync(me, sy); }
   function writeClass(me) { try { localStorage.setItem(CLASS, JSON.stringify(me)); return true; } catch (e) { return false; } }
   // Everything saved for the pupil, { full key: text }, in key order.
   function things() {
@@ -84,6 +100,16 @@
     var raw = null;
     try { raw = JSON.parse(localStorage.getItem(KID + "loopy.rewards")); } catch (e) {}
     return Loopy.rewards.clean(raw).stars;
+  }
+  // Did stars of this join not fit on the device? The tab notes how many the page had, for "I'm done" on the next page.
+  function lost(me) {
+    var n = 0, have = Loopy.rewards.get().stars;
+    try { var note = JSON.parse(sessionStorage.getItem(FULL)); if (note && note.j === me.j) n = num(note.s); } catch (e) {}
+    if (Loopy.store.full && have > Math.max(n, stars())) {
+      n = have;
+      try { sessionStorage.setItem(FULL, JSON.stringify({ j: me.j, s: n })); } catch (e) {}
+    }
+    return n > stars();
   }
 
   // ---- the copy into IndexedDB (loopy.js "Safe keeping") ----
@@ -193,15 +219,21 @@
     if (got.old) throw new Error("old");
     announce(before);
     if (got.full) throw new Error("full");
-    sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c; sy.f = got.f;
+    if (got.moved) stale = true;
+    got.c.games = Loopy.GAMES.length;
+    sy.e = hex32(r.j.e); sy.d = num(r.j.d); sy.s = got.stars; sy.c = got.c; sy.f = got.f; sy.p = null;
     sy.h = got.same ? await hash(await B.pupilOut(got.c, MAX)) : "";
   }
   // Sends the locked copy in pending: 200 (saved) or 412 (the server has another one). Anything else throws.
   async function post(me, sy) {
-    var p = pending, r = await send("POST", "/p/" + me.i + "?e=" + p.e, { k: me.w, b: p.b });
+    var p = pending;
+    // Noted before it goes, with the hash the server will give it: the answer may never come.
+    sy.p = { e: await hash(p.b), h: p.h, s: p.s, f: p.f };
+    keepSync(me, sy);
+    var r = await send("POST", "/p/" + me.i + "?e=" + p.e, { k: me.w, b: p.b });
     ensure(me);
     if (r.n === 200) {
-      sy.e = hex32(r.j.e); sy.h = p.h; sy.s = p.s; sy.f = p.f;
+      sy.e = hex32(r.j.e); sy.h = p.h; sy.s = p.s; sy.f = p.f; sy.p = null;
       pushed = Date.now(); pending = null;
       return 200;
     }
@@ -212,14 +244,21 @@
   }
   // true when all that is here is saved. quick: the page is hidden, so no read and one POST at most.
   async function cycle(me, sy, quick) {
-    var B = await backup();
+    var B = await backup(), games = Loopy.GAMES.length;
+    if (sy.g > games || sy.c && num(sy.c.games) > games) throw new Error("old");
+    sy.g = games;
+    if (sy.c) sy.c.games = games;
     for (var turn = 0; turn < 2; turn++) {
       if (pending && pending.j === me.j) { await post(me, sy); if (quick) return false; }
       if (!quick) {
         // Fewer stars here than the server has: the whole copy comes first.
         var r = await send("GET", "/p/" + me.i + "?e=" + (stars() < sy.s ? "" : sy.e));
         ensure(me);
-        if (r.n === 200) await take(me, sy, r, B);
+        if (r.n === 200) {
+          if (sy.p && sy.p.e === r.j.e) sy.f = sy.p.f;   // the copy that got no answer did arrive
+          await take(me, sy, r, B);
+          keepSync(me, sy);
+        }
         else if (r.n !== 204) throw new Error(reason(r.n, sy));
       }
       if (!sy.e || !sy.c) return false;   // never a save before a read
@@ -245,7 +284,8 @@
     if (!still(me)) return "changed";
     sy.x = !why && all && changes === seen ? 0 : 1;
     if (!why && all) sy.t = Date.now();
-    writeSync(me, sy);
+    if (!writeSync(me, sy) && !why) why = "full";
+    if (!why && !quick) met = Date.now();
     say(why || (sy.x ? "unsaved" : "saved"), sy.t);
     if (why === "busy") later(WAITS[Math.min(tries++, 4)] * 1000);
     else if (!why && sy.x) later();
@@ -274,7 +314,7 @@
     Loopy.store.stop();
     localStorage.removeItem(CLASS);
     clear();
-    try { sessionStorage.removeItem("loopy.report"); } catch (e) {}
+    try { sessionStorage.removeItem("loopy.report"); sessionStorage.removeItem(FULL); } catch (e) {}
     pending = null;
     clearTimeout(timer); timer = null;
     keepSoon();
@@ -302,6 +342,7 @@
     if (!n) return fail("copy");
     var keep = false, base = null;
     if (cur) {
+      if (readSync(cur).g > Loopy.GAMES.length) return fail("old");
       // A new card for the pupil who is in (same class and place, and the old card is shut): what is here stays. No
       // class info: a join with the new card stopped between writing "loopy.classSync" and "loopy.class".
       var old = readSync(cur), was = old.c;
@@ -322,8 +363,9 @@
     if (res && res.old) return fail("old");
     if (!res || res.full) return none();
     var a = ANIMALS[n - 1];
+    res.c.games = Loopy.GAMES.length;
     var me = { v: 1, i: keys.i, w: keys.w, k: keys.k, n: n, pic: a[0], en: a[1], de: a[2], j: hex(crypto.getRandomValues(new Uint8Array(8))), out: 0 };
-    var sy = { j: me.j, e: hex32(r.j.e), h: res.same ? await hash(await B.pupilOut(res.c, MAX)) : "", s: res.stars, t: Date.now(), d: num(r.j.d), x: res.same ? 0 : 1, c: res.c, f: res.f };
+    var sy = { j: me.j, e: hex32(r.j.e), h: res.same ? await hash(await B.pupilOut(res.c, MAX)) : "", s: res.stars, t: Date.now(), d: num(r.j.d), x: res.same ? 0 : 1, c: res.c, f: res.f, g: Loopy.GAMES.length };
     // "loopy.class" last: until it is there, nobody has joined.
     try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) { return none(); }
     if (!writeClass(me)) return none();
@@ -333,8 +375,10 @@
   function join(classCode, ownCode) {
     var cc = clean(classCode, CC), own = clean(ownCode, OWN);
     if (!cc || !own) return Promise.resolve(fail("bad"));
+    held = true;
     return derive(cc, own).then(function (keys) { return locked(function () { return enter(keys); }); })
-      .catch(function (e) { return fail(/^(offline|copy|full|old)$/.test(e.message) ? e.message : "break"); });
+      .catch(function (e) { return fail(/^(offline|copy|full|old)$/.test(e.message) ? e.message : "break"); })
+      .then(function (r) { if (!("ok" in r)) held = false; return r; });
   }
 
   // ---- "I'm done" ----
@@ -343,14 +387,15 @@
   function done(anyway) {
     var me = current();
     if (!me) return Promise.resolve({ ok: true });
-    return locked(async function () {
+    held = true;
+    var job = locked(async function () {
       var name = me[Loopy.lang];
-      // A full storage while playing: the newest stars are only in the page, so they could not be saved.
-      if (Loopy.rewards.get().stars > stars()) return { why: "full", name: name };
+      // A full storage while playing: the newest stars never got onto the device, so they could not be saved.
+      if (lost(me)) return { why: "full", name: name };
       var why = await push(me), out = /** @type {1 | 2} */ (1);
-      if (why && !dead(why)) return { why: why, name: name };
-      if (why && !await saved(me)) {
-        if (!anyway) return { why: why, name: name };
+      // A dead card or a full device: they may still go when all of it is on the server.
+      if (why && !((dead(why) || why === "full") && await saved(me))) {
+        if (!dead(why) || !anyway) return { why: why, name: name };
         out = 2;
       }
       var c = readClass();
@@ -360,6 +405,9 @@
       Loopy.store.stop();
       return { ok: true };
     });
+    // Staying after all: the page is loaded again later, once the pupil could read why.
+    job.then(function (r) { if (!("ok" in r)) held = false; }, function () { held = false; });
+    return job;
   }
   // On class/ with a pupil who is leaving: checks once more, then takes them off. { ok, forced: not all was saved,
   // name, pic } or { why, name }
@@ -374,7 +422,7 @@
       for (var turn = 0; turn < 3; turn++) {
         why = await push(me);
         var force = dead(why) && me.out === 2;
-        if (why && !(dead(why) && (force || await saved(me)))) break;
+        if (why && !(force || (dead(why) || why === "full") && await saved(me))) break;
         if (await leave(me, force)) return Object.assign({ ok: true, forced: force }, kid);
         why = "changed";
       }
@@ -390,9 +438,16 @@
   }
 
   // ---- when to save ----
+  // A read changed a level, the age or read aloud, which the open page keeps in memory and would write back.
+  function again() {
+    if (!stale || held) return;
+    stale = false;
+    Loopy.store.stop();
+    location.reload();
+  }
   function save() {
     var me = current();
-    return me && !me.out ? locked(function () { return round(me); }) : Promise.resolve("changed");
+    return me && !me.out ? locked(function () { return round(me).then(function (why) { again(); return why; }); }) : Promise.resolve("changed");
   }
   // 20 to 30 seconds after a change, at most every 2 minutes. ms: a wait the server asked for.
   function later(ms) {
@@ -407,6 +462,7 @@
   function changed() {
     var me = current();
     if (!me || me.out) return;
+    lost(me);
     changes++;
     var sy = readSync(me);
     if (!sy.x) { sy.x = 1; writeSync(me, sy); }
@@ -494,17 +550,27 @@
   }
   var first = readSync(mine);
   pushed = first.t;
+  if (first.g < Loopy.GAMES.length) { first.g = Loopy.GAMES.length; writeSync(mine, first); }
+  lost(mine);
   status = { state: first.x ? "unsaved" : "saved", time: first.t };
   if (soon) Loopy.keep.soon = function () { soon(); changed(); };
   var box = document.getElementById("class-bar");
   if (box) bar(box);
   document.addEventListener("visibilitychange", function () {
-    if (!waiting()) return;
-    if (document.visibilityState !== "hidden") { later(); return; }
     var me = current();
+    if (!me || me.out) return;
+    if (document.visibilityState !== "hidden") {
+      // Away for a while: another device may have saved since, so read before the child plays on.
+      if (Math.abs(Date.now() - Math.max(met, readSync(me).t)) > GAP) save(); else if (waiting()) later();
+      return;
+    }
+    var send = waiting();
+    if (!send && !stale) return;
     clearTimeout(timer); timer = null;
-    locked(function () { return round(me, true); });
+    locked(function () { return (send ? round(me, true) : Promise.resolve("")).then(again); });
   });
+  // Back from the browser's Back cache (loopy.js reloads it when the pupil changed).
+  window.addEventListener("pageshow", function (e) { if (e.persisted) save(); });
   window.addEventListener("online", function () { if (waiting()) save(); });
   // The home page saves and reads when it opens; other pages only when something here is not saved yet.
   if (Loopy.little.isHome) save();

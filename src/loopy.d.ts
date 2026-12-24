@@ -27,6 +27,8 @@ interface LoopyStore {
   watch(k: string, fn: (text: string) => void): void;
   /** Ends saving until the page reloads. */
   stop(): void;
+  /** True once something did not fit (a full storage). */
+  full?: boolean;
 }
 
 interface LoopyKid {

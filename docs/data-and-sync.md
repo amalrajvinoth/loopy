@@ -18,7 +18,7 @@ Family sync keeps the stars the same on all a family's devices, by themselves. O
 
 ## Class codes
 
-Class codes for schools are being built and are **not open yet**: no page links to them and nobody can make a class. A pupil's stars are then kept on the school device and, locked, on the server until they tap **I'm done**, which saves and takes them off the device. The family's stars are not touched. A device that was forgotten does not roll the pupil back: each game setting it did not change since its last save is taken from the server.
+Class codes for schools are being built and are **not open yet**: no page links to them and nobody can make a class. A pupil's stars are then kept on the school device and, locked, on the server until they tap **I'm done**, which saves and takes them off the device. The family's stars are not touched. A forgotten device does not roll the pupil back: a level, word list or setting it did not change since its last save comes from the server, and the higher best score wins. When both devices changed the same word list or level, the one that saves last keeps its own.
 
 ## News for grown-ups
 
