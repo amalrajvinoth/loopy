@@ -48,7 +48,8 @@
 // (a zone rate-limit rule, once loopy has its own domain). Nothing is lost: a device that gets 429 for a
 // family copy keeps everything in its own browser and tries again later.
 // Once a day the scheduled job (wrangler.toml) deletes old copies (not written for 400 days), old
-// emails (saved 2 years ago), old sign-in rows, sessions and accounts with their kept family code (no sign-in for 2 years), kept codes of copies that expired, the report counts of earlier days, writes one row of counts into the stats table and, last, deletes ended classes.
+// emails (saved 2 years ago), old sign-in rows, sessions and accounts with their kept family code (no sign-in for 2 years), kept codes of copies that expired, the report counts of earlier days, writes one row of counts into the stats table and, last, deletes the pupils of ended classes and
+// later their rows (also when an earlier step failed).
 
 import { auth, busy, nightly, sha } from "./auth.js";
 import { classes, nightly as classesNightly } from "./classes.js";
@@ -192,45 +193,53 @@ export default {
     return send(200, { e });
   },
 
-  // Once a day: delete copies nobody has written for KEEP_DAYS days and emails saved KEEP_MAIL_DAYS ago,
-  // then write today's row of counts (replacing it if the job ran twice).
+  // Once a day. The class clean-up runs also when the family part fails, whose error then goes on (the job shows red).
   async scheduled(event, env) {
     const now = Date.now();
-    const cut = now - KEEP_DAYS * 86400000;
-    // An email linked to a copy that expires would keep pointing at it: drop those links first, then delete the
-    // copies. Set-based, up to 99 ids per statement (D1 allows 100 bound values), all in one batch per database, so a night stays
-    // at 48 or fewer of the free plan's 50 queries (with the testers delete and the 2 for ended classes at the end). At most 693 copies a
-    // night; the rest go the next night.
-    const old = await env.DB.prepare("SELECT id FROM families WHERE t < ? LIMIT 693").bind(cut).all();
-    const ids = (old.results || []).map(r => r.id);
-    const chunks = [];
-    for (let i = 0; i < ids.length; i += 99) chunks.push(ids.slice(i, i + 99));
-    const marks = c => "(" + c.map(() => "?").join(", ") + ")";
-    if (env.GROWNUPS && chunks.length) {
-      await env.GROWNUPS.batch(chunks.flatMap(c => [
-        env.GROWNUPS.prepare("UPDATE grownups SET f = NULL WHERE f IN " + marks(c)).bind(...c),
-        env.GROWNUPS.prepare("UPDATE accounts SET f = NULL WHERE f IN " + marks(c)).bind(...c),
-        env.GROWNUPS.prepare("DELETE FROM kept WHERE f IN " + marks(c)).bind(...c)
-      ]));
+    try {
+      await familyNight(env, now);
+    } finally {
+      // Ended classes (sync/classes.js). Not fatal, so it can never stop or hide anything of the family part.
+      if (env.CLASSES) { try { await classesNightly(env.CLASSES, now); } catch (e) {} }
     }
-    // The age is checked again in the delete, so a copy written since the list was read stays. 99 ids and the age
-    // make at most 100 bound values.
-    if (chunks.length) await env.DB.batch(chunks.map(c => env.DB.prepare("DELETE FROM families WHERE t < ? AND id IN " + marks(c)).bind(cut, ...c)));
-    if (env.GROWNUPS) await env.GROWNUPS.prepare("DELETE FROM grownups WHERE t < ?").bind(now - KEEP_MAIL_DAYS * 86400000).run();
-    if (env.GROWNUPS) await nightly(env.GROWNUPS, now);
-    const c = await env.DB.prepare("SELECT COUNT(*) AS f, COALESCE(SUM(t > ?), 0) AS a7, COALESCE(SUM(t > ?), 0) AS a30, COALESCE(SUM(length(b)), 0) AS bytes FROM families")
-      .bind(now - 7 * 86400000, now - 30 * 86400000).first();
-    await env.DB.prepare("INSERT INTO stats (day, families, active7, active30, bytes) VALUES (?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET families = excluded.families, active7 = excluded.active7, active30 = excluded.active30, bytes = excluded.bytes")
-      .bind(new Date(now).toISOString().slice(0, 10), c ? c.f : 0, c ? c.a7 : 0, c ? c.a30 : 0, c ? c.bytes : 0).run();
-    // The "Report a problem" counts of earlier days (sync/report.js); last, so a failure here cannot skip the stats row.
-    if (env.GROWNUPS) await env.GROWNUPS.prepare("DELETE FROM report_day WHERE d < ?").bind(new Date(now).toISOString().slice(0, 10)).run();
-    // Test families past their end date, or not seen for as long as a copy is kept (issue #503), so a name never stays for good.
-    // Last, and not fatal: before the table is deployed there is none.
-    if (env.GROWNUPS) { try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE e < ? OR COALESCE(s, a) < ?").bind(now, cut).run(); } catch (e) {} }
-    // Ended classes (sync/classes.js). Very last, and not fatal, so it can never stop the family clean-up.
-    if (env.CLASSES) { try { await classesNightly(env.CLASSES, now); } catch (e) {} }
   }
 };
+
+// The family part of the daily job: delete copies nobody has written for KEEP_DAYS days and emails saved KEEP_MAIL_DAYS ago,
+// then write today's row of counts (replacing it if the job ran twice).
+async function familyNight(env, now) {
+  const cut = now - KEEP_DAYS * 86400000;
+  // An email linked to a copy that expires would keep pointing at it: drop those links first, then delete the
+  // copies. Set-based, up to 99 ids per statement (D1 allows 100 bound values), all in one batch per database, so a night stays
+  // at 49 or fewer of the free plan's 50 queries (with the testers delete and the 3 for ended classes at the end). At most 693 copies a
+  // night; the rest go the next night.
+  const old = await env.DB.prepare("SELECT id FROM families WHERE t < ? LIMIT 693").bind(cut).all();
+  const ids = (old.results || []).map(r => r.id);
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 99) chunks.push(ids.slice(i, i + 99));
+  const marks = c => "(" + c.map(() => "?").join(", ") + ")";
+  if (env.GROWNUPS && chunks.length) {
+    await env.GROWNUPS.batch(chunks.flatMap(c => [
+      env.GROWNUPS.prepare("UPDATE grownups SET f = NULL WHERE f IN " + marks(c)).bind(...c),
+      env.GROWNUPS.prepare("UPDATE accounts SET f = NULL WHERE f IN " + marks(c)).bind(...c),
+      env.GROWNUPS.prepare("DELETE FROM kept WHERE f IN " + marks(c)).bind(...c)
+    ]));
+  }
+  // The age is checked again in the delete, so a copy written since the list was read stays. 99 ids and the age
+  // make at most 100 bound values.
+  if (chunks.length) await env.DB.batch(chunks.map(c => env.DB.prepare("DELETE FROM families WHERE t < ? AND id IN " + marks(c)).bind(cut, ...c)));
+  if (env.GROWNUPS) await env.GROWNUPS.prepare("DELETE FROM grownups WHERE t < ?").bind(now - KEEP_MAIL_DAYS * 86400000).run();
+  if (env.GROWNUPS) await nightly(env.GROWNUPS, now);
+  const c = await env.DB.prepare("SELECT COUNT(*) AS f, COALESCE(SUM(t > ?), 0) AS a7, COALESCE(SUM(t > ?), 0) AS a30, COALESCE(SUM(length(b)), 0) AS bytes FROM families")
+    .bind(now - 7 * 86400000, now - 30 * 86400000).first();
+  await env.DB.prepare("INSERT INTO stats (day, families, active7, active30, bytes) VALUES (?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET families = excluded.families, active7 = excluded.active7, active30 = excluded.active30, bytes = excluded.bytes")
+    .bind(new Date(now).toISOString().slice(0, 10), c ? c.f : 0, c ? c.a7 : 0, c ? c.a30 : 0, c ? c.bytes : 0).run();
+  // The "Report a problem" counts of earlier days (sync/report.js); last, so a failure here cannot skip the stats row.
+  if (env.GROWNUPS) await env.GROWNUPS.prepare("DELETE FROM report_day WHERE d < ?").bind(new Date(now).toISOString().slice(0, 10)).run();
+  // Test families past their end date, or not seen for as long as a copy is kept (issue #503), so a name never stays for good.
+  // Last, and not fatal: before the table is deployed there is none.
+  if (env.GROWNUPS) { try { await env.GROWNUPS.prepare("DELETE FROM testers WHERE e < ? OR COALESCE(s, a) < ?").bind(now, cut).run(); } catch (e) {} }
+}
 
 // "Stay in touch": a grown-up's email, saved from ⚙ Settings on the home page. One row per email, in its own
 // database (GROWNUPS, in the EU). The device keeps a random remove key; the server keeps only its hash, so
