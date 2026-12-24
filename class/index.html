@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XbnIz3Rp2SNl7wc4q5622a3HhBGA0Wi/1I9MyvHHi6s=' 'sha256-K7mMexvyCvJ7LhRpZ0fBEeaL9rKRUe7vhJ4ztPElOik='; style-src 'self' 'sha256-7Lbc6lXUD/DbeXcuhHHiu1eCDLD1PoTcATy7RxX95io='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XbnIz3Rp2SNl7wc4q5622a3HhBGA0Wi/1I9MyvHHi6s=' 'sha256-TOezsHJf5gPrFSUVyR3Zp3SthmQwzj3w8yg/u3V4eJQ='; style-src 'self' 'sha256-5U3zmdkkuW5wQVMkp9xVBeOI2aJKjClV8hqq050q7+M='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script>
 // A card's QR code opens class/#c=CODES. They are read here and taken off the address before anything else loads,
@@ -59,6 +59,9 @@ body {
   .settings-toggle span { display: none; }
   .settings-toggle { padding: 0 12px; }
 }
+/* The teacher's page. Gone while a pupil is in. */
+.teach { display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; color: var(--muted); font-size: 0.9rem; font-weight: 600; text-align: right; line-height: 1.2; }
+:root[data-class] .teach { display: none; }
 /* The animal and ⚙ stay on one line beside the back button: a long name is cut short with "…". */
 .bar .kid-set-row { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; }
 .kid-set-row .kid-chip { min-width: 0; flex: 0 1 auto; }
@@ -82,6 +85,7 @@ label { font-weight: 700; }
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 10px;
   background: transparent; color: transparent; caret-color: transparent; font: inherit;
 }
+/* stylelint-disable-next-line plugin/use-baseline -- only hides the mark on letters drawn in the boxes; without it a browser shows its own mark, nothing breaks */
 .code input::selection { background: transparent; color: transparent; }
 .code input:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .code:focus-within i.at { border: 3px solid var(--mark); }
@@ -126,6 +130,7 @@ label { font-weight: 700; }
 <div class="wrap">
   <header class="bar">
     <a class="home-link" href="../">&larr; loopy</a>
+    <a class="teach" href="teacher/" data-t="cjTeacher">I'm a teacher</a>
     <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
     <div class="settings-panel" id="settings-panel" hidden>
       <div class="controls"><div id="theme-picker"></div><div id="lang-picker"></div></div>
@@ -162,7 +167,7 @@ Loopy.addStrings({
     cjNo: "That did not work. Check both codes on your card. If they are right, ask your teacher.",
     cjOffline: "No internet right now. You need it to join your class.", cjBusy: "Lots of children are joining. We try again by ourselves in {n} seconds.",
     cjBreak: "The class server needs a break. Please try again later.", cjOther: "The stars of {name} are not saved yet, so {name} stays here. Go to the games and tap I'm done.",
-    cjSaved: "All saved.", cjBye: "Bye, {name}! Who is next?", cjStay: "Keep playing"
+    cjSaved: "All saved.", cjBye: "Bye, {name}! Who is next?", cjStay: "Keep playing", cjTeacher: "I'm a teacher"
   },
   de: {
     cjTitle: "In meine Klasse · loopy", cjHead: "In meine Klasse", cjLead: "Beide Codes stehen auf deiner Karte.", cjClass: "Klassen-Code", cjOwn: "Dein eigener Code", cjGo: "Los geht's",
@@ -172,7 +177,7 @@ Loopy.addStrings({
     cjNo: "Das hat nicht geklappt. Prüfe beide Codes auf deiner Karte. Stimmen sie, frag deine Lehrkraft.",
     cjOffline: "Gerade kein Internet. Du brauchst es, um in deine Klasse zu kommen.", cjBusy: "Gerade kommen viele Kinder rein. Wir versuchen es in {n} Sekunden von selbst noch mal.",
     cjBreak: "Der Klassen-Server macht gerade Pause. Bitte versuche es später noch mal.", cjOther: "Die Sterne von {name} sind noch nicht gespeichert. Geh zu den Spielen und tippe auf „Ich bin fertig“.",
-    cjSaved: "Alles gespeichert.", cjBye: "Tschüss, {name}! Wer ist dran?", cjStay: "Weiterspielen"
+    cjSaved: "Alles gespeichert.", cjBye: "Tschüss, {name}! Wer ist dran?", cjStay: "Weiterspielen", cjTeacher: "Für Lehrkräfte"
   }
 });
 (function () {

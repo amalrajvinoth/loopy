@@ -14,7 +14,7 @@ const require = createRequire(path.join(HERE, "package.json"));
 let stylelint;
 try { stylelint = require("stylelint"); } catch { console.error("Missing Stylelint. Run: npm ci --prefix tools/lint --ignore-scripts"); process.exit(2); }
 
-const files = process.argv.length > 2 ? process.argv.slice(2) : ["src/*.css", "index.html", "*/*/index.html", "progress/index.html", "help/index.html", "privacy/index.html"];
+const files = process.argv.length > 2 ? process.argv.slice(2) : ["src/*.css", "index.html", "*/*/index.html", "progress/index.html", "class/index.html", "class/teacher/index.html", "help/index.html", "privacy/index.html"];
 const result = await stylelint.lint({ files, cwd: ROOT, configFile: path.join(HERE, "stylelint.config.json"), configBasedir: HERE, formatter: "string" });
 if (result.report.trim()) console.log(result.report);
 // result.errored is Stylelint's own verdict: an error-level finding, or a rule that could not run (a bad option lands in

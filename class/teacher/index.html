@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZW+tRQRhRoVOthRKgUjRv9G6lebC5xOkScWv6Udn9N0='; style-src 'self' 'sha256-hGpDQTfQNXz/s9WkAIyF2ohO239Q5qQOaKCidzkt+OA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="loopy">
+<title data-t="tcTitle">Your class on loopy · loopy</title>
+<meta name="description" content="For teachers: make a class on loopy, print a card for each pupil and see what to practise next. No email, no account.">
+<!-- seo -->
+<meta name="robots" content="noindex">
+<!-- /seo -->
+<link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+:root {
+  --bg: #fff8ec; --card: #ffffff; --ink: #1d2a3f; --muted: #5d6b82; --line: #f0e2c8;
+  --c1: #2457c5; --c2: #e2622b; --c3: #1f8a4c; --c4: #b0359c; --c5: #d9a400; --chip: #fdeccc; --mark: #e2622b;
+  --good: #1f8a4c; --bad: #c92a2a;
+  --display: "Fredoka", "Lexend", "Segoe UI", Arial, sans-serif;
+  --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --t-col: 480px; --t-h1: clamp(1.6rem, 7vw, 2.4rem); --t-in: 44px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(var(--page-pad-top), var(--safe-top)) calc(var(--page-pad-bottom) + var(--safe-bottom));
+}
+.wrap { max-width: var(--t-col); margin: 0 auto; display: flex; flex-direction: column; gap: var(--row-gap); }
+.wrap.wide { max-width: 1160px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; }
+.settings-panel { position: absolute; z-index: 5; top: 100%; right: 0; margin-top: 6px; max-width: 100%; }
+/* A teacher's page shows no child of a family. */
+.wrap .kid-chip { display: none; }
+[hidden] { display: none !important; }
+@media (max-width: 599px) {
+  .settings-toggle span { display: none; }
+  .settings-toggle { padding: 0 12px; }
+}
+h1, h2, p { margin: 0; }
+h1 { font-family: var(--display); font-size: var(--t-h1); line-height: 1.1; overflow-wrap: anywhere; }
+h1:focus, h2:focus { outline: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; line-height: 1.35; }
+.view { display: flex; flex-direction: column; gap: var(--row-gap); }
+.card { display: flex; flex-direction: column; gap: var(--row-gap); padding: var(--card-pad); background: var(--card); border: 2px solid var(--line); border-radius: 24px; }
+form { display: flex; flex-direction: column; gap: var(--row-gap); }
+.field { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; }
+label { font-weight: 700; }
+.field label { font-size: 0.92rem; line-height: 1.3; }
+input, select {
+  font: inherit; font-size: 1.05rem; min-height: var(--t-in); width: 100%; min-width: 0; padding: 6px 10px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+}
+input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--c1); }
+input[type="date"] { -webkit-appearance: none; appearance: none; }
+#code { text-transform: uppercase; letter-spacing: 0.06em; }
+input:focus-visible, select:focus-visible, button:focus-visible, a.kid-btn:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; font-size: 0.92rem; line-height: 1.3; }
+.kid-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; line-height: 1.2; }
+.kid-btn:disabled { opacity: 0.6; cursor: wait; }
+.kid-btn[aria-disabled="true"] { opacity: 0.6; }
+.kid-btn.quiet.danger { margin: 0; color: var(--bad); border-color: var(--bad); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acts > .kid-btn { flex: 1 1 auto; }
+.note { padding: 4px 0 4px 10px; border-left: 4px solid var(--c2); font-weight: 600; }
+.note:empty { display: none; }
+.note.good { border-left-color: var(--good); }
+.or { border-top: 2px solid var(--line); padding-top: var(--row-gap); }
+#classes { display: flex; flex-wrap: wrap; gap: 8px; max-height: 30dvh; overflow-y: auto; padding: 3px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--row-gap); }
+.wide2 { grid-column: 1 / -1; }
+.bigcode { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-weight: 700; font-size: clamp(1.25rem, 6.2vw, 2.4rem); letter-spacing: 0.06em; }
+.center { text-align: center; }
+
+/* ---- overview ---- */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.head > div:first-child { min-width: 0; flex: 1 1 260px; }
+.head b { color: var(--ink); white-space: nowrap; }
+.head .acts > .kid-btn { flex: 0 1 auto; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.banner:has(p:empty) { display: none; }
+.table { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 6px 12px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 6px; vertical-align: bottom; }
+td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle; }
+.c-who { white-space: nowrap; }
+.c-name { width: 22%; }
+.c-name input { min-width: 90px; font-size: 1rem; border-color: transparent; background: transparent; }
+.c-name input:hover, .c-name input:focus { border-color: var(--line); background: var(--bg); }
+.c-right { white-space: nowrap; }
+.c-next { width: 24%; }
+.meter { display: inline-block; width: clamp(40px, 8vw, 110px); height: 12px; margin-right: 8px; border-radius: 999px; background: var(--line); overflow: hidden; vertical-align: middle; }
+.meter i { display: block; height: 100%; width: var(--w); background: var(--c1); }
+.c-act { text-align: right; }
+.link { font: inherit; white-space: nowrap; min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+/* A phone: each pupil is a small block, so the list only scrolls down. */
+@media (max-width: 699px) {
+  .table { padding: 0 12px; }
+  table, tbody { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  tr { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; grid-template-areas: "no who act" "name name name" "ans ans right" "next next next"; gap: 2px 8px; padding: 8px 0; border-top: 2px solid var(--line); align-items: center; }
+  tr:first-child { border-top: 0; }
+  td { display: block; padding: 0; border: 0; }
+  .c-no { grid-area: no; color: var(--muted); }
+  .c-who { grid-area: who; font-weight: 700; }
+  .c-act { grid-area: act; }
+  .c-name { grid-area: name; width: auto; }
+  .c-name input { border-color: var(--line); background: var(--bg); }
+  .c-ans { grid-area: ans; }
+  .c-right { grid-area: right; text-align: right; }
+  .c-next { grid-area: next; width: auto; }
+  .c-ans::before, .c-right::before, .c-next::before { content: attr(data-label) ": "; color: var(--muted); font-size: 0.85rem; }
+  .meter { width: 70px; margin-left: 6px; }
+}
+
+/* ---- the box that asks ---- */
+.kid-dialog { display: none; flex-direction: column; gap: 12px; }
+.kid-dialog[open] { display: flex; }
+.kid-dialog .kid-btn { width: 100%; }
+
+/* S: short phones. */
+@media (max-height: 700px) {
+  :root { --t-h1: 1.5rem; }
+  .field label { font-size: 0.85rem; }
+  .small, .tick { font-size: 0.82rem; }
+  .note { font-size: 0.9rem; }
+}
+/* Tablets and computers. */
+@media (min-width: 600px) and (min-height: 700px) {
+  :root { --t-col: 600px; --t-in: 52px; }
+  .kid-btn { min-height: 52px; }
+  .table .kid-btn, .head .kid-btn { min-height: 48px; }
+}
+/* A phone on its side: two columns, so nothing scrolls. */
+@media (min-width: 640px) and (max-height: 499px) {
+  :root { --t-col: 900px; --t-h1: 1.3rem; }
+  .view { gap: 6px; }
+  .card { gap: 4px; padding: 8px 12px; }
+  form { gap: 4px; }
+  #start .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 6px 20px; }
+  #start .or { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 0 20px; }
+  #make .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #make .keys { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 4px 16px; }
+  #ready .card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; }
+  #ready .card > :not(button) { grid-column: 1 / -1; }
+}
+
+/* ---- paper: the cards and the teacher sheet ---- */
+#paper { display: none; }
+@media print {
+  /* stylelint-disable-next-line plugin/use-baseline -- every browser prints with @page margins; web-features still lists it as limited */
+  @page { margin: 10mm; }
+  /* stylelint-disable loopy/no-hard-colour -- paper is black on white, whatever the theme */
+  html.tp-print, html.tp-print body { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  html.tp-print body > :not(#paper) { display: none !important; }
+  html.tp-print #paper { display: block; color: #000; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .tp-page { break-inside: avoid; }
+  .tp-page + .tp-page { break-before: page; }
+  .tp-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6mm; height: 16mm; }
+  .tp-top h2 { font-family: var(--display); font-size: 16pt; line-height: 1.2; }
+  .tp-top p { font-size: 9pt; }
+  .tp-logo { display: block; flex: none; height: 9mm; width: auto; overflow: visible; color: #000; }
+  .tp-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 47mm; border: 0 dashed #555; border-width: 0.3mm 0 0 0.3mm; }
+  .tp-card { display: flex; align-items: center; justify-content: space-between; gap: 2mm; padding: 2mm 4mm; border: 0 dashed #555; border-width: 0 0.3mm 0.3mm 0; overflow: hidden; }
+  .tp-card h3 { margin: 0 0 1mm; font-family: var(--display); font-size: 13pt; white-space: nowrap; }
+  .tp-card small { display: block; font-size: 7.5pt; }
+  .tp-card b { display: block; font-size: 14pt; letter-spacing: 0.1em; white-space: nowrap; }
+  .tp-card p { font-size: 8pt; margin-top: 0.8mm; white-space: nowrap; }
+  .tp-qr { width: 30mm; height: 30mm; flex: none; }
+  .tp-qr path { fill: #000; }
+  .tp-code { margin: 2mm 0; font-size: 24pt; font-weight: 700; letter-spacing: 0.1em; text-align: center; }
+  .tp-sheet { margin-top: 2mm; font-size: 10pt; }
+  .tp-sheet th { color: #000; padding: 1mm 2mm; letter-spacing: 0; font-size: 8pt; }
+  .tp-sheet td { padding: 0 2mm; height: 6.6mm; border-top: 0.2mm solid #999; white-space: nowrap; }
+  .tp-sheet td:last-child { width: 55%; }
+  .tp-sheet tbody tr:last-child td { border-bottom: 0.2mm solid #999; }
+  .tp-sheet .tp-own { font-weight: 700; letter-spacing: 0.1em; }
+  .tp-date { margin-top: 2mm; font-size: 8pt; }
+  /* The sheet keeps its table on paper, however narrow the screen is. */
+  .tp-sheet { display: table; }
+  .tp-sheet thead { display: table-header-group; position: static; width: auto; height: auto; clip-path: none; }
+  .tp-sheet tbody { display: table-row-group; }
+  .tp-sheet tr { display: table-row; padding: 0; border: 0; }
+  .tp-sheet td, .tp-sheet th { display: table-cell; }
+  .tp-sheet td { border-top: 0.2mm solid #999; }
+  /* stylelint-enable loopy/no-hard-colour */
+}
+</style>
+<link rel="stylesheet" href="../../loopy.css">
+<script src="../../loopy.js"></script>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header class="bar">
+    <a class="home-link" href="../../">&larr; loopy</a>
+    <button type="button" id="settings-toggle" aria-controls="settings-panel"></button>
+    <div class="settings-panel" id="settings-panel" hidden>
+      <div class="controls"><div id="theme-picker"></div><div id="lang-picker"></div></div>
+    </div>
+  </header>
+  <main>
+    <section class="view" id="blocked" hidden>
+      <div class="card">
+        <h1 id="blocked-text" tabindex="-1"></h1>
+        <a class="kid-btn" href="../../" data-t="tcGames">Go to the games</a>
+      </div>
+    </section>
+
+    <section class="view" id="start" hidden>
+      <div class="card">
+        <div class="view">
+          <h1 tabindex="-1" data-t="tcHead">Your class on loopy</h1>
+          <p class="muted small" data-t="tcLead">Make a class and print a card for each pupil. No email, no account.</p>
+          <p class="note" id="start-msg" role="status"></p>
+          <div id="classes"></div>
+          <button type="button" class="kid-btn" id="to-make" data-t="tcMake">Make a class</button>
+        </div>
+        <form class="or" id="open-form" novalidate>
+          <div class="field"><label for="code" data-t="tcCode">Teacher code (16 letters and numbers)</label><input id="code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="30" enterkeyhint="go"></div>
+          <label class="tick"><input type="checkbox" id="open-remember"><span data-t="tcRememberTick">Remember this class here. Only on your own computer.</span></label>
+          <button type="submit" class="kid-btn quiet" id="open-go" data-t="tcOpen">Open my class</button>
+          <p class="note" id="open-msg" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="make" hidden>
+      <div class="card">
+        <h1 id="make-head" tabindex="-1" data-t="tcMake">Make a class</h1>
+        <form id="make-form" novalidate>
+          <div class="grid2 grid4" id="make-fields">
+            <div class="field"><label for="f-name" data-t="tcName">Class name (up to 10 letters)</label><input id="f-name" type="text" autocomplete="off" maxlength="10"></div>
+            <div class="field"><label for="f-age" data-t="tcAge">Age</label><select id="f-age"></select></div>
+            <div class="field"><label for="f-places" data-t="tcPlaces">Places</label><input id="f-places" type="number" min="1" max="30" value="30" inputmode="numeric" aria-describedby="places-hint"></div>
+            <div class="field"><label for="f-last" data-t="tcLast">Last day</label><input id="f-last" type="date" aria-describedby="last-hint"></div>
+          </div>
+          <div class="grid2" id="make-hints">
+            <p class="muted small" id="places-hint" data-t="tcSpare">Take a few spare places. You cannot add more later.</p>
+            <p class="muted small" id="last-hint" data-t="tcAfter">After this day loopy deletes the class and all its stars.</p>
+          </div>
+          <div class="keys view">
+            <div class="field"><label for="f-key" data-t="tcKey">Class key. While we test, you need one from loopy.</label><input id="f-key" type="password" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+            <label class="tick" id="make-tick"><input type="checkbox" id="f-remember"><span data-t="tcRememberTick">Remember this class here. Only on your own computer.</span></label>
+          </div>
+          <p class="note" id="make-msg" role="status"></p>
+          <div class="acts">
+            <button type="button" class="kid-btn quiet" id="make-back" data-t="tcBack">Back</button>
+            <button type="button" class="kid-btn quiet" id="make-forget" data-t="tcForget" hidden>Forget here</button>
+            <button type="submit" class="kid-btn" id="make-go" data-t="tcMake">Make a class</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="view" id="ready" hidden>
+      <div class="card">
+        <h1 id="ready-head" tabindex="-1"></h1>
+        <div class="center"><p class="muted small" data-t="tcCode">Teacher code (16 letters and numbers)</p><p class="bigcode" id="ready-code"></p></div>
+        <p class="note" data-t="tcWarn">Print the teacher sheet now. Without this code nobody can open your class again, loopy cannot either.</p>
+        <button type="button" class="kid-btn" id="ready-sheet" data-t="tcSheet">Print the teacher sheet</button>
+        <button type="button" class="kid-btn quiet" id="ready-cards" data-t="tcCards">Print the cards</button>
+        <button type="button" class="kid-btn quiet" id="ready-over" data-t="tcToOver">To the overview</button>
+        <p class="note" id="ready-msg" role="status"></p>
+      </div>
+    </section>
+
+    <section class="view" id="over" hidden>
+      <div class="head">
+        <div><h1 id="over-head" tabindex="-1"></h1><p class="muted" id="over-line"></p></div>
+        <div class="acts" id="over-acts">
+          <button type="button" class="kid-btn" id="o-cards" data-t="tcCards">Print the cards</button>
+          <button type="button" class="kid-btn quiet" id="o-sheet" data-t="tcSheet">Print the teacher sheet</button>
+          <button type="button" class="kid-btn quiet" id="o-date" data-t="tcDate">Change the last day</button>
+          <button type="button" class="kid-btn quiet" id="o-keep"></button>
+          <button type="button" class="kid-btn quiet" id="o-list" data-t="tcList">My classes</button>
+          <button type="button" class="kid-btn quiet danger" id="o-delete" data-t="tcDelete">Delete class</button>
+        </div>
+      </div>
+      <p class="note" id="over-msg" role="status"></p>
+      <div class="banner" id="banner"><p class="note" id="banner-text" role="status"></p><button type="button" class="kid-btn" id="banner-btn" hidden></button></div>
+      <div class="table" id="table" hidden>
+        <table>
+          <thead><tr role="row"><th scope="col" data-t="tcNo">No.</th><th scope="col" data-t="tcPupil">Pupil</th><th scope="col" data-t="tcNames">Name (only on this device)</th><th scope="col" data-t="tcAnswers">Answers</th><th scope="col" data-t="tcRight">Right</th><th scope="col" data-t="tcNext">Practise next</th><th scope="col"><span class="loopy-sr" data-t="tcNewShort">New code</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="foot muted" id="over-foot" hidden>
+        <p id="asof"></p><button type="button" class="link" id="o-refresh" data-t="tcRefresh">Refresh</button>
+      </div>
+      <p class="muted small" id="locked" data-t="tcLocked">loopy cannot read these answers. Names stay on this device.</p>
+      <p class="muted small" id="goes" data-t="tcGoes" hidden>Names go when you close this tab. Remember this class to keep them.</p>
+    </section>
+  </main>
+</div>
+<dialog class="kid-dialog" id="dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title" tabindex="-1"></h2>
+  <p id="dlg-text"></p>
+  <div class="field" id="dlg-field" hidden><label for="dlg-date" data-t="tcLast">Last day</label><input id="dlg-date" type="date"></div>
+  <p class="note" id="dlg-msg" role="status"></p>
+  <div class="view" id="dlg-acts"></div>
+</dialog>
+<div id="paper"></div>
+<script>
+Loopy.addStrings({
+  en: {
+    tcTitle: "Your class on loopy · loopy", tcHead: "Your class on loopy", tcLead: "Make a class and print a card for each pupil. No email, no account.",
+    tcStill: "{name} is still in on this device. Tap I'm done first.", tcGames: "Go to the games", tcSomeone: "A pupil",
+    tcMake: "Make a class", tcOpen: "Open my class", tcCode: "Teacher code (16 letters and numbers)", tcRememberTick: "Remember this class here. Only on your own computer.",
+    tcClass: "Class {c}", tcUnmade: "Class {c}: not made yet",
+    tcName: "Class name (up to 10 letters)", tcAge: "Age", tcPlaces: "Places", tcLast: "Last day", tcSpare: "Take a few spare places. You cannot add more later.",
+    tcAfter: "After this day loopy deletes the class and all its stars.", tcKey: "Class key. While we test, you need one from loopy.", tcBack: "Back",
+    tcMaking: "Making the codes: {n} of {of}. Please keep this page open.", tcMoment: "One moment.",
+    tcOff: "New classes are not open yet. Nothing was made.", tcWrongKey: "This key is not right. Check it and try again.", tcBreak: "The class server needs a break. Try again: nothing is made twice.",
+    tcWait: "Too many requests right now. We try again in {n} seconds.", tcBusy: "Too many requests right now. Please try again later.",
+    tcNot: "The server did not take this. Check the date and time on this computer.", tcOffline: "No internet right now. Nothing is lost.",
+    tcGone: "No class with this code. Check each letter. After its last day a class is deleted.", tcNeedName: "Give your class a name.",
+    tcNeedPlaces: "Places: 1 to 30.", tcNeedCode: "A teacher code has 16 letters and numbers.", tcNeedDay: "Pick a day from tomorrow on, at most 399 days away.",
+    tcMany: "12 classes are saved here. Forget one first.", tcFull: "This device has no room left.", tcCopy: "This class could not be opened. Nothing was changed.",
+    tcOld: "loopy has an update. Load this page again.", tcNewer: "A newer loopy saved this class. You can only look.", tcAgain: "Try again",
+    tcNoAnswer: "No answer from the server. Try again: it never makes two codes.", tcNoAnswerOther: "No answer from the server. Try again: nothing is made twice.",
+    tcReady: "Class {c} is ready", tcWarn: "Print the teacher sheet now. Without this code nobody can open your class again, loopy cannot either.",
+    tcSheet: "Print the teacher sheet", tcCards: "Print the cards", tcToOver: "To the overview",
+    tcLine: "Class code {code} · {n} places · {p} played this week · until {date}",
+    tcSheetLine: "Class code {code} · {n} places · until {date}",
+    tcDate: "Change the last day", tcSaved: "Saved. The class runs until {date}.", tcSave: "Save",
+    tcRemember: "Remember here", tcForget: "Forget here", tcForgetText: "Forget here. Names typed here are deleted. You need your teacher code to open the class again.",
+    tcList: "My classes", tcDelete: "Delete class", tcDeleteText: "Delete class. This deletes class {c}, all {n} places and all their stars. Nobody can bring them back.",
+    tcForGood: "Delete for good", tcDeleted: "Class {c} is deleted.", tcCancel: "Cancel", tcClose: "Close",
+    tcNo: "No.", tcPupil: "Pupil", tcNames: "Name (only on this device)", tcAnswers: "Answers", tcRight: "Right", tcNext: "Practise next",
+    tcAddName: "+ name", tcNameFor: "Name for {animal}", tcPct: "{p}%", tcNotPlayed: "Not played in the last 30 days", tcNoOpen: "Could not be opened",
+    tcAsof: "Last 30 days. As of {time}.", tcRefresh: "Refresh", tcLocked: "loopy cannot read these answers. Names stay on this device.",
+    tcGoes: "Names go when you close this tab. Remember this class to keep them.",
+    tcNewShort: "New code", tcNewFor: "New code for {animal}", tcNewText: "New code: The old card stops at once. The stars stay.", tcNewGo: "Make a new code",
+    tcSame: "Print the same card again", tcNewCard: "Print the new card", tcNewDone: "{animal} has a new code.",
+    tcCardClass: "Class code", tcCardOwn: "Your own code", tcCardName: "Name:",
+    tcCardsHead: "Class {c}: cards to cut out", tcCardsSub: "Page {a} of {b}. Write the names by hand.",
+    tcSheetHead: "Class {c}: teacher sheet", tcSheetSub: "Lock this sheet away. Whoever has this code can see and delete the class.",
+    tcAnimal: "Pupil", tcSheetName: "Name", tcPrinted: "Printed {date}",
+    tcNoPrint: "This app cannot print. Open this page in Safari and type your teacher code."
+  },
+  de: {
+    tcTitle: "Ihre Klasse auf loopy · loopy", tcHead: "Ihre Klasse auf loopy", tcLead: "Legen Sie eine Klasse an und drucken Sie für jedes Kind eine Karte. Ohne E-Mail, ohne Konto.",
+    tcStill: "{name} ist hier noch angemeldet. Tippen Sie zuerst auf „Ich bin fertig“.", tcGames: "Zu den Spielen", tcSomeone: "Ein Kind",
+    tcMake: "Klasse anlegen", tcOpen: "Meine Klasse öffnen", tcCode: "Lehrkraft-Code (16 Zeichen)", tcRememberTick: "Klasse hier merken. Nur an Ihrem eigenen Computer.",
+    tcClass: "Klasse {c}", tcUnmade: "Klasse {c}: noch nicht angelegt",
+    tcName: "Name der Klasse (höchstens 10 Zeichen)", tcAge: "Alter", tcPlaces: "Plätze", tcLast: "Letzter Tag", tcSpare: "Nehmen Sie ein paar Plätze mehr. Später kommen keine dazu.",
+    tcAfter: "Nach diesem Tag löscht loopy die Klasse und alle Sterne.", tcKey: "Klassen-Schlüssel. In der Testphase bekommen Sie ihn von loopy.", tcBack: "Zurück",
+    tcMaking: "Codes werden gemacht: {n} von {of}. Bitte lassen Sie diese Seite offen.", tcMoment: "Einen Moment.",
+    tcOff: "Neue Klassen sind noch nicht möglich. Es wurde nichts angelegt.", tcWrongKey: "Dieser Schlüssel stimmt nicht. Bitte prüfen Sie ihn.", tcBreak: "Der Klassen-Server macht Pause. Versuchen Sie es noch einmal, nichts entsteht doppelt.",
+    tcWait: "Gerade sind es zu viele Anfragen. Wir versuchen es in {n} Sekunden wieder.", tcBusy: "Gerade sind es zu viele Anfragen. Versuchen Sie es später noch einmal.",
+    tcNot: "Der Server hat das nicht angenommen. Prüfen Sie Datum und Uhrzeit an diesem Computer.", tcOffline: "Gerade kein Internet. Nichts ist verloren.",
+    tcGone: "Zu diesem Code gibt es keine Klasse. Prüfen Sie jedes Zeichen. Nach dem letzten Tag ist eine Klasse gelöscht.", tcNeedName: "Geben Sie Ihrer Klasse einen Namen.",
+    tcNeedPlaces: "Plätze: 1 bis 30.", tcNeedCode: "Ein Lehrkraft-Code hat 16 Zeichen.", tcNeedDay: "Wählen Sie einen Tag ab morgen, höchstens 399 Tage entfernt.",
+    tcMany: "Hier sind 12 Klassen gespeichert. Vergessen Sie zuerst eine.", tcFull: "Auf diesem Gerät ist kein Platz mehr.", tcCopy: "Diese Klasse ließ sich nicht öffnen. Nichts wurde geändert.",
+    tcOld: "loopy hat ein Update. Laden Sie diese Seite neu.", tcNewer: "Ein neueres loopy hat diese Klasse gespeichert. Sie können nur ansehen.", tcAgain: "Noch einmal versuchen",
+    tcNoAnswer: "Keine Antwort vom Server. Versuchen Sie es noch einmal, es entsteht kein zweiter Code.", tcNoAnswerOther: "Keine Antwort vom Server. Versuchen Sie es noch einmal, nichts entsteht doppelt.",
+    tcReady: "Klasse {c} ist fertig", tcWarn: "Drucken Sie jetzt das Blatt für Lehrkräfte. Ohne diesen Code kann niemand Ihre Klasse wieder öffnen, auch loopy nicht.",
+    tcSheet: "Blatt für Lehrkräfte drucken", tcCards: "Karten drucken", tcToOver: "Zur Übersicht",
+    tcLine: "Klassen-Code {code} · {n} Plätze · {p} diese Woche dabei · bis {date}",
+    tcSheetLine: "Klassen-Code {code} · {n} Plätze · bis {date}",
+    tcDate: "Letzten Tag ändern", tcSaved: "Gespeichert. Die Klasse läuft bis {date}.", tcSave: "Speichern",
+    tcRemember: "Hier merken", tcForget: "Hier vergessen", tcForgetText: "Hier vergessen. Die Namen hier werden gelöscht. Zum Öffnen brauchen Sie wieder den Lehrkraft-Code.",
+    tcList: "Meine Klassen", tcDelete: "Klasse löschen", tcDeleteText: "Klasse löschen. Das löscht Klasse {c}, alle {n} Plätze und alle Sterne. Niemand kann sie zurückholen.",
+    tcForGood: "Endgültig löschen", tcDeleted: "Klasse {c} ist gelöscht.", tcCancel: "Abbrechen", tcClose: "Schließen",
+    tcNo: "Nr.", tcPupil: "Kind", tcNames: "Name (nur auf diesem Gerät)", tcAnswers: "Aufgaben", tcRight: "Richtig", tcNext: "Als Nächstes üben",
+    tcAddName: "+ Name", tcNameFor: "Name für {animal}", tcPct: "{p} %", tcNotPlayed: "In den letzten 30 Tagen nicht gespielt", tcNoOpen: "Konnte nicht geöffnet werden",
+    tcAsof: "Letzte 30 Tage. Stand: {time}.", tcRefresh: "Neu laden", tcLocked: "loopy kann diese Antworten nicht lesen. Namen bleiben auf diesem Gerät.",
+    tcGoes: "Die Namen sind weg, wenn Sie diesen Tab schließen. Merken Sie die Klasse, dann bleiben sie.",
+    tcNewShort: "Neuer Code", tcNewFor: "Neuer Code für {animal}", tcNewText: "Neuer Code: Die alte Karte geht sofort nicht mehr. Die Sterne bleiben.", tcNewGo: "Neuen Code machen",
+    tcSame: "Dieselbe Karte noch einmal drucken", tcNewCard: "Neue Karte drucken", tcNewDone: "{animal} hat einen neuen Code.",
+    tcCardClass: "Klassen-Code", tcCardOwn: "Dein eigener Code", tcCardName: "Name:",
+    tcCardsHead: "Klasse {c}: Karten zum Ausschneiden", tcCardsSub: "Seite {a} von {b}. Namen mit der Hand eintragen.",
+    tcSheetHead: "Klasse {c}: Blatt für Lehrkräfte", tcSheetSub: "Schließen Sie dieses Blatt weg. Wer diesen Code hat, kann die Klasse sehen und löschen.",
+    tcAnimal: "Kind", tcSheetName: "Name", tcPrinted: "Gedruckt am {date}",
+    tcNoPrint: "Diese App kann nicht drucken. Öffnen Sie diese Seite in Safari und geben Sie Ihren Lehrkraft-Code ein."
+  }
+});
+(function () {
+  const t = Loopy.t, el = Loopy.el, html = document.documentElement;
+  const $ = id => /** @type {any} */ (document.getElementById(id));
+  const VIEWS = ["blocked", "start", "make", "ready", "over"];
+  // view: the class on screen, as the engine gave it. finishing: the id of a new class that got no answer.
+  let T = null, view = null, finishing = "", working = false, painted = false;
+  let inUse = false;
+  try { inUse = localStorage.getItem("loopy.class") !== null; } catch (e) {}
+
+  function show(name, focus) {
+    VIEWS.forEach(v => { $(v).hidden = v !== name; });
+    $("wrap").classList.toggle("wide", name === "over");
+    if (focus !== false && painted) focus ? focus.focus({ preventScroll: true }) : $(name).querySelector("h1").focus({ preventScroll: true });
+    if (name !== "over") window.scrollTo(0, 0);
+    painted = true;
+  }
+
+  // ---- what a line says ----
+  const timers = new Map();
+  function say(box, text, good) {
+    clearInterval(timers.get(box));
+    timers.delete(box);
+    box.textContent = text || "";
+    box.classList.toggle("good", !!good);
+  }
+  // A wait the server asked for: the number counts down for eyes; a screen reader hears the line once.
+  function wait(box, seconds) {
+    let n = seconds;
+    const line = () => t("tcWait", { n }), sr = el("span", "loopy-sr", line()), eyes = el("span", "", line());
+    say(box, "");
+    eyes.setAttribute("aria-hidden", "true");
+    box.append(sr, eyes);
+    timers.set(box, setInterval(() => {
+      if (--n > 0) eyes.textContent = line();
+      else say(box, t("tcMoment"));
+    }, 1000));
+  }
+  // The count of a new class: a screen reader hears the line once, eyes see the number run.
+  const progress = box => p => {
+    if (p.wait) { wait(box, p.wait); return; }
+    if (!p.of) return;
+    const line = t("tcMaking", { n: p.n, of: p.of });
+    let eyes = box.querySelector("[data-count]");
+    if (!eyes) {
+      say(box, "");
+      eyes = el("span", "", line);
+      eyes.setAttribute("aria-hidden", "true");
+      eyes.dataset.count = "";
+      box.append(el("span", "loopy-sr", line), eyes);
+    } else eyes.textContent = line;
+  };
+  const WHY = { off: "tcOff", key: "tcWrongKey", date: "tcNot", many: "tcMany", full: "tcFull", offline: "tcOffline", busy: "tcBusy", break: "tcBreak", gone: "tcGone", copy: "tcCopy", old: "tcOld" };
+  const BAD = { name: "tcNeedName", places: "tcNeedPlaces", age: "tcAge", code: "tcNeedCode" };
+  const whyText = r => t(r.why === "bad" ? BAD[r.field] || "tcBreak" : WHY[r.why] || "tcBreak");
+
+  const animal = p => Loopy.lang === "de" ? p.de : p.en;
+  const day = ymd => {
+    const [y, m, d] = ymd.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  };
+  const button = (text, cls, fn) => {
+    const b = el("button", "kid-btn" + (cls ? " " + cls : ""), text);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  };
+  // One thing at a time: a second tap while the server is asked does nothing.
+  async function busy(box, fn) {
+    if (working) return;
+    working = true;
+    box.setAttribute("aria-busy", "true");
+    const had = /** @type {HTMLElement} */ (document.activeElement);
+    const off = [...box.querySelectorAll("button:not(:disabled), input:not([type=checkbox]), select")];
+    off.forEach(x => { if (x.tagName === "INPUT") x.readOnly = true; else x.disabled = true; });
+    try { return await fn(); }
+    finally {
+      working = false;
+      box.removeAttribute("aria-busy");
+      off.forEach(x => { x.readOnly = false; x.disabled = false; });
+      // A disabled button lets the focus go: give it back.
+      if (had && had !== document.body && document.activeElement === document.body) had.focus({ preventScroll: true });
+    }
+  }
+
+  // ---- start ----
+  function startView(message, focus) {
+    T.close();
+    view = null;
+    $("code").value = "";
+    $("open-remember").checked = false;
+    say($("open-msg"), "");
+    say($("start-msg"), message || "", true);
+    const box = $("classes"), list = T.list();
+    box.textContent = "";
+    list.forEach(c => box.appendChild(button(t(c.pending ? "tcUnmade" : "tcClass", { c: c.name }), "quiet", () => {
+      if (c.pending) finishView(c); else overview(c.id);
+    })));
+    box.hidden = !list.length;
+    show("start", focus);
+  }
+  $("open-form").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!T) return;
+    const box = $("open-msg");
+    busy($("start"), async () => {
+      say(box, t("tcMoment"));
+      const opts = { progress: progress(box) };
+      // Only a tick says "remember": without it, a class remembered before stays remembered.
+      if ($("open-remember").checked) opts.remember = true;
+      return T.open($("code").value, opts);
+    }).then(r => {
+      if (!r) return;
+      if (!r.ok) { say(box, whyText(r)); $("code").focus(); return; }
+      $("code").value = "";
+      overview(r.id);
+    });
+  });
+
+  // ---- a new class ----
+  function formMode(id) {
+    finishing = id;
+    $("make-fields").hidden = $("make-hints").hidden = $("make-tick").hidden = !!id;
+    $("make-forget").hidden = !id;
+    $("make-go").textContent = t(id ? "tcAgain" : "tcMake");
+  }
+  function makeView() {
+    formMode("");
+    const d = T.dates(), last = $("f-last");
+    last.min = d.min; last.max = d.max; last.value = d.value;
+    say($("make-msg"), "");
+    $("make-head").textContent = t("tcMake");
+    show("make");
+  }
+  // A new class with no answer yet: only the key is typed again.
+  function finishView(c) {
+    formMode(c.id);
+    $("make-head").textContent = t("tcUnmade", { c: c.name });
+    say($("make-msg"), t("tcNoAnswerOther"));
+    show("make");
+  }
+  $("to-make").addEventListener("click", () => { if (T) makeView(); });
+  $("make-back").addEventListener("click", () => { $("f-key").value = ""; startView(); });
+  $("make-forget").addEventListener("click", () => ask({
+    title: $("make-head").textContent, text: t("tcForgetText"),
+    go: t("tcForget"), run: async () => { const r = await T.forget(finishing); if (r.ok) { closeBox(); startView(); } return r; }
+  }));
+  $("make-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const box = $("make-msg"), key = $("f-key"), id = finishing;
+    const had = T.list().map(c => c.id);
+    busy($("make"), () => {
+      say(box, t("tcMoment"));
+      return T.make(id ? { id, key: key.value } : { name: $("f-name").value, age: Number($("f-age").value), places: Number($("f-places").value), last: $("f-last").value, key: key.value, remember: $("f-remember").checked }, progress(box));
+    }).then(r => {
+      if (!r) return;
+      if (r.ok) {
+        key.value = "";
+        $("f-name").value = "";
+        readyView(r);
+        return;
+      }
+      // The class was saved before it went: from now on only that one is tried again, never a second one.
+      const left = id ? T.list().filter(c => c.id === id)[0] : T.list().filter(c => c.pending && had.indexOf(c.id) < 0)[0];
+      if (left && left.pending) {
+        finishView(left);
+        say(box, r.why === "offline" ? t("tcOffline") + " " + t("tcNoAnswerOther") : whyText(r));
+      } else if (id && !left) { formMode(""); say(box, whyText(r)); }
+      else say(box, r.why === "date" ? t($("f-last").validity.valid && $("f-last").value ? "tcNot" : "tcNeedDay") : whyText(r));
+    });
+  });
+
+  function readyView(r) {
+    view = r;
+    $("ready-head").textContent = t("tcReady", { c: r.name });
+    const code = $("ready-code");
+    code.textContent = "";
+    r.code.split("-").forEach(g => code.appendChild(el("span", "", g)));
+    say($("ready-msg"), "");
+    show("ready");
+  }
+  $("ready-sheet").addEventListener("click", () => printSheet($("ready-msg")));
+  $("ready-cards").addEventListener("click", () => printCards(view.pupils, $("ready-msg")));
+  $("ready-over").addEventListener("click", () => overview(view.id));
+
+  // ---- the overview ----
+  const nameOf = id => (T.list().filter(c => c.id === id)[0] || {}).name || "";
+  function banner(text, label, fn, good) {
+    say($("banner-text"), text, good);
+    const b = $("banner-btn");
+    b.hidden = !label;
+    b.textContent = label || "";
+    b.onclick = fn || null;
+  }
+  // Reads the class and shows it. quiet: it is on screen already (Refresh, after a change); focus stays.
+  async function overview(id, quiet, note) {
+    const box = $("over-msg");
+    if (!quiet) {
+      view = null;
+      $("over-head").textContent = t("tcClass", { c: nameOf(id) });
+      $("over-line").textContent = "";
+      ["over-acts", "table", "over-foot", "locked", "goes"].forEach(x => { $(x).hidden = true; });
+      banner("");
+      show("over");
+    }
+    const name = nameOf(id);
+    const r = await busy($("over"), () => {
+      say(box, t("tcMoment"));
+      return T.load(id, progress(box));
+    });
+    if (!r) return;
+    say(box, "");
+    if (r.ok) { render(r, note); return; }
+    if (r.why === "pending") { finishView(T.list().filter(c => c.id === id)[0]); return; }
+    if (r.why === "gone" && r.deleted) { startView(t("tcDeleted", { c: name })); return; }
+    // Nothing on screen yet: the line with a way on, and a way out.
+    if (view) say(box, whyText(r));
+    else {
+      $("over-acts").hidden = false;
+      ["o-cards", "o-sheet", "o-date", "o-delete"].forEach(x => { $(x).hidden = true; });
+      $("o-keep").textContent = t("tcForget");
+      $("o-keep").onclick = () => forget(id);
+      banner(whyText(r), t("tcAgain"), r.why === "old" ? () => location.reload() : () => overview(id));
+    }
+  }
+  function forget(id) {
+    ask({ title: t("tcClass", { c: nameOf(id) }), text: t("tcForgetText"), go: t("tcForget"), run: async () => {
+      const r = await T.forget(id);
+      if (r.ok) { closeBox(); startView(); }
+      return r;
+    } });
+  }
+
+  function row(p) {
+    const tr = el("tr"), cell = (cls, text, label) => {
+      const td = tr.appendChild(el("td", cls, text));
+      td.setAttribute("role", "cell");
+      if (label) td.dataset.label = label;
+      return td;
+    };
+    tr.setAttribute("role", "row");
+    cell("c-no", p.n);
+    const who = cell("c-who");
+    who.appendChild(el("span", "", p.pic)).setAttribute("aria-hidden", "true");
+    who.append(" " + animal(p));
+    const input = cell("c-name").appendChild(el("input"));
+    input.type = "text"; input.value = p.name; input.maxLength = 30; input.autocomplete = "off";
+    input.id = "name-" + p.n;
+    input.placeholder = t("tcAddName");
+    input.setAttribute("aria-label", t("tcNameFor", { animal: animal(p) }));
+    input.addEventListener("input", () => {
+      const r = T.setName(view.id, p.n, input.value);
+      if (r.ok) p.name = input.value; else say($("over-msg"), whyText(r));
+    });
+    cell("c-ans", p.ok && p.answers ? Loopy.num(p.answers) : "–", t("tcAnswers"));
+    const right = cell("c-right", "", t("tcRight"));
+    if (p.ok && p.answers) {
+      const pct = Math.round(p.right / p.answers * 100), meter = right.appendChild(el("span", "meter"));
+      meter.setAttribute("aria-hidden", "true");
+      meter.appendChild(el("i")).style.setProperty("--w", pct + "%");
+      right.append(t("tcPct", { p: pct }));
+    } else right.append("–");
+    const quiet = !p.ok || !p.answers;
+    cell("c-next" + (quiet ? " muted" : ""), !p.ok ? t("tcNoOpen") : !p.answers ? t("tcNotPlayed") : p.practise ? Loopy.kinds.name(p.practise) : "–", t("tcNext"));
+    const act = cell("c-act");
+    if (!view.readOnly) {
+      const b = act.appendChild(el("button", "link", t("tcNewShort")));
+      b.type = "button";
+      b.id = "new-" + p.n;
+      b.setAttribute("aria-label", t("tcNewFor", { animal: animal(p) }));
+      b.addEventListener("click", () => newCode(p));
+    }
+    return tr;
+  }
+  function render(r, note) {
+    view = r;
+    $("over-head").textContent = t("tcClass", { c: r.name });
+    // The class code bold, the rest as the line's words say.
+    const line = $("over-line"), parts = t("tcLine", { code: "\u0001", n: r.places, p: r.played, date: day(r.last) }).split("\u0001");
+    line.textContent = "";
+    line.append(parts[0], el("b", "", r.classCode), parts[1]);
+    $("over-acts").hidden = false;
+    ["o-cards", "o-sheet"].forEach(x => { $(x).hidden = false; });
+    $("o-date").hidden = $("o-delete").hidden = r.readOnly;
+    $("o-keep").textContent = t(r.remembered ? "tcForget" : "tcRemember");
+    $("o-keep").onclick = () => {
+      if (r.remembered) forget(r.id);
+      else ask({ title: t("tcClass", { c: r.name }), text: t("tcRememberTick"), go: t("tcRemember"), run: async () => {
+        const got = await T.remember(r.id, true);
+        // Read again once the box is closed: it is still busy here.
+        if (got.ok) { after = () => overview(r.id, true); closeBox(); }
+        return got;
+      } });
+    };
+    const rows = $("rows"), had = document.activeElement && document.activeElement.id;
+    rows.textContent = "";
+    r.pupils.forEach(p => rows.appendChild(row(p)));
+    if (had && $(had) && document.activeElement === document.body) $(had).focus({ preventScroll: true });
+    $("table").hidden = $("over-foot").hidden = $("locked").hidden = false;
+    $("goes").hidden = r.remembered;
+    $("asof").textContent = t("tcAsof", { time: new Date(r.at).toLocaleTimeString(Loopy.lang === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit" }) });
+    pendingNote(r, note);
+  }
+  // A change that got no answer: sent again by a tap, or said to be done.
+  function pendingNote(r, note) {
+    const q = r.pending, d = r.done, pupil = n => r.pupils.filter(p => p.n === n)[0];
+    if (r.readOnly) banner(t("tcNewer"));
+    else if (q && q.op === "code") banner(animal(pupil(q.n)) + ": " + t("tcNoAnswer"), t("tcAgain"), () => again((id, tell) => T.newCode(id, q.n, tell), "tcNoAnswer"));
+    else if (q && q.op === "end") banner(t("tcNoAnswerOther"), t("tcAgain"), () => again((id, tell) => T.setEnd(id, q.last, tell), "tcNoAnswerOther"));
+    else if (q) banner(t("tcNoAnswerOther"), t("tcAgain"), deleteClass);
+    else if (d && d.op === "code") banner(t("tcNewDone", { animal: animal(pupil(d.n)) }), t("tcNewCard"), () => printCards([pupil(d.n)], $("over-msg")), true);
+    else if (d && d.op === "end") banner(t("tcSaved", { date: day(r.last) }), "", null, true);
+    else banner(note || "", "", null, true);
+  }
+  // "Try again" on the overview: the same call, so the same bytes go. Then the class is read again.
+  async function again(call, lost) {
+    const id = view.id, box = $("over-msg");
+    const r = await busy($("over"), () => {
+      say(box, t("tcMoment"));
+      return call(id, progress(box));
+    });
+    if (!r) return;
+    await overview(id, true);
+    if (r.ok && r.pupil) banner(t("tcNewDone", { animal: animal(r.pupil) }), t("tcNewCard"), () => printCards([r.pupil], box), true);
+    else if (r.ok && r.last) banner(t("tcSaved", { date: day(r.last) }), "", null, true);
+    if (!r.ok) say(box, r.why === "offline" || r.why === "break" ? t(lost) : whyText(r));
+  }
+  $("o-refresh").addEventListener("click", () => overview(view.id, true));
+  $("o-list").addEventListener("click", () => startView());
+  $("o-cards").addEventListener("click", () => printCards(view.pupils, $("over-msg")));
+  $("o-sheet").addEventListener("click", () => printSheet($("over-msg")));
+  $("o-date").addEventListener("click", () => changeDate());
+  $("o-delete").addEventListener("click", () => deleteClass());
+
+  // ---- the box that asks ----
+  const dlg = $("dlg");
+  let after = null;
+  // o: { title, text, go, danger, hold, date, run } - run() does it and resolves { ok } or { why }; a failed try stays in the box.
+  function ask(o) {
+    after = null;
+    $("dlg-title").textContent = o.title;
+    $("dlg-text").textContent = o.text;
+    $("dlg-field").hidden = !o.date;
+    say($("dlg-msg"), "");
+    const acts = $("dlg-acts");
+    acts.textContent = "";
+    const opened = Date.now();
+    const go = button(o.go, o.danger ? "quiet danger" : "", () => {
+      // A slip is not a yes: the button that deletes waits a moment after the box opened.
+      if (o.hold && Date.now() - opened < 1500) return;
+      busy(dlg, async () => {
+        say($("dlg-msg"), t("tcMoment"));
+        const r = await o.run(progress($("dlg-msg")));
+        if (r && !r.ok) say($("dlg-msg"), o.lost && (r.why === "offline" || r.why === "break") ? o.lost : whyText(r));
+        else if (r) say($("dlg-msg"), "");
+        return r;
+      });
+    });
+    if (o.hold) {
+      go.setAttribute("aria-disabled", "true");
+      setTimeout(() => go.removeAttribute("aria-disabled"), 1500);
+    }
+    const cancel = button(t("tcCancel"), "quiet", closeBox);
+    cancel.id = "dlg-cancel";
+    go.id = "dlg-go";
+    acts.append(go);
+    if (o.more) acts.append(o.more);
+    acts.append(cancel);
+    if (!dlg.open) dlg.showModal();
+    cancel.focus();
+  }
+  function closeBox() { if (dlg.open) dlg.close(); }
+  // Escape waits while the server is asked.
+  dlg.addEventListener("cancel", e => { if (working) e.preventDefault(); });
+  dlg.addEventListener("close", () => {
+    if (!after) return;
+    const f = after;
+    after = null;
+    f();
+  });
+
+  function newCode(p) {
+    const id = view.id, same = button(t("tcSame"), "quiet", () => printCards([p], $("dlg-msg")));
+    ask({
+      title: p.pic + " " + p.n + " · " + animal(p), text: t("tcNewText"), go: t("tcNewGo"), more: same, lost: t("tcNoAnswer"),
+      run: async tell => {
+        // Whatever the answer, the overview is read again once the box closes: it says what arrived.
+        after = () => overview(id, true);
+        const r = await T.newCode(id, p.n, tell);
+        if (r.ok) {
+          const card = r.pupil, print = button(t("tcNewCard"), "", () => printCards([card], $("dlg-msg"))), close = button(t("tcClose"), "quiet", closeBox);
+          view.pupils = view.pupils.map(x => x.n === card.n ? Object.assign({}, x, card) : x);
+          $("dlg-text").textContent = t("tcNewDone", { animal: animal(card) });
+          $("dlg-acts").textContent = "";
+          $("dlg-acts").append(print, close);
+          print.focus();
+        }
+        return r;
+      }
+    });
+  }
+  function changeDate(value) {
+    const id = view.id, d = T.dates(), input = $("dlg-date");
+    input.min = d.min; input.max = d.max; input.value = value || view.last;
+    ask({
+      title: t("tcDate"), text: t("tcAfter"), go: t("tcSave"), date: true, lost: t("tcNoAnswerOther"),
+      run: async tell => {
+        after = () => overview(id, true);
+        if (!input.value || !input.validity.valid) return { why: "bad", field: "day" };
+        const r = await T.setEnd(id, input.value, tell);
+        if (r.ok) { after = () => overview(id, true, t("tcSaved", { date: day(r.last) })); closeBox(); }
+        return r;
+      }
+    });
+  }
+  function deleteClass() {
+    const id = view.id, name = view.name;
+    ask({
+      title: t("tcClass", { c: name }), text: t("tcDeleteText", { c: name, n: view.places }), go: t("tcForGood"), danger: true, hold: true, lost: t("tcNoAnswerOther"),
+      run: async tell => {
+        after = () => overview(id, true);
+        const r = await T.remove(id, tell);
+        if (r.ok) { after = () => startView(t("tcDeleted", { c: r.name })); closeBox(); }
+        return r;
+      }
+    });
+  }
+  BAD.day = "tcNeedDay";
+
+  // ---- paper ----
+  const inApp = navigator.standalone === true, SVG = "http://www.w3.org/2000/svg";
+  let printed = null;
+  function emptyPaper() {
+    html.classList.remove("tp-print");
+    $("paper").textContent = "";
+    if (printed) ["pointerdown", "keydown"].forEach(k => document.removeEventListener(k, printed, true));
+    printed = null;
+  }
+  // Printed straight from the tap. The paper stays filled until the next tap or key: Safari draws it later.
+  function print(fill, msg) {
+    emptyPaper();
+    fill($("paper"));
+    html.classList.add("tp-print");
+    printed = emptyPaper;
+    ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, printed, true));
+    window.print();
+    if (inApp) say(msg, t("tcNoPrint"));
+  }
+  function paperHead(page, title, sub, i) {
+    const top = page.appendChild(el("div", "tp-top")), words = top.appendChild(el("div"));
+    words.append(el("h2", "", title), el("p", "", sub));
+    const logo = top.appendChild(el("span"));
+    logo.innerHTML = Loopy.logo("tp-logo", "tp" + i);
+    logo.setAttribute("role", "img");
+    logo.setAttribute("aria-label", "loopy");
+  }
+  function qrOf(link) {
+    const q = Loopy.backup.qr(link), svg = document.createElementNS(SVG, "svg"), path = document.createElementNS(SVG, "path"), span = q.n + 8;
+    svg.setAttribute("class", "tp-qr");
+    svg.setAttribute("viewBox", "-4 -4 " + span + " " + span);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "QR");
+    path.setAttribute("d", q.path);
+    path.setAttribute("shape-rendering", "crispEdges");
+    svg.appendChild(path);
+    return svg;
+  }
+  function printCards(pupils, msg) {
+    const cls = view.name, classCode = view.classCode;
+    print(paper => {
+      const pages = Math.ceil(pupils.length / 10);
+      for (let a = 0; a < pages; a++) {
+        const page = paper.appendChild(el("div", "tp-page"));
+        paperHead(page, t("tcCardsHead", { c: cls }), t("tcCardsSub", { a: a + 1, b: pages }), a);
+        const grid = page.appendChild(el("div", "tp-grid"));
+        pupils.slice(a * 10, a * 10 + 10).forEach(p => {
+          const card = grid.appendChild(el("div", "tp-card")), words = card.appendChild(el("div"));
+          words.append(el("h3", "", p.pic + " " + p.n + " · " + animal(p)), el("small", "", t("tcCardClass")), el("b", "", classCode),
+            el("small", "", t("tcCardOwn")), el("b", "", p.own), el("p", "", "loopykids.de/class"), el("p", "", t("tcCardName") + " ________________"));
+          card.appendChild(qrOf(p.link));
+        });
+      }
+    }, msg);
+  }
+  function printSheet(msg) {
+    const v = view;
+    print(paper => {
+      const page = paper.appendChild(el("div", "tp-page"));
+      paperHead(page, t("tcSheetHead", { c: v.name }), t("tcSheetSub"), "s");
+      page.appendChild(el("p", "tp-code", v.code));
+      const now = new Date(), today = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+      page.appendChild(el("p", "center", t("tcSheetLine", { code: v.classCode, n: v.places, date: day(v.last) })));
+      const table = page.appendChild(el("table", "tp-sheet")), head = table.appendChild(el("thead")).appendChild(el("tr"));
+      ["tcNo", "tcAnimal", "tcCardOwn", "tcSheetName"].forEach(k => head.appendChild(el("th", "", t(k))));
+      const body = table.appendChild(el("tbody"));
+      v.pupils.forEach(p => {
+        const tr = body.appendChild(el("tr"));
+        tr.append(el("td", "", p.n), el("td", "", p.pic + " " + animal(p)), el("td", "tp-own", p.own), el("td"));
+      });
+      page.appendChild(el("p", "tp-date", t("tcPrinted", { date: day(today) })));
+    }, msg);
+  }
+
+  // ---- start ----
+  window.addEventListener("pagehide", () => { $("f-key").value = ""; $("code").value = ""; });
+  if (inUse) {
+    // A pupil is in: nothing of a class is read or shown. loopy.js loads the page again when that changes.
+    const kid = Loopy.kids.current();
+    $("blocked-text").textContent = t("tcStill", { name: Loopy.kids.pupil ? Loopy.kids.label(kid) : t("tcSomeone") });
+    show("blocked", false);
+    return;
+  }
+  for (let a = 3; a <= 16; a++) $("f-age").appendChild(new Option(a, a, a === 8, a === 8));
+  function start() {
+    Promise.all(["teacher", "class", "backup", "kinds"].map(x => Loopy.load(x))).then(() => {
+      T = Loopy.teacher;
+      say($("start-msg"), "");
+      const open = T.list().filter(c => c.open)[0];
+      if (!open) startView("", false);
+      else if (open.pending) finishView(open);
+      else overview(open.id);
+    }, () => {
+      show("start", false);
+      $("classes").hidden = true;
+      say($("start-msg"), t("tcOffline"));
+      $("to-make").textContent = t("tcAgain");
+      $("to-make").addEventListener("click", () => location.reload(), { once: true });
+    });
+  }
+  start();
+})();
+</script>
+</body>
+</html>
