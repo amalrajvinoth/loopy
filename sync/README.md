@@ -132,7 +132,7 @@ A grown-up can send the owner a note about a problem, with a screen picture (on 
 
 ## Classes (issue #590)
 
-A teacher's class with up to 30 pupil places. **It is switched off**: nobody can make a class until the owner sets the Worker secret `CLASS_KEY` (Cloudflare dashboard, 32 characters or more, `openssl rand -base64 32`). The pupils' page is `class/` (`src/loopy-class.js`). The teacher's page comes next.
+A teacher's class with up to 30 pupil places. **It is switched off**: nobody can make a class until the owner sets the Worker secret `CLASS_KEY` (Cloudflare dashboard, 32 characters or more, `openssl rand -base64 32`). The pupils' page is `class/` (`src/loopy-class.js`). The teacher's page is `class/teacher/` (`src/loopy-teacher.js`).
 
 **What is kept.** A third database, `loopy-classes`, made with `--jurisdiction eu`, so it stays in the EU. That can only be set when the database is made. The deploy job stops if a database of that name is not in the EU. It has one row per class (`classes`) and one per place (`pupils`); the columns are explained at the top of `classes.sql`. All copies are locked on the devices. The server never sees a class code or a pupil's own code, and cannot read a copy. It keeps hashes of the write keys and of the pupil addresses, never the keys or the addresses. The class id and the teacher's write key must come from a long teacher code (16 letters, like a family code). They never come from the class code, because every pupil knows it.
 

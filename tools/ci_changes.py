@@ -110,8 +110,8 @@ LOADS = re.compile(r"""["'`]((?:\.\./)+[A-Za-z0-9_./-]+\.(?:js|json|css))["'`]""
 
 
 def site_pages(root=ROOT):
-    """Every page at HEAD as a site path: "" (home), class/, help/, little/ (the front door, not a subject), privacy/, progress/, then <subject>/<game>/."""
-    pages = [p for p in ["", "class/", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
+    """Every page at HEAD as a site path: "" (home), class/, class/teacher/, help/, little/ (the front door, not a subject), privacy/, progress/, then <subject>/<game>/."""
+    pages = [p for p in ["", "class/", "class/teacher/", "help/", "help/teachers/", "little/", "little/de/", "privacy/", "progress/"] if (root / p / "index.html").is_file()]
     for subject in sorted(d for d in root.iterdir() if d.is_dir() and not NOT_SUBJECTS.match(d.name)):
         pages += [f"{subject.name}/{g.name}/" for g in sorted(subject.iterdir()) if (g / "index.html").is_file()]
     return pages
@@ -141,7 +141,7 @@ def test_pages(root=ROOT):
     for name in EXTRAS:
         f = root / f"tools/e2e/{name}.mjs"
         text = f.read_text(encoding="utf-8") if f.is_file() else ""
-        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|class/|help/|little/(?:de/)?|privacy/|progress/)["'`]""", text)}
+        named = {m for m in re.findall(r"""["'`]((?:[a-z]+/[a-z0-9-]+/)|class/(?:teacher/)?|help/|little/(?:de/)?|privacy/|progress/)["'`]""", text)}
         out[name] = [""] + sorted(p for p in named if p in pages)   # every one of them starts on the home page
     out["taskbar"] = [""] + games   # opens the Little home and every game, so a change to the home page or any game runs it
     return out

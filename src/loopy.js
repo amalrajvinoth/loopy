@@ -819,7 +819,7 @@ document.documentElement.classList.add("loopy-building");
   function left() { try { var d = Date.now() - (+sessionStorage.getItem("loopy.grownup") || 0); return d >= 0 && d < 6e5 ? 6e5 - d : 0; } catch (e) { return 0; } }
   function grown() { return left() > 0; }
   // Only the home, the Little games and the class page are for a child in Little mode; any other page goes back to the Little home.
-  var LITTLE_PAGE = /\/(?:count-along|colours|find-shapes|letters|pairs|more-or-fewer|class)\/(?:index\.html)?$/;
+  var LITTLE_PAGE = /\/(?:count-along|colours|find-shapes|letters|pairs|more-or-fewer|class(?:\/teacher)?)\/(?:index\.html)?$/;
   function target() { return on() && !grown() ? (home ? "home" : "on") : ""; }
   function mark() {
     var m = target();
@@ -1810,10 +1810,11 @@ document.documentElement.classList.add("loopy-building");
     clear: function () { data = clean(null); Loopy.store.remove(KEY); },
     // Right and wrong per kind over these days (keys like "2026-10-24"), for one game or all:
     // { "add-rg": { r: 7, w: 3, games: { "plus-minus": 10 } } }. Days before 24 Oct 2026 have no counts.
-    byKind: function (days, game) {
+    // from: another log, already cleaned (a class pupil's), in place of this child's.
+    byKind: function (days, game, from) {
       var out = {};
       days.forEach(function (d) {
-        var row = data.days[d];
+        var row = (from || data).days[d];
         if (!row) return;
         Object.keys(row).forEach(function (g) {
           var by = row[g][2];

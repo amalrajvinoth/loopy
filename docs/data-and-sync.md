@@ -18,7 +18,9 @@ Family sync keeps the stars the same on all a family's devices, by themselves. O
 
 ## Class codes
 
-Class codes for schools are being built and are **not open yet**: no page links to them and nobody can make a class. A pupil's stars are then kept on the school device and, locked, on the server until they tap **I'm done**, which saves and takes them off the device. The family's stars are not touched. A forgotten device does not roll the pupil back: a level, word list or setting it did not change since its last save comes from the server, and the higher best score wins. When both devices changed the same word list or level, the one that saves last keeps its own.
+Class codes for schools are being built and are **not open yet**: nobody can make a class. A pupil's stars are then kept on the school device and, locked, on the server until they tap **I'm done**, which saves and takes them off the device. The family's stars are not touched. A forgotten device does not roll the pupil back: a level, word list or setting it did not change since its last save comes from the server, and the higher best score wins. When both devices changed the same word list or level, the one that saves last keeps its own.
+
+The teacher's page (`class/teacher/`) makes a class of up to 30 places and prints a card for each pupil. A 16-letter teacher code opens it again. The server keeps the class locked and cannot read it. The device keeps the opened class until the tab closes or a pupil joins there, or longer if the teacher ticks **Remember this class here**. So that a pupil joining in another tab also closes it, the browser keeps a random mark (`loopy.teacherTab`) that the join removes. Names a teacher types stay on that device and are never sent. **Forget here** removes the class and the names from the device. **Delete class** removes it and every pupil's stars from the server. After its last day a class is deleted by itself.
 
 ## News for grown-ups
 
