@@ -275,6 +275,8 @@ export async function testClasses(ok) {
     return g.back(r.j.e, c.body.b);
   });
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: also not when the old copy came back in between: 412");
+  x = await race("r4e", g => g.teacher(1), g => g.teacher(1));
+  ok(x.inner === 200 && x.outer === 200 && x.same, "races: the same teacher save twice at once: both 200, saved once");
   // The same from a saved record: e must hold the date, or the old save would fit again and write the old date.
   let h1;
   x = await race("r4d", g => g.back(h1, copy("mine")), async g => {
@@ -394,6 +396,7 @@ export async function testClasses(ok) {
   for (let j = 0; j <= 200; j++) { add2.run("new" + String(j).padStart(3, "0"), Date.now() - 10000 + j); kid2.run("p" + j, "new" + String(j).padStart(3, "0")); }
   await worker.scheduled({}, many2);
   ok(count(many2, "classes") === 201 && count(many2, "pupils") === 1 && count(many2, "classes", "e = '' AND b = ''") === 200, "classes: a backlog's first night does 200");
+  ok(count(many2, "classes", "e <> '' AND id = 'new200'") === 1 && count(many2, "pupils", "c = 'new200'") === 1, "classes: the class that waits keeps both its record and its pupil");
   await worker.scheduled({}, many2);
   ok(count(many2, "classes") === 201 && count(many2, "pupils") === 0 && count(many2, "classes", "e = '' AND b = ''") === 201, "classes: the next night does the rest, not the same 200 again");
 

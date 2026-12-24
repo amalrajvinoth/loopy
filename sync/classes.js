@@ -155,8 +155,8 @@ async function route(req, url, env, send, { lockedOk, over }) {
     // e holds the date, so asking for the old e is enough: a save without a date cannot put an old one back.
     const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7").bind(e, body.b, d, now, id, k, row.e).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e });
-    const cur = await teacherRow(db, id, now);
-    return cur ? send(412, { e: cur.e }) : send(404);
+    const cur = await teacherRow(db, id, now);   // somebody saved in between, or this same save came twice at once
+    return !cur ? send(404) : cur.e === e ? send(200, { e }) : send(412, { e: cur.e });
   }
 
   async function list() {

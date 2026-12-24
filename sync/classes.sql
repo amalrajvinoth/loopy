@@ -17,7 +17,7 @@
 --   b   the locked teacher record. Last, in both tables: SQLite reads a row from the front, so a look-up of the short
 --       columns never walks through a long copy, and a hit takes nearly as long as a miss
 CREATE TABLE IF NOT EXISTS classes (id TEXT PRIMARY KEY, k TEXT NOT NULL, e TEXT NOT NULL, c INTEGER NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, b TEXT NOT NULL);
--- No index on d: the nightly job reads the whole classes table once a night, which is a few thousand rows of the
+-- No index on d: the nightly job reads the whole classes table three times a night, which is a few thousand rows of the
 -- 5 million a day D1 allows, and an index would add a write to every teacher save.
 --
 -- pupils, one row per place:

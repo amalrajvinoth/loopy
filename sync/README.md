@@ -142,14 +142,14 @@ A teacher's class with up to 30 pupil places. **This is only the server, and it 
 
 **Guessing.** There are 32 x 32 x 32 x 32 x 32 = 33,554,432 own codes. Someone who knows the class code and runs a script at 60 a minute without stopping needs about 12 to 13 days to open any one of 30 pupils, and about 194 days for a chosen one. Cloudflare counts per location, so a script spread over many locations could be faster. A new code for a pupil (`/c/<id>/new`) shuts the old card at once. The limit also means a classmate could use up the minute for the whole class; devices that have the newest copy carry on. Teachers are trusted here: with a teacher's key, New code can ask whether an id in another class is taken.
 
-**For the pages that come next.** Read with the known hash first, then save. On `412` read once and merge. On `429` wait a few seconds, then longer each time, up to a minute. After a lost answer send the same locked copy again; do not lock it again. Every lock needs a new random IV, the first copies too: with a fixed one, a guesser could make the same copy and try codes without being counted. A device that saves first and reads later uses the class's minute twice as fast. Keep the `e` the server returns and send it back. Never work it out: the server makes the teacher record's `e` from more than the record. Every class gets a new teacher code, also one made again after a delete.
+**For the pages that come next.** Read with the known hash first, then save. On `412` read once and merge. On `429` wait a few seconds, then longer each time, up to a minute. After a lost answer send the whole request again, unchanged, also the date; do not lock the copy again. A delete that answers `404` the second time is done. Every lock needs a new random IV, the first copies too: with a fixed one, a guesser could make the same copy and try codes without being counted. A device that saves first and reads later uses the class's minute twice as fast. Keep the `e` the server returns and send it back. Never work it out: the server makes the teacher record's `e` from more than the record. Every class gets a new teacher code, also one made again after a delete.
 
 **The end.** Every class has a delete date, at most 400 days ahead, which the teacher can move. From that moment it answers `404`. The first night after, the nightly job deletes its pupils and empties its row. A night or two later the row goes too. A class the teacher deletes loses its pupils at once. Its empty row stays for at least a day, so a late retry cannot make the class again. An empty row holds only the class id, the hash of the teacher's write key and the date. The job takes at most 200 classes a night for each step (3 queries), so the end of a school year does not use up a day's writes. The rest go the next nights. The job also cleans classes when the family part of it fails.
 
 **Count the classes** (D1 Console, database `loopy-classes`):
 
 ```sql
-SELECT (SELECT COUNT(*) FROM classes WHERE e <> '' AND d > unixepoch() * 1000) AS classes, (SELECT COUNT(*) FROM pupils) AS pupils;
+SELECT (SELECT COUNT(*) FROM classes WHERE e <> '' AND d > unixepoch() * 1000) AS classes, (SELECT COUNT(*) FROM pupils WHERE c IN (SELECT id FROM classes WHERE d > unixepoch() * 1000)) AS pupils;
 ```
 
 ## See how many families use it
