@@ -848,7 +848,9 @@ const joinTo = big => async (d, p, url = PLAIN) => {
   await ready(d.page);
   return out;
 };
-const save = async d => { older(); return engine(d.page, "save"); };
+// The home page saves by itself when it opens. That save has to land first, or this one comes within the server's 3 seconds.
+const landed = page => page.evaluate(() => navigator.locks.request("loopy.class", () => {}));
+const save = async d => { await landed(d.page); older(); return engine(d.page, "save"); };
 async function followUps() {
   const big = await bigClass(), joinBig = joinTo(big);
 
