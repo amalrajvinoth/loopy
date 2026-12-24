@@ -39,7 +39,7 @@
     }
   });
   var Loopy = window.Loopy, CC = 8, OWN = 5, ABC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  var CLASS = "loopy.class", SYNC = "loopy.classSync", KID = "loopy.kid.1000001.", ROUNDS = 600000;
+  var CLASS = "loopy.class", SYNC = "loopy.classSync", TEACHER = "loopy.teacher", KID = "loopy.kid.1000001.", ROUNDS = 600000;
   var MAX = 29800;   // the longest code: locked, it stays under the server's 40,000 characters
   var WAIT = 20000, GAP = 120000, TIME = 15000, WAITS = [5, 10, 20, 40, 60];
   // The place number in the class picks the animal, so the order of this list can never change.
@@ -330,6 +330,25 @@
     return true;
   }
 
+  // ---- a teacher's classes on the same browser ----
+  // A pupil is in: classes that were not ticked "remember" leave this tab, or the next pupil could open them
+  // (loopy-teacher.js). One whose teacher code the teacher may not have yet stays (no s): it would be lost for good.
+  // One never made (m) goes: no card or sheet of it was ever printed, so nobody holds a code of it, and a copy the
+  // server may have goes after its last day. No class opens by itself afterwards.
+  function shut() {
+    [false, true].forEach(function (local) {
+      try {
+        var box = local ? localStorage : sessionStorage, raw = box.getItem(TEACHER), t = JSON.parse(raw);
+        if (!t || t.v !== 1 || !Array.isArray(t.c)) return;
+        if (!local) t.c = t.c.filter(function (c) { return c && !c.s && !c.m; });
+        delete t.on;
+        var text = JSON.stringify(t);
+        if (!t.c.length) box.removeItem(TEACHER); else if (text !== raw) box.setItem(TEACHER, text);
+        if (local && text !== raw) keepSoon();
+      } catch (e) {}
+    });
+  }
+
   // ---- joining ----
   function fail(why, more) { return Object.assign({ why: why }, more); }
   async function enter(keys) {
@@ -375,6 +394,7 @@
     // "loopy.class" last: until it is there, nobody has joined.
     try { localStorage.setItem(SYNC, JSON.stringify(sy)); } catch (e) { return none(); }
     if (!writeClass(me)) return none();
+    shut();
     if (keep) announce(before); else keepSoon();
     return { ok: true };
   }
@@ -531,7 +551,7 @@
   Loopy.classes = {
     CC: CC, OWN: OWN, clean: clean, words: words,
     // For the teacher's part (loopy-teacher.js): the same codes, keys, locking and server calls.
-    kit: { bits: bits, derive: derive, lock: lock, unlock: unlock, send: send, hash: hash, letters: letters, ANIMALS: ANIMALS },
+    kit: { bits: bits, derive: derive, lock: lock, unlock: unlock, send: send, hash: hash, letters: letters, ANIMALS: ANIMALS, shut: shut },
     // A promise of { ok: true } (in: go to the games), or { why } with wait (seconds) for "busy", and name and
     // because for "other".
     join: join,
@@ -557,6 +577,7 @@
     }).catch(function () {});
     return;
   }
+  shut();
   if (mine.out) {
     if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
     return;

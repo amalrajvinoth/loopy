@@ -96,6 +96,8 @@ interface LoopyClassKit {
   hash(text: string): Promise<string>;
   letters(n: number): string;
   ANIMALS: string[][];
+  /** A pupil is in: a teacher's classes that were not remembered leave this tab. */
+  shut(): void;
 }
 
 /** ok, or why not (loopy-teacher.js lists the words). */
@@ -108,7 +110,7 @@ interface LoopyTeacher {
   NAME: number;
   PLACES: number;
   dates(): { min: string; max: string; value: string };
-  list(): { id: string; name: string; d: number; last: string; remembered: boolean; pending: boolean; open: boolean }[];
+  list(): { id: string; name: string; d: number; last: string; remembered: boolean; pending: boolean; kept: boolean; open: boolean }[];
   probe(key: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   make(o: { name?: string; age?: number; places?: number; last?: string; key?: string; remember?: boolean; id?: string }, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   open(code: string, o?: { remember?: boolean; progress?: LoopyTeacherProgress }): LoopyTeacherResult;
@@ -117,6 +119,8 @@ interface LoopyTeacher {
   setEnd(id: string, last: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   remove(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   close(): void;
+  stop(): void;
+  seen(id: string): void;
   setName(id: string, n: number, name: string): { ok?: boolean; why?: string };
   remember(id: string, yes: boolean): LoopyTeacherResult;
   forget(id: string): LoopyTeacherResult;

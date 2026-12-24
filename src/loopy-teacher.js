@@ -6,7 +6,11 @@
 // stay, and a record with v above 1 is only read.
 // Saved for this page: "loopy.teacher" { v: 1, on: the open class, c: [{ i: class id, w: write key, k: lock key,
 // n: class name, d: the end, names: { place: a name typed here }, m: 1 while a new class has no answer yet,
-// q: the change on its way }] }, in sessionStorage, or in localStorage for a remembered class. q holds the very
+// s: 1 once the teacher has the teacher code (typed it, printed the teacher sheet or went on from "ready"),
+// q: the change on its way }] }, in sessionStorage, or in localStorage for a remembered class. An entry that is not
+// remembered stays until the tab closes, it is forgotten, or a pupil joins (loopy-class.js "shut": only with s or m,
+// so a code the teacher may not have yet is never lost). The record on the server holds the teacher code, locked:
+// whoever has the lock key kept here can read it again. q holds the very
 // bytes that were sent (locked, and write keys), so a try after a lost answer or a reload is taken as the same
 // request. The class key is never saved: for a new class it is typed again and put beside q.body as "a", which the
 // server leaves out when it compares.
@@ -26,12 +30,19 @@
   var ID = /^[0-9a-f]{32}$/, WRITE = /^[A-Za-z0-9_-]{43}$/, LOCK = /^[A-Za-z0-9+/]{43}=$/, TAGGED = /^[0-9a-f]{36}$/;
   // What this page has opened, by class id: { e, rec, d, pupils: { place: { e, stars, log } } }.
   var cache = Object.create(null);
+  // Waits end early when the page leaves a class (stop): asked counts those, now is the count of the running job.
+  var stops = 0, now = 0, wake = null;
 
   var kit = function () { return Loopy.classes.kit; };
   function no(why, more) { var e = /** @type {Error & { more?: any }} */ (new Error(why)); e.more = more; return e; }
   var reason = function (n) { return n === 0 ? "offline" : n === 429 ? "busy" : n === 404 ? "gone" : "break"; };
   var tell = function (f, what) { if (f) try { f(what); } catch (e) {} };
-  var pause = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  var pause = function (ms) {
+    return new Promise(function (ok, no) {
+      var t = setTimeout(ok, ms);
+      wake = function () { clearTimeout(t); no(new Error("busy")); };
+    });
+  };
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
   var ymd = function (t) { var d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
   var groups = function (s) { return s.match(/.{4}/g).join("-"); };
@@ -101,11 +112,23 @@
     if (was) setOn(c.i);
     return true;
   }
+  // Two tabs may each hold a copy, and writing one removes the other: the names of both stay, c's own first.
+  function both(c) {
+    [true, false].forEach(function (local) {
+      var s = read(local);
+      if (s) s.c.forEach(function (o) {
+        if (!o || o.i !== c.i) return;
+        c.names = Object.assign({}, o.names, c.names);
+        if (o.s) c.s = 1;
+      });
+    });
+    return c;
+  }
   // One edit on the newest saved entry: a name typed meanwhile stays.
   function update(id, edit) {
     var x = find(id);
     if (!x) return false;
-    edit(x.c);
+    edit(both(x.c));
     return put(x.c, x.local);
   }
   // The open class: what this tab says, or what was remembered.
@@ -145,7 +168,8 @@
   // ---- one thing at a time, also across windows ----
   var queue = Promise.resolve();
   function run(fn) {
-    var job = async function () {
+    var asked = stops, job = async function () {
+      now = asked;
       try {
         try { await Promise.all([Loopy.load("class"), Loopy.load("backup"), Loopy.load("kinds")]); } catch (e) { throw no("offline"); }
         return Object.assign({ ok: true }, await fn());
@@ -159,7 +183,7 @@
   async function call(method, path, body, progress) {
     for (var t = 0; ; t++) {
       var r = await kit().send(method, path, body);
-      if (r.n !== 429 || t >= WAITS.length) return r;
+      if (r.n !== 429 || t >= WAITS.length || now !== stops) return r;
       tell(progress, { wait: WAITS[t] });
       await pause(WAITS[t] * 1000);
     }
@@ -285,8 +309,9 @@
     c = had ? need(c.i).c : c;
     c.n = now.rec.name;
     c.d = now.d;
+    c.s = 1;
     if (c.m) { delete c.m; delete c.q; }
-    if (!put(c, local)) throw no("full");
+    if (!put(both(c), local)) throw no("full");
     setOn(c.i);
     if (had && had.local && !local) await safe();
     return view(c.i);
@@ -332,14 +357,17 @@
       if (e.message === "gone" && c.q && c.q.op === "del") { await drop(id); throw no("gone", { deleted: true }); }
       throw e;
     }
-    var done = null, pending = null;
+    var q = need(id).c.q, done = null, pending = null;
+    if (q && applied(q, now)) done = about(q);
+    // A last day that is past cannot be sent any more.
+    else if (q && !(q.op === "end" && q.last < dates().min)) pending = about(q);
+    await copies(c, now, progress);
+    // Only now: had the copies failed, the next look would still say what was done.
     update(id, function (x) {
       x.n = now.rec.name;
       x.d = now.d;
-      if (!x.q) return;
-      if (applied(x.q, now)) { done = about(x.q); delete x.q; } else pending = about(x.q);
+      if (!pending) delete x.q;
     });
-    await copies(c, now, progress);
     var out = /** @type {any} */ (view(id)), K = Loopy.kinds, week = K.weeks()[0];
     out.pupils.forEach(function (p) {
       var has = now.pupils[p.n];
@@ -444,7 +472,7 @@
       var on = opened();
       return entries().map(function (x) {
         var c = x.c;
-        return { id: c.i, name: typeof c.n === "string" ? c.n : "", d: c.d, last: c.d > 0 ? ymd(c.d) : "", remembered: x.local, pending: !!c.m, open: c.i === on };
+        return { id: c.i, name: typeof c.n === "string" ? c.n : "", d: c.d, last: c.d > 0 ? ymd(c.d) : "", remembered: x.local, pending: !!c.m, kept: !!c.s, open: c.i === on };
       });
     },
     probe: function (key, progress) { return run(async function () { await test(key, progress); return {}; }); },
@@ -456,6 +484,10 @@
     remove: function (id, progress) { return run(function () { return remove(id, progress); }); },
     // Back to the list of classes: none is open.
     close: function () { setOn(""); },
+    // Leaving a class that is still waiting for the server: no more waits for it.
+    stop: function () { stops++; if (wake) wake(); },
+    // The teacher has the teacher code now.
+    seen: function (id) { update(id, function (c) { c.s = 1; }); },
     // A name typed by the teacher, only for this device.
     setName: function (id, n, name) {
       if (!find(id)) return { why: "gone" };
@@ -468,7 +500,7 @@
     remember: function (id, yes) {
       var x = find(id);
       if (!x) return Promise.resolve({ why: "gone" });
-      if (!put(x.c, !!yes)) return Promise.resolve({ why: "full" });
+      if (!put(both(x.c), !!yes)) return Promise.resolve({ why: "full" });
       return safe().then(function () { return { ok: true }; });
     },
     forget: function (id) { return drop(id).then(function () { return { ok: true }; }, function (e) { return { why: e.message }; }); }
