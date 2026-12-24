@@ -829,8 +829,11 @@ const paper = page => page.evaluate(() => ({
   text: document.getElementById("paper").innerText
 }));
 const pdfPages = async (page, format) => (String(await page.pdf({ format })).match(/\/Type \/Page\b/g) || []).length;
-// Only Chromium can make a PDF. WebKit runs everything else.
-const onPaper = async (page, n) => ENGINE === "webkit" || await pdfPages(page, "A4") === n && await pdfPages(page, "Letter") === n;
+// Only Chromium can make a PDF: elsewhere the line says "skip", never "pass".
+const onPaper = async (what, page, n) => {
+  if (ENGINE !== "chromium") { rows.push([what, "skip", "a PDF needs Chromium"]); return; }
+  check(what, await pdfPages(page, "A4") === n && await pdfPages(page, "Letter") === n);
+};
 async function teacherDevice(name, opts) {
   const d = await device(name, { viewport: { width: 390, height: 844 }, ...opts });
   await d.ctx.addInitScript(() => { window.printed = 0; window.print = () => { window.printed++; }; });
@@ -951,7 +954,7 @@ async function teacherPageTests() {
   await page.click("#ready-cards");
   let sheet = await paper(page);
   check("Print the cards prints straight from the tap: 3 pages of 10, a logo on each", await page.evaluate(() => window.printed) === 1 && sheet.pages === 3 && sheet.logos === 3 && sheet.cards.length === 30 && /Page 3 of 3\. Write the names by hand\./.test(sheet.text), JSON.stringify([sheet.pages, sheet.cards.length]));
-  check("3 pages of real paper, A4 and US Letter", await onPaper(page, 3));
+  await onPaper("3 pages of real paper, A4 and US Letter", page, 3);
   const qr = await page.evaluate(async cards => { await Loopy.load("backup"); return cards.every(c => Loopy.backup.qr("https://loopykids.de/class/#c=" + c.cc + c.own).path === c.qr); }, sheet.cards);
   check("Each QR code holds its card's two codes", qr && new Set(sheet.cards.map(c => c.own)).size === 30);
   await page.emulateMedia({ media: "print" });
@@ -964,7 +967,7 @@ async function teacherPageTests() {
   await page.click("#ready-sheet");
   sheet = await paper(page);
   check("The teacher sheet: one page with a logo, the teacher code with its label and address, and 30 own codes", sheet.pages === 1 && sheet.logos === 1 && sheet.text.includes(code) && /Teacher code[\s\S]*Type it at loopykids\.de\/class\/teacher/.test(sheet.text) && /own code/i.test(sheet.text) && !/your own code/i.test(sheet.text) && cards.every(c => sheet.text.includes(c.own)) && /Lock this sheet away\./.test(sheet.text));
-  check("on one page of A4 and US Letter", await onPaper(page, 1));
+  await onPaper("on one page of A4 and US Letter", page, 1);
 
   // A printed card joins; the overview shows what the pupil did.
   const P = await device("card holder");
@@ -1018,7 +1021,8 @@ async function teacherPageTests() {
   check("New code asks first, and the focus is on Cancel", await text(page, "#dlg-title") === "New code for 1 Fox?" && await text(page, "#dlg-text") === "The old card stops at once. The stars stay." && await page.evaluate(() => document.activeElement.id === "dlg-cancel"));
   await page.click("#dlg-acts >> text=Print the same card again");
   let one = await paper(page);
-  check("Print the same card again: one card, one page", one.cards.length === 1 && one.cards[0].own === cards[0].own && await onPaper(page, 1));
+  check("Print the same card again: one card, one page", one.pages === 1 && one.cards.length === 1 && one.cards[0].own === cards[0].own);
+  await onPaper("that card on one page of A4 and US Letter", page, 1);
   await confirm(page);
   check("Make a new code, then offers the new card", await says(page, "#dlg-text", "Fox has a new code."));
   await page.click("#dlg-acts >> text=Print the new card");
