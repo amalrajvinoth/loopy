@@ -100,6 +100,9 @@ async function watchStars() {
 const NOWHERE = ENGINE === "webkit" ? {} : { args: ["--no-proxy-server", `--host-resolver-rules=MAP ${HOST} ~NOTFOUND`] };
 let browser = await launch(NOWHERE);
 const sent = [];   // every request any device made: method, address, body
+// Which of the secrets a text holds. Locked copies are random letters, so a short word turns up in them by chance
+// ("Zoe" about once in 260,000 letters): under 8 letters it counts only as a word of its own.
+const leaks = (text, secrets) => secrets.filter(x => x.length < 8 ? new RegExp(`(^|[^A-Za-z0-9+])${x}($|[^A-Za-z0-9+])`).test(text) : text.includes(x));
 const all = [];
 async function device(name, opts = {}) {
   const { lang, ...more } = opts;
@@ -509,7 +512,7 @@ async function engineTests() {
 
     // 7. No code in any request, and the server never gets a key to open a copy.
     const text = sent.join("\n");
-    check("No request holds a class code or an own code", ![CC, made.code, fresh, ...made.pupils.map(p => p.own)].some(x => text.includes(x)), sent.length + " requests");
+    check("No request holds a class code or an own code", !leaks(text, [CC, made.code, fresh, ...made.pupils.flatMap(p => [p.own, CC + p.own])]).length, sent.length + " requests");
     await watchStars();
     check("No pupil's stars on the server ever dropped", !dropped, dropped);
 }
@@ -587,7 +590,7 @@ async function teacherTests() {
   await wait(800);
   const kept = JSON.stringify([local, session]) + await idbText(A.page);
   check("Neither the class key, the teacher code, the class code nor an own code is in storage",
-    ![CLASS_KEY, made.code, made.code.replace(/-/g, ""), made.classCode, cc, ...owns].some(x => kept.includes(x)) && kept.includes(entry.w));
+    !leaks(kept, [CLASS_KEY, made.code, made.code.replace(/-/g, ""), made.classCode, cc, ...owns]).length && kept.includes(entry.w));
   await untouched("After make");
 
   // 7. Pupils join a class the page made, and the page reads what they did.
@@ -776,7 +779,7 @@ async function teacherTests() {
   check("Forget answers ok", (await teach(A.page, "forget", id)).ok === true);
   await wait(800);
   const left = JSON.stringify(await bothStores(A.page)) + await idbText(A.page);
-  check("Forget leaves nothing in either storage or in IndexedDB", !left.includes(id) && !left.includes("Zoe") && (await teach(A.page, "list")).length === 0, left.includes(id) + " " + left.includes("Zoe"));
+  check("Forget leaves nothing in either storage or in IndexedDB", !left.includes(id) && !leaks(left, ["Zoe"]).length && (await teach(A.page, "list")).length === 0, left.includes(id) + " " + left.includes("Zoe"));
   await A.page.reload();
   check("After Forget and reload the class is not there", (await teach(A.page, "load", id)).why === "gone");
   await untouched("After open and Forget");
@@ -805,12 +808,12 @@ async function teacherTests() {
   // 2. What left the device.
   const text = sent.join("\n");
   const secrets = [made.code, made.code.replace(/-/g, ""), theirs.teacherCode, made.classCode, cc, ...owns, nc.pupil.own, own6].filter(Boolean);
-  check("No request holds a teacher code, a class code or an own code", !secrets.some(x => text.includes(x)), sent.length + " requests");
+  check("No request holds a teacher code, a class code or an own code", !leaks(text, secrets).length, sent.length + " requests, " + leaks(text, secrets));
   check("The class key is only in the key test and the create body", sent.filter(s => s.includes(CLASS_KEY)).every(s => /\/c\/[0-9a-f]{32} \{"a":"[^"]*"[,}]/.test(s)) && sent.some(s => s.includes(CLASS_KEY)) && !logged.join("\n").includes(CLASS_KEY));
 }
 // A pupil's copy on the server, opened with keys made from the codes.
 // ---- what a teacher sees: class/teacher/ ----
-const TEACHER = CLASS + "teacher/";
+const TEACHER = BASE + "class/teacher/";   // written out: tools/ci_changes.py reads the pages a test opens
 const seen = (page, sel) => page.evaluate(sel => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0 && e.checkVisibility(); }, sel);
 const view = page => page.evaluate(() => ["blocked", "start", "make", "ready", "over"].filter(v => !document.getElementById(v).hidden).join());
 const atView = (page, want) => until(async () => await view(page) === want, 60000);
@@ -826,6 +829,8 @@ const paper = page => page.evaluate(() => ({
   text: document.getElementById("paper").innerText
 }));
 const pdfPages = async (page, format) => (String(await page.pdf({ format })).match(/\/Type \/Page\b/g) || []).length;
+// Only Chromium can make a PDF. WebKit runs everything else.
+const onPaper = async (page, n) => ENGINE === "webkit" || await pdfPages(page, "A4") === n && await pdfPages(page, "Letter") === n;
 async function teacherDevice(name, opts) {
   const d = await device(name, { viewport: { width: 390, height: 844 }, ...opts });
   await d.ctx.addInitScript(() => { window.printed = 0; window.print = () => { window.printed++; }; });
@@ -946,7 +951,7 @@ async function teacherPageTests() {
   await page.click("#ready-cards");
   let sheet = await paper(page);
   check("Print the cards prints straight from the tap: 3 pages of 10, a logo on each", await page.evaluate(() => window.printed) === 1 && sheet.pages === 3 && sheet.logos === 3 && sheet.cards.length === 30 && /Page 3 of 3\. Write the names by hand\./.test(sheet.text), JSON.stringify([sheet.pages, sheet.cards.length]));
-  check("3 pages of real paper, A4 and US Letter", await pdfPages(page, "A4") === 3 && await pdfPages(page, "Letter") === 3);
+  check("3 pages of real paper, A4 and US Letter", await onPaper(page, 3));
   const qr = await page.evaluate(async cards => { await Loopy.load("backup"); return cards.every(c => Loopy.backup.qr("https://loopykids.de/class/#c=" + c.cc + c.own).path === c.qr); }, sheet.cards);
   check("Each QR code holds its card's two codes", qr && new Set(sheet.cards.map(c => c.own)).size === 30);
   await page.emulateMedia({ media: "print" });
@@ -959,7 +964,7 @@ async function teacherPageTests() {
   await page.click("#ready-sheet");
   sheet = await paper(page);
   check("The teacher sheet: one page with a logo, the teacher code with its label and address, and 30 own codes", sheet.pages === 1 && sheet.logos === 1 && sheet.text.includes(code) && /Teacher code[\s\S]*Type it at loopykids\.de\/class\/teacher/.test(sheet.text) && /own code/i.test(sheet.text) && !/your own code/i.test(sheet.text) && cards.every(c => sheet.text.includes(c.own)) && /Lock this sheet away\./.test(sheet.text));
-  check("on one page of A4 and US Letter", await pdfPages(page, "A4") === 1 && await pdfPages(page, "Letter") === 1);
+  check("on one page of A4 and US Letter", await onPaper(page, 1));
 
   // A printed card joins; the overview shows what the pupil did.
   const P = await device("card holder");
@@ -1013,7 +1018,7 @@ async function teacherPageTests() {
   check("New code asks first, and the focus is on Cancel", await text(page, "#dlg-title") === "New code for 1 Fox?" && await text(page, "#dlg-text") === "The old card stops at once. The stars stay." && await page.evaluate(() => document.activeElement.id === "dlg-cancel"));
   await page.click("#dlg-acts >> text=Print the same card again");
   let one = await paper(page);
-  check("Print the same card again: one card, one page", one.cards.length === 1 && one.cards[0].own === cards[0].own && await pdfPages(page, "A4") === 1 && await pdfPages(page, "Letter") === 1);
+  check("Print the same card again: one card, one page", one.cards.length === 1 && one.cards[0].own === cards[0].own && await onPaper(page, 1));
   await confirm(page);
   check("Make a new code, then offers the new card", await says(page, "#dlg-text", "Fox has a new code."));
   await page.click("#dlg-acts >> text=Print the new card");
@@ -1070,7 +1075,7 @@ async function teacherPageTests() {
   check("Forget goes back to the start", await atView(page, "start"));
   await wait(800);
   const left = JSON.stringify(await bothStores(page)) + await idbText(page);
-  check("Forget leaves nothing of the class in either storage or IndexedDB", !left.includes("Zoe") && !(await bothStores(page)).some(s => (s["loopy.teacher"] || "").includes('"i"')) && !left.includes('loopy.teacher","'), left.slice(-200));
+  check("Forget leaves nothing of the class in either storage or IndexedDB", !leaks(left, ["Zoe"]).length && !(await bothStores(page)).some(s => (s["loopy.teacher"] || "").includes('"i"')) && !left.includes('loopy.teacher","'), left.slice(-200));
   await page.reload();
   check("After a reload the page asks for the code", await atView(page, "start") && !(await seen(page, "#classes")) && await seen(page, "#code"));
   await untouched("after Forget");
@@ -1133,10 +1138,10 @@ async function teacherPageTests() {
   // What left the device, and what stayed in it.
   const text0 = sent.slice(from).join("\n");
   const secrets = [code, code.replace(/-/g, ""), delCode, delCode.replace(/-/g, ""), cc, newOwn, ...cards.map(c => c.own)];
-  check("No request or address holds a teacher code, a class code, an own code or a name", !secrets.some(x => text0.includes(x)) && !text0.includes("Zoe"));
+  check("No request or address holds a teacher code, a class code, an own code or a name", !leaks(text0, [...secrets, "Zoe"]).length, String(leaks(text0, [...secrets, "Zoe"])));
   check("The class key is only in the key test and the create body", sent.slice(from).filter(s => s.includes(CLASS_KEY)).every(s => /\/c\/[0-9a-f]{32} \{"a":"[^"]*"[,}]/.test(s)) && !logged.join("\n").includes(CLASS_KEY));
   const kept = JSON.stringify(await bothStores(again)) + await idbText(again);
-  check("Nor does storage hold the class key or a code", ![CLASS_KEY, ...secrets].some(x => kept.includes(x)) && !again.url().includes("#"));
+  check("Nor does storage hold the class key or a code", !leaks(kept, [CLASS_KEY, ...secrets]).length && !again.url().includes("#"));
   check("The teacher's page is not in the sitemap", !fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").includes("class/teacher"));
 
   // German, and a pupil on the device.
@@ -1651,6 +1656,34 @@ async function teacherSecondReview() {
   await C.page.goto(PLAIN);
   await visit(C, C.page, { code: one.cc, pupils: [one] });
   check("Row 3: a printed sheet counts once the teacher has left the page", !(await bothStores(C.page))[1]["loopy.teacher"], (await bothStores(C.page))[1]["loopy.teacher"]);
+
+  // A New code got through without an answer, then another device made the next one. Try again leaves that card alone.
+  const D = await teacherDevice("two devices");
+  await openByCode(D, cls.teacherCode);
+  D.lose = NEWCODE;
+  const lostOne = await teach(D.page, "newCode", cls.id, 2), theirs = await teach(A.page, "newCode", cls.id, 2), n5 = posted(D, NEWCODE).length;
+  const retried = await teach(D.page, "newCode", cls.id, 2);
+  check("Try again never stops a card another device made meanwhile", lostOne.why === "offline" && theirs.ok === true && retried.ok === true && retried.pupil.own === theirs.pupil.own
+    && await ownNow(2) === theirs.pupil.own && posted(D, NEWCODE).length === n5 + 1, JSON.stringify([lostOne, theirs.why, retried.why]));
+
+  // Not remembered and open in two tabs: Forget here reaches both.
+  const twin = await D.ctx.newPage();
+  await openByCode({ page: twin }, cls.teacherCode);
+  await tap(D, "#o-forget");
+  await confirm(D.page);
+  await atView(D.page, "start");
+  check("Forget here also closes the class in another tab", await atView(twin, "start") && !(await seen(twin, "#classes")) && !(await seen(twin, "#rows tr")), await view(twin));
+  await twin.close();
+
+  // The tick cannot be changed once the class is being opened: what was ticked at the tap counts.
+  await D.page.fill("#code", cls.teacherCode);
+  const tick = await D.page.evaluate(() => {
+    const boxes = [...document.querySelectorAll("#start input[type=checkbox]")];
+    document.getElementById("open-go").click();
+    return boxes.length > 0 && boxes.every(x => x.disabled);
+  });
+  await atView(D.page, "over");
+  check("The Remember tick waits while the class opens, and works again after", tick && await D.page.evaluate(() => [...document.querySelectorAll("#start input[type=checkbox]")].every(x => !x.disabled)));
 
   // Row 9: a name taken out in one tab, while another tab's copy still holds it.
   const ten = await theirClass("13a");
@@ -2272,7 +2305,8 @@ async function pageFollowUps() {
     await oneScreen(C.page, `${lang} update, joining`);
     await loads(C.page, "#go", "join");
 
-    // The progress page's note.
+    // The progress page's note. In again first: with a pupil who is leaving, the page goes on to class/.
+    await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("loopy.class")); c.out = 0; localStorage.setItem("loopy.class", JSON.stringify(c)); });
     await page.goto(BASE + "progress/");
     const note = () => page.evaluate(() => [...document.querySelectorAll("p[data-t^=pr]")].map(e => e.textContent).find(t => /browser|Browser|class|Klasse/.test(t)) || "");
     check(`${L} The progress page with a pupil in says the stars are saved for the class`, await until(async () => await note() === W.privacy), await note());
@@ -2280,7 +2314,6 @@ async function pageFollowUps() {
     check(`${L} and without one it says nothing is sent`, await until(async () => await C.page.evaluate(() => /Nothing is sent|Nichts wird gesendet/.test(document.querySelector("[data-t=prPrivacy]")?.textContent || ""))));
 
     // A family or stars link while a pupil is in: off the address, nothing else.
-    await page.evaluate(() => { const c = JSON.parse(localStorage.getItem("loopy.class")); c.out = 0; localStorage.setItem("loopy.class", JSON.stringify(c)); });
     for (const link of ["#load=LOOPY-eyJzIjo5OX0=", "#family=7K2MQX9D4HPTW3RA", "?to=math/plus-minus/#load=LOOPY-eyJzIjo5OX0="]) {
       await page.goto(PLAIN);
       await page.goto(BASE + link);
@@ -2586,7 +2619,7 @@ async function pageTests() {
     check(`${L} A QR link joins`, await atHome(page), page.url());
     await page.goBack();
     check(`${L} Back shows no code`, !page.url().includes("#") && !page.url().includes(CC), page.url());
-    check(`${L} No request carried the codes`, !sent.slice(from).some(x => x.includes(CC) || x.includes(TWO.own)));
+    check(`${L} No request carried the codes`, !leaks(sent.slice(from).join("\n"), [CC, TWO.own, CC + TWO.own]).length);
     await page.goto(CLASS);
     await until(() => page.locator("#first").isVisible());
 

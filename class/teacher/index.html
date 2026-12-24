@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3K9/e33vihhOagsOHuDmpa9fDml1EJsDg8GU9Nihwkc='; style-src 'self' 'sha256-CB017d+jg/4DxvUMJc+RKp0JXyEPgjq8k5+2+z9YcjI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-PvoqA5A6KqwaSTSME5VkAt1n/oRH1IBgUeCl+6hl9iI='; style-src 'self' 'sha256-CB017d+jg/4DxvUMJc+RKp0JXyEPgjq8k5+2+z9YcjI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
@@ -523,8 +523,8 @@ Loopy.addStrings({
     box.setAttribute("aria-busy", "true");
     const had = /** @type {HTMLElement} */ (document.activeElement);
     // "My classes" stays: it is the way out of a long wait.
-    const off = [...box.querySelectorAll("button:not(:disabled):not(#o-list), input:not([type=checkbox]), select")];
-    off.forEach(x => { if (x.tagName === "INPUT") x.readOnly = true; else x.disabled = true; });
+    const off = [...box.querySelectorAll("button:not(:disabled):not(#o-list), input:not(:disabled), select")];
+    off.forEach(x => { if (x.tagName === "INPUT" && x.type !== "checkbox") x.readOnly = true; else x.disabled = true; });
     try { return await fn(); }
     finally {
       if (working === mine) working = 0;
@@ -711,7 +711,7 @@ Loopy.addStrings({
     const c = T.list().filter(x => x.id === id)[0] || {};
     ask({ title: t("tcForgetTitle", { c: c.name || "" }), text: t(c.pending ? "tcForgetUnmade" : "tcForgetText"), go: t("tcForget"), run: async () => {
       const r = await T.forget(id);
-      if (r.ok) { closeBox(); startView(); }
+      if (r.ok) { gone(id); closeBox(); startView(); }
       return r;
     } });
   }
@@ -877,6 +877,8 @@ Loopy.addStrings({
   dlg.addEventListener("close", () => { if (!working) run(); else if (view) say($("over-msg"), t("tcMoment")); });
   // Is this class still the one on screen?
   const here = id => cur === id && !$("over").hidden;
+  const tabs = "BroadcastChannel" in window ? new BroadcastChannel("loopy.teacher") : null;
+  const gone = id => { if (tabs) tabs.postMessage(id); };
   const reread = (id, note) => () => here(id) ? overview(id, { quiet: true, note }) : null;
 
   // The card of a New code takes the old one's place on screen.
@@ -946,6 +948,7 @@ Loopy.addStrings({
       run: async tell => {
         after = reread(id);
         const r = await T.remove(id, tell);
+        if (r.ok) gone(id);
         // Gone: it must leave the screen, also when "My classes" is open by now.
         if (r.ok) { after = () => { if (here(id) || !$("start").hidden) startView(t("tcDeleted", { c: r.name })); }; closeBox(); }
         return r;
@@ -1053,6 +1056,8 @@ Loopy.addStrings({
     if (!$("start").hidden) listClasses();
     else if (cur && !T.list().some(c => c.id === cur)) { closeBox(); location.reload(); }
   }
+  // Another tab forgot or deleted a class: a copy that is not remembered lives only in this tab, so nothing else says so.
+  if (tabs) tabs.onmessage = e => { if (T && typeof e.data === "string") T.forget(e.data).then(elsewhere); };
   window.addEventListener("storage", e => {
     // A pupil joined (loopy.js loads the page again): shut before that, they may be gone by then.
     if (e.key === "loopy.class" && e.newValue && Loopy.classes) Loopy.classes.kit.shut();

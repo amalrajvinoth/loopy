@@ -133,7 +133,7 @@ def loaders(pages, root=ROOT):
 def test_pages(root=ROOT):
     """The pages each test covers: {test: [pages]}. The extras read their pages from their own files."""
     pages = site_pages(root)
-    games = [p for p in pages if p.count("/") == 2 and not p.startswith("little/")]
+    games = [p for p in pages if p.count("/") == 2 and not p.startswith(("little/", "class/"))]
     pictures = root / "tools/e2e/pictures.mjs"
     pics = re.search(r"const PAGES = \[([^\]]*)\]", pictures.read_text(encoding="utf-8")) if pictures.is_file() else None
     out = {"a11y": pages, "play": games, "retry": [g for g in games if g != "mix/daily-mix/"],

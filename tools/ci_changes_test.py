@@ -87,7 +87,9 @@ class Picks(unittest.TestCase):
     def test_class_codes_run_the_class_test(self):
         for path in ("tools/test-class.mjs", "tools/e2e/class.mjs"):
             self.assertEqual(json.loads(plan(path)["extras"]), ["class"], path)
-        self.assertIn("class", json.loads(plan("class/index.html")["extras"]))
+        for path in ("class/index.html", "class/teacher/index.html"):
+            self.assertIn("class", json.loads(plan(path)["extras"]), path)
+        self.assertEqual(plan("class/teacher/index.html")["play"], "none")   # not a game
 
     def test_chess_tools_belong_to_the_chess_page(self):
         self.assertEqual(pages(plan("tools/chess/build.mjs")["play"]), ["brain/chess-puzzles/"])

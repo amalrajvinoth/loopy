@@ -132,7 +132,7 @@ interface LoopyKinds {
   totals(log: any, days: string[], game?: string): { r: number; w: number; n: number };
   name(kind: string): string;
   missed(log: any, days: string[]): { k: string; n: number; games: Record<string, number> }[];
-  weak(log: any): { k: string; n: number; games: Record<string, number>; last: boolean; c: any }[];
+  weak(log: any, weeks?: string[][]): { k: string; n: number; games: Record<string, number>; last: boolean; c: any }[];
 }
 
 interface LoopyRewards {

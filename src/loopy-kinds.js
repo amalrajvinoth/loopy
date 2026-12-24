@@ -398,8 +398,10 @@
   }
   // The three kinds missed most this week; last week fills in when this week is short.
   // [{ k, n, games, last: from last week, c: this week's { r, w } or null }]
-  function weak(log) {
-    var W = weeks(), week = Loopy.log.byKind(W[0], undefined, log);
+  // W: the weeks() a page has on screen, so its list and its totals speak of the same days after midnight.
+  function weak(log, W) {
+    W = W || weeks();
+    var week = Loopy.log.byKind(W[0], undefined, log);
     var items = missed(log, W[0]).map(function (e) {
       // The counts per kind started on 24 Oct 2026. Until every day of the week has them, a kind's count can miss
       // some of the week's wrong answers; then the count is left out rather than shown wrong.

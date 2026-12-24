@@ -353,9 +353,10 @@
   }
   // The change on its way: { op: "code", n } or { op: "end", last }, else { op: "del" }.
   var about = function (q) { return q.op === "code" ? { op: q.op, n: q.n } : q.op === "end" ? { op: q.op, last: q.last } : { op: q.op }; };
-  // Is the change already in the record? A New code made its new id, a date change its date.
+  // Is the change already in the record? A date change made its date. For a New code any other id than the old one will
+  // do: when another device made a new card meanwhile, one more would only stop that good card.
   function applied(q, now) {
-    return q.op === "code" ? now.rec.p.some(function (x) { return x.n === q.n && x.i === q.i; }) : q.op === "end" && now.d === q.d;
+    return q.op === "code" ? now.rec.p.some(function (x) { return x.n === q.n && x.i !== q.was; }) : q.op === "end" && now.d === q.d;
   }
   // Nothing is sent from here: what got no answer waits for a tap ("pending").
   async function overview(id, progress, look) {
@@ -415,8 +416,9 @@
     var own = "", taken = rec.p.map(function (x) { return x.o; });
     while (!own || taken.indexOf(own) >= 0) own = K.letters(Loopy.classes.OWN);
     var p = await K.derive(rec.cc, own);
+    var was = at.i;
     Object.assign(at, { o: own, i: p.i, k: p.k });
-    return { op: "code", n: want.n, i: p.i, path: "/c/" + c.i + "/new?e=" + now.e,
+    return { op: "code", n: want.n, was: was, path: "/c/" + c.i + "/new?e=" + now.e,
       body: { k: c.w, b: await lockRecord(c, rec), n: want.n, o: row.e, i: p.i, w: p.w, p: await K.lock(p, text) } };
   }
   var same = function (q, want) { return q.op === want.op && q.n === want.n && q.last === want.last; };
@@ -441,7 +443,7 @@
           if (e.message === "gone") return null;
         }
         if (now && now.rec.v > 1) throw no("old");
-        // Refused as older, but it is this very change that made it so (another try of it arrived).
+        // Refused as older, but what was asked for is done (another try of it arrived, or another device did it).
         if (lost && applied(lost, now)) { update(id, function (x) { delete x.q; }); return lost; }
         q = await request(c, now, want, progress);
         // Saved before it goes, so the next try sends the same bytes.
