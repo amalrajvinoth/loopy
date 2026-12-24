@@ -180,8 +180,9 @@ async function engineTests() {
     // 1. A family with two children and Family sync on. A pupil visits. Nothing of the family changes.
     const A = await device("family");
     await earn(A.page, 3);
-    await A.page.evaluate(() => Loopy.kids.add("Mia", "🦊", 6));
-    await until(() => A.page.evaluate(() => Loopy.kids.list().length === 2));
+    await mark(A.page);
+    await A.page.evaluate(() => Loopy.kids.add("Mia", "🦊", 6));   // loads the page again
+    await until(async () => !(await stayed(A.page)) && A.page.evaluate(() => Loopy.kids.list().length === 2));
     await earn(A.page, 2);
     await A.page.evaluate(async () => { await Loopy.load("sync"); return Loopy.sync.create(); });
     await A.page.goto(PLAIN);
@@ -1436,6 +1437,7 @@ async function pageTests() {
       await page.click("#go");
       await atHome(page);
       await says(page, ".cb-state", w.at);
+      await page.evaluate(() => Loopy.classes.save());   // the save of the page's start is over
       await page.evaluate(() => Loopy.rewards.correct("plus-minus", 1, null));
       const row = classes.db.prepare("SELECT * FROM pupils WHERE n = ?").get(p.n);
       if (what === "card") classes.db.prepare("DELETE FROM pupils WHERE n = ?").run(p.n);
