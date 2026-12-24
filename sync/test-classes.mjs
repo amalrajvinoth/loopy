@@ -257,7 +257,7 @@ export async function testClasses(ok) {
     let inner;
     en.CLASSES.before = async () => { inner = await second(go, c); en.snap = dump(en); };
     const outer = await first(go, c);
-    return { outer: outer.n, e: outer.j && outer.j.e, inner: inner && inner.n, same: dump(en) === en.snap, left: count(en, "pupils"), en, c };
+    return { outer: outer.n, e: outer.j && outer.j.e, d: outer.j && outer.j.d, inner: inner && inner.n, same: dump(en) === en.snap, left: count(en, "pupils"), en, c };
   };
   let x = await race("r1", g => g.pupil(), g => g.card());
   ok(x.inner === 200 && x.outer === 404 && x.same, "races: a pupil's save after New code changes nothing: 404");
@@ -276,7 +276,16 @@ export async function testClasses(ok) {
   });
   ok(x.inner === 200 && x.outer === 412 && x.same, "races: also not when the old copy came back in between: 412");
   x = await race("r4e", g => g.teacher(1), g => g.teacher(1));
-  ok(x.inner === 200 && x.outer === 200 && x.same, "races: the same teacher save twice at once: both 200, saved once");
+  ok(x.inner === 200 && x.outer === 200 && x.same && x.d === rowsOf(x.en)[0].d, "races: the same teacher save twice at once: both 200, saved once, with the date");
+  // A device that did not hear of the new date gets it with the answer
+  {
+    const en = newEnv(), c = await make(en, "heard", "5555", 1), late = Date.now() + 300 * DAY;
+    const w1 = await call(en, "POST", `/c/${c.id}?e=${c.e}`, { k: KEY, b: copy("one"), d: late });
+    const w2 = await call(en, "POST", `/c/${c.id}?e=${w1.j.e}`, { k: KEY, b: copy("two") }), w3 = await call(en, "POST", `/c/${c.id}?e=${w1.j.e}`, { k: KEY, b: copy("two") });
+    const card = { k: KEY, b: copy("three"), n: 1, o: await sha(c.body.p[0].b), i: "5555" + await sha("heard new"), w: OTHER, p: copy("moved") };
+    const w4 = await call(en, "POST", `/c/${c.id}/new?e=${w2.j.e}`, card), w5 = await call(en, "POST", `/c/${c.id}/new?e=${w2.j.e}`, card);
+    ok([w1, w2, w3, w4, w5].every(w => w.n === 200 && w.j.d === late), "classes: a teacher's save and New code answer with the date the class has now");
+  }
   // The same from a saved record: e must hold the date, or the old save would fit again and write the old date.
   let h1;
   x = await race("r4d", g => g.back(h1, copy("mine")), async g => {
@@ -299,12 +308,12 @@ export async function testClasses(ok) {
   const moment = () => new Promise(r => setTimeout(r, 5));   // so the marker's date is later than the first request's now
   x = await race("r7b", g => g.teacher(), async g => { await moment(); return g.remove(); });
   ok(x.inner === 200 && x.outer === 404 && x.same && emptied(rowsOf(x.en)[0]), "races: a teacher's save after the class is deleted writes nothing into the marker: 404");
-  // The same New code gets in first, then the date moves: the answer carries the newest hash.
+  // The same New code gets in first, then the date moves: the answer carries the newest hash and date.
   x = await race("r8b", g => g.card(), async g => {
     const r = await g.card();
     return g.teacherAt(r.j.e, copy("record card"), Date.now() + 300 * DAY);
   });
-  ok(x.inner === 200 && x.outer === 200 && x.same && x.e === rowsOf(x.en)[0].e, "races: the same New code, then a new date: 200 with the newest hash");
+  ok(x.inner === 200 && x.outer === 200 && x.same && x.e === rowsOf(x.en)[0].e && x.d === rowsOf(x.en)[0].d, "races: the same New code, then a new date: 200 with the newest hash and date");
   x = await race("r8", g => g.card(), g => g.card());
   ok(x.inner === 200 && x.outer === 200 && x.same, "races: the same New code twice at once: both 200, changed once");
   // The new id is already another place's, and pupil 1 saves in between: the teacher record must not change alone.
