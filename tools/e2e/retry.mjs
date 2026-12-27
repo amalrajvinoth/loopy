@@ -341,7 +341,7 @@ async function fits(p, lang, fail) {
   await p.setViewportSize({ width: 390, height: 844 });
 }
 // What a second go must not change.
-const kept = p => p.evaluate(() => JSON.stringify([Loopy.log.get(), Loopy.store.get("loopy.recent"), Loopy.store.get("loopy.levels"),
+const kept = p => p.evaluate(() => JSON.stringify([Loopy.log.get(), Loopy.store.get("loopy.recent"), Loopy.store.get("loopy.levels"), Loopy.store.get("fc-walk"),
   Loopy.rewards.get().best, Loopy.rewards.get().played, (document.getElementById("last5") || {}).innerHTML]));
 const stars = p => p.evaluate(() => +document.querySelector("[data-loopy-stars]").textContent);
 // Tap Again and check what comes: the same question, empty, with the pill.
@@ -395,6 +395,23 @@ async function again(p, game, row, key, fail) {
   await p.waitForTimeout(500);
   if (await stars(p) !== had + 1) fail(`a second go gave ${await stars(p) - had} stars, not 1`);
   if (await kept(p) !== before) fail("a second go changed the log, Last 5, the level or the best streak");
+  // The streak after a fixed question: it and nine normal right answers are 9 in a row, so no level-up yet.
+  if (game === "math/plus-minus/") {
+    const other = await open(game, fail);
+    const got = await other.evaluate(async () => {
+      await Loopy.load("again");
+      const R = Loopy.rewards, up = [];
+      Loopy.levels.up = () => up.push("up");
+      const end = Loopy.again.end;
+      Loopy.again.end = () => true; R.correct("plus-minus", 1); Loopy.again.end = end;
+      for (let i = 2; i <= 10; i++) R.correct("plus-minus", i);
+      const nine = up.length, best = R.get().best["plus-minus"];
+      R.correct("plus-minus", 11); R.correct("plus-minus", 12); // a badge card may put the level-up off by one
+      return { nine, best, then: up.length };
+    });
+    await other.context().close();
+    if (got.nine !== 0 || got.best !== 9 || got.then !== 1) fail(`a second go counts towards 10 in a row: ${JSON.stringify(got)}`);
+  }
   if (await p.locator("#again-btn").count()) fail("Again shows after a right answer");
   if (await p.evaluate(() => Loopy.t("correct")) !== "Correct!") fail('after a second go "correct" still reads "You fixed it!"');
   if (!await p.evaluate(r => Loopy.retry.list().some(x => x.r === r), row.r)) fail("after a second go the mistake left the Try again list");

@@ -33,4 +33,4 @@ Nach einer falschen Antwort tippst du auf **Nochmal** und versuchst dieselbe Fra
 - Die Seite für Erwachsene zählt nur deine erste Antwort.
 - Der Fehler kommt später trotzdem wieder, bei **Nochmal versuchen**.
 
-Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Kleinen-Spielen.
+Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen.
