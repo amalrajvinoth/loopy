@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Qmx7OJn6Epa2Esd4W2k/IFem6yCQGq2YaXkrwQKNkyo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bNSF1wMTOJi0eepDZ33smnwNUF3q5NDN4buzbUdkBsk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -321,7 +321,7 @@ Loopy.addStrings({
     wmHear: "Hear the word",
     wmKbd: "Keyboard works too: 1 to 4 picks a word, Enter goes on.",
     wmAsk: "Which word goes with the picture?", wmPic: "Picture",
-    wmIs: "It is “{w}”.", wmInEn: "In English:\u00a0{w}", wmInDe: "In German:\u00a0{w}",
+    wmIs: "It is “{w}”.", wmPicked: "“{w}” is {p}.", wmInEn: "In English:\u00a0{w}", wmInDe: "In German:\u00a0{w}",
     wmHow: "Look at each picture. Circle the word that goes with it."
   },
   de: {
@@ -331,7 +331,7 @@ Loopy.addStrings({
     wmHear: "Wort anhören",
     wmKbd: "Die Tastatur geht auch: 1 bis 4 wählt ein Wort, Enter geht weiter.",
     wmAsk: "Welches Wort passt zum Bild?", wmPic: "Bild",
-    wmIs: "Das ist „{w}“.", wmInEn: "Auf Englisch:\u00a0{w}", wmInDe: "Auf Deutsch:\u00a0{w}",
+    wmIs: "Das ist „{w}“.", wmPicked: "„{w}“ ist {p}.", wmInEn: "Auf Englisch:\u00a0{w}", wmInDe: "Auf Deutsch:\u00a0{w}",
     wmHow: "Schau dir jedes Bild an. Kreise das passende Wort ein."
   }
 });
@@ -369,6 +369,9 @@ function makeProblem(lang, topic, age, level, avoid) {
   const options = shuffle([word, ...distractors(word, lang, age, level, level === 3 ? 2 : 3)]);
   return { word, options, key: word.en, answer: say(word, lang) };
 }
+
+// After a miss: what the picked word is. "" when it has the same picture as the right one (milk and glass).
+const wmPicked = (word, picked, lang) => word.pic === picked.pic ? "" : Loopy.t("wmPicked", { w: say(picked, lang), p: picked.pic });
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -492,7 +495,8 @@ function makeProblem(lang, topic, age, level, avoid) {
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
     // The answer, then the same word in the other language, so every round teaches a word in both.
     const other = wordsLang === "de" ? t("wmInEn", { w: current.word.en }) : t("wmInDe", { w: current.word.de });
-    feedbackEl.appendChild(document.createTextNode(t("wmIs", { w: current.answer }) + " " + other));
+    const picked = ok ? "" : wmPicked(current.word, current.options[+btn.id.slice(7)], wordsLang);
+    feedbackEl.appendChild(document.createTextNode(t("wmIs", { w: current.answer }) + " " + other + (picked ? ". " + picked : "")));
     render();
     nextBtn.focus({ preventScroll: true });
     if (autoRead && interacted && Loopy.sound.isOn()) speak();
