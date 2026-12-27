@@ -396,11 +396,22 @@ async function enoughMoneyFits(run, fail) {
 // The line after a wrong answer says the way to it, or what was mixed up (seven games). Each is opened on a known
 // question (a Try again note, or the random numbers from a fixed start for Today's 10), missed on purpose and read off
 // the screen. Then the helpers that build the lines are called with a fixed table, and a right answer must show none.
-const NEW_LINE = /flag of|Flagge (der|des|von)|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked in the text|im Text markiert|fits the whole|zum ganzen Text|small mark is|kleine Strich ist|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d/;
+const NEW_LINE = /this one|, the flag of|diese nicht|die Flagge .{1,40} nicht|Auf der Flagge|stripes go|die Streifen|stripe is|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked text|markierten Text|fits the whole|zum ganzen Text|small mark stands|kleine Strich steht|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d|half of|Hälfte von/;
 const REASONS = {
   "geography/flags-capitals/": { note: () => "FRA", table: (de) => {
-    const by = (c) => FLAGS.find(f => f.code === c), out = [[fcClue(by("FRA"), by("ITA"), de ? "de" : "en"),
-      de ? "Auf der Flagge von Italien siehst du Grün, auf dieser Blau." : "The flag of Italy has green, this one has blue."]];
+    const by = (c) => FLAGS.find(f => f.code === c), lang = de ? "de" : "en";
+    // One line of each kind: two colours, one side each way, stripes across and down, the top and the left stripe,
+    // a big cross each way, and Greece with Finland, where there is none to say.
+    const out = [["FRA", "ITA", "The flag of Italy has green, this one has blue.", "Auf der Flagge von Italien siehst du Grün, auf dieser Blau."],
+      ["DEU", "PRY", "The flag of Paraguay has blue, this one does not.", "Die Flagge von Paraguay hat Blau, diese nicht."],
+      ["DEU", "ESP", "This flag has black, the flag of Spain does not.", "Diese Flagge hat Schwarz, die Flagge von Spanien nicht."],
+      ["DEU", "BEL", "Here the stripes go across, on the flag of Belgium they go up and down.", "Hier gehen die Streifen von links nach rechts, auf der Flagge von Belgien von oben nach unten."],
+      ["FRA", "NLD", "Here the stripes go up and down, on the flag of the Netherlands they go across.", "Hier gehen die Streifen von oben nach unten, auf der Flagge der Niederlande von links nach rechts."],
+      ["AUT", "POL", "Here the top stripe is red, on the flag of Poland it is white.", "Hier ist der oberste Streifen rot, auf der Flagge von Polen ist er weiß."],
+      ["IRL", "CIV", "Here the left stripe is green, on the flag of Ivory Coast it is orange.", "Hier ist der linke Streifen grün, auf der Flagge der Elfenbeinküste ist er orange."],
+      ["DNK", "AUT", "This flag has a big cross, the flag of Austria does not.", "Diese Flagge hat ein großes Kreuz, die Flagge von Österreich nicht."],
+      ["AUT", "DNK", "The flag of Denmark has a big cross, this one does not.", "Die Flagge von Dänemark hat ein großes Kreuz, diese nicht."],
+      ["GRC", "FIN", "", ""]].map(([f, o, en, german]) => [fcClue(by(f), by(o), lang), de ? german : en]);
     // The colour letters match the drawn flag: 6% or more of it is a capital letter, less a small one.
     const fam = (r, g, b) => {
       const M = Math.max(r, g, b) / 255, m = Math.min(r, g, b) / 255, d = M - m, l = (M + m) / 2;
@@ -409,8 +420,15 @@ const REASONS = {
       if (d / (1 - Math.abs(2 * l - 1)) < 0.18) return "";
       let h = (M === r / 255 ? ((g - b) / 255 / d) % 6 : M === g / 255 ? (b - r) / 255 / d + 2 : (r - g) / 255 / d + 4) * 60;
       if (h < 0) h += 360;
-      return h < 20 || h > 320 ? "R" : h < 70 ? "Y" : h < 170 ? "G" : "B";
+      return h < 20 || h > 320 ? "R" : h < 37 ? "O" : h < 70 ? "Y" : h < 182 ? "G" : "B";
     };
+    // Orange is near red and yellow, so where one of them is named it counts for the other.
+    const near = { O: ["R", "Y"], R: ["O"], Y: ["O"] }, hex = (c) => ({ W: "#ffffff", K: "#000000", R: "#c8102e", B: "#012169" }[c] || c);
+    FLAGS.forEach(f => {
+      const stripe = /^(?:w \d+;)?[hv] (\S+?)(?=[ ;]|$)/.exec(f.draw), top = FLAG_COLS[f.code].split("/")[1];
+      const first = stripe && fam(...[1, 3, 5].map(i => parseInt(hex(stripe[1]).slice(i, i + 2), 16)));
+      if (!stripe !== !top || (top && top !== first && !(near[top] || []).includes(first))) out.push([`${f.code}: the "/" letter is ${top}, the first stripe ${first}`, ""]);
+    });
     return Promise.all(FLAGS.map(async f => {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       drawFlag(svg, f); svg.querySelector(".edge").remove();
@@ -423,17 +441,37 @@ const REASONS = {
       const x = c.getContext("2d"); x.drawImage(img, 0, 0);
       const px = x.getImageData(0, 0, c.width, c.height).data, share = {};
       for (let i = 0; i < px.length; i += 4) { const k = fam(px[i], px[i + 1], px[i + 2]); share[k] = (share[k] || 0) + 4 / px.length; }
-      // Orange is told from red and yellow by name only, so it counts as either here.
-      const cols = FLAG_COLS[f.code].split("/")[0].replace("+", "");
-      for (const l of cols.replace(/[a-z]/g, "")) if (!(share[l] > 0.04) && !(l === "O" && (share.R > 0.04 || share.Y > 0.04))) out.push([`${f.code} has no ${l}`, ""]);
-      for (const l of ["W", "K", "G", "B"]) if (share[l] > 0.07 && !cols.includes(l)) out.push([`${f.code} lacks ${l}`, ""]);
+      const cols = FLAG_COLS[f.code].split("/")[0].replace("+", ""), has = (l) => [l, ...(near[l] || [])].some(k => share[k] > 0.04);
+      for (const l of cols.replace(/[a-z]/g, "")) if (!has(l)) out.push([`${f.code} has no ${l}`, ""]);
+      // Nepal is not a box: the white round it is the card, not the flag.
+      for (const l of ["R", "W", "K", "G", "B", "Y", "O"]) if (share[l] > 0.07 && !cols.includes(l) && !(near[l] || []).some(k => cols.includes(k)) && !(l === "W" && f.code === "NPL")) out.push([`${f.code} lacks ${l}`, ""]);
     })).then(() => out);
   } },
   "geography/where-is-it/": { note: () => "eu:FRA", set: { "wi.map.a": "eu", "wi.find.a": "land" },
     miss: (p) => p.locator('#map .land[data-c="ESP"]').first().dispatchEvent("click"),
     want: (de) => de ? "Das war Spanien. Schau weiter nach Nordosten. Grün markiert: Frankreich mit der Hauptstadt Paris." : "That was Spain. Look further north-east. Shown in green: France, with its capital Paris.",
-    table: (de) => [[wiDir("FRA", "DEU", "eu", 0), 5], [wiDir("pacific", "as", "world", 0), 3], [wiDir("an", "af", "world", 0), 4],
-      [wiDir("GMB", "SEN", "af", 0), -1], [wiDir("as", "pacific", "world", null), -1], [wiLine(de ? "Spanien" : "Spain", "X", "", -1).includes(de ? "Schau" : "Look"), false]] },
+    table: (de) => {
+      const out = [["FRA", "DEU", "eu", null, 5], ["pacific", "as", "world", null, 3], ["an", "af", "world", null, 4], ["GMB", "SEN", "af", null, -1],
+        ["as", "pacific", "world", null, -1], ["NOR", "SWE", "eu", null, 6], ["SWE", "NOR", "eu", null, 2], ["af", "atlantic", "world", [px(-30), py(0)], 2]]
+        .map(([want, hit, view, tap, dir]) => [wiDir(want, hit, view, tap), dir]);
+      out.push([wiLine(de ? "Spanien" : "Spain", "X", "", -1).includes(de ? "Schau" : "Look"), false]);
+      // The direction agrees with the drawn shapes: the mean of the points inside each, to within one eighth turn.
+      const middle = (code) => {
+        let x = 0, y = 0, n = 0;
+        document.querySelectorAll(`#map .land[data-c="${code}"]`).forEach(p => {
+          const b = p.getBBox(), at = new DOMPoint();
+          for (at.x = b.x; at.x < b.x + b.width; at.x += 2) for (at.y = b.y; at.y < b.y + b.height; at.y += 2) if (p.isPointInFill(at)) { x += at.x; y += at.y; n++; }
+        });
+        return [x / n, y / n];
+      };
+      for (const [want, hit, view] of [["FRA", "ESP", "eu"], ["FIN", "SWE", "eu"], ["POL", "DEU", "eu"], ["ITA", "AUT", "eu"], ["IDN", "MYS", "ea"],
+        ["LAO", "VNM", "ea"], ["MOZ", "MWI", "af"], ["EGY", "LBY", "af"], ["CHL", "ARG", "sa"], ["PER", "BRA", "sa"]]) {
+        const a = middle(want), b = middle(hit), drawn = Math.atan2(a[0] - b[0], b[1] - a[1]) / (Math.PI / 4), said = wiDir(want, hit, view, null);
+        const off = Math.abs(((said - drawn) % 8 + 12) % 8 - 4);
+        if (said < 0 || off > 1) out.push([`${want} from ${hit}: said ${said}, drawn ${drawn.toFixed(1)}`, "the same way"]);
+      }
+      return out;
+    } },
   "languages/word-match/": { note: (de) => (de ? "de" : "en") + ":apple",
     check: (de) => { const w = LOOPY_WORDS.flatMap(t => t[2]).find(x => x[1] === document.querySelector('#choices [class="wrong"]').textContent || x[2] === document.querySelector('#choices [class="wrong"]').textContent);
       return w[0] === "🍎" ? [] : [[document.getElementById("feedback").textContent.endsWith(de ? `„${w[2]}“ ist ${w[0]}.` : `“${w[1]}” is ${w[0]}.`), true]]; } },
@@ -442,7 +480,7 @@ const REASONS = {
     want: (de) => de ? "Man schreibt es so: K‑a‑t‑z‑e." : "It is spelled h‑o‑u‑s‑e.",
     check: (de) => [[document.querySelector("#feedback u").textContent, de ? "z‑e" : "s‑e"]] },
   "languages/read-answer/": { note: (de) => (de ? "de" : "en") + ":0:0",
-    want: (de) => de ? "Die Antwort ist: Grau. Der Hinweis ist im Text markiert." : "The answer is: Grey. The clue is marked in the text.",
+    want: (de) => de ? "Die Antwort ist: Grau. Sieh dir den markierten Text an." : "The answer is: Grey. See the marked text.",
     check: (de) => [[[...document.querySelectorAll("#text mark")].map(m => m.textContent).join("|"), de ? "Tom hat eine graue Katze." : "Tom has a grey cat called Mimi."],
       [document.getElementById("text").textContent, RA[de ? "de" : "en"][0][2]]],
     table: (de) => {
@@ -455,16 +493,16 @@ const REASONS = {
       return out;
     } },
   "math/measure-it/": { note: (de) => (de ? "de" : "en") + ":3:scale:350", set: { "mi.level.a": 3 },
-    want: (de) => de ? "Die Antwort ist: 350 g. Jeder kleine Strich ist 50 g. Der Zeiger steht 3 Striche nach 200." : "The answer is: 350 g. Each small mark is 50 g. The needle is 3 marks after 200.",
+    want: (de) => de ? "Die Antwort ist: 350 g. Jeder kleine Strich steht für 50 g. Der Zeiger steht 3 Striche nach 200." : "The answer is: 350 g. Each small mark stands for 50 g. The needle is 3 marks after 200.",
     table: (de) => {
       const th = { min: -10, max: 20, label: 5 }, kg = { max: 4000, tick: 250, label: 1000, step: 250, big: true };
       const jug = { max: 1000, tick: 100, label: 200, step: 100 };
-      return [[miWay("thermo", -4, th), de ? "Jeder kleine Strich ist 1 °C. Die Säule steht 4 Striche unter 0 °C." : "Each small mark is 1 °C. The column is 4 marks below 0 °C."],
-        [miWay("thermo", -7, th), de ? "Jeder kleine Strich ist 1 °C. Die Säule steht 2 Striche unter −5 °C." : "Each small mark is 1 °C. The column is 2 marks below −5 °C."],
-        [miWay("thermo", 11, th), de ? "Jeder kleine Strich ist 1 °C. Die Säule steht 1 Strich über 10 °C." : "Each small mark is 1 °C. The column is 1 mark above 10 °C."],
+      return [[miWay("thermo", -4, th), de ? "Jeder kleine Strich steht für 1 °C. Die Säule steht 4 Striche unter 0 °C." : "Each small mark stands for 1 °C. The column is 4 marks below 0 °C."],
+        [miWay("thermo", -7, th), de ? "Jeder kleine Strich steht für 1 °C. Die Säule steht 2 Striche unter −5 °C." : "Each small mark stands for 1 °C. The column is 2 marks below −5 °C."],
+        [miWay("thermo", 11, th), de ? "Jeder kleine Strich steht für 1 °C. Die Säule steht 1 Strich über 10 °C." : "Each small mark stands for 1 °C. The column is 1 mark above 10 °C."],
         [miWay("thermo", -5, th), ""],
-        [miWay("scale", 250, kg), de ? "Jeder kleine Strich ist ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark is ¼ kg. The needle is 1 mark after 0."],
-        [miWay("jug", 100, jug), de ? "Jeder kleine Strich ist 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark is 100 ml. The water is 1 mark below 200."]];
+        [miWay("scale", 250, kg), de ? "Jeder kleine Strich steht für ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark stands for ¼ kg. The needle is 1 mark after 0."],
+        [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."]];
     } },
   "mix/daily-mix/": { table: (de) => {
     const x = de ? "·" : "×", d = de ? ":" : "÷", f = de ? "Erst" : "First", then = de ? "dann" : "then", and = de ? "und" : "and";
@@ -481,11 +519,15 @@ const REASONS = {
       if (op === "div") { b = r(2, 12); a = b * r(1, i % 2 ? 999 : 12); }
       if (dec) { a = r(11, 99); b = r(10, 99); }
       const way = shortWay(op, a, b, dec ? (v) => Loopy.num(v / 10) : null);
+      const answer = op === "add" ? a + b : op === "sub" ? a - b : op === "div" ? a / b : dec ? a * b / 10 : a * b;
+      // The way ends at the answer: a check starts with it, two parts add up to it, else it is the last number.
+      const sums = [...way.matchAll(/(\d+(?:[.,]\d+)*) [+−×÷·:] \d+(?:[.,]\d+)* = (\d+(?:[.,]\d+)*)/g)], last = way.match(/\d+(?:[.,]\d+)*/g);
+      const end = !way ? answer : /^(Check|Probe)/.test(way) ? val(sums[0][1]) : /\d (and|und) \d/.test(way) ? val(sums[0][2]) + val(sums[1][2]) : val(last[last.length - 1]);
+      if (Math.abs(end - answer) > 1e-6) out.push([`${op} ${a} ${b}: ${way}`, "ends at the answer"]);
       for (const m of way.matchAll(/(\d+(?:[.,]\d+)*) ([+−×÷·:]) (\d+(?:[.,]\d+)*) = (\d+(?:[.,]\d+)*)/g)) {
         const [, p, o, q, got] = m, is = o === "+" ? val(p) + val(q) : o === "−" ? val(p) - val(q) : o === x ? val(p) * val(q) : val(p) / val(q);
         if (Math.abs(is - val(got)) > 1e-6) out.push([`${op} ${a} ${b}: ${m[0]}`, "true"]);
       }
-      if (/:.*, /.test(way) && op === "add" && !way.endsWith(Loopy.num(a + b) + ".")) out.push([`count on for ${a} + ${b}: ${way}`, "ends at the sum"]);
     }
     return out;
   } }
