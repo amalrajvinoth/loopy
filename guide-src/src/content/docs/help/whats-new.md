@@ -8,6 +8,12 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 27 December 2026
+
+- **A wrong answer now helps more.** Seven games say the way to the answer or what was mixed up. They are Flags and Capitals, Where Is It?, Word Match, Spell It, Read and Answer, Measure It and Today's 10.
+- You see which way to look on the map, or a short way to a sum. Read and Answer marks the sentence with the clue.
+- **Syria's flag** is drawn as it is today: green, white and black, with three red stars.
+
 ## 24 December 2026
 
 - **Class codes, a first test.** Each pupil gets a card with two codes and finds their stars again on another device. loopy tests this with made-up pupils only. It is not open for real classes yet. [Class codes](/loopy/guide/setup/class-codes/).

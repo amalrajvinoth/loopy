@@ -8,6 +8,12 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 27. Dezember 2026
+
+- **Eine falsche Antwort hilft jetzt mehr.** Sieben Spiele zeigen den Weg zur Lösung oder was verwechselt wurde. Es sind Flaggen und Hauptstädte, Wo liegt das?, Bild und Wort, Wörter schreiben, Lesen und Antworten, Messen und Die 10 von heute.
+- Du siehst, in welche Richtung du auf der Karte schauen musst, oder einen kurzen Rechenweg. Lesen und Antworten markiert den Satz mit dem Hinweis.
+- **Die Flagge von Syrien** ist so gezeichnet, wie sie heute aussieht: grün, weiß und schwarz, mit drei roten Sternen.
+
 ## 24. Dezember 2026
 
 - **Klassen-Codes, ein erster Test.** Jedes Kind bekommt eine Karte mit zwei Codes und findet seine Sterne auf einem anderen Gerät wieder. loopy testet das nur mit erfundenen Kindern. Für echte Klassen ist es noch nicht offen. [Klassen-Codes](/loopy/guide/de/setup/class-codes/).
