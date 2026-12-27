@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-xHOHH01MIP+iNGkNwgAacYZHm0jm5xLjOfGZx47FGsM='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ZZL8RSCklrVOz4EV3ARJ2zqetvLchiEZdN2D3x62SeU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lOMCXei8GiLHr9A4wvpnMjBOCOC4OAYSpKKrsSnnoRo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ZZL8RSCklrVOz4EV3ARJ2zqetvLchiEZdN2D3x62SeU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -242,6 +242,7 @@ Loopy.addStrings({
     wiWhere: "Where is {p}?", wiWherePl: "Where are {p}?", wiCapAsk: "{c} is the capital of which country?",
     wiIn: "In {r}",
     wiThis: "This is {p}.", wiCapIs: "Its capital is {c}.", wiWas: "That was {y}.",
+    wiLook: "Look further {d}.", wiDirs: "north|north-east|east|south-east|south|south-west|west|north-west",
     wiGreen: "Shown in green: {p}.", wiGreenCap: "Shown in green: {p}, with its capital {c}.",
     wiHowMap: "Write the name of the grey place under each map.", wiHowCap: "Write the capital of each country."
   },
@@ -253,6 +254,7 @@ Loopy.addStrings({
     wiWhere: "Wo liegt {p}?", wiWherePl: "Wo liegen {p}?", wiCapAsk: "{c} ist die Hauptstadt von welchem Land?",
     wiIn: "In {r}",
     wiThis: "Das ist {p}.", wiCapIs: "Hauptstadt: {c}.", wiWas: "Das war {y}.",
+    wiLook: "Schau weiter nach {d}.", wiDirs: "Norden|Nordosten|Osten|Südosten|Süden|Südwesten|Westen|Nordwesten",
     wiGreen: "Grün markiert: {p}.", wiGreenCap: "Grün markiert: {p} mit der Hauptstadt {c}.",
     wiHowMap: "Schreibe den Namen des grauen Gebiets unter jede Karte.", wiHowCap: "Schreibe die Hauptstadt jedes Landes auf."
   }
@@ -342,6 +344,35 @@ function makeProblem(map, find, age, avoid) {
   let q = pick(list);
   for (let tries = 0; tries < 40 && avoid && avoid.includes(q.id); tries++) q = pick(list);
   return q;
+}
+
+function labelAt(id) {
+  if (AREAS[id]) return { lon: AREAS[id][4], lat: AREAS[id][5] };
+  const p = byCode[id];
+  return { lon: p[7], lat: p[8] };
+}
+// Which way to look from the tapped place to the right one, as drawn on this view: 0 north, then round by the
+// eight directions. -1: none to say. tap: the longitude tapped, null with the keyboard.
+function wiDir(want, hit, view, tap) {
+  const a = labelAt(want), b = labelAt(hit), box = viewBox(view);
+  // The Pacific is at both ends of the map: the nearer end to look for it, the tapped half to look from it.
+  if (want === "pacific") a.lon = Math.abs(px(-140) - px(b.lon)) < Math.abs(px(170) - px(b.lon)) ? -140 : 170;
+  if (hit === "pacific") {
+    if (tap === null) return -1;
+    b.lon = tap < 0 ? -140 : 170;
+  }
+  const dx = px(a.lon) - px(b.lon), dy = py(a.lat) - py(b.lat);
+  // A band along the top or the bottom of the map is only further north or south.
+  if ([want, hit].some(id => ["an", "arctic", "southern"].includes(id))) return dy ? (dy < 0 ? 0 : 4) : -1;
+  // Two places almost on one spot (Gambia and Senegal): a direction would not help.
+  if (Math.hypot(dx, dy) < 0.022 * (box[2] - box[0])) return -1;
+  return (Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) + 8) % 8;
+}
+// The line after a wrong tap. hit and name are as said in a sentence, capital "" on a map without capitals.
+function wiLine(hit, name, capital, dir) {
+  const t = Loopy.t, was = t("wiWas", { y: hit });
+  return was.charAt(0).toUpperCase() + was.slice(1) + (dir < 0 ? "" : " " + t("wiLook", { d: t("wiDirs").split("|")[dir] })) +
+    " " + (capital ? t("wiGreenCap", { p: name, c: capital }) : t("wiGreen", { p: name }));
 }
 
 (function () {
@@ -549,17 +580,14 @@ function makeProblem(map, find, age, avoid) {
     const lang = Loopy.lang;
     return AREAS[id] ? areaName(id, lang, sentence) : placeName(byCode[id], lang, sentence);
   }
-  function labelAt(id) {
-    if (AREAS[id]) return { lon: AREAS[id][4], lat: AREAS[id][5] };
-    const p = byCode[id];
-    return { lon: p[7], lat: p[8] };
-  }
   function shapes(id) {
     if (seaPaths[id]) return [seaPaths[id]];
     if (map === "cont") return [...svg.querySelectorAll('.land[data-k="' + id + '"]')];
     return landPaths[id] || [];
   }
-  function choose(hit) {
+  // The longitude of a tap, or null for a key press.
+  const lonOf = (evt) => evt ? new DOMPoint(evt.clientX, evt.clientY).matrixTransform(svg.getScreenCTM().inverse()).x / MAP_K - 180 : null;
+  function choose(hit, tap) {
     if (answered || !hit) return;
     answered = true; tried++;
     const want = current.id, ok = hit === want, lang = Loopy.lang;
@@ -582,14 +610,14 @@ function makeProblem(map, find, age, avoid) {
     const name = nameOfHit(want, true);
     let line;
     if (ok) line = cap1(t("wiThis", { p: name })) + (capital ? " " + t("wiCapIs", { c: capital }) : "");
-    else line = cap1(t("wiWas", { y: nameOfHit(hit, true) })) + " " + (capital ? t("wiGreenCap", { p: name, c: capital }) : t("wiGreen", { p: name }));
+    else line = wiLine(nameOfHit(hit, true), name, capital, wiDir(want, hit, current.view, tap));
     feedbackEl.appendChild(document.createTextNode(line));
     [...svg.querySelectorAll("[tabindex]")].forEach(n => n.removeAttribute("tabindex"));
     render();
     nextBtn.focus({ preventScroll: true });
   }
 
-  svg.addEventListener("click", (e) => { if (!answered) choose(hitOf(e.target, e)); });
+  svg.addEventListener("click", (e) => { if (!answered) choose(hitOf(e.target, e), lonOf(e)); });
   // Focus on a continent rings all its countries.
   const ringCont = (k, on) => svg.querySelectorAll('.land[data-k="' + k + '"]').forEach(p => p.classList.toggle("kfocus", on));
   // (On the card, not the svg: Chrome makes an svg with focus listeners a Tab stop itself.)
@@ -597,7 +625,7 @@ function makeProblem(map, find, age, avoid) {
   mapCard.addEventListener("focusin", (e) => { if (map === "cont" && e.target.dataset.k && e.target.matches(":focus-visible")) ringCont(e.target.dataset.k, true); });
   mapCard.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.k) ringCont(e.target.dataset.k, false); });
   svg.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && !answered && e.target !== svg) { e.preventDefault(); e.stopPropagation(); choose(hitOf(e.target, null)); }
+    if ((e.key === "Enter" || e.key === " ") && !answered && e.target !== svg) { e.preventDefault(); e.stopPropagation(); choose(hitOf(e.target, null), null); }
   });
   nextBtn.addEventListener("click", newRound);
   mapBtns.forEach(b => b.addEventListener("click", () => { map = b.dataset.map; store.set("wi.map.a" + age, map); recent = []; newRound(); }));
