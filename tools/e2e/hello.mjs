@@ -171,15 +171,17 @@ await E.ctx.close();
 
 // 6. The games come first for a child who comes back (issue #612).
 console.log("6. Coming back on a small phone");
-for (const lang of ["en", "de"]) {
+for (const lang of ["en", "de"]) for (const full of [false, true]) {
+  // full: the tallest cards, a long name, two children, and Today's 10 done on a day streak.
   const F = await fresh({ viewport: { width: 360, height: 640 } });
   await F.ctx.addInitScript(l => { localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.hello", '{"w":1}'); }, lang);
   await F.page.goto(BASE);
-  await F.page.evaluate(() => {
-    Loopy.store.set("loopy.last", "math/times-share/");
+  await F.page.evaluate(full => {
+    if (full) { Loopy.kids.create("Maximilian"); Loopy.daily.finish(); }
+    Loopy.store.set("loopy.last", full ? "geography/flags-capitals/" : "math/times-share/");
     Loopy.rewards.correct("plus-minus");
     Loopy.rewards.wrong("plus-minus", { q: "7 + 5", a: "12", y: "11", k: "add", r: "add:7+5" });
-  });
+  }, full);
   await F.page.reload();
   const at = await F.page.evaluate(() => {
     document.getElementById("moved").hidden = true; // the card of an old address, which the test server is
@@ -191,9 +193,10 @@ for (const lang of ["en", "de"]) {
       out: cards.flatMap(c => [...c.querySelectorAll("*")].filter(e => shown(e) && box(e).right > box(c).right - 3).map(e => e.textContent)),
     };
   });
-  check(at.two, `${lang}: Carry on and Try again share one row`);
-  check(at.row <= 640, `${lang}: the first row of games is on the first screen (ends at ${Math.round(at.row)} of 640)`);
-  check(!at.out.length, `${lang}: every word stays in its card` + (at.out.length ? ": " + at.out.join(" | ") : ""));
+  const who = lang + (full ? ", streak and long name" : "");
+  check(at.two, `${who}: Carry on and Try again share one row`);
+  check(at.row <= 640, `${who}: the first row of games is on the first screen (ends at ${Math.round(at.row)} of 640)`);
+  check(!at.out.length, `${who}: every word stays in its card` + (at.out.length ? ": " + at.out.join(" | ") : ""));
   await F.ctx.close();
 }
 
