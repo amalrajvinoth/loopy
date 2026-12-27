@@ -12,16 +12,17 @@
       shAway: "Take away {parts}.", shLeft: "{parts} are left.", shLeft1: "{parts} is left.", shNone: "Nothing is left.",
       shBoth: "Here are {a} and {b}.", shTogether: "Put them together: {parts}.", shUpO: "Swap 10 ones for 1 ten.",
       shUpT: "Swap 10 tens for 1 hundred.", shCount: "Count: {parts}.",
-      shRows: "{a} rows of {b}.", shRow: "1 row of {b}.", shSplit: "Split the {a} rows into {x} and {y}.",
+      shRows: "{a} {x} {b} means {a} rows of {b}.", shRow: "1 {x} {b} means 1 row of {b}.", shSplit: "Split the {a} rows into {x} and {y}.",
       shByRow: "Count row by row: {list}.", shSo: "So there are {n} dots.",
       shDots: "Here are {n} dots.", shShare: "Share them into {b} equal rows.", shShare1: "Put them all into 1 row.",
       shEach: "Each row gets {n}.",
       shWhat: "What time is it?", shOn: "The short hand points to {h}: the hour is {h}.",
-      shPast: "The short hand is past {h}, not yet {n}: the hour is {h}.", shZero: "The long hand is on 12: no minutes.",
+      shPast: "The short hand is past {h}, not yet {n}: the hour is {h}.",
+      shNear: "The short hand is almost at {n}, not there yet: the hour is {h}.", shZero: "The long hand is on 12: no minutes.",
       shFives: "Count in fives from 12 to the long hand: {m} minutes.",
       shMixed: "Count in fives, then ones, to the long hand: {m} minutes.",
       shMarks: "Count the small marks from 12 to the long hand: {m} minutes.", shMark1: "The long hand is 1 small mark after 12: 1 minute.",
-      shItIs: "It is {t}.", shNoon: "After noon, add 12: {h} + 12 = {h24}.", shNight: "12 o'clock at night is written 00.",
+      shItIs: "It is {t}.", shNoon: "After noon, add 12: {h} + 12 = {h24}.", shNight: "12 o'clock at night is written 00.", shEarly: "In the morning the hour stays {h}. Put a 0 in front.",
       shWhich: "Which fraction?", shPair: "{a} and {b}",
       shAllP: "Count all the slices: {d}. That is the bottom number.", shAllB: "Count all the pieces: {d}. That is the bottom number.",
       shTopP: "{n} have toppings. That is the top number.", shTopP1: "1 has toppings. That is the top number.",
@@ -33,7 +34,7 @@
       shSameP: "Both are {x} slices: the same amount.", shSameB: "Both are {x} pieces: the same amount.", shSame: "Both are the same amount.",
       shInP: "Cut into {d} slices: {a} is {a2}.", shInB: "Cut into {d} pieces: {a} is {a2}.",
       shIn2P: "Cut both into {d} slices: {a} is {a2}, {b} is {b2}.", shIn2B: "Cut both into {d} pieces: {a} is {a2}, {b} is {b2}.",
-      shPutP: "Put them together: {n} slices of {d}.", shPutB: "Put them together: {n} pieces of {d}.",
+      shPutP: "Together that is {n} slices. The bottom number stays {d}.", shPutB: "Together that is {n} pieces. The bottom number stays {d}.",
       shTimes: "times", shDiv: "divided by", shPlus: "plus", shMinus: "minus", shEq: "is", shGt: "is bigger than", shLt: "is smaller than"
     },
     de: {
@@ -44,16 +45,17 @@
       shAway: "Nimm {parts} weg.", shLeft: "{parts} bleiben übrig.", shLeft1: "{parts} bleibt übrig.", shNone: "Nichts bleibt übrig.",
       shBoth: "Das sind {a} und {b}.", shTogether: "Leg alles zusammen: {parts}.", shUpO: "Tausche 10 Einer gegen 1 Zehner.",
       shUpT: "Tausche 10 Zehner gegen 1 Hunderter.", shCount: "Zähle: {parts}.",
-      shRows: "{a} Reihen mit je {b}.", shRow: "1 Reihe mit {b}.", shSplit: "Teile die {a} Reihen in {x} und {y}.",
+      shRows: "{a} {x} {b} heißt: {a} Reihen mit je {b}.", shRow: "1 {x} {b} heißt: 1 Reihe mit {b}.", shSplit: "Teile die {a} Reihen in {x} und {y}.",
       shByRow: "Zähle Reihe für Reihe: {list}.", shSo: "Also sind es {n} Punkte.",
       shDots: "Das sind {n} Punkte.", shShare: "Verteile sie gleich auf {b} Reihen.", shShare1: "Leg alle in 1 Reihe.",
       shEach: "In jeder Reihe sind {n}.",
       shWhat: "Wie spät ist es?", shOn: "Der kurze Zeiger zeigt auf die {h}: Stunde {h}.",
-      shPast: "Der kurze Zeiger ist nach der {h}, noch vor der {n}: Stunde {h}.", shZero: "Der lange Zeiger steht auf der 12: keine Minuten.",
+      shPast: "Der kurze Zeiger ist nach der {h}, noch vor der {n}: Stunde {h}.",
+      shNear: "Der kurze Zeiger ist fast bei der {n}, aber noch davor: Stunde {h}.", shZero: "Der lange Zeiger steht auf der 12: keine Minuten.",
       shFives: "Zähle in Fünfern von der 12 bis zum langen Zeiger: {m} Minuten.",
       shMixed: "Zähle in Fünfern, dann einzeln, bis zum langen Zeiger: {m} Minuten.",
       shMarks: "Zähle die kleinen Striche von der 12 bis zum langen Zeiger: {m} Minuten.", shMark1: "Der lange Zeiger steht 1 Strich nach der 12: 1 Minute.",
-      shItIs: "Es ist {t}.", shNoon: "Nach 12 Uhr mittags kommen 12 dazu: {h} + 12 = {h24}.", shNight: "12 Uhr nachts schreibt man 00.",
+      shItIs: "Es ist {t}.", shNoon: "Nach 12 Uhr mittags kommen 12 dazu: {h} + 12 = {h24}.", shNight: "12 Uhr nachts schreibt man 00.", shEarly: "Am Morgen bleibt es Stunde {h}. Schreib eine 0 davor.",
       shWhich: "Welcher Bruch?", shPair: "{a} und {b}",
       shAllP: "Zähle alle Stücke: {d}. Das ist die untere Zahl.", shAllB: "Zähle alle Stücke: {d}. Das ist die untere Zahl.",
       shTopP: "{n} haben Belag. Das ist die obere Zahl.", shTopP1: "1 hat Belag. Das ist die obere Zahl.",
@@ -65,7 +67,7 @@
       shSameP: "Beide sind {x} Stücke: gleich viel.", shSameB: "Beide sind {x} Stücke: gleich viel.", shSame: "Beide sind gleich viel.",
       shInP: "In {d} Stücke geteilt: {a} ist {a2}.", shInB: "In {d} Stücke geteilt: {a} ist {a2}.",
       shIn2P: "Teile beide in {d} Stücke: {a} ist {a2}, {b} ist {b2}.", shIn2B: "Teile beide in {d} Stücke: {a} ist {a2}, {b} ist {b2}.",
-      shPutP: "Leg sie zusammen: {n} von {d} Stücken.", shPutB: "Leg sie zusammen: {n} von {d} Stücken.",
+      shPutP: "Zusammen sind es {n} Stücke. Die untere Zahl bleibt {d}.", shPutB: "Zusammen sind es {n} Stücke. Die untere Zahl bleibt {d}.",
       shTimes: "mal", shDiv: "geteilt durch", shPlus: "plus", shMinus: "minus", shEq: "ist gleich", shGt: "ist größer als", shLt: "ist kleiner als"
     }
   });
@@ -136,7 +138,7 @@
       return out;
     }
     var all = same(a, b), sum = a + sign + b + " = " + a * b;
-    step(a === 1 ? t("shRow", { b: b }) : t("shRows", { a: a, b: b }), all);
+    step(a === 1 ? t("shRow", { b: b, x: Loopy.sign(op) }) : t("shRows", { a: a, b: b, x: Loopy.sign(op) }), all);
     var x = a > 10 ? 10 : 5;
     if (a > 5) {
       step(t("shSplit", { a: a, x: x, y: a - x }), all, x * b + " + " + (a - x) * b + " = " + a * b,
@@ -152,11 +154,11 @@
   function clock(note) {
     var p = note.split(":"), hh = +p[0], m = +p[1], h = hh % 12 || 12, out = [];
     var step = function (say, hand, count, extra) { out.push({ say: say, sum: extra || "", clock: [h, m], hand: hand, count: count }); };
-    var later = hh > 12 || p[0].charAt(0) === "0" && hh === 0;
-    step(t(m ? "shPast" : "shOn", { h: h, n: h % 12 + 1 }), "hour", 0);
+    var later = hh > 12 || p[0].charAt(0) === "0";
+    step(t(!m ? "shOn" : m < 50 ? "shPast" : "shNear", { h: h, n: h % 12 + 1 }), "hour", 0);
     var key = !m ? "shZero" : m === 1 ? "shMark1" : m < 5 ? "shMarks" : m % 5 ? "shMixed" : "shFives";
     step(t(key, { m: m }), "minute", m, later ? "" : t("shItIs", { t: note }));
-    if (later) step(hh ? t("shNoon", { h: h, h24: hh }) : t("shNight"), "both", m, t("shItIs", { t: note }));
+    if (later) step(t(!hh ? "shNight" : hh < 12 ? "shEarly" : "shNoon", { h: h, h24: hh }), "both", m, t("shItIs", { t: note }));
     return out;
   }
   // Pizza Fractions: pies is what is drawn, each { d: pieces, p: [first colour, second colour], f: the label }.

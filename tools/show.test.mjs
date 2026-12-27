@@ -115,6 +115,7 @@ function clock(note) {
     if (all[1].count !== m) fail(note, "counts " + all[1].count);
     if (!all.at(-1).sum.includes(note)) fail(note, "last: " + all.at(-1).sum);
     if (!all[0].say.includes(String(h % 12 || 12))) fail(note, all[0].say);
+    if (note.startsWith("0") && all.length !== 3) fail(note, "nothing about the 0 in front");
     if (h > 12 && !all.at(-1).say.includes(`${h % 12} + 12 = ${h}`)) fail(note, all.at(-1).say);
   });
 }
