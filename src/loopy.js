@@ -1409,13 +1409,15 @@ document.documentElement.classList.add("loopy-building");
     // detail: optional { q: "52 − 17", a: "35", y: "45", k: "sub-rg" } for the grown-ups' progress page (see Loopy.log).
     wrong: function (game, detail) {
       last = { ok: false, d: detail && typeof detail === "object" ? detail : null };
+      // A second go (the Again button, loopy-again.js) is not counted: no log, Last 5 or easier-level offer.
+      var second = Loopy.again && Loopy.again.end();
       if (Loopy.retry) Loopy.retry.missed(game, last.d);
-      if (Loopy.recent) Loopy.recent.add(game, false);
-      if (Loopy.log) Loopy.log.add(game, false, detail);
+      if (Loopy.recent && !second) Loopy.recent.add(game, false);
+      if (Loopy.log && !second) Loopy.log.add(game, false, detail);
       Loopy.sound.play("wrong");
       announce(false);
       if (Loopy.hint) Loopy.hint.done();
-      if (Loopy.levels) Loopy.levels.stuck(game);
+      if (Loopy.levels && !second) Loopy.levels.stuck(game);
     },
     // Call after each right answer with the current streak.
     // kind: what kind of problem it was ("sub-rg"), the same as k in a wrong detail, so the grown-ups' page
@@ -1424,11 +1426,14 @@ document.documentElement.classList.add("loopy-building");
     // null turns that off for this answer, e.g. during a timed round.
     correct: function (game, streak, harder, kind) {
       if (typeof harder === "string") { kind = harder; harder = undefined; }
+      // A second go earns its star and nothing else: the mistake stays on the Try again list.
+      var second = Loopy.again && Loopy.again.end();
+      if (second) harder = null;
       if (harder === undefined && Loopy.levels) harder = Loopy.levels.harder();
       last = { ok: true, d: null };
-      if (Loopy.retry) Loopy.retry.fixed(game);
-      if (Loopy.recent) Loopy.recent.add(game, true);
-      if (Loopy.log) Loopy.log.add(game, true, kind ? { k: kind } : null);
+      if (Loopy.retry) Loopy.retry.fixed(second ? "" : game);
+      if (Loopy.recent && !second) Loopy.recent.add(game, true);
+      if (Loopy.log && !second) Loopy.log.add(game, true, kind ? { k: kind } : null);
       // Read what is saved first: another window may have saved a star whose message has not arrived yet.
       try { var now = window.Loopy.store.get(KEY); if (now) take(now); } catch (e) { /* keep this window's numbers */ }
       var before = badgeFor(data.stars), had = EXTRA.map(hasExtra);
@@ -1437,10 +1442,10 @@ document.documentElement.classList.add("loopy-building");
       data.stars++;
       data = clean(data);
       if (streak <= 1) cheeredBest[game] = false;
-      var newBest = streak > (data.best[game] || 0);
+      var newBest = !second && streak > (data.best[game] || 0);
       if (newBest) { data.best[game] = streak; showBest(game); }
-      if (game !== "daily-mix" && played().indexOf(game) === -1) data.played.push(game);
-      if (streak === 10 && Loopy.levels) { var lv = Loopy.levels.get(); if (lv && lv.at > lv.base) data.brave = true; }
+      if (!second && game !== "daily-mix" && played().indexOf(game) === -1) data.played.push(game);
+      if (!second && streak === 10 && Loopy.levels) { var lv = Loopy.levels.get(); if (lv && lv.at > lv.base) data.brave = true; }
       save(); updateChips(); fly();
       announce(true);
       if (Loopy.hint) Loopy.hint.done();
@@ -1656,6 +1661,8 @@ document.documentElement.classList.add("loopy-building");
       asked = true;
       setTimeout(easier, 700);
     },
+    // A new question at this level, in a game that gave init a fresh (the Again button uses it too).
+    fresh: function () { if (L && L.fresh) L.fresh(); },
     // A timed game calls this at the end of a round: "harder" goes up after a clean round, "easier" asks after a poor one.
     offer: function (kind) {
       if (!L) return;
@@ -1887,7 +1894,10 @@ document.documentElement.classList.add("loopy-building");
     // Opened from the Try again card (#retry), the mistakes come first; otherwise every fifth question is one
     // while any is left. The problem gets again: true. The answer that follows marks it (rewards.correct / wrong).
     fresh: function (game, recent, make, rebuild, keep) {
-      var q = null, list, i, note;
+      // Again was tapped: the question just missed, once more. miss is its note, how rebuilds it.
+      var q = Loopy.again && Loopy.again.take(), list, i, note = Loopy.retry.miss;
+      Loopy.retry.miss = ""; Loopy.retry.how = rebuild;
+      if (q) { handed = { g: game, r: note }; document.body.setAttribute("data-q", q.key); return q; }
       asked++;
       if (first || asked % EVERY === 0) {
         list = pending(game);
@@ -1919,12 +1929,13 @@ document.documentElement.classList.add("loopy-building");
         });
         save();
       }
-      handed = null;
+      handed = null; Loopy.retry.miss = "";
     },
     // rewards.wrong: a replayed mistake missed again keeps its note, so it stays on the list.
     missed: function (game, detail) {
       if (handed && handed.g === game && detail && !detail.r) detail.r = handed.r;
       handed = null;
+      if ((Loopy.retry.miss = Loopy.retry.how && detail && detail.r)) Loopy.load("again").then(function () { Loopy.again.look(); }, function () {});
     }
   };
 })();

@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 27 December 2026
+
+- **Again.** Got one wrong? Tap **Again** to try the same question right away. Get it right for a star. Not in Today's 10 yet. [Try again](/loopy/guide/playing/try-again/).
+
 ## 24 December 2026
 
 - **Class codes, a first test.** Each pupil gets a card with two codes and finds their stars again on another device. loopy tests this with made-up pupils only. It is not open for real classes yet. [Class codes](/loopy/guide/setup/class-codes/).

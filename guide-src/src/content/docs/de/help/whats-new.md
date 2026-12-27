@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 27. Dezember 2026
+
+- **Nochmal.** Eine falsch? Tippe auf **Nochmal** und versuche dieselbe Frage gleich noch einmal. Ist sie richtig, gibt es einen Stern. Noch nicht bei Die 10 von heute. [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
+
 ## 24. Dezember 2026
 
 - **Klassen-Codes, ein erster Test.** Jedes Kind bekommt eine Karte mit zwei Codes und findet seine Sterne auf einem anderen Gerät wieder. loopy testet das nur mit erfundenen Kindern. Für echte Klassen ist es noch nicht offen. [Klassen-Codes](/loopy/guide/de/setup/class-codes/).

@@ -166,6 +166,8 @@ interface LoopyLevels {
    *  settings mean, set(i) saves level i, base() the level the age picker starts at. */
   init(opts: { names: (string | (() => string))[]; get: () => number; set: (i: number) => void; base?: () => number; /** start a new question at the level just picked by hand (the Settings stepper); a game whose set() already does is left out. */ fresh?: () => void; /** true: no buttons on a level-up (a toast), no "a bit easier" offer (Little games). */ quiet?: boolean; [option: string]: any }): any;
   render(): void;
+  /** Starts a new question at this level, in a game that gave init a fresh. */
+  fresh(): void;
   harder(game?: string): any;
   up(game: string): void;
   seen(game?: string): any;
@@ -210,7 +212,18 @@ interface LoopyRetry {
   hand(game: string, note: Detail): void;
   fixed(game: string): void;
   missed(game: string, detail: Detail): void;
+  /** The rebuild note of the miss just made, or "" (the Again button). */
+  miss?: any;
+  /** The rebuild function the game last gave fresh. */
+  how?: (note: any) => Problem | null;
   [member: string]: any;
+}
+
+/** The Again button (loopy-again.js, loaded at the first miss): the same question once more. */
+interface LoopyAgain {
+  look(): void;
+  take(): Problem | null;
+  end(): boolean;
 }
 
 interface LoopyRecent {
@@ -431,6 +444,7 @@ interface Loopy {
   daily: LoopyDaily;
   log: LoopyLog;
   retry: LoopyRetry;
+  again?: LoopyAgain;
   recent: LoopyRecent;
   hint: { done(): void; fresh(): boolean; hide?(): void; [member: string]: any };
   worksheet: LoopyWorksheet;

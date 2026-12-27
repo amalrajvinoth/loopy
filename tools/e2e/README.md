@@ -55,11 +55,17 @@ node tools/e2e/retry.mjs            # GAME=plus-minus for one game
 
 For each game, as an 8-year-old in English, it answers a question wrong on purpose and checks that the answer log's new row carries a rebuild note. Then it opens the game again from the Try again card (`#retry`) and checks that the missed question comes first. Then it answers it right, opens again (it must still come first), answers it right again, and opens a third time: now it must be gone from `Loopy.retry.list()` and not come first. In the games where the right answer cannot be typed from the log (money, letters), it stops after the "comes first" check and says `not typed`.
 
+After the first wrong answer it also checks the **Again** button, at the eight DESIGN.md sizes in English and German. The button must be there and at least 44px. Its word must be whole, with nothing over it.
+
+A tap brings the same question back, empty, with the **Second go** pill (in a few games by Enter). Missed again, the button shows again. Answered right, it gives one star and says "You fixed it!". The answer log, Last 5, the level, the best streak and the Try again list do not change.
+
+The games without the button are named in `NO_AGAIN`. So a new game cannot lose it without anyone seeing.
+
 In a game that asks several boxes per problem, Try again asks one box alone. For the games in `ALONE` the test also makes the same problem come up right after that box, and checks that the game skips it.
 
 ## Add a new game
 
-Nothing to add here: the test finds every `<subject>/<game>/index.html` by itself. In the game, make the next question with `Loopy.retry.fresh` (which calls `Loopy.fresh`), give each question a `key` that is the same for the same question, log a rebuild note with each wrong answer and rebuild from it (see the `docs/developers.md` "Add a new game"), and keep the usual ids: `score`, `next` (or `k-go` for a pad), and `choices`, `answers`, `pad`, `letters` or `map` for the answers.
+Nothing to add here: the test finds every `<subject>/<game>/index.html` by itself. In the game, make the next question with `Loopy.retry.fresh` (which calls `Loopy.fresh`), give each question a `key` that is the same for the same question, log a rebuild note with each wrong answer and rebuild from it (see the `docs/developers.md` "Add a new game"), and check that **Again** shows after a wrong answer (a game where it cannot goes in `NO_AGAIN`). Keep the usual ids: `score`, `next` (or `k-go` for a pad), and `choices`, `answers`, `pad`, `letters` or `map` for the answers.
 
 ## Picture test
 

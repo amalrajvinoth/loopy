@@ -22,3 +22,15 @@ Shows this week's mistakes, like "3 from this week: 52 − 17, 7 × 8". Tap it, 
 - When nothing is left, the card hides.
 
 The [grown-ups page](/loopy/guide/grown-ups/grown-ups-page/) shows the same mistakes by kind.
+
+## Again, in a game
+
+After a wrong answer, tap **Again** to try the same question right now.
+
+- The question comes back empty. The screen says **Second go**, then **Another go**.
+- Get it right, and it says **You fixed it!** You get a star.
+- A second go changes nothing else. Last 5, the level and your best streak stay as they are.
+- The grown-ups page counts only your first answer.
+- The mistake still comes back later, with **Try again**.
+
+Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
