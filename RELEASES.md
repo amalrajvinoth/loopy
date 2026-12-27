@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-27 | **The first-time tip stays out of the way.** The bubble that says what to tap no longer covers a key, a word or a picture. When there is no room next to the answers, it sits by the game's title until the first tap. | Every game | |
 | 2026-12-27 | **Today's 10 is easier to read** on tablets and computers. The question fills the card. Three answers sit one under the other, and **<**, **=** and **>** sit in one row. | [Today's 10](https://loopykids.de/mix/daily-mix/) | [#624](https://github.com/amalrajvinoth/loopy/pull/624) |
 | 2026-12-27 | **The games come first on a phone.** **Carry on** and **Try again** now sit side by side at the top of the home page, and **Today's 10** is shorter. Your child sees the first games without scrolling. | [Home](https://loopykids.de/) | [#619](https://github.com/amalrajvinoth/loopy/pull/619) |
 | 2026-12-27 | **Again.** Got one wrong? Tap **Again** and the same question comes back, empty. Get it right and loopy says "You fixed it!" and gives a star. Nothing else changes, and the mistake still comes back later with **Try again**. Not in Today's 10 yet. | Most games, [Guide](https://loopykids.de/guide/playing/try-again/) | |

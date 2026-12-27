@@ -679,10 +679,14 @@ button.next.skip:hover { color: var(--ink) !important; }
 @keyframes hint-bob-up { 50% { transform: translate(-50%, 6px); } }
 .loopy-hint.up { animation-name: hint-bob-up; }
 .loopy-hint.fade { opacity: 0; transition: opacity .6s ease; animation: none; }
+/* No room beside the answers: the hint takes the title row, whose score pills make way for it (opacity, so the
+   row keeps its height and the aria-live score stays read). */
+.hint-top .top > :not(h1) { opacity: 0; }
 /* Short screens: a slimmer bubble, so it can have a row of its own without crowding the card. */
 @media (max-height: 700px) { .loopy-hint { font-size: 1.05rem; padding: 7px 14px; border-radius: 16px; } }
-/* No room for the arrow between the card and the keys: slimmer and without it (place() in loopy.js, spot 6). */
+/* The tight bubble: slimmer and with no arrow (look() in loopy-hint.js). */
 .loopy-hint.tight { font-size: 1.05rem; line-height: 1.2; padding: 4px 14px; border-radius: 14px; animation: none; } /* no bob: there is no room for it */
+.hint-top .loopy-hint { padding: 4px 8px; }
 /* At the card's top edge (spot 3) an arrow would point at the picture, so the bubble has none there either. */
 .loopy-hint.tight::after, .loopy-hint.plain::after { display: none; }
 /* Reduced motion: the cheer, the star chip's bump and the hint stand still. */

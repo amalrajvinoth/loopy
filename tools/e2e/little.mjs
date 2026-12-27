@@ -1135,23 +1135,30 @@ console.log("16. Pairs and More or Fewer (#444)");
     await w.ctx.close();
   }
 
-  // The first-time hint bubble covers no picture, group or card: Pairs and More or Fewer, every size, English and German.
-  for (const [game, sel, age] of [[PA, ".pa-card", 3], [MF, ".mf-p, .mf-ans button", 3], [MF, ".mf-p, .mf-ans button", 5]]) for (const lang of ["en", "de"]) for (const size of SIZES) {
+  // The first-time hint shows in all six Little games and lies over no button, words or picture: every size, English and German.
+  for (const game of GAMES) for (const age of game === MF ? [3, 5] : [3]) for (const lang of ["en", "de"]) for (const size of SIZES) {
     const w = await open({ age, lang, size });
     await w.page.goto(BASE + game);
     await w.page.waitForSelector(".loopy-hint", { timeout: 4000 }).catch(() => {});
     await w.page.waitForTimeout(1500);
-    const hit = await w.page.evaluate((q) => {
-      const b = document.querySelector(".loopy-hint");
-      if (!b) return "no bubble";
-      const br = b.getBoundingClientRect(), out = [];
-      document.querySelectorAll(q).forEach((el) => {
-        const r = el.getBoundingClientRect(), ox = Math.min(r.right, br.right) - Math.max(r.left, br.left), oy = Math.min(r.bottom, br.bottom) - Math.max(r.top, br.top);
-        if (ox > 2 && oy > 2) out.push(el.className.split(" ")[0] + " " + Math.round(oy) + "px");
-      });
+    const hit = await w.page.evaluate(() => {
+      const b = document.querySelector("body > .loopy-hint");
+      const shown = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+      if (!b || !shown(b)) return "no bubble";
+      const h = b.getBoundingClientRect(), out = [];
+      for (const e of document.body.querySelectorAll("*")) {
+        if (b.contains(e) || e.closest("[hidden], dialog:not([open]), .settings-panel, .loopy-sr") || !shown(e)) continue;
+        const words = [...e.childNodes].some((n) => n.nodeType === 3 && /\S/.test(n.data));
+        if (!words && !e.matches("button, a, input, select, summary, [role=button], svg, img, canvas")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        if ([...e.getClientRects(), ...(words ? range.getClientRects() : [])].some((r) => r.width > 2 && r.height > 2 &&
+            Math.min(r.right, h.right) - Math.max(r.left, h.left) > 2 && Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top) > 2))
+          out.push((e.id ? "#" + e.id : e.tagName.toLowerCase()) + " " + e.textContent.trim().slice(0, 12));
+      }
       return out.join(", ");
-    }, sel);
-    check(hit === "", `${game} age ${age}, ${lang} ${size.join("x")}: the first-time hint covers no picture, group or card${hit ? " (" + hit + ")" : ""}`);
+    });
+    check(hit === "", `${game} age ${age}, ${lang} ${size.join("x")}: the first-time hint shows and covers no button, words or picture${hit ? " (" + hit + ")" : ""}`);
     await w.ctx.close();
   }
   // More or Fewer in the grown-up view (Settings open): both groups keep room for their pictures.

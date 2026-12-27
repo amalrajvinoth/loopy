@@ -10,6 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 27. Dezember 2026
 
+- **Die Blase beim ersten Spielen ist nicht mehr im Weg.** Sie sagt, wo du tippen sollst, und verdeckt keine Taste, kein Wort und kein Bild mehr. [Deine ersten Minuten](/loopy/guide/de/start/first-minutes/).
 - **Auf dem Handy kommen die Spiele zuerst.** **Weiterspielen** und **Nochmal versuchen** stehen oben auf der Startseite nebeneinander, und **Die 10 von heute** ist kürzer. Du siehst die ersten Spiele, ohne zu scrollen. [Nochmal versuchen und Weiterspielen](/loopy/guide/de/playing/try-again/).
 - **Die 10 von heute** lassen sich auf Tablets und Computern besser lesen. Die Aufgabe füllt die Karte, und drei Antworten stehen untereinander. [Die 10 von heute](/loopy/guide/de/games/todays-10/).
 - **Nochmal.** Eine falsch? Tippe auf **Nochmal** und versuche dieselbe Frage gleich noch einmal. Ist sie richtig, gibt es einen Stern. Noch nicht bei Die 10 von heute. [Nochmal versuchen](/loopy/guide/de/playing/try-again/).

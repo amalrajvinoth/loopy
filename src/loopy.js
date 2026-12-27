@@ -2253,8 +2253,8 @@ Loopy.nextButton = function (btn, answered) {
   else build();
 })();
 
-// First-time hint: the first time a child opens a game, a bubble says what to tap. It sits where it hides
-// no words and no button (see place()), fades by itself after 8 seconds, hides at the first tap or key
+// First-time hint: the first time a child opens a game, a bubble says what to tap. It covers no button,
+// word or picture (see place()), fades by itself after 8 seconds, hides at the first tap or key
 // press, and stops coming back once the child has answered there
 // (Loopy.rewards calls Loopy.hint.done). The bubble itself lives in loopy-hint.js, which loads only for a game
 // that has not had its hint yet. Kept per child in "loopy.seen" as a list of game folders.
