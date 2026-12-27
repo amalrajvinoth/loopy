@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q9rzhsV0JPzfPQW5a2pm2q+ecnCWK6pDzgwW7p7XpsU='; style-src 'self' 'sha256-CB017d+jg/4DxvUMJc+RKp0JXyEPgjq8k5+2+z9YcjI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Q9rzhsV0JPzfPQW5a2pm2q+ecnCWK6pDzgwW7p7XpsU='; style-src 'self' 'sha256-NjXEOWKzahHAqF/ke2midzTx4vpWTGEhufIlN0F8PkM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
@@ -181,11 +181,25 @@ td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle
   .small, .tick { font-size: 0.82rem; }
   .note { font-size: 0.9rem; }
 }
-/* Tablets and computers. */
+/* Tablets and computers (issue #615): the start, make and ready cards sit in the middle; the overview stays at the top. */
 @media (min-width: 600px) and (min-height: 700px) {
-  :root { --t-col: 600px; --t-in: 52px; }
+  :root { --t-col: 760px; --t-in: 52px; }
   .kid-btn { min-height: 52px; }
   .table .kid-btn, .head .kid-btn { min-height: 48px; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  .wrap { flex: 1; width: 100%; }
+  .wrap:not(.wide) main { margin-block: auto; }
+}
+/* Room for the big card. */
+@media (min-width: 600px) and (min-height: 800px) {
+  .wrap:not(.wide) { --t-h1: 3rem; --t-in: 64px; }
+  .wrap:not(.wide) .card { gap: 20px; padding: 32px; }
+  .wrap:not(.wide) :is(form, .view) { gap: 16px; }
+  .wrap:not(.wide) :is(.field label, .small, .tick) { font-size: 1.1rem; }
+  .wrap:not(.wide) :is(input:not([type="checkbox"]), select) { font-size: 1.3rem; }
+  .wrap:not(.wide) .kid-btn { min-height: 64px; font-size: 1.3rem; }
+  /* A long list of classes scrolls sooner on a short screen, so the big card stays on it. */
+  #classes { max-height: clamp(14dvh, 100dvh - 740px, 40dvh); }
 }
 /* A phone on its side: two columns, so nothing scrolls. */
 @media (min-width: 640px) and (max-height: 499px) {
@@ -210,7 +224,7 @@ td { padding: 4px 6px; border-top: 2px solid var(--line); vertical-align: middle
   /* stylelint-disable-next-line plugin/use-baseline -- every browser prints with @page margins; web-features still lists it as limited */
   @page { margin: 10mm; }
   /* stylelint-disable loopy/no-hard-colour -- paper is black on white, whatever the theme */
-  html.tp-print, html.tp-print body { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
+  html.tp-print, html.tp-print body { display: block !important; background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   html.tp-print body > :not(#paper) { display: none !important; }
   html.tp-print #paper { display: block; color: #000; line-height: 1.3; font-variant-numeric: tabular-nums; }
   .tp-page { break-inside: avoid; }

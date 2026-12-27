@@ -2343,10 +2343,28 @@ async function pageFollowUps() {
   const R = await device("ring", { viewport: { width: 390, height: 844 } });
   await R.page.goto(CLASS);
   await formReady(R.page);
-  const tight = [];
+  const tight = [], loose = [];
   for (const [width, height] of SIZES) {
     await R.page.setViewportSize({ width, height });
     await wait(60);
+    // Tablets and computers (issue #615): one size for every code box, and the card in the middle of the screen.
+    if (width >= 600 && height >= 700) {
+      const look = await R.page.evaluate(() => {
+        const boxes = [...document.querySelectorAll("#form .code i")].map(i => i.getBoundingClientRect()), card = document.querySelector(".join > .card").getBoundingClientRect(), join = document.querySelector(".join").getBoundingClientRect();
+        return { wide: Math.max(...boxes.map(b => b.width)) - Math.min(...boxes.map(b => b.width)), above: join.top - document.querySelector(".bar").getBoundingClientRect().bottom,
+          below: innerHeight - join.bottom, inside: boxes.every(b => b.right <= card.right), go: document.getElementById("go").offsetHeight };
+      });
+      // A pupil who is in sees no notes: the card alone sits in the middle.
+      const aside = await R.page.evaluate(() => {
+        const notes = document.getElementById("notes");
+        notes.hidden = true;
+        const card = document.querySelector(".join > .card").getBoundingClientRect();
+        notes.hidden = false;
+        return Math.abs(card.left + card.right - document.documentElement.clientWidth) / 2;
+      });
+      if (aside > 1) loose.push(`${width}x${height}, a pupil is in: ${aside}px off the middle`);
+      if (look.wide > 1 || !look.inside || look.go < 68 || Math.abs(look.above - look.below) > 40) loose.push(`${width}x${height}: ${JSON.stringify(look)}`);
+    }
     for (const id of ["cc", "own"]) {
       await R.page.locator("#" + id).focus();
       const room = await R.page.evaluate(id => {
@@ -2362,6 +2380,7 @@ async function pageFollowUps() {
     }
   }
   check("The focus ring around a code field clears its label and the button", !tight.length, tight.join(" "));
+  check("On tablets and computers every code box has the same size, Let's go is 68px tall and the card sits in the middle", !loose.length, loose.join(" "));
 }
 
 // Chromium's back cache on (Playwright switches it off): a page left and shown again is the same page.
