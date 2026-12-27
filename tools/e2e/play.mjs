@@ -411,7 +411,7 @@ const REASONS = {
       ["IRL", "CIV", "Here the left stripe is green, on the flag of Ivory Coast it is orange.", "Hier ist der linke Streifen grün, auf der Flagge der Elfenbeinküste ist er orange."],
       ["DNK", "AUT", "This flag has a big cross, the flag of Austria does not.", "Diese Flagge hat ein großes Kreuz, die Flagge von Österreich nicht."],
       ["AUT", "DNK", "The flag of Denmark has a big cross, this one does not.", "Die Flagge von Dänemark hat ein großes Kreuz, diese nicht."],
-      ["GRC", "FIN", "", ""]].map(([f, o, en, german]) => [fcClue(by(f), by(o), lang), de ? german : en]);
+      ["GRC", "FIN", "", ""], ["SVK", "GBR", "", ""]].map(([f, o, en, german]) => [fcClue(by(f), by(o), lang), de ? german : en]);
     // The colour letters match the drawn flag: 6% or more of it is a capital letter, less a small one.
     const fam = (r, g, b) => {
       const M = Math.max(r, g, b) / 255, m = Math.min(r, g, b) / 255, d = M - m, l = (M + m) / 2;
@@ -452,7 +452,8 @@ const REASONS = {
     want: (de) => de ? "Das war Spanien. Schau weiter nach Nordosten. Grün markiert: Frankreich mit der Hauptstadt Paris." : "That was Spain. Look further north-east. Shown in green: France, with its capital Paris.",
     table: (de) => {
       const out = [["FRA", "DEU", "eu", null, 5], ["pacific", "as", "world", null, 3], ["an", "af", "world", null, 4], ["GMB", "SEN", "af", null, -1],
-        ["as", "pacific", "world", null, -1], ["NOR", "SWE", "eu", null, 6], ["SWE", "NOR", "eu", null, 2], ["af", "atlantic", "world", [px(-30), py(0)], 2]]
+        ["as", "pacific", "world", null, -1], ["NOR", "SWE", "eu", null, 6], ["SWE", "NOR", "eu", null, 2], ["af", "atlantic", "world", [px(-30), py(0)], 2],
+        ["USA", "CAN", "na", null, 4], ["CAN", "USA", "na", null, 0], ["MEX", "USA", "na", null, 4], ["CHL", "ARG", "sa", null, 6]]
         .map(([want, hit, view, tap, dir]) => [wiDir(want, hit, view, tap), dir]);
       out.push([wiLine(de ? "Spanien" : "Spain", "X", "", -1).includes(de ? "Schau" : "Look"), false]);
       // The direction agrees with the drawn shapes: the mean of the points inside each, to within one eighth turn.
@@ -465,7 +466,7 @@ const REASONS = {
         return [x / n, y / n];
       };
       for (const [want, hit, view] of [["FRA", "ESP", "eu"], ["FIN", "SWE", "eu"], ["POL", "DEU", "eu"], ["ITA", "AUT", "eu"], ["IDN", "MYS", "ea"],
-        ["LAO", "VNM", "ea"], ["MOZ", "MWI", "af"], ["EGY", "LBY", "af"], ["CHL", "ARG", "sa"], ["PER", "BRA", "sa"]]) {
+        ["LAO", "VNM", "ea"], ["MOZ", "MWI", "af"], ["EGY", "LBY", "af"], ["PER", "BRA", "sa"], ["CAN", "MEX", "na"]]) {
         const a = middle(want), b = middle(hit), drawn = Math.atan2(a[0] - b[0], b[1] - a[1]) / (Math.PI / 4), said = wiDir(want, hit, view, null);
         const off = Math.abs(((said - drawn) % 8 + 12) % 8 - 4);
         if (said < 0 || off > 1) out.push([`${want} from ${hit}: said ${said}, drawn ${drawn.toFixed(1)}`, "the same way"]);
@@ -508,7 +509,9 @@ const REASONS = {
     const x = de ? "·" : "×", d = de ? ":" : "÷", f = de ? "Erst" : "First", then = de ? "dann" : "then", and = de ? "und" : "and";
     const out = [[shortWay("sub", 52, 17), `${f} 52 − 10 = 42, ${then} 42 − 7 = 35.`], [shortWay("add", 8, 5), `${f} 8 + 2 = 10, ${then} 10 + 3 = 13.`],
       [shortWay("mul", 7, 8), `5 ${x} 8 = 40 ${and} 2 ${x} 8 = 16.`], [shortWay("mul", 60, 7), `${f} 6 ${x} 7 = 42, ${then} 42 ${x} 10 = 420.`],
-      [shortWay("div", 162, 6), `120 ${d} 6 = 20 ${and} 42 ${d} 6 = 7.`], [shortWay("mul", 1, 7), ""]];
+      [shortWay("div", 162, 6), `120 ${d} 6 = 20 ${and} 42 ${d} 6 = 7.`], [shortWay("mul", 1, 7), ""],
+      [shortWay("add", 1250, 300), de ? "Erst 1.200 + 300 = 1.500, dann 1.500 + 50 = 1.550." : "First 1,200 + 300 = 1,500, then 1,500 + 50 = 1,550."],
+      [shortWay("add", 340, 60), `${f} 40 + 60 = 100, ${then} 300 + 100 = 400.`]];
     // Every sum written in 2,000 short ways is true.
     const val = (s) => Number(s.replace(de ? /\./g : /,/g, "").replace(",", ".")), r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
     for (let i = 0; i < 2000; i++) {

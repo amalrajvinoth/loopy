@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-919bkMhBY+A5i58+ZINjmMJGdlJA0YOOlbEV049bh14='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-FLDG0XQoGLNiXM0zF+CTi5VM9A8kvD5BQHQ7sX2FLeQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mzTtZOeSd+sbTFl6M9Mbf1i6Iqt6q8xWx44+fy8Me3o='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-FLDG0XQoGLNiXM0zF+CTi5VM9A8kvD5BQHQ7sX2FLeQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -873,13 +873,13 @@ function shortWay(op, a, b, f) {
     // Start at the bigger number. A number that is not round is split; a round one goes to the tens first.
     if (a < b) [a, b] = [b, a];
     if (b >= 10 && rest(b)) return two(a, op, b - rest(b), rest(b));
-    const one = a % 10, r = rest(a);
+    const one = a % 10, step = place(b), r = a % step, tens = a % (10 * step);
     if (b >= 10 && r) return first(eq(n(a - r), op, n(b), n(a - r + b)), eq(n(a - r + b), op, n(r), n(a + b)));
     if (b < 10 && one && one + b > 10) return two(a, op, 10 - one, b - 10 + one);
-    // Counting on helps for three steps at most. Beyond that, a teen number's ones are added first.
-    const step = place(b), count = b / step;
+    // Counting on helps for three steps at most. Beyond that, the ones (or the tens, for 340 + 60) are added first.
+    const count = b / step;
     if (count <= 3) return t("dmCount", { a: n(a), list: Array.from({ length: count }, (_, i) => n(a + step * (i + 1))).join(", ") });
-    return b < 10 && a > 10 && one ? first(eq(n(one), op, n(b), n(one + b)), eq(n(a - one), op, n(one + b), n(a + b))) : "";
+    return tens && a > tens ? first(eq(n(tens), op, n(b), n(tens + b)), eq(n(a - tens), op, n(tens + b), n(a + b))) : "";
   }
   if (op === "sub") {
     if (b >= 10 && rest(b)) return two(a, op, b - rest(b), rest(b));

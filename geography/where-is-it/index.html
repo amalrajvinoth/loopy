@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZzcQ5bQvSyyeXKE0Lx2/DF0yQb15gIofzFPPDpxm+6E='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ZZL8RSCklrVOz4EV3ARJ2zqetvLchiEZdN2D3x62SeU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ByZKb9BsGdbEURfW/1miYIoEuqbAdy387kHjbe+FHYY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ZZL8RSCklrVOz4EV3ARJ2zqetvLchiEZdN2D3x62SeU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -367,8 +367,8 @@ function labelAt(id) {
   const p = byCode[id];
   return { lon: p[7], lat: p[8] };
 }
-// Norway is long and bends round Sweden, so its middle is high up: look from and to its south.
-const LOOK = { NOR: [10, 63] };
+// Where most people would point, when a far part pulls the middle away: Norway's north, Alaska, Chile's wide south.
+const LOOK = { NOR: [10, 63], USA: [-98, 39], CHL: [-71, -35] };
 // Which way to look from the tapped place to the right one, as drawn on this view: 0 north, then round by the
 // eight directions. -1: none to say. tap: the point tapped on the map, null with the keyboard.
 function wiDir(want, hit, view, tap) {
