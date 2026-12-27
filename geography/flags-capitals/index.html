@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-W0B4/zSjoUgG7HQdCmxpCTZL9B83jMm+aUoFUsQlb2s='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-5Hrau6bNVna5MRLgimNorEcRpdD9UkC5YjaePywazX4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-iOO1zlUabgE3X2NDJFp6nJubxxIK62VOR5ee1Or2mBs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tbje/KjocOb8FT3aenDT5ipNG+s0NboEmRFfv0Cqs64='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-5Hrau6bNVna5MRLgimNorEcRpdD9UkC5YjaePywazX4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-iOO1zlUabgE3X2NDJFp6nJubxxIK62VOR5ee1Or2mBs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -328,6 +328,10 @@ Loopy.addStrings({
     fcWhich: "Which country has this flag?", fcCapQ: "What is the capital of {c}?",
     fcInEu: "In Europe", fcInAm: "In the Americas", fcInAs: "In Asia", fcInAf: "In Africa", fcInOc: "In Oceania",
     fcFlagOf: "This is the flag of {c}.", fcCapOf: "{cap} is the capital of {c}.",
+    fcBoth: "The flag of {c} has {x}, this one has {y}.", fcTheirs: "The flag of {c} also has {x}.", fcOurs: "This one also has {y}.",
+    fcDown: "Here the stripes go up and down, on the flag of {c} they go across.", fcAcross: "Here the stripes go across, on the flag of {c} they go up and down.",
+    fcTop: "Here the top stripe is {y}, on the flag of {c} it is {x}.", fcLeft: "Here the left stripe is {y}, on the flag of {c} it is {x}.",
+    fcCross: "Only this flag has a big cross.", fcCrossC: "Only the flag of {c} has a big cross.", fcCols: "red, white, blue, green, yellow, orange, black",
     fcLogFlag: "Flag of {c}", fcLogCap: "Capital of {c}",
     fcReadQ: "{q} Is it {list}?",
     fcHow: "Circle the country for each flag.", fcHowCap: "Circle the country for each flag, then write its capital.", fcCapLine: "Capital:"
@@ -340,6 +344,10 @@ Loopy.addStrings({
     fcWhich: "Welches Land hat diese Flagge?", fcCapQ: "Was ist die Hauptstadt {c}?",
     fcInEu: "In Europa", fcInAm: "In Amerika", fcInAs: "In Asien", fcInAf: "In Afrika", fcInOc: "In Ozeanien",
     fcFlagOf: "Das ist die Flagge {c}.", fcCapOf: "{cap} ist die Hauptstadt {c}.",
+    fcBoth: "Auf der Flagge {c} siehst du {x}, auf dieser {y}.", fcTheirs: "Auf der Flagge {c} siehst du auch {x}.", fcOurs: "Auf dieser siehst du auch {y}.",
+    fcDown: "Hier gehen die Streifen von oben nach unten, auf der Flagge {c} von links nach rechts.", fcAcross: "Hier gehen die Streifen von links nach rechts, auf der Flagge {c} von oben nach unten.",
+    fcTop: "Hier ist der oberste Streifen {y}, auf der Flagge {c} ist er {x}.", fcLeft: "Hier ist der linke Streifen {y}, auf der Flagge {c} ist er {x}.",
+    fcCross: "Nur diese Flagge hat ein großes Kreuz.", fcCrossC: "Nur die Flagge {c} hat ein großes Kreuz.", fcCols: "Rot, Weiß, Blau, Grün, Gelb, Orange, Schwarz",
     fcLogFlag: "Flagge {c}", fcLogCap: "Hauptstadt {c}",
     fcReadQ: "{q} Ist es {list}?",
     fcHow: "Kreise bei jeder Flagge das Land ein.", fcHowCap: "Kreise bei jeder Flagge das Land ein und schreibe die Hauptstadt dazu.", fcCapLine: "Hauptstadt:"
@@ -361,6 +369,23 @@ const DE_OF = { CHE: "der Schweiz", NLD: "der Niederlande", GBR: "des Vereinigte
 function nameOf(f, lang) {
   if (lang === "de") return DE_OF[f.code] || "von " + f.de.name;
   return (EN_THE.includes(f.code) ? "the " : "") + f.en.name;
+}
+
+// What tells the picked country's flag (o) from the one shown (f), the first that fits: a colour only one of them
+// has, stripes the other way, another top or left stripe, a big cross. "" when none does. FLAG_COLS: data.js.
+function fcClue(f, o, lang) {
+  const [mine, top] = FLAG_COLS[f.code].split("/"), [theirs, oTop] = FLAG_COLS[o.code].split("/");
+  const word = (l) => Loopy.t("fcCols").split(", ")["RWBGYOK".indexOf(l)];
+  const own = (a, b) => (a.match(/[RWBGYOK]/g) || []).find(l => !b.toUpperCase().includes(l));
+  const way = (g) => (/^(?:w \d+;)?([hv]) /.exec(g.draw) || [])[1], x = own(theirs, mine), y = own(mine, theirs), c = nameOf(o, lang);
+  if (x && y) return Loopy.t("fcBoth", { c, x: word(x), y: word(y) });
+  if (x) return Loopy.t("fcTheirs", { c, x: word(x) });
+  if (y) return Loopy.t("fcOurs", { y: word(y) });
+  const d = way(f), e = way(o);
+  if (d && e && d !== e) return Loopy.t(d === "v" ? "fcDown" : "fcAcross", { c });
+  if (d && e && top !== oTop) return Loopy.t(d === "h" ? "fcTop" : "fcLeft", { c, x: word(oTop).toLowerCase(), y: word(top).toLowerCase() });
+  const cross = mine.includes("+");
+  return cross === theirs.includes("+") ? "" : Loopy.t(cross ? "fcCross" : "fcCrossC", { c });
 }
 
 const randInt = (n) => Math.floor(Math.random() * n);
@@ -615,7 +640,13 @@ function drawFlag(svg, f) {
     // One fact line: whose flag it is, or the capital. With capitals still to come, the capital waits for its own step.
     const capNext = step === "flag" && mode === "cap" && current.caps;
     const fact = step === "flag" && (capNext || !f.en.cap) ? t("fcFlagOf", { c: of }) : t("fcCapOf", { cap: f[lang].cap, c: of });
-    feedbackEl.appendChild(document.createTextNode(fact));
+    // After a miss: what sets the picked flag apart, or whose capital the picked one is.
+    let more = "";
+    if (!ok) {
+      const picked = (step === "flag" ? current.options : current.caps)[+btn.id.slice(7)];
+      more = step === "flag" ? fcClue(f, picked, lang) : t("fcCapOf", { cap: picked[lang].cap, c: nameOf(picked, lang) });
+    }
+    feedbackEl.appendChild(document.createTextNode(fact + (more ? " " + more : "")));
     render();
     nextBtn.focus({ preventScroll: true });
   }
