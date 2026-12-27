@@ -206,7 +206,7 @@ GAME=times-share SIZE=360x640 LANG=de node tools/e2e/fit.mjs   # one game, one s
 SHARD=1/3 node tools/e2e/fit.mjs                         # a third of the games
 ```
 
-Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
+Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. Today's 10 is measured on all ten questions, and its three answers must sit in one column (the three signs in one row). It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
 
 ## Two windows test
 
