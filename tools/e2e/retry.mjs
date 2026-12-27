@@ -10,6 +10,7 @@
 //   3. Answer it right. Open with #retry again: it must still come first (fixed once). Answer it right again.
 //      Open with #retry a third time: it must not come first any more, and Loopy.retry.list() must not have it.
 //   Games where the right answer cannot be typed from the log (money, letters) stop after step 2 and say so.
+// In a game with several boxes per problem (ALONE), Try again asks one box alone. The same problem must not come next.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -185,10 +186,14 @@ async function answerWrong(p) {
     }
     return;
   }
-  // A word traced through a letter grid: its boxes backwards spell no word on the list.
-  if (await p.locator('[data-trail="on"]').count()) {
-    const a = await p.locator('[data-trail="on"]').first().getAttribute("data-a");
-    for (const rc of a.split(",").reverse()) await p.click(`#grid [data-rc="${rc}"]`);
+  // A word traced through a letter grid, its boxes backwards. Those can spell another word on the list (venus: sun),
+  // which counts as found and leaves this one open. Then once more: now that word is taken.
+  const open = p.locator('[data-trail="on"]');
+  if (await open.count()) {
+    const a = await open.first().getAttribute("data-a");
+    for (let i = 0; i < 2 && await open.count() && await open.first().getAttribute("data-a") === a; i++) {
+      for (const rc of a.split(",").reverse()) await p.click(`#grid [data-rc="${rc}"]`);
+    }
     return;
   }
   // A word guessed in several tries: a letter that is not in the word, in every box, until the tries run out.
@@ -295,6 +300,26 @@ async function answerRight(p, row) {
   return false;
 }
 
+// One box asked alone (r, its answer a and its kind k), and the Math.random() values (dice) that make the same problem again right
+// after it. They follow the game's own make function (make5 in Times Table Grid): when that changes, change them too.
+const ALONE = {
+  "math/times-grid/": { age: 16, r: "5:s:11:6:s1", a: "6", k: "tg-split", dice: [0, 0, 0.5] }
+};
+async function alone(game, fail) {
+  const { age, r, a, k, dice } = ALONE[game], id = game.split("/")[1], p = await open(game, fail);
+  await p.evaluate(([g, row, years]) => { Loopy.setAge(years); Loopy.log.add(g, false, { q: "?", a: row.a, y: "1", k: row.k, r: row.r }); }, [id, { r, a, k }, age]);
+  await openRetry(p, game);
+  if (await firstKey(p) !== r) fail(`one box alone: the first question is "${await firstKey(p)}", not "${r}"`);
+  else {
+    await answerRight(p, { a });
+    await p.evaluate(d => { const real = Math.random; Math.random = () => d.length ? d.shift() : real(); }, dice);
+    await next(p, 1);
+    const key = await p.evaluate(() => window.__questions[1]), same = r.replace(/[^:]*$/, "");
+    if (key.startsWith(same)) fail(`"${r}" was asked alone, and the same problem comes right after it: "${key}"`);
+  }
+  await p.context().close();
+}
+
 for (const game of GAMES) {
   const fail = what => problems.push(`${game}: ${what}`);
   let p, note = "-", replay = "-", fixed = "-";
@@ -351,6 +376,7 @@ for (const game of GAMES) {
         }
       }
     }
+    if (ALONE[game]) await alone(game, fail);
     rows.push(`| ${game} | ${note} | ${replay} | ${fixed} |`);
   } catch (e) {
     fail(`could not play: ${e.message.split("\n")[0]}`);

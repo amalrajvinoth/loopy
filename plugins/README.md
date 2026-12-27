@@ -5,7 +5,7 @@ Two plugins, made from how the owner works on loopy. They turn the asks the owne
 | Plugin | For | What is in it |
 | --- | --- | --- |
 | `work-style` | Any repo | How the owner works: plans with numbered options, "go", fix an issue, plan a pull request fix, resolve a conflict, apply all suggestions, add a rule. Blocks Claude attribution. |
-| `loopy` | This repo | Next roadmap task, build an issue, aim high (turn a short ask into an ambitious goal), new game, keep the docs up to date, improve the UI of one page (an audit against `DESIGN.md` and a plan, from [ui-skills](https://github.com/ibelick/ui-skills)), ship a pull request with every check, mark as done, update the roadmap, heal, evolve, the weekly check. Guards built files and pages, rebuilds after a merge, checks before finishing. |
+| `loopy` | This repo | Next roadmap task, build an issue, aim high (turn a short ask into an ambitious goal), competitor research, new game, keep the docs up to date, improve the UI of one page (an audit against `DESIGN.md` and a plan, from [ui-skills](https://github.com/ibelick/ui-skills)), ship a pull request with every check, mark as done, update the roadmap, heal, evolve, the weekly check. Guards built files and pages, rebuilds after a merge, checks before finishing. |
 
 ## What you type and what runs
 
@@ -22,6 +22,7 @@ Two plugins, made from how the owner works on loopy. They turn the asks the owne
 | "Build #N", "Build N" | `build-issue` | loopy |
 | "use the loop" (and the build step of `build-issue`, `fix-issue` and `go`) | `development-loop` | loopy |
 | "add a game" | `new-game` | loopy |
+| "competitor research", "compare loopy with ANTON", "how do other apps do it" | `competitor-research` | loopy |
 | "push", "ship it" | `ship-pr` | loopy |
 | "update the docs", "update the guide", "update the FAQ" (and every change people can see) | `loopy-docs` | loopy |
 | "improve the UI of X", "review the look of X", "/improve-ui" | `improve-ui` | loopy |
@@ -89,7 +90,7 @@ Every session reads `AGENTS.md` and every skill's description. A skill's body is
 
 - **The checks** are one script, `tools/check.py`. It runs what a change needs and says why a red check matters. The skills, `AGENTS.md` and the README point at it; none of them lists the checks again. `drift.py` fails when CI gains a check the script does not have.
 - **The rules** are `RULES.md` (one or two lines each) and, for the look, `DESIGN.md` "7. Do and don't". The review and improve-ui skills say how to check them, and do not repeat them.
-- **Detail that is needed only sometimes** sits in a page next to its skill, read when the skill says so: `loopy-review` has `screen.md`, `saved-data.md`, `speed.md` and `release-notes.md`; `loopy-docs` has `docs-map.md`; `improve-ui` has `references/`.
+- **Detail that is needed only sometimes** sits in a page next to its skill, read when the skill says so: `loopy-review` has `screen.md`, `saved-data.md`, `speed.md` and `release-notes.md`; `loopy-docs` has `docs-map.md`; `improve-ui` has `references/`; `competitor-research` has `card.md`.
 - **heal reads one recipe**, found by the error text or by the title `tools/check.py` prints, never all of `recipes.md`.
 - **`sync.py --check` holds the line:** a `SKILL.md` up to 6 KB, a description up to 200 characters and without ` #` or `: ` (the frontmatter cuts it off there), `AGENTS.md` up to 10 KB. Past that, shorten or move detail to a page. The `LONGER` list in `sync.py` is only for a skill copied word for word from somewhere else (improve-ui).
 
