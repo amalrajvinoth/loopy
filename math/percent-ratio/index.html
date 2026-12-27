@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sGN3g6hlJFyc3GskHMvzPwqi6yh9B6uvHlgTqF6+BrY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-47GsnfqaogN27YqBl9JQWLAxMmNoDi/mwqsNBXgQPlU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3EMx0Uw/IkGstuL+u94r/YSCQCMd75GTe7zFt5oTMAo='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sGN3g6hlJFyc3GskHMvzPwqi6yh9B6uvHlgTqF6+BrY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-47GsnfqaogN27YqBl9JQWLAxMmNoDi/mwqsNBXgQPlU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-6EQ8VL7P3G4BO0x2pUnCSUEB/JuAlgVB/QZDWhVxWjk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -203,6 +203,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 }
 /* Laptops and monitors: the game's own picture and keys grow with the screen (loopy.css --card-zoom, --side-zoom; 1 elsewhere). */
 .problem-card > * { zoom: var(--card-zoom); }
+/* A phone on its side: the sum stays on one line (issue #614). */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 599px) { .eq { flex-wrap: nowrap; } }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
 <script src="../../loopy.js"></script>
