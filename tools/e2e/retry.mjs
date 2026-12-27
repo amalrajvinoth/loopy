@@ -296,7 +296,8 @@ async function answerRight(p, row) {
   return false;
 }
 
-// One box asked alone (r, its answer a and its kind k), and the Math.random() values that make the same problem again right after it.
+// One box asked alone (r, its answer a and its kind k), and the Math.random() values (dice) that make the same problem again right
+// after it. They follow the game's own make function (make5 in Times Table Grid): when that changes, change them too.
 const ALONE = {
   "math/times-grid/": { age: 16, r: "5:s:11:6:s1", a: "6", k: "tg-split", dice: [0, 0, 0.5] }
 };
