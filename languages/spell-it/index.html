@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ASnLSYJS2/svbBxYILHtj2u4qDeIUVstPLw+h7c/Qck='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RqgtrcHrrRd9ED893vdTyrMe2RiLm5LKoa1mGR1yz6g=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-0YO+yjGu48SJeS/zZ+a9oBncRQ/LaLE6vXKK/maA9kQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VvYjz7xbkJ7pLRNJZU1AJV5OG6BuXqmhe6M+bVDCI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RqgtrcHrrRd9ED893vdTyrMe2RiLm5LKoa1mGR1yz6g=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-LlqaX6/09fzY9dqqVfag+Lfb7fqSiK8gVQv4bgb3s44='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -203,6 +203,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .speak svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .speak:hover { border-color: var(--accent); }
 .speak[hidden] { display: none; }
+.feedback .word u { color: var(--accent); text-decoration-thickness: 0.12em; text-underline-offset: 0.18em; }
 .slots { display: flex; justify-content: center; gap: 0.18em; font-size: clamp(1.9rem, min(10vw, 7dvh), 3.2rem); font-weight: 700; line-height: 1.2; }
 .slots.long { font-size: clamp(1.5rem, min(7vw, 5.5dvh), 2.6rem); }
 .slot { min-width: 1.05em; text-align: center; border-bottom: 0.09em solid var(--line); color: var(--ink); }
@@ -373,6 +374,14 @@ function makeProblem(lang, len, avoid) {
   return { pic: w[0], word: w[1], letters, tiles: shuffle([...need, ...extra]), len, key: w[1] };
 }
 
+// The right spelling in three parts: before, from the first to the last letter typed wrong, and after. The
+// hyphens between the letters do not break a line.
+function siParts(letters, typed, shown) {
+  const wrong = letters.map((c, i) => typed[i] === c ? -1 : i).filter(i => i >= 0);
+  const all = letters.map(shown).join("\u2011"), from = wrong[0] * 2, to = wrong[wrong.length - 1] * 2 + 1;
+  return [all.slice(0, from), all.slice(from, to), all.slice(to)];
+}
+
 (function () {
   const $ = (id) => document.getElementById(id);
   const card = $("card"), picEl = $("pic"), slotsEl = $("slots"), revealEl = $("reveal"), lettersEl = $("letters"),
@@ -538,9 +547,15 @@ function makeProblem(lang, len, avoid) {
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    const spelled = current.letters.map(shown).join("\u2011");
-    feedbackEl.appendChild(document.createTextNode(ok ? t("siYes", { w: current.word }) : t("siSpelled", { s: spelled })));
-    if (!ok) reveal();
+    if (ok) feedbackEl.appendChild(document.createTextNode(t("siYes", { w: current.word })));
+    else {
+      // The letters that went wrong are underlined; the words stay the same for screen readers.
+      const [pre, post] = t("siSpelled", { s: "\u0000" }).split("\u0000"), [a, miss, b] = siParts(current.letters, typed, shown);
+      const word = Loopy.el("span", "word", a);
+      word.append(Loopy.el("u", "", miss), b);
+      feedbackEl.append(pre, word, post);
+      reveal();
+    }
     render();
     goBtn.focus({ preventScroll: true });
     if ((!ok || autoRead) && interacted && Loopy.sound.isOn()) speak();
