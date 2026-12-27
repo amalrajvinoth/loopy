@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HJI5yYPrSBqztb3NcT4MfMSZf5hTf7Rri1C+dfb5UIA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3BbOg+XrT9xqdoVl8/P2RoIi8RaZRIo85j5JVRpAhGc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZwpHQbY8Ue6KK1cAo/7SXtln+cJl36Se42fT14R2zHI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-Yx33h179YRA0K1MT63j3uaks9gW7Y19iST+Y3Xv/fVw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -201,6 +201,10 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 @media (max-height: 900px) and (max-width: 599px) {
   .feedback:empty { display: none; }
 }
+/* A phone: after a wrong answer the kind chip gives its room to the longer line, so the text can stay large. */
+@media (max-width: 599px) {
+  .problem-card.bad .kind { display: none; }
+}
 @media (max-height: 700px) {
   .story { padding: 9px 11px; gap: 8px; }
   .story p { font-size: calc(var(--fit, 1) * clamp(0.88rem, min(3.9vw, 2.5dvh), 1.1rem)); line-height: 1.36; }
@@ -213,6 +217,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
   /* After the answer the text folds to three lines (it scrolls), so the right answer always shows. */
   .problem-card.good .kind, .problem-card.bad .kind { display: none; }
   .problem-card.good .story p, .problem-card.bad .story p { font-size: 0.85rem; line-height: 1.3; max-height: 4em; overflow-y: auto; }
+  /* After a wrong answer the whole clue must show: no picture, and the other sentences fold to "…". */
+  .problem-card.bad .story:has(mark) .pic { display: none; }
+  .problem-card.bad .story p:has(mark) { max-height: none; }
+  .problem-card.bad .story .rest { font-size: 0; }
+  .problem-card.bad .story .rest::before { content: "… "; font-size: 0.85rem; }
 }
 @media (max-height: 500px) {
   .story p { font-size: calc(var(--fit, 1) * 0.85rem); line-height: 1.3; }
@@ -323,7 +332,7 @@ Loopy.addStrings({
     raKbd: "Keyboard works too: 1 to 3 picks an answer, Enter goes on.",
     raKFind: "It says so in the text", raKWhy: "Why and how", raKThink: "Think about it",
     raRead: "{text} {q} Is it {list}?", raSaid: "{q} {a}.",
-    raMarked: "The clue is marked in the text.", raWhole: "A title fits the whole text, not just one part.",
+    raMarked: "See the marked text.", raWhole: "A title fits the whole text, not just one part.",
     raHow: "Read the text. Then circle the right answer."
   },
   de: {
@@ -332,7 +341,7 @@ Loopy.addStrings({
     raKbd: "Die Tastatur geht auch: 1 bis 3 wählt eine Antwort, Enter geht weiter.",
     raKFind: "Steht im Text", raKWhy: "Warum und wie", raKThink: "Nachdenken",
     raRead: "{text} {q} Ist es {list}?", raSaid: "{q} {a}.",
-    raMarked: "Der Hinweis ist im Text markiert.", raWhole: "Ein Titel passt zum ganzen Text, nicht nur zu einem Teil.",
+    raMarked: "Sieh dir den markierten Text an.", raWhole: "Ein Titel passt zum ganzen Text, nicht nur zu einem Teil.",
     raHow: "Lies den Text. Dann kreise die richtige Antwort ein."
   }
 });
@@ -472,8 +481,13 @@ Loopy.addStrings({ en: { qfAnswerIs: "The answer is: {a}." }, de: { qfAnswerIs: 
   function mark() {
     if (!current.where) return;
     textEl.textContent = "";
+    let rest = null;
     raSentences(current.text).forEach((s, i) => {
-      if (!current.where.includes(String(i))) { textEl.append(s); return; }
+      if (!current.where.includes(String(i))) {
+        if (!rest) { rest = Loopy.el("span", "rest", ""); textEl.append(rest); }
+        rest.append(s); return;
+      }
+      rest = null;
       const body = s.trimEnd();
       textEl.append(Loopy.el("mark", "", body), s.slice(body.length));
     });
