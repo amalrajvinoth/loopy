@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lOMCXei8GiLHr9A4wvpnMjBOCOC4OAYSpKKrsSnnoRo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ZZL8RSCklrVOz4EV3ARJ2zqetvLchiEZdN2D3x62SeU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZzcQ5bQvSyyeXKE0Lx2/DF0yQb15gIofzFPPDpxm+6E='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ZZL8RSCklrVOz4EV3ARJ2zqetvLchiEZdN2D3x62SeU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -300,19 +300,35 @@ const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
 const byCode = {};
 PLACES.forEach(p => { byCode[p[0]] = p; });
 
-// The box [x1, y1, x2, y2] around a path made of "M x y l dx dy ... z" parts.
+// The rings of a path made of "M x y l dx dy ... z" parts, each a list of [x, y].
+const ringsOf = (d) => d.split("M").filter(Boolean).map(part => {
+  const n = part.replace(/[lz]/g, " ").replace(/-/g, " -").trim().split(/\s+/).map(Number), ring = [[n[0], n[1]]];
+  for (let i = 2; i < n.length; i += 2) ring.push([ring[ring.length - 1][0] + n[i], ring[ring.length - 1][1] + n[i + 1]]);
+  return ring;
+});
+// The box [x1, y1, x2, y2] around a path.
 function boxOf(d) {
   const b = [Infinity, Infinity, -Infinity, -Infinity];
-  d.split("M").forEach(part => {
-    if (!part) return;
-    const n = part.replace(/[lz]/g, " ").replace(/-/g, " -").trim().split(/\s+/).map(Number);
-    let x = n[0], y = n[1];
-    for (let i = 0; i < n.length; i += 2) {
-      if (i) { x += n[i]; y += n[i + 1]; }
-      b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
-    }
-  });
+  ringsOf(d).forEach(ring => ring.forEach(([x, y]) => {
+    b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y);
+  }));
   return b;
+}
+// The middle of a country as a view draws it: its parts by their size, cut off at the view's edges. null: not drawn.
+function middleOf(code, box) {
+  let size = 0, x = 0, y = 0;
+  const cut = ([px1, py1]) => [Math.min(Math.max(px1, box[0]), box[2]), Math.min(Math.max(py1, box[1]), box[3])];
+  Object.values(LAND).forEach(l => {
+    if (l[0] === code) ringsOf(l[2]).forEach(ring => {
+      let a = 0, mx = 0, my = 0;
+      ring.map(cut).forEach((p, i, all) => {
+        const q = all[(i + 1) % all.length], c = p[0] * q[1] - q[0] * p[1];
+        a += c; mx += (p[0] + q[0]) * c; my += (p[1] + q[1]) * c;
+      });
+      size += Math.abs(a); x += mx * Math.sign(a); y += my * Math.sign(a);
+    });
+  });
+  return size ? [x / size / 3, y / size / 3] : null;
 }
 const BOX = {};
 Object.keys(LAND).forEach(k => { BOX[k] = boxOf(LAND[k][2]); });
@@ -351,17 +367,20 @@ function labelAt(id) {
   const p = byCode[id];
   return { lon: p[7], lat: p[8] };
 }
+// Norway is long and bends round Sweden, so its middle is high up: look from and to its south.
+const LOOK = { NOR: [10, 63] };
 // Which way to look from the tapped place to the right one, as drawn on this view: 0 north, then round by the
-// eight directions. -1: none to say. tap: the longitude tapped, null with the keyboard.
+// eight directions. -1: none to say. tap: the point tapped on the map, null with the keyboard.
 function wiDir(want, hit, view, tap) {
-  const a = labelAt(want), b = labelAt(hit), box = viewBox(view);
-  // The Pacific is at both ends of the map: the nearer end to look for it, the tapped half to look from it.
-  if (want === "pacific") a.lon = Math.abs(px(-140) - px(b.lon)) < Math.abs(px(170) - px(b.lon)) ? -140 : 170;
-  if (hit === "pacific") {
-    if (tap === null) return -1;
-    b.lon = tap < 0 ? -140 : 170;
-  }
-  const dx = px(a.lon) - px(b.lon), dy = py(a.lat) - py(b.lat);
+  const box = viewBox(view);
+  const point = (lon, lat) => [px(lon), py(lat)];
+  const at = (id) => (LOOK[id] && point(...LOOK[id])) || (byCode[id] && middleOf(id, box)) || point(labelAt(id).lon, labelAt(id).lat);
+  // The Pacific is at both ends of the map: with the keyboard there is no telling which half was picked.
+  if (hit === "pacific" && !tap) return -1;
+  // An ocean is big, so look from the spot that was tapped.
+  const a = at(want), b = (OCEANS.includes(hit) && tap) || at(hit);
+  if (want === "pacific") a[0] = Math.abs(px(-140) - b[0]) < Math.abs(px(170) - b[0]) ? px(-140) : px(170);
+  const dx = a[0] - b[0], dy = a[1] - b[1];
   // A band along the top or the bottom of the map is only further north or south.
   if ([want, hit].some(id => ["an", "arctic", "southern"].includes(id))) return dy ? (dy < 0 ? 0 : 4) : -1;
   // Two places almost on one spot (Gambia and Senegal): a direction would not help.
@@ -585,8 +604,8 @@ function wiLine(hit, name, capital, dir) {
     if (map === "cont") return [...svg.querySelectorAll('.land[data-k="' + id + '"]')];
     return landPaths[id] || [];
   }
-  // The longitude of a tap, or null for a key press.
-  const lonOf = (evt) => evt ? new DOMPoint(evt.clientX, evt.clientY).matrixTransform(svg.getScreenCTM().inverse()).x / MAP_K - 180 : null;
+  // Where a tap landed on the map.
+  const spot = (evt) => { const p = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
   function choose(hit, tap) {
     if (answered || !hit) return;
     answered = true; tried++;
@@ -617,7 +636,7 @@ function wiLine(hit, name, capital, dir) {
     nextBtn.focus({ preventScroll: true });
   }
 
-  svg.addEventListener("click", (e) => { if (!answered) choose(hitOf(e.target, e), lonOf(e)); });
+  svg.addEventListener("click", (e) => { if (!answered) choose(hitOf(e.target, e), spot(e)); });
   // Focus on a continent rings all its countries.
   const ringCont = (k, on) => svg.querySelectorAll('.land[data-k="' + k + '"]').forEach(p => p.classList.toggle("kfocus", on));
   // (On the card, not the svg: Chrome makes an svg with focus listeners a Tab stop itself.)
