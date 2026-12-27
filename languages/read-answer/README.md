@@ -14,7 +14,7 @@ On a keyboard, 1 to 3 picks an answer and **Enter** goes on.
 
 ## When an answer is wrong
 
-The child has one try. The wrong answer turns red and the right one green. The line under the question says the right answer. On the first two levels it adds "Read the text once more and find the sentence that says so."
+The child has one try. The wrong answer turns red and the right one green. The line under the question says the right answer. The sentence with the clue is marked in the text, and the line says "The clue is marked in the text." A title has to fit the whole text, so there it says "A title fits the whole text, not just one part." instead.
 
 A missed question goes to **Try again** on the home page and comes back with the very same text and question.
 
@@ -63,8 +63,8 @@ On the smallest phones a long text can still be longer than the card. Then the t
 ## Example help text
 
 - "Correct!" / "Richtig!"
-- "Not quite. The answer is: On the red chair. Read the text once more and find the sentence that says so." / "Nicht ganz. Die Antwort ist: Auf dem roten Stuhl. Lies den Text noch einmal und such den Satz, in dem es steht."
-- "Not quite. The answer is: The balloons and the wind." / "Nicht ganz. Die Antwort ist: Die Ballons und der Wind."
+- "Not quite. The answer is: On the red chair. The clue is marked in the text." / "Nicht ganz. Die Antwort ist: Auf dem roten Stuhl. Der Hinweis ist im Text markiert."
+- "Not quite. The answer is: The balloons and the wind. A title fits the whole text, not just one part." / "Nicht ganz. Die Antwort ist: Die Ballons und der Wind. Ein Titel passt zum ganzen Text, nicht nur zu einem Teil."
 
 ## For grown-ups
 

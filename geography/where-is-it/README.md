@@ -10,6 +10,8 @@ A map game. The game names a place and the child taps it on the map: a continent
 4. A short line under the map says what the place is, and its capital.
 5. Tap **Next** to go on. Every right answer earns a star.
 
+After a wrong tap the line also says which way to look, like "That was Spain. Look further north-east. Shown in green: France." It leaves the direction out when the two places almost sit on one spot.
+
 Small countries, like Luxembourg or Belgium, are hard to hit with a finger. A tap just next to the right country counts as a tap on it, if it is under the fingertip (10 pixels around the tap).
 
 ## Age levels
