@@ -393,6 +393,174 @@ async function enoughMoneyFits(run, fail) {
   }
 }
 
+// The line after a wrong answer says the way to it, or what was mixed up (seven games). Each is opened on a known
+// question (a Try again note, or the random numbers from a fixed start for Today's 10), missed on purpose and read off
+// the screen. Then the helpers that build the lines are called with a fixed table, and a right answer must show none.
+const NEW_LINE = /flag of|Flagge (der|des|von)|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked in the text|im Text markiert|fits the whole|zum ganzen Text|small mark is|kleine Strich ist|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d/;
+const REASONS = {
+  "geography/flags-capitals/": { note: () => "FRA", table: (de) => {
+    const by = (c) => FLAGS.find(f => f.code === c), out = [[fcClue(by("FRA"), by("ITA"), de ? "de" : "en"),
+      de ? "Auf der Flagge von Italien siehst du Grün, auf dieser Blau." : "The flag of Italy has green, this one has blue."]];
+    // The colour letters match the drawn flag: 6% or more of it is a capital letter, less a small one.
+    const fam = (r, g, b) => {
+      const M = Math.max(r, g, b) / 255, m = Math.min(r, g, b) / 255, d = M - m, l = (M + m) / 2;
+      if (l > 0.9) return "W";
+      if (M < 0.16) return "K";
+      if (d / (1 - Math.abs(2 * l - 1)) < 0.18) return "";
+      let h = (M === r / 255 ? ((g - b) / 255 / d) % 6 : M === g / 255 ? (b - r) / 255 / d + 2 : (r - g) / 255 / d + 4) * 60;
+      if (h < 0) h += 360;
+      return h < 20 || h > 320 ? "R" : h < 70 ? "Y" : h < 170 ? "G" : "B";
+    };
+    return Promise.all(FLAGS.map(async f => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      drawFlag(svg, f); svg.querySelector(".edge").remove();
+      const [, , w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
+      svg.setAttribute("width", w * 10); svg.setAttribute("height", h * 10);
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      await img.decode();
+      const c = document.createElement("canvas"); c.width = w * 10; c.height = h * 10;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      const px = x.getImageData(0, 0, c.width, c.height).data, share = {};
+      for (let i = 0; i < px.length; i += 4) { const k = fam(px[i], px[i + 1], px[i + 2]); share[k] = (share[k] || 0) + 4 / px.length; }
+      // Orange is told from red and yellow by name only, so it counts as either here.
+      const cols = FLAG_COLS[f.code].split("/")[0].replace("+", "");
+      for (const l of cols.replace(/[a-z]/g, "")) if (!(share[l] > 0.04) && !(l === "O" && (share.R > 0.04 || share.Y > 0.04))) out.push([`${f.code} has no ${l}`, ""]);
+      for (const l of ["W", "K", "G", "B"]) if (share[l] > 0.07 && !cols.includes(l)) out.push([`${f.code} lacks ${l}`, ""]);
+    })).then(() => out);
+  } },
+  "geography/where-is-it/": { note: () => "eu:FRA", set: { "wi.map.a": "eu", "wi.find.a": "land" },
+    miss: (p) => p.locator('#map .land[data-c="ESP"]').first().dispatchEvent("click"),
+    want: (de) => de ? "Das war Spanien. Schau weiter nach Nordosten. Grün markiert: Frankreich mit der Hauptstadt Paris." : "That was Spain. Look further north-east. Shown in green: France, with its capital Paris.",
+    table: (de) => [[wiDir("FRA", "DEU", "eu", 0), 5], [wiDir("pacific", "as", "world", 0), 3], [wiDir("an", "af", "world", 0), 4],
+      [wiDir("GMB", "SEN", "af", 0), -1], [wiDir("as", "pacific", "world", null), -1], [wiLine(de ? "Spanien" : "Spain", "X", "", -1).includes(de ? "Schau" : "Look"), false]] },
+  "languages/word-match/": { note: (de) => (de ? "de" : "en") + ":apple",
+    check: (de) => { const w = LOOPY_WORDS.flatMap(t => t[2]).find(x => x[1] === document.querySelector('#choices [class="wrong"]').textContent || x[2] === document.querySelector('#choices [class="wrong"]').textContent);
+      return w[0] === "🍎" ? [] : [[document.getElementById("feedback").textContent.endsWith(de ? `„${w[2]}“ ist ${w[0]}.` : `“${w[1]}” is ${w[0]}.`), true]]; } },
+  "languages/spell-it/": { note: (de) => de ? "de:Katze" : "en:house",
+    miss: async (p, de) => { for (const c of de ? "katez" : "houes") await p.locator("#letters button", { hasText: c }).first().click(); await p.click("#k-go"); },
+    want: (de) => de ? "Man schreibt es so: K‑a‑t‑z‑e." : "It is spelled h‑o‑u‑s‑e.",
+    check: (de) => [[document.querySelector("#feedback u").textContent, de ? "z‑e" : "s‑e"]] },
+  "languages/read-answer/": { note: (de) => (de ? "de" : "en") + ":0:0",
+    want: (de) => de ? "Die Antwort ist: Grau. Der Hinweis ist im Text markiert." : "The answer is: Grey. The clue is marked in the text.",
+    check: (de) => [[[...document.querySelectorAll("#text mark")].map(m => m.textContent).join("|"), de ? "Tom hat eine graue Katze." : "Tom has a grey cat called Mimi."],
+      [document.getElementById("text").textContent, RA[de ? "de" : "en"][0][2]]],
+    table: (de) => {
+      const out = [[raLine("x", ""), de ? "Die Antwort ist: x. Ein Titel passt zum ganzen Text, nicht nur zu einem Teil." : "The answer is: x. A title fits the whole text, not just one part."]];
+      for (const lang of ["en", "de"]) RA[lang].forEach((row, i) => row[3].forEach((q, j) => {
+        const n = raSentences(row[2]).length;
+        if (q[4] === undefined ? !/title|Titel/.test(q[0]) : ![...q[4]].every(d => +d < n)) out.push([`${lang} text ${i} question ${j}: sentences "${q[4]}"`, ""]);
+        if (raSentences(row[2]).join("") !== row[2]) out.push([`${lang} text ${i} does not split`, ""]);
+      }));
+      return out;
+    } },
+  "math/measure-it/": { note: (de) => (de ? "de" : "en") + ":3:scale:350", set: { "mi.level.a": 3 },
+    want: (de) => de ? "Die Antwort ist: 350 g. Jeder kleine Strich ist 50 g. Der Zeiger steht 3 Striche nach 200." : "The answer is: 350 g. Each small mark is 50 g. The needle is 3 marks after 200.",
+    table: (de) => {
+      const th = { min: -10, max: 20, label: 5 }, kg = { max: 4000, tick: 250, label: 1000, step: 250, big: true };
+      const jug = { max: 1000, tick: 100, label: 200, step: 100 };
+      return [[miWay("thermo", -4, th), de ? "Jeder kleine Strich ist 1 °C. Die Säule steht 4 Striche unter 0 °C." : "Each small mark is 1 °C. The column is 4 marks below 0 °C."],
+        [miWay("thermo", -7, th), de ? "Jeder kleine Strich ist 1 °C. Die Säule steht 2 Striche unter −5 °C." : "Each small mark is 1 °C. The column is 2 marks below −5 °C."],
+        [miWay("thermo", 11, th), de ? "Jeder kleine Strich ist 1 °C. Die Säule steht 1 Strich über 10 °C." : "Each small mark is 1 °C. The column is 1 mark above 10 °C."],
+        [miWay("thermo", -5, th), ""],
+        [miWay("scale", 250, kg), de ? "Jeder kleine Strich ist ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark is ¼ kg. The needle is 1 mark after 0."],
+        [miWay("jug", 100, jug), de ? "Jeder kleine Strich ist 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark is 100 ml. The water is 1 mark below 200."]];
+    } },
+  "mix/daily-mix/": { table: (de) => {
+    const x = de ? "·" : "×", d = de ? ":" : "÷", f = de ? "Erst" : "First", then = de ? "dann" : "then", and = de ? "und" : "and";
+    const out = [[shortWay("sub", 52, 17), `${f} 52 − 10 = 42, ${then} 42 − 7 = 35.`], [shortWay("add", 8, 5), `${f} 8 + 2 = 10, ${then} 10 + 3 = 13.`],
+      [shortWay("mul", 7, 8), `5 ${x} 8 = 40 ${and} 2 ${x} 8 = 16.`], [shortWay("mul", 60, 7), `${f} 6 ${x} 7 = 42, ${then} 42 ${x} 10 = 420.`],
+      [shortWay("div", 162, 6), `120 ${d} 6 = 20 ${and} 42 ${d} 6 = 7.`], [shortWay("mul", 1, 7), ""]];
+    // Every sum written in 2,000 short ways is true.
+    const val = (s) => Number(s.replace(de ? /\./g : /,/g, "").replace(",", ".")), r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+    for (let i = 0; i < 2000; i++) {
+      const op = ["add", "sub", "mul", "div", "mul"][i % 5], dec = i % 5 === 4;
+      let a = r(1, i % 2 ? 99999 : 99), b = r(1, i % 3 ? 99 : 9);
+      if (op === "sub") [a, b] = [a + b, b];
+      if (op === "mul") { a = r(1, i % 2 ? 999 : 12); b = r(1, i % 3 ? 49 : 12); }
+      if (op === "div") { b = r(2, 12); a = b * r(1, i % 2 ? 999 : 12); }
+      if (dec) { a = r(11, 99); b = r(10, 99); }
+      const way = shortWay(op, a, b, dec ? (v) => Loopy.num(v / 10) : null);
+      for (const m of way.matchAll(/(\d+(?:[.,]\d+)*) ([+−×÷·:]) (\d+(?:[.,]\d+)*) = (\d+(?:[.,]\d+)*)/g)) {
+        const [, p, o, q, got] = m, is = o === "+" ? val(p) + val(q) : o === "−" ? val(p) - val(q) : o === x ? val(p) * val(q) : val(p) / val(q);
+        if (Math.abs(is - val(got)) > 1e-6) out.push([`${op} ${a} ${b}: ${m[0]}`, "true"]);
+      }
+      if (/:.*, /.test(way) && op === "add" && !way.endsWith(Loopy.num(a + b) + ".")) out.push([`count on for ${a} + ${b}: ${way}`, "ends at the sum"]);
+    }
+    return out;
+  } }
+};
+async function reasons(game, run, fail) {
+  const r = REASONS[game], de = run.lang === "de";
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", serviceWorkers: "block" });
+  await ctx.addInitScript(([l, age, note, g, set]) => {
+    // The random numbers from a fixed start, so Today's 10 has the same ten every run.
+    let seed = 7;
+    Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    if (localStorage.getItem("loopy.e2e")) return;
+    localStorage.setItem("loopy.e2e", "1"); localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.sound", "off"); localStorage.setItem("loopy.readAloud", "off");
+    localStorage.setItem("loopy.kid.1.loopy.seen", JSON.stringify([g]));
+    for (const k in set) localStorage.setItem("loopy.kid.1." + k + age, JSON.stringify(set[k]));
+    if (note) localStorage.setItem("loopy.kid.1.loopy.log", JSON.stringify({ days: {}, wrong: [{ d: new Date().toISOString().slice(0, 10), g, q: "?", a: "1", y: "2", k: "mi-read", r: note }] }));
+  }, [run.lang, run.age, r.note ? r.note(de) : "", { "geography/flags-capitals/": "flags-capitals" }[game] || game.split("/")[1], r.set || {}]);
+  ctx.setDefaultTimeout(5000);
+  const p = await ctx.newPage();
+  p.on("pageerror", e => fail(`script error: ${e.message}`));
+  await p.goto(BASE + game);
+  await p.evaluate(a => Loopy.setAge(a), run.age);
+  await p.goto(BASE + game + "?again" + (r.note ? "#retry" : ""));
+  await p.waitForFunction(() => document.querySelector('[data-correct], #letters button, #map [role="button"]'));
+  const line = () => p.evaluate(() => { const f = document.getElementById("feedback").cloneNode(true); f.querySelector("strong")?.remove(); return f.textContent; });
+  const same = (list) => { for (const [got, want] of list) if (got !== want) fail(`the reason: got ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); };
+  const wrong = () => p.locator('#choices [data-correct="false"]').first().click();
+  if (game === "mix/daily-mix/") {
+    let sums = 0;
+    for (let i = 0; i < 10; i++) {
+      const sum = await p.evaluate(() => { const s = document.querySelector("#stage .sum .op"); if (!s) return null;
+        const n = [...s.parentNode.children].map(c => c.textContent); return { op: { "+": "add", "−": "sub", "×": "mul", "·": "mul", "÷": "div", ":": "div" }[n[1].trim()], a: n[0], b: n[2] }; });
+      await wrong();
+      if (sum) {
+        const way = await p.evaluate(s => shortWay(s.op, +s.a.replace(/\D/g, ""), +s.b.replace(/\D/g, "")), sum);
+        if (way) sums++;
+        const got = await line();
+        if (!got.endsWith(way)) fail(`the reason "${got}" does not end with the short way "${way}"`);
+      }
+      await p.click("#next");
+    }
+    if (!sums) fail("no sum with a short way came up in Today's 10");
+    await p.click("#again");
+    await p.waitForSelector('#choices [data-correct="true"]:enabled');
+  } else {
+    await (r.miss ? r.miss(p, de) : wrong());
+    const got = await line();
+    if (r.want && got !== r.want(de)) fail(`after a miss: got ${JSON.stringify(got)}, not ${JSON.stringify(r.want(de))}`);
+    if (game === "geography/flags-capitals/") same(await p.evaluate(() => {
+      const by = (c) => FLAGS.find(f => f.name === c || f.en.name === c || f.de.name === c), lang = Loopy.lang === "de" ? "de" : "en";
+      const clue = fcClue(by(lang === "de" ? "Frankreich" : "France"), by(document.querySelector("#choices .wrong").textContent), lang);
+      return [[clue !== "" && document.getElementById("feedback").textContent.endsWith(" " + clue), true]];
+    }));
+    if (r.check) same(await p.evaluate(r.check, de));
+  }
+  if (r.table) same(await p.evaluate(r.table, de));
+  // A right answer: today's line, nothing new.
+  if (game !== "mix/daily-mix/" && !["languages/spell-it/", "geography/where-is-it/"].includes(game)) {
+    await p.click("#next");
+    await p.locator('#choices [data-correct="true"]').first().click();
+  } else if (game === "mix/daily-mix/") await p.locator('#choices [data-correct="true"]').click();
+  else if (game === "languages/spell-it/") {
+    await p.click("#k-go");
+    const word = await p.evaluate(() => document.body.getAttribute("data-q"));
+    for (const c of word.toLowerCase()) await p.locator("#letters button", { hasText: c }).first().click();
+    await p.click("#k-go");
+  } else {
+    await p.click("#next");
+    await p.locator(`#map .land[data-c="${await p.evaluate(() => document.body.getAttribute("data-q"))}"]`).first().dispatchEvent("click");
+  }
+  if (!await p.locator("#card.good, .problem-card.good").count()) fail("the right answer was not taken as right");
+  else if (NEW_LINE.test(await line())) fail(`a right answer shows a line meant for a miss: "${await line()}"`);
+  await ctx.close();
+}
+
 for (const game of GAMES) {
   const daily = game.startsWith("mix/");
   for (const run of RUNS) {
@@ -457,6 +625,7 @@ for (const game of GAMES) {
     if (run.age < 5) { console.error(`${where}: ok (${Math.round(performance.now() / 1000)}s)`); continue; }
     if (game === "mix/class-test/") { try { await classTestMoney(run, fail); } catch (e) { fail(`money task: ${e.message.split("\n")[0]}`); } }
     if (game === "math/enough-money/" && run.lang === "de") { try { await enoughMoneyFits(run, fail); } catch (e) { fail(`card fit: ${e.message.split("\n")[0]}`); } }
+    if (REASONS[game] && (run.age === 8 || run.age === 16)) { try { await reasons(game, run, fail); } catch (e) { fail(`the reason: ${e.message.split("\n")[0]}`); } }
     if (WORDS_IN[game]) { try { await wordsFollowLanguage(game, run, fail); } catch (e) { fail(`words language: ${e.message.split("\n")[0]}`); } }
     console.error(`${where}: ${problems.length ? problems.length + " problem(s) so far" : "ok"} (${Math.round(performance.now() / 1000)}s)`);
   }

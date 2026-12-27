@@ -38,8 +38,45 @@ for (const subject of fs.readdirSync(ROOT).sort()) {
 GAMES.splice(0, GAMES.length, ...picked(GAMES));
 // Games where the test has no way to give a wrong answer yet (no data-correct choice, and no plain number pad):
 // their fresh and Settings states are measured, the explanation after a wrong answer is not. Shorten this list, never grow it.
-const NO_WRONG = ["brain/chess-puzzles/", "geography/where-is-it/", "languages/my-words/", "languages/spell-it/", "languages/word-detective/",
+const NO_WRONG = ["brain/chess-puzzles/", "languages/my-words/", "languages/word-detective/",
   "languages/word-trail/", "math/bigger-or-smaller/", "math/pizza-fractions/", "math/tens-ones/"];
+// Games whose line after a wrong answer is built from what was asked and what was picked: the longest their helpers
+// can build goes into #feedback, so a long one is never cut off or left in a scrolling box, whatever this run asked.
+const LONGEST = {
+  "geography/flags-capitals/": () => {
+    const lang = Loopy.lang === "de" ? "de" : "en", t = Loopy.t, cap = (f) => f.en.cap ? t("fcCapOf", { cap: f[lang].cap, c: nameOf(f, lang) }) : t("fcFlagOf", { c: nameOf(f, lang) });
+    return FLAGS.flatMap(f => FLAGS.flatMap(o => o === f ? [] : [cap(f) + " " + fcClue(f, o, lang), cap(f) + " " + cap(o)]));
+  },
+  "geography/where-is-it/": () => {
+    const lang = Loopy.lang, dirs = Loopy.t("wiDirs").split("|"), dir = dirs.indexOf(dirs.slice().sort((a, b) => b.length - a.length)[0]);
+    const hit = PLACES.map(p => placeName(p, lang, true)).sort((a, b) => b.length - a.length)[0];
+    return PLACES.map(p => wiLine(hit, placeName(p, lang, true), p[3] ? capitalOf(p, lang) : "", dir));
+  },
+  "languages/word-match/": () => {
+    const lang = Loopy.lang === "de" ? "de" : "en", other = lang === "de" ? "wmInEn" : "wmInDe";
+    const picked = ALL.slice().sort((a, b) => say(b, lang).length - say(a, lang).length)[0];
+    return ALL.map(w => Loopy.t("wmIs", { w: say(w, lang) }) + " " + Loopy.t(other, { w: say(w, lang === "de" ? "en" : "de") }) + ". " + wmPicked(w, picked, lang));
+  },
+  "languages/spell-it/": () => WORDS[Loopy.lang === "de" ? "de" : "en"].map(w => Loopy.t("siSpelled", { s: [...w[1]].join("\u2011") })),
+  "languages/read-answer/": () => RA[Loopy.lang === "de" ? "de" : "en"].flatMap(row => row[3].map(q => raLine(q[1], q[4] || ""))),
+  "math/measure-it/": () => {
+    const kg = { max: 4000, tick: 250, label: 1000, step: 250, big: true }, g = { max: 1000, tick: 50, label: 200, step: 50 };
+    const all = [["thermo", -9, { label: 5 }], ["thermo", -2, { label: 5 }], ["scale", 3750, kg], ["scale", 950, g],
+      ["jug", 1750, { tick: 250, label: 500, big: true }], ["jug", 100, { tick: 100, label: 200 }], ["jug", 900, { tick: 100, label: 200 }]];
+    return all.map(([i, v, s]) => Loopy.t("qfAnswerIs", { a: i === "thermo" ? "−10 °C" : "1,000 ml" }) + " " + miWay(i, v, s));
+  },
+  "mix/daily-mix/": () => {
+    const out = [], n = Loopy.num, r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1)), line = (op, a, b) =>
+      Loopy.t("dmIs", { eq: n(a) + " " + Loopy.sign(op) + " " + n(b) + " = " + n(op === "add" ? a + b : op === "sub" ? a - b : op === "mul" ? a * b : a / b) }) + " " + shortWay(op, a, b);
+    for (let i = 0; i < 5000; i++) {
+      const a = r(10000, 90000), b = r(1000, 9999);
+      out.push(line("add", a, b), line("sub", a, b), line("add", 1000 * r(10, 90), 1000 * r(2, 9)), line("mul", r(100, 999), r(2, 9)), line("mul", r(12, 99), r(11, 19)));
+      const d = r(2, 9);
+      out.push(line("div", d * r(100, 999), d));
+    }
+    return out;
+  }
+};
 const [SHARD, SHARDS] = (process.env.SHARD || "1/1").split("/").map(Number);
 if (!(SHARDS >= 1 && SHARD >= 1 && SHARD <= SHARDS)) throw new Error(`SHARD must look like 1/2, not ${process.env.SHARD}`);
 GAMES.splice(0, GAMES.length, ...GAMES.filter((_, i) => i % SHARDS === SHARD - 1));
@@ -156,7 +193,33 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
           await page.click("#k-go", { timeout: 1500 }); made = true;
         } catch (e) { made = false; }
       }
-      if (made) { await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong")); }
+      // A spelling game: its own letters until Check turns on.
+      else if (await page.locator("#letters button").count()) {
+        for (let i = 0; i < 12 && await page.locator("#k-go").isDisabled(); i++) await page.locator("#letters button").first().click();
+        await page.click("#k-go"); made = true;
+      }
+      // A map: places in turn until one is not the one asked.
+      else if (await page.locator('#map [role="button"]').count()) {
+        for (let i = 0; i < 3 && !made; i++) {
+          await page.locator('#map [role="button"]').nth(i).dispatchEvent("click");
+          if (await page.locator("#card.bad").count()) made = true; else await page.click("#next");
+        }
+      }
+      if (made) {
+        await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong"));
+        if (LONGEST[game]) {
+          await page.evaluate((make) => {
+            const f = document.getElementById("feedback"), longest = new Function("return (" + make + ")()")().reduce((a, b) => b.length > a.length ? b : a);
+            while (f.lastChild && f.lastChild.nodeName !== "STRONG") f.lastChild.remove();
+            f.append(longest);
+            dispatchEvent(new Event("resize"));
+          }, String(LONGEST[game]));
+          await page.waitForTimeout(400);
+          const long = await page.evaluate(measure, "wrong");
+          const cut = await page.evaluate(() => { const f = document.getElementById("feedback"); return f.scrollHeight > f.clientHeight + 1 ? `#feedback cuts off the longest line by ${f.scrollHeight - f.clientHeight}px` : ""; });
+          report("with the longest line", cut ? long.concat(cut) : long);
+        }
+      }
       else if (!NO_WRONG.includes(game)) found.push("after a wrong answer: no wrong answer could be given, so the explanation was not measured (add the game to NO_WRONG only if it truly has no way to give one)");
       // Steps tapped in order (Life Cycles): finish the chain, and at the top level (two things) a few more, so the why-lines show.
       if (await page.locator("[data-order]").count()) {
