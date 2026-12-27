@@ -194,7 +194,7 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
         } catch (e) { made = false; }
       }
       // A spelling game: its own letters until Check turns on.
-      else if (await page.locator("#letters button").count()) {
+      else if (await page.locator("#letters button").count() && await page.locator("#k-go").count()) {
         for (let i = 0; i < 12 && await page.locator("#k-go").isDisabled(); i++) await page.locator("#letters button").first().click();
         await page.click("#k-go"); made = true;
       }
@@ -207,7 +207,8 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       }
       if (made) {
         await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong"));
-        if (LONGEST[game]) {
+        // Today's 10: the long line is a sum's, so it goes in on a sum card only.
+        if (LONGEST[game] && (game !== "mix/daily-mix/" || await page.locator("#stage .sum").count())) {
           await page.evaluate((make) => {
             const f = document.getElementById("feedback"), longest = new Function("return (" + make + ")()")().reduce((a, b) => b.length > a.length ? b : a);
             while (f.lastChild && f.lastChild.nodeName !== "STRONG") f.lastChild.remove();
