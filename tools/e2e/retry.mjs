@@ -186,10 +186,14 @@ async function answerWrong(p) {
     }
     return;
   }
-  // A word traced through a letter grid: its boxes backwards spell no word on the list.
-  if (await p.locator('[data-trail="on"]').count()) {
-    const a = await p.locator('[data-trail="on"]').first().getAttribute("data-a");
-    for (const rc of a.split(",").reverse()) await p.click(`#grid [data-rc="${rc}"]`);
+  // A word traced through a letter grid, its boxes backwards. Those can spell another word on the list (venus: sun),
+  // which counts as found and leaves this one open. Then once more: now that word is taken.
+  const open = p.locator('[data-trail="on"]');
+  if (await open.count()) {
+    const a = await open.first().getAttribute("data-a");
+    for (let i = 0; i < 2 && await open.count() && await open.first().getAttribute("data-a") === a; i++) {
+      for (const rc of a.split(",").reverse()) await p.click(`#grid [data-rc="${rc}"]`);
+    }
     return;
   }
   // A word guessed in several tries: a letter that is not in the word, in every box, until the tries run out.
