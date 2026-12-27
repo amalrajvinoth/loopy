@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-27 | **Today's 10 is easier to read** on tablets and computers. The question fills the card. Three answers sit one under the other, and **<**, **=** and **>** sit in one row. | [Today's 10](https://loopykids.de/mix/daily-mix/) | |
 | 2026-12-27 | **The games come first on a phone.** **Carry on** and **Try again** now sit side by side at the top of the home page, and **Today's 10** is shorter. Your child sees the first games without scrolling. | [Home](https://loopykids.de/) | [#619](https://github.com/amalrajvinoth/loopy/pull/619) |
 | 2026-12-27 | **Again.** Got one wrong? Tap **Again** and the same question comes back, empty. Get it right and loopy says "You fixed it!" and gives a star. Nothing else changes, and the mistake still comes back later with **Try again**. Not in Today's 10 yet. | Most games, [Guide](https://loopykids.de/guide/playing/try-again/) | |
 | 2026-12-24 | **Class codes, a first test.** Each pupil gets a card with two codes and finds their stars again on another device. **I'm done** saves and takes them off it. loopy tests this with made-up pupils only. It is not open for real classes yet, and a class needs a key from loopy. Nothing changes for families. | [Guide](https://loopykids.de/guide/setup/class-codes/), [Privacy note](https://loopykids.de/privacy/) | [#606](https://github.com/amalrajvinoth/loopy/pull/606) |

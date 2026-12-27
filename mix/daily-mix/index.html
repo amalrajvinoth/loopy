@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Dkf+LHZ6Ps7LvXEtvkt23tmQq8Qj7Pf+u2YDWOp4Rjg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-7WJyBewtBvBJuqeV+wk+BMI1go5Q1oC9nIAs7f8wU9g='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Dkf+LHZ6Ps7LvXEtvkt23tmQq8Qj7Pf+u2YDWOp4Rjg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-7TS50tMJBhzUhFGoD0SpocFA/KNLsczfGArGLBjmV6Q='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -185,7 +185,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--mark); outline-
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* Laptops and monitors: the game's own picture and keys grow with the screen (loopy.css --card-zoom, --side-zoom; 1 elsewhere). */
 .problem-card > * { zoom: var(--card-zoom); }
-/* The ten questions come from many games, so the card fills its side on a phone too: it does not change size from
+/* The ten questions come from many games, so the card fills its side on a phone too: it does not jump from
    question to question. */
 @media (orientation: portrait) {
   main.play.fit > .problem-card { flex: 1 1 auto; }
@@ -193,11 +193,19 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--mark); outline-
 }
 @media (orientation: landscape) and (min-width: 640px) { main.play.fit > .problem-card { height: 100%; max-height: none; } }
 /* Tablets and up: the question grows with the card (loopy.css .play.fit). The game's name keeps its size, and the line
-   under the question stops at 1.5rem, so it stays quieter than the question. */
+   under the question stops at 1.5rem ("Not quite." at 1.9rem), so it stays quieter than the question. */
 @media (min-width: 600px) and (min-height: 600px) {
   .play.fit > .problem-card > #kind { zoom: 1 !important; }
   .stage { flex-shrink: 0; }
-  .feedback .hint { font-size: min(1em, calc(1.5rem / var(--card-zoom, 1))); }
+  .feedback { font-size: min(1.05rem, calc(1.5rem / var(--card-zoom, 1))); }
+  .feedback strong { font-size: min(1.3rem, calc(1.9rem / var(--card-zoom, 1))); }
+}
+/* A small, nearly square window (a split screen on a tablet): a smaller picture leaves room for the explanation. */
+@media (min-width: 600px) and (min-height: 600px) and (max-height: 759px) and (orientation: portrait) {
+  .pic { font-size: min(var(--pic-font), 14dvh); }
+  .play:has(.three) .pic { font-size: min(var(--pic-font), 11dvh); }
+  .choices.three button { min-height: 52px; }
+  svg.clock { width: min(100%, 26dvh); }
 }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
