@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bNSF1wMTOJi0eepDZ33smnwNUF3q5NDN4buzbUdkBsk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o5yYBQ+aF66I9yAFAPqkfvWJMycYIGVF4tkeIJ3MxxI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -496,7 +496,15 @@ const wmPicked = (word, picked, lang) => word.pic === picked.pic ? "" : Loopy.t(
     // The answer, then the same word in the other language, so every round teaches a word in both.
     const other = wordsLang === "de" ? t("wmInEn", { w: current.word.en }) : t("wmInDe", { w: current.word.de });
     const picked = ok ? "" : wmPicked(current.word, current.options[+btn.id.slice(7)], wordsLang);
-    feedbackEl.appendChild(document.createTextNode(t("wmIs", { w: current.answer }) + " " + other + (picked ? ". " + picked : "")));
+    // Each word carries its own language, so a screen reader says it right.
+    const put = (text, w, l) => {
+      const i = text.lastIndexOf(w), word = Loopy.el("span", "", w);
+      word.lang = l;
+      feedbackEl.append(text.slice(0, i), word, text.slice(i + w.length));
+    };
+    put(t("wmIs", { w: current.answer }) + " ", current.answer, wordsLang);
+    put(other + (picked ? ". " : ""), wordsLang === "de" ? current.word.en : current.word.de, wordsLang === "de" ? "en" : "de");
+    if (picked) put(picked, say(current.options[+btn.id.slice(7)], wordsLang), wordsLang);
     render();
     nextBtn.focus({ preventScroll: true });
     if (autoRead && interacted && Loopy.sound.isOn()) speak();

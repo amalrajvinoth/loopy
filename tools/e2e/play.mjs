@@ -502,6 +502,7 @@ const REASONS = {
         [miWay("thermo", -7, th), de ? "Jeder kleine Strich steht für 1 °C. Die Säule steht 2 Striche unter −5 °C." : "Each small mark stands for 1 °C. The column is 2 marks below −5 °C."],
         [miWay("thermo", 11, th), de ? "Jeder kleine Strich steht für 1 °C. Die Säule steht 1 Strich über 10 °C." : "Each small mark stands for 1 °C. The column is 1 mark above 10 °C."],
         [miWay("thermo", -5, th), ""],
+        [miFar(17, th), de ? " Das liegt 2 °C über 15 °C." : " That is 2 °C above 15 °C."], [miFar(-7, th), de ? " Das liegt 2 °C unter −5 °C." : " That is 2 °C below −5 °C."], [miFar(-5, th), ""],
         [miWay("scale", 250, kg), de ? "Jeder kleine Strich steht für ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark stands for ¼ kg. The needle is 1 mark after 0."],
         [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."]];
     } },

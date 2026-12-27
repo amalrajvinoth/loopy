@@ -207,8 +207,14 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       }
       if (made) {
         await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong"));
-        // Today's 10: the long line is a sum's, so it goes in on a sum card only.
-        if (LONGEST[game] && (game !== "mix/daily-mix/" || await page.locator("#stage .sum").count())) {
+        // Today's 10: the long line is a sum's, so go on to the first sum card.
+        const sum = page.locator("#stage .sum");
+        if (game === "mix/daily-mix/") for (let i = 0; i < 9 && !await sum.count(); i++) {
+          await page.click("#next");
+          await page.locator('#choices [data-correct="false"]').first().click();
+        }
+        if (game === "mix/daily-mix/" && !await sum.count()) found.push("no sum came up, so the longest line was not measured");
+        else if (LONGEST[game]) {
           await page.evaluate((make) => {
             const f = document.getElementById("feedback"), longest = new Function("return (" + make + ")()")().reduce((a, b) => b.length > a.length ? b : a);
             while (f.lastChild && f.lastChild.nodeName !== "STRONG") f.lastChild.remove();

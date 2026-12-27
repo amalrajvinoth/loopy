@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gI6ez2gCSqPFtFBOS5DD4GM/XO4hV6rtrWO10k30b7Q='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tpmJvp8H+K7u9dTZtfw+RwFM3Q50baVvK73EHI6nBu0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -387,6 +387,7 @@ Loopy.addStrings({
     miMark: "Each small mark stands for {s}.", miMarks: "1 mark|{k} marks", miScaleUp: "The needle is {m} after {n}.",
     miJugUp: "The water is {m} above {n}.", miJugDown: "The water is {m} below {n}.",
     miThUp: "The column is {m} above {n}.", miThDown: "The column is {m} below {n}.",
+    miThOver: "That is {d} above {n}.", miThUnder: "That is {d} below {n}.",
     miWhyCmp: "{a} = {b}. {c} is more than {d}.", miWhyCmpSame: "{a} = {b}. They are the same.",
     miWhyCold: "On the thermometer, {a} is below {b}, so {a} is colder.", miWhyWarm: "On the thermometer, {a} is above {b}, so {a} is warmer.",
     miQHow: "How many {u}?",
@@ -418,6 +419,7 @@ Loopy.addStrings({
     miMark: "Jeder kleine Strich steht für {s}.", miMarks: "1 Strich|{k} Striche", miScaleUp: "Der Zeiger steht {m} nach {n}.",
     miJugUp: "Das Wasser steht {m} über {n}.", miJugDown: "Das Wasser steht {m} unter {n}.",
     miThUp: "Die Säule steht {m} über {n}.", miThDown: "Die Säule steht {m} unter {n}.",
+    miThOver: "Das liegt {d} über {n}.", miThUnder: "Das liegt {d} unter {n}.",
     miWhyCmp: "{a} = {b}. {c} ist mehr als {d}.", miWhyCmpSame: "{a} = {b}. Das ist gleich viel.",
     miWhyCold: "Auf dem Thermometer liegt {a} unter {b}, also ist {a} kälter.", miWhyWarm: "Auf dem Thermometer liegt {a} über {b}, also ist {a} wärmer.",
     miQHow: "Wie viele {u}?",
@@ -451,6 +453,11 @@ function miWay(inst, v, s) {
   const at = th ? temp(n) : s.big ? fq(n * 4 / 1000) : Loopy.num(n);
   const key = th ? (down ? "miThDown" : "miThUp") : inst === "jug" ? (down ? "miJugDown" : "miJugUp") : "miScaleUp";
   return Loopy.t("miMark", { s: mark }) + " " + Loopy.t(key, { m: marks, n: at });
+}
+// The same for a thermometer that is not on the screen: no marks, just how far it is from a printed number.
+function miFar(v, s) {
+  const n = Math.trunc(v / s.label) * s.label;
+  return n === v ? "" : " " + Loopy.t(v < 0 ? "miThUnder" : "miThOver", { d: temp(Math.abs(v - n)), n: temp(n) });
 }
 
 (function () {
@@ -521,7 +528,7 @@ function miWay(inst, v, s) {
       const v = fx ? fx.v : lv === 5 ? -10 + randInt(10) : s.min + randInt(s.max - s.min + 1);
       if (!inRange(v, s.min, s.max) || (lv === 5 && v >= 0)) return null;
       const a = temp(v), wrong = others(near(v, 1, s.min, s.max, [v + 5, v - 5, -v, v + 10, v - 10]).map(temp), a, 3);
-      return problem({ kind: lv === 5 ? "neg" : "read", key: lv + ":thermo:" + v, tag: "miTagTemp", q: t(v < 0 ? "miQCold" : "miQTemp"), answer: a, options: shuffle([a, ...wrong]), why: t("miWhyTemp", { a }), whyNo: miWay(inst, v, s), pic: { inst, v, s } });
+      return problem({ kind: lv === 5 ? "neg" : "read", key: lv + ":thermo:" + v, tag: "miTagTemp", q: t(v < 0 ? "miQCold" : "miQTemp"), answer: a, options: shuffle([a, ...wrong]), why: t("miWhyTemp", { a }), whyNo: miWay(inst, v, s), whyFar: miFar(v, s), pic: { inst, v, s } });
     }
     const vol = inst === "jug", v = fx ? fx.v : s.step * (1 + randInt(s.max / s.step));
     if (!inRange(v, s.step, s.max) || v % s.step) return null;
@@ -802,7 +809,7 @@ function miWay(inst, v, s) {
     card.classList.add("reading");
     if (current.pic.inst === "thermo" || picEl.clientHeight < 70 || feedbackEl.scrollHeight > feedbackEl.clientHeight + 1) {
       card.classList.remove("reading");
-      say(current.why);
+      say(current.why + (current.whyFar || ""));
     }
   }
   window.addEventListener("resize", explain);

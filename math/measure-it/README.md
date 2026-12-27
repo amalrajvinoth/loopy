@@ -13,7 +13,7 @@ Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare length
 5. One line says why, like "The pencil reaches the 7 on the ruler. That is 7 cm." After a wrong answer it says the right answer first.
 6. Tap **Next** to go on. Every right answer earns a star.
 
-After a wrong reading of the jug, the scale or the thermometer, the line shows how to read it. Like "Each small mark stands for 50 g. The needle is 3 marks after 200." The drawing stays, so the child can count the marks. It goes only when a screen is too small for both.
+After a wrong reading of the jug, the scale or the thermometer, the line shows how to read it. Like "Each small mark stands for 50 g. The needle is 3 marks after 200." The drawing stays, so the child can count the marks. It goes only when a screen is too small for both. Then the thermometer line does without marks: "The column in the thermometer reaches 17 °C. That is 2 °C above 15 °C."
 
 On a keyboard, 1 to 4 picks an answer. On the unit levels the number keys type, **Backspace** erases and **Enter** checks or goes on.
 
