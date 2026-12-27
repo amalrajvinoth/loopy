@@ -220,7 +220,7 @@ Window B opens first. Window A earns 3 stars, then window B earns 2. Both window
 
 ## Levels test
 
-`levels.mjs` checks that levels follow the child, in Make 10 and Times Tables Sprint:
+`levels.mjs` checks that levels follow the child, in Make 10 and Times Tables Sprint, and the game cards of How it's going on a phone:
 
 ```sh
 node tools/e2e/levels.mjs

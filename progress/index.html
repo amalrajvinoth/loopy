@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YvP296sUNP/VfyC8+FH/B5ft9WANmueffsGGHISR/BM='; style-src 'self' 'sha256-jbhrd/C5iBo9eKHS75fcE48v5CxU7H8ext10ACEIoxw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/xLsG0fuLJX34SR3UzPIMe79IBi8OJxQCA95nTkPhfg='; style-src 'self' 'sha256-MYwYd909a6CRaNbzRY0GniLMVJMwj5UiuJVg9bGfh4U='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -71,6 +71,17 @@ section[hidden] { display: none; }
 .lvl { margin: 0; color: var(--muted); font-weight: 600; }
 .lvl b { color: var(--ink); margin-left: 6px; }
 .play { align-self: flex-start; color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+/* A phone (issue #616): shorter cards, Play is a pill beside the name, and no line for a last week with nothing in it. */
+@media screen and (max-width: 599px) {
+  .games { gap: 12px; }
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 14px; }
+  .game > * { grid-column: 1 / -1; }
+  .game h3, .game .lvl { grid-column: 1; font-size: 1.2rem; }
+  .game .lvl { font-size: 0.9rem; line-height: 1.35; }
+  .game .play { grid-area: 1 / 2 / span 2; align-self: center; padding: 0 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--chip); text-decoration: none; }
+  .game .tip { padding: 0; background: none; font-size: 0.95rem; }
+  .game .weeks .none { display: none; }
+}
 .misses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .misses h3 { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .misses li:first-child h3 { margin-top: 0; }
@@ -531,6 +542,7 @@ daily-mix DailyMix mix`.split("\n").map(l => {
       const card = el("article", "game"), dl = el("dl", "weeks"), a = el("a", "play", t("prPlay"));
       weekRow(dl, t("prThis"), now);
       weekRow(dl, t("prLast"), before);
+      if (!before.n) for (const x of [...dl.children].slice(2)) x.classList.add("none");
       const tr = trend(now, before);
       a.href = g.path;
       const best = Loopy.rewards.get().best[g.id];

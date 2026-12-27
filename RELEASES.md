@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-27 | **How it's going is shorter on a phone.** Each game takes much less room, with a **Play** button beside its name. Last week shows only when your child played the game then. | [How it's going](https://loopykids.de/progress/) | |
 | 2026-12-27 | **Bigger questions on a phone held sideways.** The question card now fills its half of the screen, and the words and pictures in it are bigger. | Most games | [#629](https://github.com/amalrajvinoth/loopy/pull/629) |
 | 2026-12-27 | **The first-time tip stays out of the way.** The bubble that says what to tap no longer covers a key, a word or a picture. When there is no room next to the answers, it sits by the game's title until the first tap. | Every game | [#628](https://github.com/amalrajvinoth/loopy/pull/628) |
 | 2026-12-27 | **Today's 10 is easier to read** on tablets and computers. The question fills the card. Three answers sit one under the other, and **<**, **=** and **>** sit in one row. | [Today's 10](https://loopykids.de/mix/daily-mix/) | [#624](https://github.com/amalrajvinoth/loopy/pull/624) |
