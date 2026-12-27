@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VkI1MsAFAo+NVe0/8of8h92IFXVQKSB7alSS6kQoFgk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-q2mX1UnbO+AXoKSuF6Us+cyI7u9u2faHGSEn2O9lFUM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HJI5yYPrSBqztb3NcT4MfMSZf5hTf7Rri1C+dfb5UIA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3BbOg+XrT9xqdoVl8/P2RoIi8RaZRIo85j5JVRpAhGc='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -155,6 +155,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .story:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 /* The text and the question grow with --fit, which the page sets (1 to 2) so they fill the card without scrolling. */
 .story p { margin: 0; font-size: calc(var(--fit, 1) * clamp(0.95rem, min(4vw, 2.7dvh), 1.35rem)); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+/* After a wrong answer the sentence with the clue is marked: the line under it too, the tint alone is faint on dark themes. */
+.story mark { background: var(--good-bg); color: inherit; border-radius: 3px; text-decoration: underline 0.12em var(--good); text-underline-offset: 0.18em; }
 .question { margin: 0; font-size: calc(var(--fit, 1) * clamp(1.15rem, min(5vw, 3.4dvh), 1.7rem)); font-weight: 700; line-height: 1.3; text-align: center; max-width: 30ch; text-wrap: balance; }
 .side { display: flex; flex-direction: column; gap: 10px; }
 .choices { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -321,7 +323,7 @@ Loopy.addStrings({
     raKbd: "Keyboard works too: 1 to 3 picks an answer, Enter goes on.",
     raKFind: "It says so in the text", raKWhy: "Why and how", raKThink: "Think about it",
     raRead: "{text} {q} Is it {list}?", raSaid: "{q} {a}.",
-    raLookAgain: "Read the text once more and find the sentence that says so.",
+    raMarked: "The clue is marked in the text.", raWhole: "A title fits the whole text, not just one part.",
     raHow: "Read the text. Then circle the right answer."
   },
   de: {
@@ -330,10 +332,17 @@ Loopy.addStrings({
     raKbd: "Die Tastatur geht auch: 1 bis 3 wählt eine Antwort, Enter geht weiter.",
     raKFind: "Steht im Text", raKWhy: "Warum und wie", raKThink: "Nachdenken",
     raRead: "{text} {q} Ist es {list}?", raSaid: "{q} {a}.",
-    raLookAgain: "Lies den Text noch einmal und such den Satz, in dem es steht.",
+    raMarked: "Der Hinweis ist im Text markiert.", raWhole: "Ein Titel passt zum ganzen Text, nicht nur zu einem Teil.",
     raHow: "Lies den Text. Dann kreise die richtige Antwort ein."
   }
 });
+
+// The text in its sentences, each with the space after it, and the line after a wrong answer. where: the
+// question's sentence numbers ("23"), none for a title.
+const raSentences = (text) => text.match(/[^.!?]+[.!?]+["“”]?(\s+|$)/g) || [text];
+const raLine = (answer, where) => Loopy.t("qfAnswerIs", { a: answer }) + " " + Loopy.t(where ? "raMarked" : "raWhole");
+// "The answer is: {a}." is the same line as in Quick Facts.
+Loopy.addStrings({ en: { qfAnswerIs: "The answer is: {a}." }, de: { qfAnswerIs: "Die Antwort ist: {a}." } });
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -365,7 +374,7 @@ Loopy.addStrings({
   // One question: text number ti in the list, question number qi (0 or 1). The key is "ti:qi".
   function build(ti, qi) {
     const row = TEXTS[ti], q = row[3][qi];
-    return { kind: KIND_OF[row[0]], key: ti + ":" + qi, pic: row[1], text: row[2], q: q[0], answer: q[1], options: shuffle(q.slice(1)) };
+    return { kind: KIND_OF[row[0]], key: ti + ":" + qi, pic: row[1], text: row[2], q: q[0], answer: q[1], options: shuffle(q.slice(1, 4)), where: q[4] || "" };
   }
   const atLevel = () => TEXTS.map((row, i) => row[0] === level ? i : -1).filter(i => i >= 0);
   function makeProblem() {
@@ -454,13 +463,26 @@ Loopy.addStrings({
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    if (!ok) feedbackEl.appendChild(document.createTextNode(t("qfAnswerIs", { a: current.answer }) + (current.kind === "find" ? " " + t("raLookAgain") : "")));
+    if (!ok) { feedbackEl.appendChild(document.createTextNode(raLine(current.answer, current.where))); mark(); }
     fitMax = parseFloat(card.style.getPropertyValue("--fit")) || 1;
     render();
+    showMark();
     nextBtn.focus({ preventScroll: true });
   }
-  // "The answer is: {a}." is the same line as in Quick Facts.
-  Loopy.addStrings({ en: { qfAnswerIs: "The answer is: {a}." }, de: { qfAnswerIs: "Die Antwort ist: {a}." } });
+  function mark() {
+    if (!current.where) return;
+    textEl.textContent = "";
+    raSentences(current.text).forEach((s, i) => {
+      if (!current.where.includes(String(i))) { textEl.append(s); return; }
+      const body = s.trimEnd();
+      textEl.append(Loopy.el("mark", "", body), s.slice(body.length));
+    });
+  }
+  // On a short phone the text folds after an answer: scroll its own boxes to the mark, never the page.
+  function showMark() {
+    const m = textEl.querySelector("mark");
+    if (m) [storyEl, textEl].forEach(box => { box.scrollTop += m.getBoundingClientRect().top - box.getBoundingClientRect().top; });
+  }
 
   nextBtn.addEventListener("click", newRound);
   levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("ra.level.a" + age, level); recent = []; newRound(); }));
