@@ -99,7 +99,7 @@ Right after an update, the site's servers can still hand out an old file for a f
 node tools/e2e/hello.mjs
 ```
 
-A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. CI runs it with the switch test.
+A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. A child who comes back on a 360 × 640 phone sees a full row of games on the first screen, with Carry on and Try again side by side. CI runs it with the switch test.
 
 `class.mjs` checks class codes (in testing) against the real server code with the real class tables:
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OP8mioW0YLZD8apkC/AH2KRbvPuQdsmnj4f95GyUAe0='; style-src 'self' 'sha256-IS6fCPbeBp3A69SEAFACQ490gookLKL51pKjL75ez7c='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DpCGsol00mYN/VpDjDPMyUn6WSOAuqUyC1sR+vzr0Ko='; style-src 'self' 'sha256-MW1+kMdjJtgncnG2ISTnJkoEy+I0IEEgCzymS5qSclo='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -100,18 +100,36 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
   .lead, #kid-picker { display: none; }
   .kid-chip.many { display: inline-flex; }
   header .kid-set-row { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: flex-end; }
-  .wrap { gap: 14px; flex-direction: row; flex-wrap: wrap; }
-  .wrap > * { flex: 0 0 100%; min-width: 0; }
-  /* A returning child's Carry on and Try again share one short row, so the first tiles stay on the screen. */
-  .wrap > .carry.carry { flex: 1 1 40%; padding: var(--row-gap) var(--card-pad); gap: var(--row-gap); }
+  /* Carry on and Try again share one short row. */
   .wrap .carry .pic { font-size: 1.8rem; }
   .wrap .carry-name { font-size: 1.15rem; }
   .wrap .again-list { -webkit-line-clamp: 1; }
+}
+/* Every phone, upright or on its side: the games come first. A returning child's Carry on and Try again share one short row
+   and Today's 10 is one row with its sentence under it, so the first tiles stay on the first screen, also at 360×640. */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 499px) {
+  .wrap { gap: 14px; flex-direction: row; flex-wrap: wrap; }
+  .wrap > * { flex: 0 0 100%; min-width: 0; }
+  .wrap > .carry.carry { flex: 1 1 40%; padding: var(--row-gap) var(--card-pad); gap: var(--row-gap); }
   .wrap .today { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 18px; }
   .today .tag { order: 0; }
   .today h2 { order: 1; margin: 0; }
   .today p { order: 3; flex-basis: 100%; font-size: 0.95rem; }
   .today .row { order: 2; margin: 0 0 0 auto; }
+}
+/* Upright there is no room for the tag beside Today's 10 (its sentence says "every day" too), and two cards in one row are
+   too narrow for a "Go" pill and the list of mistakes: the whole card is the button. The tag is not in capitals there, so
+   "Nochmal versuchen" fits at 360px. A card alone in its row keeps its pill. */
+@media (max-width: 599px) {
+  .wrap .today { padding: 12px 14px; }
+  .today .tag { display: none; }
+  .wrap .today h2 { font-size: 1.45rem; }
+  .wrap > .carry.two { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; }
+  .two .carry-text { display: contents; }
+  .two .tag { grid-column: 1 / -1; grid-row: 1; justify-self: start; font-size: 0.72rem; padding: 3px 8px; letter-spacing: 0; text-transform: none; }
+  .wrap .two .pic { font-size: 1.6rem; }
+  .wrap .two .carry-name { font-size: 1.1rem; }
+  .two .again-list, .two .go { display: none; }
 }
 .settings-panel { width: 100%; text-align: left; }
 .list { display: flex; flex-direction: column; gap: 28px; }
@@ -163,6 +181,7 @@ h1 { margin: 0; line-height: 0; color: var(--ink); }
 /* Lucide icons: 1em, so each tile style sizes them with its font-size, and currentColor, so they follow the theme. */
 .pic svg, #streak-pic svg, .subject h2.sub .ic svg { display: block; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .day-streak { display: inline-flex; align-items: center; gap: 4px; }
+.day-streak:not(:has(svg)) { display: none; } /* no streak yet: no empty gap beside Start */
 #streak-pic { color: var(--c2); }
 /* Small names are in ink: the tone color is only readable enough at the bigger size (the tile border and shadow keep the tone). */
 .quiz.game h3 { font-size: clamp(0.85rem, 3.7vw, 1.45rem); line-height: 1.15; overflow-wrap: anywhere; color: var(--ink); }
@@ -965,6 +984,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("again-name").textContent = t(g.id + "Title");
   document.getElementById("again-list").textContent = [t("againLine", { n: Loopy.num(mine.length) })].concat(mine.slice(0, 3).map(x => Loopy.signs(x.q))).join(", ");
   a.hidden = false;
+  // With Carry on beside it, a phone shows both as two small cards in one row (.two).
+  const carry = document.getElementById("carry");
+  if (!carry.hidden) { a.classList.add("two"); carry.classList.add("two"); }
 })();
 
 // Badge shelf: every right answer in any game earns a star.

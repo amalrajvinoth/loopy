@@ -10,6 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 27. Dezember 2026
 
+- **Auf dem Handy kommen die Spiele zuerst.** **Weiterspielen** und **Nochmal versuchen** stehen oben auf der Startseite nebeneinander, und **Die 10 von heute** ist kürzer. Du siehst die ersten Spiele, ohne zu scrollen. [Nochmal versuchen und Weiterspielen](/loopy/guide/de/playing/try-again/).
 - **Nochmal.** Eine falsch? Tippe auf **Nochmal** und versuche dieselbe Frage gleich noch einmal. Ist sie richtig, gibt es einen Stern. Noch nicht bei Die 10 von heute. [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
 
 ## 24. Dezember 2026

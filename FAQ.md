@@ -173,7 +173,7 @@ The games that fit your child's age, each problem at the level your child has re
 
 ## What is "Try again" on the home page?
 
-A wrong answer is not lost. When a child gets something wrong, the home page shows a **Try again** card with this week's mistakes, like "3 from this week, 52 − 17, 7 × 8". Tap it and the game starts with those exact problems. Inside any game, every fifth question can be an old mistake too. Once a mistake is answered right twice, it goes off the list. Mistakes from Today's 10 come back in the game they belong to. Nothing is sent anywhere; the list lives on your device, and the stars code carries it to another device.
+A wrong answer is not lost. When a child gets something wrong, the home page shows a **Try again** card with the game that has the most mistakes this week. Tap it and the game starts with those exact problems. Inside any game, every fifth question can be an old mistake too. Once a mistake is answered right twice, it goes off the list. Mistakes from Today's 10 come back in the game they belong to. Nothing is sent anywhere; the list lives on your device, and the stars code carries it to another device.
 
 ## What does the Again button do?
 

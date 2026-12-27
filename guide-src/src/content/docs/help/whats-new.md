@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 27 December 2026
 
+- **The games come first on a phone.** **Carry on** and **Try again** sit side by side at the top of the home page, and **Today's 10** is shorter. You see the first games without scrolling. [Try again and Carry on](/loopy/guide/playing/try-again/).
 - **Again.** Got one wrong? Tap **Again** to try the same question right away. Get it right for a star. Not in Today's 10 yet. [Try again](/loopy/guide/playing/try-again/).
 
 ## 24 December 2026
