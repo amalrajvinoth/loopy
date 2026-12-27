@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-O9t3mS6P04d6a/0kXbQDGgQjvMgmYQtIJXfhl4Y7LSo='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gI6ez2gCSqPFtFBOS5DD4GM/XO4hV6rtrWO10k30b7Q='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -793,13 +793,14 @@ function miWay(inst, v, s) {
   }
   // The line under "Correct!" or "Not quite.". On a short screen a wrong reading keeps its drawing when the card has
   // room for both; when it truly has not, the drawing goes and with it the line about its marks.
+  // The thermometer always goes there: its marks would be too close together to count.
   function explain() {
     if (!answered || !reason) return;
     const ok = card.classList.contains("good"), say = (why) => { reason.textContent = (ok ? "" : t("qfAnswerIs", { a: current.answer }) + " ") + why; };
     say((!ok && current.whyNo) || current.why);
     if (ok || !/^(read|neg)$/.test(current.kind) || !current.pic.inst || !matchMedia("(max-height: 700px)").matches) return;
     card.classList.add("reading");
-    if (picEl.clientHeight < 70 || feedbackEl.scrollHeight > feedbackEl.clientHeight + 1) {
+    if (current.pic.inst === "thermo" || picEl.clientHeight < 70 || feedbackEl.scrollHeight > feedbackEl.clientHeight + 1) {
       card.classList.remove("reading");
       say(current.why);
     }
