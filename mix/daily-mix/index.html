@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+6Tf1sX12wyw2YsAITzjfNoqGss5OnyXXrKFwG/W1Vk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-FLDG0XQoGLNiXM0zF+CTi5VM9A8kvD5BQHQ7sX2FLeQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-919bkMhBY+A5i58+ZINjmMJGdlJA0YOOlbEV049bh14='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-FLDG0XQoGLNiXM0zF+CTi5VM9A8kvD5BQHQ7sX2FLeQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -259,7 +259,7 @@ Loopy.addStrings({
     dmDays: "🔥 {n} days in a row", dmDay: "🔥 1 day in a row",
     pmName: "Plus and Minus", tsName: "Times and Share", clName: "What Time Is It?", ssName: "Sound Spell",
     dmWhat: "Pick the answer.", dmIs: "{eq}.", dmPicked: "“{w}” is {p}.",
-    dmFirst: "First {x}, then {y}.", dmAnd: "{x} and {y}.", dmCheck: "Check: {x}.", dmCount: "Start at {a} and count on: {list}.",
+    dmFirst: "First {x}, then {y}.", dmHalf: "{x}, and half of {t} is {h}.", dmAnd: "{x} and {y}.", dmCheck: "Check: {x}.", dmCount: "Start at {a} and count on: {list}.",
     clPrompt: "Read the clock. Pick the time.", clItIs: "Not quite. It is {time}.", clockAsk: "Analog clock showing a time to read",
     clHourOn: "The short hand points to {h}.", clHourPast: "The short hand is just past {h}.", clHourBetween: "The short hand is between {h} and {n}, so the hour is still {h}.",
     clOclock: "The long hand points to 12, so it is {h} o'clock.", clMin: "The long hand points to {n}, which is {m} minutes.",
@@ -289,7 +289,7 @@ Loopy.addStrings({
     dmDays: "🔥 {n} Tage hintereinander", dmDay: "🔥 1 Tag hintereinander",
     pmName: "Plus und Minus", tsName: "Mal und Teilen", clName: "Wie spät ist es?", ssName: "Anlaut und Endlaut",
     dmWhat: "Wähle die Antwort.", dmIs: "{eq}.", dmPicked: "„{w}“ ist {p}.",
-    dmFirst: "Erst {x}, dann {y}.", dmAnd: "{x} und {y}.", dmCheck: "Probe: {x}.", dmCount: "Fang bei {a} an und zähle weiter: {list}.",
+    dmFirst: "Erst {x}, dann {y}.", dmHalf: "{x}, und die Hälfte von {t} ist {h}.", dmAnd: "{x} und {y}.", dmCheck: "Probe: {x}.", dmCount: "Fang bei {a} an und zähle weiter: {list}.",
     clPrompt: "Lies die Uhr. Wähle die Uhrzeit.", clItIs: "Nicht ganz. Es ist {time}.", clockAsk: "Analoguhr mit einer Uhrzeit zum Ablesen",
     clHourOn: "Der kurze Zeiger zeigt auf die {h}.", clHourPast: "Der kurze Zeiger ist kurz nach der {h}.", clHourBetween: "Der kurze Zeiger steht zwischen der {h} und der {n}, die Stunde ist also noch {h}.",
     clOclock: "Der lange Zeiger zeigt auf die 12, also ist es {h} Uhr.", clMin: "Der lange Zeiger zeigt auf die {n}, das sind {m} Minuten.",
@@ -870,14 +870,16 @@ function shortWay(op, a, b, f) {
   const two = (x, o, y, z) => { const mid = o === "add" ? x + y : x - y, end = o === "add" ? mid + z : mid - z; return first(eq(n(x), o, n(y), n(mid)), eq(n(mid), o, n(z), n(end))); };
   const check = (x, o, y, r) => t("dmCheck", { x: eq(n(x), o, n(y), n(r)) });
   if (op === "add") {
-    // Start at the bigger number, and split the one that is not round.
+    // Start at the bigger number. A number that is not round is split; a round one goes to the tens first.
     if (a < b) [a, b] = [b, a];
-    if (b >= 10 && !rest(b) && rest(a)) [a, b] = [b, a];
     if (b >= 10 && rest(b)) return two(a, op, b - rest(b), rest(b));
-    const room = 10 - a % 10;
-    if (b < 10 && room < 10 && b > room) return two(a, op, room, b - room);
+    const one = a % 10, r = rest(a);
+    if (b >= 10 && r) return first(eq(n(a - r), op, n(b), n(a - r + b)), eq(n(a - r + b), op, n(r), n(a + b)));
+    if (b < 10 && one && one + b > 10) return two(a, op, 10 - one, b - 10 + one);
+    // Counting on helps for three steps at most. Beyond that, a teen number's ones are added first.
     const step = place(b), count = b / step;
-    return count > 9 ? "" : t("dmCount", { a: n(a), list: Array.from({ length: count }, (_, i) => n(a + step * (i + 1))).join(", ") });
+    if (count <= 3) return t("dmCount", { a: n(a), list: Array.from({ length: count }, (_, i) => n(a + step * (i + 1))).join(", ") });
+    return b < 10 && a > 10 && one ? first(eq(n(one), op, n(b), n(one + b)), eq(n(a - one), op, n(one + b), n(a + b))) : "";
   }
   if (op === "sub") {
     if (b >= 10 && rest(b)) return two(a, op, b - rest(b), rest(b));
@@ -890,14 +892,18 @@ function shortWay(op, a, b, f) {
     return left ? and(eq(n(a - left * b), op, n(b), n(q - left)), eq(n(left * b), op, n(b), n(left))) : check(q, "mul", b, a);
   }
   const show = f || n, part = (x, y) => eq(n(x), op, show(y), show(x * y));
+  if (!f && (a === 10 || b === 10)) return "";
   if (!f && a < 13 && b < 13) {
     const s = Math.min(a, b), o = Math.max(a, b);
-    if (s === 1 || s === 10) return "";
+    if (s === 1) return "";
     if (s === 2) return eq(n(o), "add", n(o), n(2 * o)) + ".";
-    // 5 × 6 to 9 splits the other number; a table splits into 10, 5 or 2 and the rest.
-    if (s === 5 && o > 5 && o < 10) return and(part(5, 5), part(o - 5, 5));
-    const cut = s > 10 ? 10 : s > 5 ? 5 : 2;
-    return and(part(cut, o), part(s - cut, o));
+    // The core facts first: 5 times is half of 10 times, 9 times is one less than 10 times.
+    const ten = (x) => eq(n(10), op, n(x), n(10 * x));
+    if (a === 5 || b === 5) { const x = a + b - 5; return t("dmHalf", { x: ten(x), t: n(10 * x), h: n(5 * x) }); }
+    if (a === 9 || b === 9) { const x = a + b - 9; return first(ten(x), eq(n(10 * x), "sub", n(x), n(9 * x))); }
+    // A table splits into 10, 5 or 2 and the rest, in the order the sum was asked.
+    const cut = s > 10 ? 10 : s > 5 ? 5 : 2, by = (v) => b === s ? eq(n(o), op, n(v), n(o * v)) : eq(n(v), op, n(o), n(v * o));
+    return and(by(cut), by(s - cut));
   }
   // Bigger ones: split at the leading place (a decimal stays whole). Both round: the digit first, then the tens.
   const lo = Math.min(a, b), hi = Math.max(a, b);
