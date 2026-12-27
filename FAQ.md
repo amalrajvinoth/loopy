@@ -179,6 +179,10 @@ A wrong answer is not lost. When a child gets something wrong, the home page sho
 
 After a wrong answer, **Again** brings the same question back, empty. Get it right and loopy says You fixed it! and gives a star. A second go changes nothing else: not Last 5, the level, the best streak or the grown-ups' page. The mistake still comes back later with Try again. Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
 
+## What does the Show me button do?
+
+After a wrong answer, **Show me** draws the way to the answer, one picture at a time. It is in Plus and Minus (numbers up to 999), Times and Share (tables up to 12 × 12), What Time Is It? and Pizza Fractions. Tap **Next step** to go on and **Back** to go back. The last step has **Now you try**, which brings the same question back. With Read aloud on, each step is read to you.
+
 ## How do the words hide in Word Trail?
 
 Each word is a trail of letters that touch, sideways, up and down or diagonally. At level 1 the trails are straight. From level 2 they can bend, and from level 4 they can run backwards too. Tap the letters one by one, or drag a finger over them. The word counts as soon as its last letter is tapped. Stuck? Tap **Clue**: it shows the picture and first letter, then the first box, then the whole trail.

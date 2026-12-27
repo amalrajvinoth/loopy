@@ -100,6 +100,10 @@ Yes, in [Spelling Quiz](/loopy/guide/games/languages/spelling-quiz/) and [My Wor
 
 After a wrong answer, **Again** brings the same question back, empty. A right second go earns a star and changes nothing else. Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games. See [Try again](/loopy/guide/playing/try-again/).
 
+## What does the Show me button do?
+
+After a wrong answer, **Show me** draws the way to the answer in pictures, in four maths games. See [Try again](/loopy/guide/playing/try-again/).
+
 ## How do I see how my child is doing?
 
 Tap **Grown-ups** at the bottom of the home page. See [The grown-ups page](/loopy/guide/grown-ups/grown-ups-page/).

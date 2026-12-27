@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Baeel/1E0oV/sXXrB/D0mwZZZUzjQnlCC3Gm5fXngF8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cFBJvb1sJ3o2NbKm6Bx+Rif3dC7eRezsAQrH8Z97ndg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Baeel/1E0oV/sXXrB/D0mwZZZUzjQnlCC3Gm5fXngF8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UXbtE8dLDDobfL7I0OrwPLaY0tRHXzlB4OFHo9Az7Ks='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -178,7 +178,15 @@ svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
 @media (orientation: portrait) {
   .clock-card { flex: 1 1 auto; min-height: 0; }
   svg#clock { flex: 1 1 0; min-height: 120px; width: 100%; max-width: 520px; height: auto; }
-  .feedback { min-height: 4.2em; max-height: 6.5em; overflow-y: auto; }
+  /* The reason takes the lines it needs and the clock gives up the room: nothing of it is cut off. */
+  .feedback { min-height: 4.2em; flex: 0 0 auto; }
+  .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 80px; }
+}
+/* A short phone with a long reason (24-hour time, German): after the answer the prompt goes, the clock and text get smaller. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
+  .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 60px; }
+  .clock-card .feedback { font-size: 0.86rem; line-height: 1.28; }
 }
 /* Landscape: the same one-screen fit, clock on the left, answers on the right. */
 @media (orientation: landscape) and (min-width: 640px) {
@@ -197,6 +205,9 @@ svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
   .prompt { font-size: 1rem; }
   .day { font-size: 0.95rem; padding: 2px 12px; }
   .clock-card:has(.day:not([hidden])) .legend { display: none; }
+  .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
+  .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 56px; }
+  .clock-card .feedback { font-size: 0.82rem; line-height: 1.25; }
 }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
