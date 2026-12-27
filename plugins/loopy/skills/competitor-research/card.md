@@ -55,7 +55,7 @@ A free child does not get: <...>
 
 ## Two or more competitors
 
-Put this table on top, in its own file `comparison-<date>.md`. A cell holds a fact or "Not found", never a tick with no source.
+Put this table in its own file, `comparison-<date>.md`, next to the cards. A cell holds a fact or "Not found", never a tick with no source.
 
 | | loopy | <A> | <B> |
 | --- | --- | --- | --- |

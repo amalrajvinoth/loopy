@@ -22,7 +22,7 @@ Two plugins, made from how the owner works on loopy. They turn the asks the owne
 | "Build #N", "Build N" | `build-issue` | loopy |
 | "use the loop" (and the build step of `build-issue`, `fix-issue` and `go`) | `development-loop` | loopy |
 | "add a game" | `new-game` | loopy |
-| "competitor research", "compare loopy with X", "how does X do it" | `competitor-research` | loopy |
+| "competitor research", "compare loopy with ANTON", "how do other apps do it" | `competitor-research` | loopy |
 | "push", "ship it" | `ship-pr` | loopy |
 | "update the docs", "update the guide", "update the FAQ" (and every change people can see) | `loopy-docs` | loopy |
 | "improve the UI of X", "review the look of X", "/improve-ui" | `improve-ui` | loopy |
