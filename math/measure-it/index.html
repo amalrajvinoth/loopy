@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XdNdIarzpekqe4552uG8DfOnYoZ+jlCja7bejCJ4xvA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-GA/IjeAzZC4PlvvYTwf4ILn05like+tLkZP4TqkoZug='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4GTKZ2qsef4ihViEDRCnZdbNoUqgLq4v+5wX/VsFJaw='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-GA/IjeAzZC4PlvvYTwf4ILn05like+tLkZP4TqkoZug='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -381,6 +381,9 @@ Loopy.addStrings({
     miWhyJug: "The water reaches the {a} mark.", miWhyScale: "The needle points at {a}.", miWhyTemp: "The column in the thermometer reaches {a}.",
     miQLonger: "Which is longer?", miQHeavier: "Which is heavier?", miQMore: "Which is more?", miQLongerTime: "Which takes longer?",
     miQColder: "Which is colder?", miQWarmer: "Which is warmer?", miSame: "The same",
+    miMark: "Each small mark is {s}.", miMarks: "1 mark|{k} marks", miScaleUp: "The needle is {m} after {n}.",
+    miJugUp: "The water is {m} above {n}.", miJugDown: "The water is {m} below {n}.",
+    miThUp: "The column is {m} above {n}.", miThDown: "The column is {m} below {n}.",
     miWhyCmp: "{a} = {b}. {c} is more than {d}.", miWhyCmpSame: "{a} = {b}. They are the same.",
     miWhyCold: "On the thermometer, {a} is below {b}, so {a} is colder.", miWhyWarm: "On the thermometer, {a} is above {b}, so {a} is warmer.",
     miQHow: "How many {u}?",
@@ -409,6 +412,9 @@ Loopy.addStrings({
     miWhyJug: "Das Wasser reicht bis zur Marke {a}.", miWhyScale: "Der Zeiger zeigt auf {a}.", miWhyTemp: "Die Säule im Thermometer reicht bis {a}.",
     miQLonger: "Was ist länger?", miQHeavier: "Was ist schwerer?", miQMore: "Was ist mehr?", miQLongerTime: "Was dauert länger?",
     miQColder: "Was ist kälter?", miQWarmer: "Was ist wärmer?", miSame: "Gleich viel",
+    miMark: "Jeder kleine Strich ist {s}.", miMarks: "1 Strich|{k} Striche", miScaleUp: "Der Zeiger steht {m} nach {n}.",
+    miJugUp: "Das Wasser steht {m} über {n}.", miJugDown: "Das Wasser steht {m} unter {n}.",
+    miThUp: "Die Säule steht {m} über {n}.", miThDown: "Die Säule steht {m} unter {n}.",
     miWhyCmp: "{a} = {b}. {c} ist mehr als {d}.", miWhyCmpSame: "{a} = {b}. Das ist gleich viel.",
     miWhyCold: "Auf dem Thermometer liegt {a} unter {b}, also ist {a} kälter.", miWhyWarm: "Auf dem Thermometer liegt {a} über {b}, also ist {a} wärmer.",
     miQHow: "Wie viele {u}?",
@@ -423,6 +429,26 @@ Loopy.addStrings({
     miHow: "Lies das Bild oder die Aufgabe. Kreise die richtige Antwort ein oder schreib sie auf die Linie."
   }
 });
+
+// Numbers with units. Every value is kept as a whole number of the small unit (mm, ml, g, degrees), so a missed
+// question can be built again from its key. On screen, halves and quarters show as ½ and ¼ ("7½ cm").
+const FRAC = { 1: "¼", 2: "½", 3: "¾" };
+const fq = (q4) => { const w = Math.floor(q4 / 4), f = q4 % 4; return (w || !f ? Loopy.num(w) : "") + (f ? FRAC[f] : ""); };
+const show = (v, big, per, uBig, uSmall) => big ? fq(Math.round(v * 4 / per)) + " " + uBig : Loopy.num(v) + " " + uSmall;
+const temp = (v) => (v < 0 ? "−" : "") + Loopy.num(Math.abs(v)) + " °C";
+// How to read a value off the jug, the scale or the thermometer: what one small mark is, then the marks from a
+// printed number. "" when it sits on a printed number.
+function miWay(inst, v, s) {
+  // Below zero the thermometer counts down from the number nearer 0; the jug prints no 0, so below its first number too.
+  const down = inst === "thermo" ? v < 0 : inst === "jug" && v < s.label, th = inst === "thermo";
+  const n = (down ? Math.ceil(v / s.label) : Math.floor(v / s.label)) * s.label;
+  if (n === v) return "";
+  const k = Math.abs(v - n) / (th ? 1 : s.tick), marks = Loopy.t("miMarks").split("|")[k === 1 ? 0 : 1].replace("{k}", Loopy.num(k));
+  const mark = th ? temp(1) : show(s.tick, s.big, 1000, inst === "jug" ? "l" : "kg", inst === "jug" ? "ml" : "g");
+  const at = th ? temp(n) : s.big ? fq(n * 4 / 1000) : Loopy.num(n);
+  const key = th ? (down ? "miThDown" : "miThUp") : inst === "jug" ? (down ? "miJugDown" : "miJugUp") : "miScaleUp";
+  return Loopy.t("miMark", { s: mark }) + " " + Loopy.t(key, { m: marks, n: at });
+}
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -453,12 +479,6 @@ Loopy.addStrings({
   let right = 0, tried = 0, streak = 0;
   let current = null, typed = "", answered = false, recent = [];
 
-  // Numbers with units. Every value is kept as a whole number of the small unit (mm, ml, g, degrees), so a missed
-  // question can be built again from its key. On screen, halves and quarters show as ½ and ¼ ("7½ cm").
-  const FRAC = { 1: "¼", 2: "½", 3: "¾" };
-  const fq = (q4) => { const w = Math.floor(q4 / 4), f = q4 % 4; return (w || !f ? num(w) : "") + (f ? FRAC[f] : ""); };
-  const show = (v, big, per, uBig, uSmall) => big ? fq(Math.round(v * 4 / per)) + " " + uBig : num(v) + " " + uSmall;
-  const temp = (v) => (v < 0 ? "−" : "") + num(Math.abs(v)) + " °C";
   // Wrong answers: values near the right one on the same scale, never the right one, never twice.
   function others(all, answer, n) {
     const out = [];
@@ -498,13 +518,13 @@ Loopy.addStrings({
       const v = fx ? fx.v : lv === 5 ? -10 + randInt(10) : s.min + randInt(s.max - s.min + 1);
       if (!inRange(v, s.min, s.max) || (lv === 5 && v >= 0)) return null;
       const a = temp(v), wrong = others(near(v, 1, s.min, s.max, [v + 5, v - 5, -v, v + 10, v - 10]).map(temp), a, 3);
-      return problem({ kind: lv === 5 ? "neg" : "read", key: lv + ":thermo:" + v, tag: "miTagTemp", q: t(v < 0 ? "miQCold" : "miQTemp"), answer: a, options: shuffle([a, ...wrong]), why: t("miWhyTemp", { a }), pic: { inst, v, s } });
+      return problem({ kind: lv === 5 ? "neg" : "read", key: lv + ":thermo:" + v, tag: "miTagTemp", q: t(v < 0 ? "miQCold" : "miQTemp"), answer: a, options: shuffle([a, ...wrong]), why: t("miWhyTemp", { a }), whyNo: miWay(inst, v, s), pic: { inst, v, s } });
     }
     const vol = inst === "jug", v = fx ? fx.v : s.step * (1 + randInt(s.max / s.step));
     if (!inRange(v, s.step, s.max) || v % s.step) return null;
     const fmt = (x) => show(x, s.big, 1000, vol ? "l" : "kg", vol ? "ml" : "g"), a = fmt(v);
     const wrong = others(near(v, s.step, s.step, s.max).map(fmt), a, 3);
-    return problem({ kind: "read", key: lv + ":" + inst + ":" + v, tag: vol ? "miTagVol" : "miTagWt", q: t(vol ? "miQJug" : "miQScale"), answer: a, options: shuffle([a, ...wrong]), why: t(vol ? "miWhyJug" : "miWhyScale", { a }), pic: { inst, v, s } });
+    return problem({ kind: "read", key: lv + ":" + inst + ":" + v, tag: vol ? "miTagVol" : "miTagWt", q: t(vol ? "miQJug" : "miQScale"), answer: a, options: shuffle([a, ...wrong]), why: t(vol ? "miWhyJug" : "miWhyScale", { a }), whyNo: miWay(inst, v, s), pic: { inst, v, s } });
   }
 
   // Units that change into each other: f small units make one big unit. r: the small amounts used in "2 m 50 cm".
@@ -764,7 +784,7 @@ Loopy.addStrings({
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    feedbackEl.appendChild(document.createTextNode((ok ? "" : t("qfAnswerIs", { a: current.answer }) + " ") + current.why));
+    feedbackEl.appendChild(document.createTextNode((ok ? "" : t("qfAnswerIs", { a: current.answer }) + " ") + (!ok && current.whyNo || current.why)));
     render();
   }
   function choose(btn) {
