@@ -150,9 +150,10 @@ html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card { min-
   padding: var(--card-pad); background: var(--card); border: 2px solid var(--line); border-radius: 24px; overflow: hidden;
 }
 /* The first-time hint sits in an empty band at the card's bottom edge, so it covers no picture and no answer (Pairs has
-   room of its own). More or Fewer on a phone on its side: the card is wide, the bubble takes one line, and a smaller band
+   room of its own). On a wide tablet the bubble takes two lines, so the band is higher. More or Fewer on a phone on its side: the card is wide, the bubble takes one line, and a smaller band
    keeps its groups' 64px taps. */
 .lt-hinted .lt-play:not(.pa-play) > .lt-card { padding-bottom: calc(var(--card-pad) + 60px); }
+@media (orientation: landscape) and (min-height: 501px) { .lt-hinted .lt-play:not(.pa-play) > .lt-card { padding-bottom: calc(var(--card-pad) + 68px); } }
 @media (orientation: landscape) and (max-height: 500px) { .lt-hinted .lt-play.mf-play > .lt-card { padding-bottom: calc(var(--card-pad) + 46px); } }
 .lt-ask { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 100%; }
 .lt-ask p { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-weight: 700; font-size: clamp(1.3rem, min(6.6cqw, 7cqh), 2.6rem); line-height: 1.15; text-wrap: balance; text-align: center; }

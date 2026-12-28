@@ -1136,9 +1136,11 @@ console.log("16. Pairs and More or Fewer (#444)");
   }
 
   // The first-time hint shows in all six Little games and lies over no button, words or picture: every size, English and German.
-  for (const game of GAMES) for (const age of game === MF ? [3, 5] : [3]) for (const lang of ["en", "de"]) for (const size of SIZES) {
+  // Count Along is asked twice: any number, and one single picture, the biggest there is (it left a wide tablet no room).
+  for (const game of [...GAMES, "one"]) for (const age of game === MF ? [3, 5] : [3]) for (const lang of ["en", "de"]) for (const size of SIZES) {
     const w = await open({ age, lang, size });
-    await w.page.goto(BASE + game);
+    if (game === "one") await w.page.addInitScript(() => { Math.random = () => 0; });
+    await w.page.goto(BASE + (game === "one" ? GAMES[0] : game));
     await w.page.waitForSelector(".loopy-hint", { timeout: 4000 }).catch(() => {});
     await w.page.waitForTimeout(1500);
     const hit = await w.page.evaluate(() => {
@@ -1158,7 +1160,7 @@ console.log("16. Pairs and More or Fewer (#444)");
       }
       return out.join(", ");
     });
-    check(hit === "", `${game} age ${age}, ${lang} ${size.join("x")}: the first-time hint shows and covers no button, words or picture${hit ? " (" + hit + ")" : ""}`);
+    check(hit === "", `${game === "one" ? "Count Along, one picture," : game} age ${age}, ${lang} ${size.join("x")}: the first-time hint shows and covers no button, words or picture${hit ? " (" + hit + ")" : ""}`);
     await w.ctx.close();
   }
   // More or Fewer in the grown-up view (Settings open): both groups keep room for their pictures.
