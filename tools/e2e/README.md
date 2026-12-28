@@ -59,6 +59,8 @@ After the first wrong answer it also checks the **Again** button, at the eight D
 
 A tap brings the same question back, empty, with the **Second go** pill (in a few games by Enter). Missed again, the button shows again. Answered right, it gives one star and says "You fixed it!". The answer log, Last 5, the level, the best streak and the Try again list do not change.
 
+In the four games on the `SHOW` list the second go comes from **Show me**. The test opens the pictures and checks every step at the eight sizes: nothing cut off, room for the picture. Escape closes them and goes back to the button, the arrow keys turn the steps, and **Now you try** asks the same question. The numbers in the pictures and sentences are checked without a browser, by `node tools/show.test.mjs`.
+
 The games without the button are named in `NO_AGAIN`. So a new game cannot lose it without anyone seeing.
 
 In a game that asks several boxes per problem, Try again asks one box alone. For the games in `ALONE` the test also makes the same problem come up right after that box, and checks that the game skips it.

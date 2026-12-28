@@ -98,6 +98,14 @@ for (const page of PAGES) {
       if (bar[0].toLowerCase() !== bar[1].toLowerCase().replace(/^#000$/, "#000000")) fail(where, `theme-color is ${bar[0] || "missing"}, the theme's background is ${bar[1]}`);
       await axe(p, where);
       if (await p.$("#settings-toggle")) { await p.click("#settings-toggle"); await axe(p, where + " Settings open"); }
+      // Show me's pictures (loopy-show.js) after a miss: one game is enough, the panel is the same in all four.
+      if (page === "math/times-share/") {
+        await p.click("#settings-toggle");
+        for (const key of ["[data-d='9']", "[data-d='9']", "#k-go"]) await p.click("#pad " + key); // 99 is never right at this level
+        await p.locator("#show-btn").click({ timeout: 5000 });
+        await p.locator(".sh").waitFor();
+        await axe(p, where + " Show me open");
+      }
       // The "Add a child" window, from Kids in the home page's Settings.
       const add = await p.$(".kid-row.add");
       if (add) { await add.click(); if (await p.waitForSelector("dialog[open]", { timeout: 3000 }).catch(() => null)) await axe(p, where + " Add a child open"); }  // loopy-kids.js loads at the tap

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Baeel/1E0oV/sXXrB/D0mwZZZUzjQnlCC3Gm5fXngF8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UXbtE8dLDDobfL7I0OrwPLaY0tRHXzlB4OFHo9Az7Ks='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Baeel/1E0oV/sXXrB/D0mwZZZUzjQnlCC3Gm5fXngF8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-UPDZzV47mK8/rulnm4ChwagfdepomM6ObG/SxTv2FD4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -182,7 +182,11 @@ svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
   .feedback { min-height: 4.2em; flex: 0 0 auto; }
   .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 80px; }
 }
-/* A short phone with a long reason (24-hour time, German): after the answer the prompt goes, the clock and text get smaller. */
+/* A phone with a long reason (24-hour time, German): after the answer the prompt goes and the text gets smaller, so the clock stays big. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
+  .clock-card .feedback { font-size: 0.95rem; line-height: 1.32; }
+}
 @media (max-height: 760px) and (orientation: portrait) {
   .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
   .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 60px; }

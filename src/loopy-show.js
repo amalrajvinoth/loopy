@@ -3,71 +3,72 @@
 // rebuild note into the steps: plain data, no page access, so tools/show.test.mjs checks every number.
 (function () {
   var Loopy = window.Loopy;
+  // \u00a0 keeps a number and its word on one line.
   Loopy.addStrings({
     en: {
       shOf: "{n} of {m}", shBack: "Back", shStep: "Next step", shTry: "Now you try", shAnd: " and ", shNothing: "Nothing",
-      shH1: "1 hundred", shH: "{n} hundreds", shT1: "1 ten", shT: "{n} tens", shO1: "1 one", shO: "{n} ones",
-      shIs: "{n} is {parts}.", shSwapT: "You can't take {b} from {a}. Swap 1 ten for 10 ones.",
-      shSwapH: "You can't take {b} from {a}. Swap 1 hundred for 10 tens.", shNoTens: "No tens here! Swap 1 hundred for 10 tens.",
+      shH1: "1\u00a0hundred", shH: "{n}\u00a0hundreds", shT1: "1\u00a0ten", shT: "{n}\u00a0tens", shO1: "1\u00a0one", shO: "{n}\u00a0ones",
+      shIs: "{n} is {parts}.", shSwapT: "You can't take {b} from {a}. Swap 1\u00a0ten for 10\u00a0ones.",
+      shSwapH: "You can't take {b} from {a}. Swap 1\u00a0hundred for 10\u00a0tens.", shNoTens: "You can't take {b} from {a}. No tens? Swap 1\u00a0hundred for 10\u00a0tens.",
       shAway: "Take away {parts}.", shLeft: "{parts} are left.", shLeft1: "{parts} is left.", shNone: "Nothing is left.",
-      shBoth: "Here are {a} and {b}.", shTogether: "Put them together: {parts}.", shUpO: "Swap 10 ones for 1 ten.",
-      shUpT: "Swap 10 tens for 1 hundred.", shCount: "Count: {parts}.",
-      shRows: "{a} {x} {b} means {a} rows of {b}.", shRow: "1 {x} {b} means 1 row of {b}.", shSplit: "Split the {a} rows into {x} and {y}.",
-      shByRow: "Count row by row: {list}.", shSo: "So there are {n} dots.",
-      shDots: "Here are {n} dots.", shShare: "Share them into {b} equal rows.", shShare1: "Put them all into 1 row.",
+      shBoth: "Here are {a} and {b}.", shTogether: "Put them together: {parts}.", shUpO: "Swap 10\u00a0ones for 1\u00a0ten.",
+      shUpT: "Swap 10\u00a0tens for 1\u00a0hundred.", shCount: "Count: {parts}.",
+      shRows: "{a} {x} {b} means {a}\u00a0rows of {b}.", shRow: "1 {x} {b} means 1\u00a0row of {b}.", shSplit: "Split the {a}\u00a0rows into {x} and {y}.",
+      shByRow: "Count row by row: {list}.", shSo: "So there are {n}\u00a0dots.",
+      shDots: "Here are {n}\u00a0dots.", shShare: "Share them into {b} equal rows.", shShare1: "Put them all into 1\u00a0row.",
       shEach: "Each row gets {n}.",
-      shWhat: "What time is it?", shOn: "The short hand points to {h}: the hour is {h}.",
-      shPast: "The short hand is past {h}, not yet {n}: the hour is {h}.",
-      shNear: "The short hand is almost at {n}, not there yet: the hour is {h}.", shZero: "The long hand is on 12: no minutes.",
-      shFives: "Count in fives from 12 to the long hand: {m} minutes.",
-      shMixed: "Count in fives, then ones, to the long hand: {m} minutes.",
-      shMarks: "Count the small marks from 12 to the long hand: {m} minutes.", shMark1: "The long hand is 1 small mark after 12: 1 minute.",
+      shWhat: "What time is it?", shOn: "The short hand points to {h}: the hour is\u00a0{h}.",
+      shPast: "The short hand is past {h}, not yet {n}: the hour is\u00a0{h}.",
+      shNear: "The short hand is almost at {n}, not there yet: the hour is\u00a0{h}.", shZero: "The long hand is on 12: no minutes.",
+      shFives: "Count in fives from 12 to the long hand: {m}\u00a0minutes.",
+      shMixed: "Count in fives, then ones, to the long hand: {m}\u00a0minutes.",
+      shMarks: "Count the small marks from 12 to the long hand: {m}\u00a0minutes.", shMark1: "The long hand is 1 small mark after 12: 1\u00a0minute.",
       shItIs: "It is {t}.", shNoon: "After noon, add 12: {h} + 12 = {h24}.", shNight: "12 o'clock at night is written 00.", shEarly: "In the morning the hour stays {h}. Put a 0 in front.",
       shWhich: "Which fraction?", shPair: "{a} and {b}",
       shAllP: "Count all the slices: {d}. That is the bottom number.", shAllB: "Count all the pieces: {d}. That is the bottom number.",
       shTopP: "{n} have toppings. That is the top number.", shTopP1: "1 has toppings. That is the top number.",
       shTopB: "{n} are colored in. That is the top number.", shTopB1: "1 is colored in. That is the top number.",
-      shHere: "Here are {a} and {b}.", shCutP: "Both are cut into {d} slices.", shCutB: "Both are cut into {d} pieces.",
-      shHaveP: "Both have {n} slices.", shHaveP1: "Both have 1 slice.", shHaveB: "Both have {n} pieces.", shHaveB1: "Both have 1 piece.",
+      shHere: "Here are {a} and {b}.", shCutP: "Both are cut into {d}\u00a0slices.", shCutB: "Both are cut into {d}\u00a0pieces.",
+      shHaveP: "Both have {n}\u00a0slices.", shHaveP1: "Both have 1\u00a0slice.", shHaveB: "Both have {n}\u00a0pieces.", shHaveB1: "Both have 1\u00a0piece.",
       shBigP: "Cut into {x}, each slice is bigger than cut into {y}.", shBigB: "Cut into {x}, each piece is bigger than cut into {y}.",
-      shMoreP: "{x} slices are more than {y}.", shMoreB: "{x} pieces are more than {y}.",
-      shSameP: "Both are {x} slices: the same amount.", shSameB: "Both are {x} pieces: the same amount.", shSame: "Both are the same amount.",
-      shInP: "Cut into {d} slices: {a} is {a2}.", shInB: "Cut into {d} pieces: {a} is {a2}.",
-      shIn2P: "Cut both into {d} slices: {a} is {a2}, {b} is {b2}.", shIn2B: "Cut both into {d} pieces: {a} is {a2}, {b} is {b2}.",
-      shPutP: "Together that is {n} slices. The bottom number stays {d}.", shPutB: "Together that is {n} pieces. The bottom number stays {d}.",
+      shMoreP: "{x}\u00a0slices are more than {y}.", shMoreB: "{x}\u00a0pieces are more than {y}.",
+      shSameP: "Both have {x}\u00a0slices: the same amount.", shSameB: "Both have {x}\u00a0pieces: the same amount.", shSame: "Both are the same amount.",
+      shInP: "Cut into {d}\u00a0slices: {a} is {a2}.", shInB: "Cut into {d}\u00a0pieces: {a} is {a2}.",
+      shIn2P: "Cut both into {d}\u00a0slices: {a} is {a2}, {b} is {b2}.", shIn2B: "Cut both into {d}\u00a0pieces: {a} is {a2}, {b} is {b2}.",
+      shPutP: "Together that is {n}\u00a0slices. The bottom number stays {d}.", shPutB: "Together that is {n}\u00a0pieces. The bottom number stays {d}.",
       shTimes: "times", shDiv: "divided by", shPlus: "plus", shMinus: "minus", shEq: "is", shGt: "is bigger than", shLt: "is smaller than"
     },
     de: {
       shOf: "{n} von {m}", shBack: "Zurück", shStep: "Weiter", shTry: "Jetzt du", shAnd: " und ", shNothing: "Nichts",
-      shH1: "1 Hunderter", shH: "{n} Hunderter", shT1: "1 Zehner", shT: "{n} Zehner", shO1: "1 Einer", shO: "{n} Einer",
-      shIs: "{n} sind {parts}.", shSwapT: "{b} von {a} geht nicht. Tausche 1 Zehner gegen 10 Einer.",
-      shSwapH: "{b} von {a} geht nicht. Tausche 1 Hunderter gegen 10 Zehner.", shNoTens: "Hier sind keine Zehner. Tausche 1 Hunderter gegen 10 Zehner.",
-      shAway: "Nimm {parts} weg.", shLeft: "{parts} bleiben übrig.", shLeft1: "{parts} bleibt übrig.", shNone: "Nichts bleibt übrig.",
-      shBoth: "Das sind {a} und {b}.", shTogether: "Leg alles zusammen: {parts}.", shUpO: "Tausche 10 Einer gegen 1 Zehner.",
-      shUpT: "Tausche 10 Zehner gegen 1 Hunderter.", shCount: "Zähle: {parts}.",
-      shRows: "{a} {x} {b} heißt: {a} Reihen mit je {b}.", shRow: "1 {x} {b} heißt: 1 Reihe mit {b}.", shSplit: "Teile die {a} Reihen in {x} und {y}.",
-      shByRow: "Zähle Reihe für Reihe: {list}.", shSo: "Also sind es {n} Punkte.",
-      shDots: "Das sind {n} Punkte.", shShare: "Verteile sie gleich auf {b} Reihen.", shShare1: "Leg alle in 1 Reihe.",
+      shH1: "1\u00a0Hunderter", shH: "{n}\u00a0Hunderter", shT1: "1\u00a0Zehner", shT: "{n}\u00a0Zehner", shO1: "1\u00a0Einer", shO: "{n}\u00a0Einer",
+      shIs: "{n} sind {parts}.", shSwapT: "{b} von {a} geht nicht. Tausche 1\u00a0Zehner gegen 10\u00a0Einer.",
+      shSwapH: "{b} von {a} geht nicht. Tausche 1\u00a0Hunderter gegen 10\u00a0Zehner.", shNoTens: "{b} von {a} geht nicht. Kein Zehner da? Tausche 1\u00a0Hunderter gegen 10\u00a0Zehner.",
+      shAway: "Nimm {parts} weg.", shLeft: "{parts} bleiben übrig.", shLeft1: "{parts} bleibt übrig.", shNone: "Es bleibt nichts übrig.",
+      shBoth: "Das sind {a} und {b}.", shTogether: "Leg alles zusammen: {parts}.", shUpO: "Tausche 10\u00a0Einer gegen 1\u00a0Zehner.",
+      shUpT: "Tausche 10\u00a0Zehner gegen 1\u00a0Hunderter.", shCount: "Zähle: {parts}.",
+      shRows: "{a} {x} {b} heißt: {a}\u00a0Reihen mit je {b}.", shRow: "1 {x} {b} heißt: 1\u00a0Reihe mit {b}.", shSplit: "Teile die {a}\u00a0Reihen in {x} und {y}.",
+      shByRow: "Zähle Reihe für Reihe: {list}.", shSo: "Also sind es {n}\u00a0Punkte.",
+      shDots: "Das sind {n}\u00a0Punkte.", shShare: "Verteile sie gleichmäßig auf {b}\u00a0Reihen.", shShare1: "Leg alle in 1\u00a0Reihe.",
       shEach: "In jeder Reihe sind {n}.",
-      shWhat: "Wie spät ist es?", shOn: "Der kurze Zeiger zeigt auf die {h}: Stunde {h}.",
-      shPast: "Der kurze Zeiger ist nach der {h}, noch vor der {n}: Stunde {h}.",
-      shNear: "Der kurze Zeiger ist fast bei der {n}, aber noch davor: Stunde {h}.", shZero: "Der lange Zeiger steht auf der 12: keine Minuten.",
-      shFives: "Zähle in Fünfern von der 12 bis zum langen Zeiger: {m} Minuten.",
-      shMixed: "Zähle in Fünfern, dann einzeln, bis zum langen Zeiger: {m} Minuten.",
-      shMarks: "Zähle die kleinen Striche von der 12 bis zum langen Zeiger: {m} Minuten.", shMark1: "Der lange Zeiger steht 1 Strich nach der 12: 1 Minute.",
-      shItIs: "Es ist {t}.", shNoon: "Nach 12 Uhr mittags kommen 12 dazu: {h} + 12 = {h24}.", shNight: "12 Uhr nachts schreibt man 00.", shEarly: "Am Morgen bleibt es Stunde {h}. Schreib eine 0 davor.",
+      shWhat: "Wie spät ist es?", shOn: "Der kurze Zeiger zeigt auf die {h}: die Stunde ist\u00a0{h}.",
+      shPast: "Der kurze Zeiger steht zwischen der {h} und der {n}: die Stunde ist\u00a0{h}.",
+      shNear: "Der kurze Zeiger ist fast bei der {n}: die Stunde ist noch\u00a0{h}.", shZero: "Der lange Zeiger steht auf der 12: keine Minuten.",
+      shFives: "Zähle in 5er-Schritten von der 12 bis zum langen Zeiger: {m}\u00a0Minuten.",
+      shMixed: "Zähle in 5er-Schritten, dann einzeln, bis zum langen Zeiger: {m}\u00a0Minuten.",
+      shMarks: "Zähle die kleinen Striche von der 12 bis zum langen Zeiger: {m}\u00a0Minuten.", shMark1: "Der lange Zeiger steht 1 Strich nach der 12: 1\u00a0Minute.",
+      shItIs: "Es ist {t}.", shNoon: "Nach 12 Uhr mittags kommen 12 dazu: {h} + 12 = {h24}.", shNight: "12 Uhr nachts schreibt man 00.", shEarly: "Am Vormittag bleibt die Stunde {h}. Schreib eine 0 davor.",
       shWhich: "Welcher Bruch?", shPair: "{a} und {b}",
       shAllP: "Zähle alle Stücke: {d}. Das ist die untere Zahl.", shAllB: "Zähle alle Stücke: {d}. Das ist die untere Zahl.",
       shTopP: "{n} haben Belag. Das ist die obere Zahl.", shTopP1: "1 hat Belag. Das ist die obere Zahl.",
       shTopB: "{n} sind bunt. Das ist die obere Zahl.", shTopB1: "1 ist bunt. Das ist die obere Zahl.",
-      shHere: "Das sind {a} und {b}.", shCutP: "Beide sind in {d} Stücke geteilt.", shCutB: "Beide sind in {d} Stücke geteilt.",
-      shHaveP: "Beide haben {n} Stücke.", shHaveP1: "Beide haben 1 Stück.", shHaveB: "Beide haben {n} Stücke.", shHaveB1: "Beide haben 1 Stück.",
+      shHere: "Das sind {a} und {b}.", shCutP: "Beide sind in {d}\u00a0Stücke geteilt.", shCutB: "Beide sind in {d}\u00a0Stücke geteilt.",
+      shHaveP: "Beide haben {n}\u00a0Stücke.", shHaveP1: "Beide haben 1\u00a0Stück.", shHaveB: "Beide haben {n}\u00a0Stücke.", shHaveB1: "Beide haben 1\u00a0Stück.",
       shBigP: "In {x} geteilt ist jedes Stück größer als in {y}.", shBigB: "In {x} geteilt ist jedes Stück größer als in {y}.",
-      shMoreP: "{x} Stücke sind mehr als {y}.", shMoreB: "{x} Stücke sind mehr als {y}.",
-      shSameP: "Beide sind {x} Stücke: gleich viel.", shSameB: "Beide sind {x} Stücke: gleich viel.", shSame: "Beide sind gleich viel.",
-      shInP: "In {d} Stücke geteilt: {a} ist {a2}.", shInB: "In {d} Stücke geteilt: {a} ist {a2}.",
-      shIn2P: "Teile beide in {d} Stücke: {a} ist {a2}, {b} ist {b2}.", shIn2B: "Teile beide in {d} Stücke: {a} ist {a2}, {b} ist {b2}.",
-      shPutP: "Zusammen sind es {n} Stücke. Die untere Zahl bleibt {d}.", shPutB: "Zusammen sind es {n} Stücke. Die untere Zahl bleibt {d}.",
+      shMoreP: "{x}\u00a0Stücke sind mehr als {y}.", shMoreB: "{x}\u00a0Stücke sind mehr als {y}.",
+      shSameP: "Beide haben {x}\u00a0Stücke: gleich viel.", shSameB: "Beide haben {x}\u00a0Stücke: gleich viel.", shSame: "Beide sind gleich viel.",
+      shInP: "In {d}\u00a0Stücke geteilt: {a} ist {a2}.", shInB: "In {d}\u00a0Stücke geteilt: {a} ist {a2}.",
+      shIn2P: "Teile beide in {d}\u00a0Stücke: {a} ist {a2}, {b} ist {b2}.", shIn2B: "Teile beide in {d}\u00a0Stücke: {a} ist {a2}, {b} ist {b2}.",
+      shPutP: "Zusammen sind es {n}\u00a0Stücke. Die untere Zahl bleibt {d}.", shPutB: "Zusammen sind es {n}\u00a0Stücke. Die untere Zahl bleibt {d}.",
       shTimes: "mal", shDiv: "geteilt durch", shPlus: "plus", shMinus: "minus", shEq: "ist gleich", shGt: "ist größer als", shLt: "ist kleiner als"
     }
   });
@@ -114,7 +115,7 @@
       step(say, [p]);
     };
     if (h[2] < y[2]) {
-      if (!h[1]) swap(1, t("shNoTens"));
+      if (!h[1]) swap(1, t("shNoTens", { a: h[2], b: y[2] }));
       swap(2, t("shSwapT", { a: h[2], b: y[2] }));
     }
     if (h[1] < y[1]) swap(1, t("shSwapH", { a: tens(h[1]), b: tens(y[1]) }));
@@ -310,7 +311,7 @@
     el(svg, tag, at);
   }
   function dots(all, shape) {
-    var cols = 0, rows = 0, side = 0, F = 9;
+    var cols = 0, rows = 0, side = 0, F = all[0].rows.length > 10 && all.some(function (s) { return s.blocks; }) ? 13 : 9; // letters that stay readable on a phone on its side
     all.forEach(function (s) {
       cols = Math.max(cols, s.rows[0]); rows = Math.max(rows, s.rows.length);
       if (s.blocks) s.blocks.forEach(function (b) { side = Math.max(side, b[0].length, b[1].length); });
@@ -331,10 +332,10 @@
           if (s.count) word(svg, x0 + len * 12 + right / 2, y(r), F, "var(--ink)", s.count[r]);
         });
         if (s.blocks) s.blocks.forEach(function (b, k) {
-          var mid = k ? (y(s.split) + y(n - 1)) / 2 : (y(0) + y(s.split - 1)) / 2, c = k ? "var(--c2)" : "var(--c1)";
-          var one = k && n - s.split < 2;
-          word(svg, x0 + len * 12 + right / 2, mid - (one ? 4 : 5.5), F, c, b[0]);
-          word(svg, x0 + len * 12 + right / 2, mid + (one ? 5 : 5.5), F, c, b[1]);
+          var mid = k ? (y(s.split) + y(n - 1)) / 2 : (y(0) + y(s.split - 1)) / 2, x = x0 + len * 12 + right / 2;
+          if (k && n - s.split < 2) mid -= F * 0.6; // one row alone: both lines end level with it
+          word(svg, x, mid - F * 0.6, F, "var(--ink)", b[0]);
+          word(svg, x, mid + F * 0.6, F, "var(--ink)", b[1]);
         });
       }
     };
@@ -461,7 +462,7 @@
     open.say.textContent = s.say;
     if (s.sum) open.say.appendChild(Loopy.el("b", "", s.sum));
     open.go.textContent = t(i === n - 1 ? "shTry" : "shStep");
-    open.speak.hidden = !canRead();
+    speaker();
     if (!silent && canRead() && Loopy.sound.isOn()) Loopy.speech.say(text());
   }
   // keyboard: the tap that closed it came from a key.
@@ -472,6 +473,7 @@
     Loopy.speech.stop();
     removeEventListener("keydown", keys, true);
     removeEventListener("resize", resize);
+    document.removeEventListener("click", speaker);
     o.behind.forEach(function (e) { e.inert = false; });
     o.panel.remove();
     if (focus) o.from.focus({ preventScroll: true });
@@ -486,13 +488,15 @@
   // While the panel is up its keys are its own: the games behind listen for Enter and digits.
   function keys(e) {
     var on = /** @type {Node} */ (e.target), mine = on === document.body || open.panel.contains(on);
-    if (e.key === "Tab" || e.ctrlKey || e.metaKey || e.altKey || !mine && e.key !== "Escape") return;
+    if (e.key === "Tab" || e.ctrlKey || e.metaKey || e.altKey || !mine) return;
     e.stopImmediatePropagation();
+    if (e.key === "Enter" && e.repeat) return e.preventDefault(); // held down: one step, not all of them
     if (e.key === "Escape") close(true);
     else if (e.key === "ArrowLeft") back();
     else if (e.key === "ArrowRight") { if (open.at < open.all.length - 1) show(open.at + 1); }
     else if (e.key === "Enter" && !(on instanceof HTMLButtonElement)) { e.preventDefault(); forth({ detail: 0 }); }
   }
+  function speaker() { if (open) open.speak.hidden = !canRead(); } // also after a tap on Read aloud in Settings
   function resize() { if (open) { picture(); show(open.at, true); } }
   /** @param {{ game: string, note: string, from: HTMLElement, done: (keyboard: boolean) => void }} o */
   function start(o) {
@@ -510,6 +514,8 @@
     panel.setAttribute("aria-label", Loopy.t("agShow") + ": " + name);
     svg.setAttribute("aria-hidden", "true");
     say.setAttribute("aria-live", "polite");
+    say.id = "sh-say";
+    go.setAttribute("aria-describedby", "sh-say"); // a screen reader hears the first step with the button
     prev.type = go.type = speak.type = "button";
     speak.innerHTML = SPEAKER;
     speak.setAttribute("aria-label", Loopy.t("readQuestion"));
@@ -529,7 +535,8 @@
     speak.addEventListener("click", function () { Loopy.speech.say(text()); });
     addEventListener("keydown", keys, true);
     addEventListener("resize", resize);
-    speak.hidden = !canRead();
+    document.addEventListener("click", speaker);
+    speaker();
     // The sentence takes its room first, so the picture is measured in what is left.
     say.textContent = all[0].say;
     picture();

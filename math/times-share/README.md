@@ -19,6 +19,10 @@ For times, 3 × 4 shows 3 rows of 4 dots.
 For sharing, 12 ÷ 3 shows 12 dots shared into 3 groups.
 Dots are on for kids aged 8 and under. You can turn them on or off in **Settings**.
 
+## After a wrong answer
+
+**Again** asks the same question once more. **Show me** draws the way to the answer, one step at a time: rows of dots, with a big table split into two easy ones. It is there for tables up to 12 × 12. The last step has **Now you try**, which asks the question again.
+
 ## Age levels
 
 | Age | What comes up |

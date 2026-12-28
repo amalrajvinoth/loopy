@@ -396,6 +396,10 @@ async function showMe(p, key, fail) {
   await p.click("#show-btn");
   await panel.waitFor();
   const steps = await p.locator(".sh-bars i").count();
+  // What is drawn, counted on the page: 7 × 8 has 56 dots.
+  const sum = /^(mul|div) (\d+) (\d+)$/.exec(await p.evaluate(() => window.Loopy.retry.miss));
+  const dots = await p.locator(".sh-pic circle").count();
+  if (sum && dots !== (sum[1] === "mul" ? sum[2] * sum[3] : +sum[2])) fail(`Show me draws ${dots} dots for ${sum[0]}`);
   for (let i = 0; i < steps; i++) {
     for (const [width, height] of SIZES) {
       await p.setViewportSize({ width, height });
