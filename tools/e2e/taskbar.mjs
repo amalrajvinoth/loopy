@@ -155,8 +155,10 @@ for (const [game, w, h, sel] of [["geography/flags-capitals/", 390, 844, "#choic
   if (!GAMES.includes(game)) continue;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", serviceWorkers: "block" }), missed = [];
   await ctx.addInitScript(() => { try { localStorage.setItem("loopy.hello", '{"w":1}'); localStorage.setItem("loopy.lang", "de"); } catch (e) { /* no storage */ } });
+  // The same question at every load, so every button gets its two taps (Count Along would show another number of pictures).
+  await ctx.addInitScript(() => { let s = 987654321; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; });
   const page = await ctx.newPage();
-  let n = 1;
+  let n = 1, taps = 0;
   for (let i = 0; i < n; i++) for (const at of [0.06, 0.94]) {
     // A fresh child each time, so the hint shows again.
     await page.goto(BASE + "privacy/");
@@ -166,13 +168,14 @@ for (const [game, w, h, sel] of [["geography/flags-capitals/", 390, 844, "#choic
     await page.waitForTimeout(1300);
     const spot = await page.evaluate(([sel, i, at]) => {
       const all = [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
-      if (!all[i]) return { n: i }; // Count Along shows another number of pictures each time
+      if (!all[i]) return { n: all.length };
       const r = all[i].getBoundingClientRect();
       addEventListener("click", (e) => { window.hit = all.indexOf(e.target.closest(sel)); }, true);
       return { n: all.length, x: r.left + r.width / 2, y: r.top + r.height * at };
     }, [sel, i, at]);
     n = spot.n;
-    if (i >= n) break;
+    if (spot.x === undefined) { missed.push(`button ${i + 1} is not there`); break; }
+    taps++;
     await page.mouse.move(spot.x, spot.y);
     await page.mouse.down();
     await page.waitForTimeout(90);
@@ -180,7 +183,8 @@ for (const [game, w, h, sel] of [["geography/flags-capitals/", 390, 844, "#choic
     const hit = await page.evaluate(() => window.hit);
     if (hit !== i) missed.push(`button ${i + 1} at ${Math.round(at * 100)}% gave ${hit === undefined ? "no tap" : hit < 0 ? "no button" : "button " + (hit + 1)}`);
   }
-  const where = `${game} at ${w}×${h}: the first tap reaches its button`;
+  const where = `${game} at ${w}×${h}: the first tap reaches its button (${taps} taps, ${n} buttons)`;
+  if (n < 2 || taps !== 2 * n) missed.push("not every button got its two taps");
   if (missed.length) { problems.push(where); console.log(`  FAIL ${where}\n         ${missed.join("\n         ")}`); } else console.log(`  ok   ${where}`);
   await ctx.close();
 }

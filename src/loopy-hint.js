@@ -28,16 +28,17 @@
     window.dispatchEvent(new Event("loopy-fit"));
   }
   // Runs fn when the tap that just began is over: at its click, or a moment after a finger that made none.
+  // A new press in that moment starts the wait again, so nothing moves under a held finger.
   function afterTap(fn) {
-    var end = function () { setTimeout(over, 400); }, done = false;
+    var timer = 0, on = { click: over, pointerdown: stop, pointerup: wait, pointercancel: wait };
+    function stop() { clearTimeout(timer); }
+    function wait() { stop(); timer = setTimeout(over, 400); }
     function over() {
-      if (done) return;
-      done = true;
-      document.removeEventListener("click", over, true);
+      stop();
+      for (var k in on) document.removeEventListener(k, on[k], true);
       fn();
     }
-    document.addEventListener("click", over, true);
-    ["pointerup", "pointercancel"].forEach(function (k) { document.addEventListener(k, end, { capture: true, once: true }); });
+    for (var k in on) document.addEventListener(k, on[k], true);
   }
   // Where the bubble may sit. Each spot is tried in turn and the first one that lies over no button, field,
   // words or picture wins, so it never hides anything a child taps or reads:
