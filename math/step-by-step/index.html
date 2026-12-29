@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CA7UJwQ64KFtQcUDKEzhaXPZSPvfCvhLAsDtPZNT1E4='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-N/MwXhhglkywixZaUF23yZjPYG4mbWqY/SlPFT0cvlI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-q57IDN+yyRZS3HU4gPG9JSnuwvNr7r8JCJCxQjP/eA0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mzZ/K9GZ+hfDGWWz3o/96UVwdm0rG2mZT4815jLEMlM='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-N/MwXhhglkywixZaUF23yZjPYG4mbWqY/SlPFT0cvlI=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-q57IDN+yyRZS3HU4gPG9JSnuwvNr7r8JCJCxQjP/eA0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -615,7 +615,7 @@ function splitChips(sum) {
 
   let right = 0, tried = 0, streak = 0, recent = [];
   // The sum on screen, where the child is (the split, or step i), the steps already filled, the wrong ones.
-  let sum = null, pos = null, again = false, filled = [], missed = {}, typed = "", answered = false, lead = "";
+  let sum = null, pos = null, again = false, redo = false, filled = [], missed = {}, typed = "", answered = false, lead = "";
   const curWay = () => wayAt(lv, way);
   const maxLen = () => String(LEVELS[lv].max).length;
   const quick = () => mode === "quick" && !again;
@@ -767,7 +767,7 @@ function splitChips(sum) {
   }
   function newSum() {
     const q = Loopy.retry.fresh("step-by-step", recent, make, rebuild, 15);
-    sum = q.sum; again = !!q.again; pos = { type: q.type, i: q.i };
+    sum = q.sum; again = !!q.again; redo = !!q.redo; pos = { type: q.type, i: q.i };
     typed = ""; answered = false; missed = {}; lead = "";
     if (q.type === "split") pos.chips = splitChips(sum);
     // In Quick mode every other box is filled already; a replayed step shows the steps before it.
@@ -807,13 +807,15 @@ function splitChips(sum) {
     feedbackEl.appendChild(document.createTextNode(text));
     render();
   }
+  // After a right second go (Again) the next step opens with "You fixed it!".
+  function fixed() { const f = redo; redo = false; return f ? t("correct") : ""; }
   function chooseSplit(label, btn) {
     if (pos.type !== "split" || answered) return;
     const ok = label === pos.chips.right;
     count(ok, { q: num(sum.b) + " = ?", a: pos.chips.right, y: label, k: "st-" + sum.op, r: note() });
     [...splitEl.children].forEach(b => { b.disabled = true; if (b.textContent === pos.chips.right) b.classList.add("ok"); });
     // A right split goes straight on to the first step.
-    if (ok) { lead = t("stSplitRight", { n: num(sum.b), s: pos.chips.right }); return nextStep(0); }
+    if (ok) { lead = (fixed() + " " + t("stSplitRight", { n: num(sum.b), s: pos.chips.right })).trim(); return nextStep(0); }
     btn.classList.add("no");
     result(false, t("stSplitIs", { n: num(sum.b), s: pos.chips.right }));
   }
@@ -837,7 +839,7 @@ function splitChips(sum) {
     filled.push(pos.i);
     if (!ok) missed[pos.i] = y;
     // A right step goes straight on to the next one; the box stays green.
-    if (ok && !last) return nextStep(pos.i + 1);
+    if (ok && !last) { lead = fixed(); return nextStep(pos.i + 1); }
     result(ok, ok ? t("stDone", { q: num(sum.a) + sign(sum.op) + num(sum.b), a: num(sum.answer) }) : explain(st, sum));
   }
   function go() { answered ? moveOn() : check(); }
