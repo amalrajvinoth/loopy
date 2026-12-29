@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-dgZ11yRO49YOOuN9iETRWbCqkjLTk1aeJQypGkG8D2Q='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-mvzNElJ6WZHS/poMR9SnGvrPsTFa0QcjoRGuV2Dfnls='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u9M4U9/fDw1biENVLEhFUW+J/6PA0ijm0ex76lV424w='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-skUbZLEffZHsiEHGrx5awmlF+BZLKYIgeAPA0+5kul4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -62,6 +62,7 @@ h1 { margin: 0; font-size: 1.6rem; font-weight: 700; text-wrap: balance; }
 .dots i.now { border-color: var(--accent); background: var(--card); }
 .dots i.good { background: var(--good); border-color: var(--good); }
 .dots i.bad { background: var(--bad); border-color: var(--bad); }
+.dots i.bad.now { border-color: var(--accent); }
 
 .play { display: flex; flex-direction: column; gap: var(--play-gap); -webkit-user-select: none; user-select: none; }
 .problem-card {
@@ -165,7 +166,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--mark); outline-
   .pic { font-size: min(var(--pic-font), 19dvh); }
   .play:has(.three) .pic { font-size: min(var(--pic-font), 14dvh); }
   svg.clock { width: min(100%, 26dvh); }
+  .results { padding: 14px 16px; gap: 8px; }
+  .results h2 { font-size: 1.7rem; }
 }
+/* Beside Again (loopy-again.js) "See results" is long, "Ergebnis zeigen" longer: one line on a phone too. */
+@media (max-width: 420px) { .side .again-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } }
 @media (max-height: 500px) {
   .top h1 { font-size: 1.2rem; }
   .feedback { font-size: 0.9rem; line-height: 1.3; }
@@ -260,7 +265,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--mark); outline-
     </div>
     <div class="side">
       <div class="choices" id="choices"></div>
-      <button type="button" class="next" id="next" data-t="next">Next</button>
+      <button type="button" class="next" id="next" data-t="next" data-goes>Next</button>
     </div>
   </main>
 
@@ -297,7 +302,7 @@ Loopy.addStrings({
   en: {
     dmName: "Today's 10", dmKbd: "Keyboard works too: 1 to 4 picks an answer, Enter goes on.", dmRestart: "Start again",
     dmDone: "Today's 10 done!", dmAgain: "Play again", dmHome: "Home", dmComeBack: "Come back tomorrow for a new 10.",
-    dmOf: "Problem {n} of 10", dmSeeResults: "See results", dmStars: "+{n} stars", dmStar: "+1 star",
+    dmOf: "Problem {n} of 10", dmSeeResults: "See results", dmStars: "+{n} stars", dmStar: "+1 star", dmFixed: "{n}\u00a0fixed",
     dmPerfect: "All 10 right! Nothing to practise today.", dmPractise: "Practise next: {game}.",
     dmDays: "🔥 {n} days in a row", dmDay: "🔥 1 day in a row",
     pmName: "Plus and Minus", tsName: "Times and Share", clName: "What Time Is It?", ssName: "Sound Spell",
@@ -327,7 +332,7 @@ Loopy.addStrings({
   de: {
     dmName: "Die 10 von heute", dmKbd: "Die Tastatur geht auch: 1 bis 4 wählt eine Antwort, Enter geht weiter.", dmRestart: "Neu anfangen",
     dmDone: "Die 10 von heute geschafft!", dmAgain: "Nochmal spielen", dmHome: "Startseite", dmComeBack: "Komm morgen wieder für neue 10.",
-    dmOf: "Aufgabe {n} von 10", dmSeeResults: "Ergebnis zeigen", dmStars: "+{n} Sterne", dmStar: "+1 Stern",
+    dmOf: "Aufgabe {n} von 10", dmSeeResults: "Ergebnis zeigen", dmStars: "+{n} Sterne", dmStar: "+1 Stern", dmFixed: "{n}\u00a0verbessert",
     dmPerfect: "Alle 10 richtig! Heute gibt es nichts zu üben.", dmPractise: "Als Nächstes üben: {game}.",
     dmDays: "🔥 {n} Tage hintereinander", dmDay: "🔥 1 Tag hintereinander",
     pmName: "Plus und Minus", tsName: "Mal und Teilen", clName: "Wie spät ist es?", ssName: "Anlaut und Endlaut",
@@ -970,6 +975,7 @@ function dmPicked(word, pic) {
 
   let age = Loopy.getAge();
   let set = [], index = 0, answered = false, streak = 0, results = [];
+  let goes = 0, fixedNow = 0; // goes: how often Again brought this question back; fixedNow: misses put right that way
 
   // A clock face drawn with SVG, the same as in What Time Is It?.
   function el(tag, attrs, parent) {
@@ -1042,7 +1048,7 @@ function dmPicked(word, pic) {
   }
 
   function renderDots() {
-    [...dotsEl.children].forEach((d, i) => { d.className = i < results.length ? (results[i].ok ? "good" : "bad") : (i === index ? "now" : ""); });
+    [...dotsEl.children].forEach((d, i) => { d.className = (i < results.length ? (results[i].ok ? "good" : "bad") : "") + (i === index && !answered ? " now" : ""); });
     dotsEl.setAttribute("aria-label", t("dmOf", { n: Math.min(index + 1, 10) }));
   }
 
@@ -1051,7 +1057,8 @@ function dmPicked(word, pic) {
     answered = false;
     document.body.setAttribute("data-q", p.key); // for the browser test in tools/e2e
     card.className = "problem-card";
-    kindEl.textContent = t(p.kind + "Name") + " · " + t("levelShort", { n: p.level.n, m: p.level.m });
+    kindEl.textContent = goes ? t(goes > 1 ? "agMore" : "agGo") : t(p.kind + "Name") + " · " + t("levelShort", { n: p.level.n, m: p.level.m });
+    kindEl.classList.toggle("pill-again", goes > 0);
     stage.textContent = "";
     let ask = t("dmWhat");
     if (isSum(p)) {
@@ -1140,7 +1147,8 @@ function dmPicked(word, pic) {
       else b.classList.add("faded");
     });
     streak = ok ? streak + 1 : 0;
-    results.push({ kind: p.kind, ok });
+    // A second go (Again) earns its star, but the ten stay ten: the first answer is the one that counts.
+    if (!goes) results.push({ kind: p.kind, ok }); else if (ok) fixedNow++;
     ok ? Loopy.rewards.correct("daily-mix", streak, missed(p, "").k) : Loopy.rewards.wrong("daily-mix", missed(p, btn.textContent));
     card.className = "problem-card " + (ok ? "good" : "bad");
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
@@ -1169,7 +1177,8 @@ function dmPicked(word, pic) {
     index = 10; renderDots();
     const right = results.filter(r => r.ok).length;
     $("res-score").textContent = right + " / 10";
-    $("res-stars").textContent = right === 1 ? t("dmStar") : t("dmStars", { n: right });
+    const got = right + fixedNow;
+    $("res-stars").textContent = (got === 1 ? t("dmStar") : t("dmStars", { n: got })) + (fixedNow ? " · " + t("dmFixed", { n: fixedNow }) : "");
     // One line of what to practise: the game with the most wrong answers today.
     const misses = {};
     results.forEach(r => { if (!r.ok) misses[r.kind] = (misses[r.kind] || 0) + 1; });
@@ -1209,12 +1218,19 @@ function dmPicked(word, pic) {
   }
   function begin(list) {
     set = makeSet(list, age, Loopy.lang === "de" ? "de" : "en");
-    index = 0; streak = 0; results = [];
+    index = 0; streak = 0; results = []; goes = fixedNow = 0;
+    if (Loopy.again) Loopy.again.take(); // a second go left open by Start again ends here
     $("play").hidden = false;
     $("results").hidden = true;
     show();
   }
-  function go() { if (!answered) return; index++; index >= 10 ? finish() : show(); }
+  // Again (loopy-again.js) finds the missed question by its note, and taps Next to have it asked once more.
+  Loopy.retry.how = (note) => index < 10 && missed(set[index], "").r === note ? set[index] : null;
+  function go() {
+    if (!answered) return;
+    if (Loopy.again && Loopy.again.take()) goes++; else { goes = 0; index++; }
+    index >= 10 ? finish() : show();
+  }
 
   nextBtn.addEventListener("click", go);
   $("again").addEventListener("click", start);

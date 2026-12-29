@@ -9,12 +9,12 @@ In German it is called **Die 10 von heute**.
 1. On the home page, tap **Today's 10**.
 2. Each problem shows which game it comes from and its level, like "Make 10 · Level 2/5".
 3. Tap one of the answers. The right one turns green and a short line explains why.
-4. Tap **Next**. The ten dots at the top show how far you are, green for right and red for wrong.
+4. Tap **Next**. The ten dots at the top show how far you are, green for right and red for wrong. After a wrong answer, **Again** asks the same problem once more.
 5. After the tenth problem, the results show your score, the stars you earned, and one game to practise next.
 
 After a wrong sum the line also shows a short way to it. Like "First 52 − 10 = 42, then 42 − 7 = 35." Times sums start from the facts kids know first, like 10 × 8. After a wrong word in Word Match it says what that word is.
 
-Every right answer earns a star, just like in the other games.
+Every right answer earns a star, just like in the other games. A problem fixed with **Again** earns its star too. Its dot stays red and the score keeps the first answer, so the ten stay ten. The results say how many were fixed, like "+9 stars · 2 fixed".
 
 ## Day streak
 

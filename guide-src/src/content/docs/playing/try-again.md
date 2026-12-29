@@ -32,8 +32,9 @@ After a wrong answer, tap **Again** to try the same question right now.
 - A second go changes nothing else. Last 5, the level and your best streak stay as they are.
 - The grown-ups page counts only your first answer.
 - The mistake still comes back later, with **Try again**.
+- In Today's 10 the score keeps your first answer. The results also say how many you fixed.
 
-Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
+Again is not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
 
 ## Show me
 
