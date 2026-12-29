@@ -397,7 +397,8 @@ async function enoughMoneyFits(run, fail) {
 // The line after a wrong answer says the way to it, or what was mixed up (seven games). Each is opened on a known
 // question (a Try again note, or the random numbers from a fixed start for Today's 10), missed on purpose and read off
 // the screen. Then the helpers that build the lines are called with a fixed table, and a right answer must show none.
-const NEW_LINE = /this one|, the flag of|diese nicht|die Flagge .{1,40} nicht|Auf der Flagge|stripes go|die Streifen|stripe is|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked text|markierten Text|fits the whole|zum ganzen Text|small mark stands|kleine Strich steht|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d|half of|Hälfte von/;
+// (The ruler's line, "stands for 1 mm", also comes after a right answer.)
+const NEW_LINE = /this one|, the flag of|diese nicht|die Flagge .{1,40} nicht|Auf der Flagge|stripes go|die Streifen|stripe is|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked text|markierten Text|fits the whole|zum ganzen Text|small mark stands for (?!1 mm)|kleine Strich steht für (?!1 mm)|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d|half of|Hälfte von/;
 const REASONS = {
   "geography/flags-capitals/": { note: () => "FRA", table: (de) => {
     const by = (c) => FLAGS.find(f => f.code === c), lang = de ? "de" : "en";
