@@ -6,7 +6,7 @@ sidebar:
 ---
 Eine falsch? Sie kommt wieder, damit du sie richtig machst!
 
-Zwei Karten oben auf der Startseite.
+Zwei Karten oben auf der Startseite. Auf dem Handy stehen sie nebeneinander.
 
 ## Weiterspielen
 
@@ -14,7 +14,7 @@ Zwei Karten oben auf der Startseite.
 
 ## Nochmal versuchen
 
-Zeigt die Fehler dieser Woche, zum Beispiel „3 aus dieser Woche: 52 − 17, 7 · 8“. Tippe darauf, und das Spiel mit den meisten Fehlern öffnet sich mit diesen Aufgaben zuerst.
+Zeigt das Spiel mit den Fehlern dieser Woche. Auf einem größeren Bildschirm stehen einige dabei, zum Beispiel „3 von dieser Woche: 52 − 17, 7 · 8“. Tippe darauf, und das Spiel mit den meisten Fehlern öffnet sich mit diesen Aufgaben zuerst.
 
 - Ein Fehler bleibt 7 Tage.
 - Er geht weg, sobald er zweimal richtig ist.
@@ -22,3 +22,15 @@ Zeigt die Fehler dieser Woche, zum Beispiel „3 aus dieser Woche: 52 − 17, 7 
 - Ist nichts mehr da, verschwindet die Karte.
 
 Die [Seite für Erwachsene](/loopy/guide/de/grown-ups/grown-ups-page/) zeigt dieselben Fehler nach Art.
+
+## Nochmal, im Spiel
+
+Nach einer falschen Antwort tippst du auf **Nochmal** und versuchst dieselbe Frage gleich noch einmal.
+
+- Die Frage kommt leer zurück. Oben steht **Zweiter Versuch**, danach **Noch ein Versuch**.
+- Ist sie richtig, steht da **Jetzt stimmt es!** Du bekommst einen Stern.
+- Sonst ändert ein zweiter Versuch nichts. Die letzten 5, die Stufe und die beste Serie bleiben gleich.
+- Die Seite für Erwachsene zählt nur deine erste Antwort.
+- Der Fehler kommt später trotzdem wieder, bei **Nochmal versuchen**.
+
+Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen.

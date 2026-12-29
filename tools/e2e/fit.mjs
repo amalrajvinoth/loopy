@@ -12,6 +12,8 @@
 //                      by the card or box that holds it
 //   after a wrong      the same, with the explanation showing (the longest text in a game)
 //   after the last step  Life Cycles only: the chains done, the why-lines showing (at level 4, two chains in four rounds)
+//   the other nine     Today's 10 only: every question of the round, fresh and after a wrong answer, because they come from
+//                      ten games; three answers sit in one column, the three signs in one row (issue #613)
 //   Settings open      nothing goes past the left or right edge (the page may scroll down here, by design)
 import http from "node:http";
 import fs from "node:fs";
@@ -151,6 +153,19 @@ const browser = await launch();
 const problems = [];
 let checked = 0;
 
+/** The game's longest line put in the feedback of a wrong answer: what goes past an edge, and by how much the line is cut. */
+async function longestLine(page, game) {
+  await page.evaluate((make) => {
+    const f = document.getElementById("feedback"), longest = new Function("return (" + make + ")()")().reduce((a, b) => b.length > a.length ? b : a);
+    while (f.lastChild && f.lastChild.nodeName !== "STRONG") f.lastChild.remove();
+    f.append(longest);
+    dispatchEvent(new Event("resize"));
+  }, String(LONGEST[game]));
+  await page.waitForTimeout(400);
+  const long = await page.evaluate(measure, "wrong");
+  const cut = await page.evaluate(() => { const f = document.getElementById("feedback"); return f.scrollHeight > f.clientHeight + 1 ? `#feedback cuts off the longest line by ${f.scrollHeight - f.clientHeight}px` : ""; });
+  return cut ? long.concat(cut) : long;
+}
 for (const lang of LANGS) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, reducedMotion: "reduce", serviceWorkers: "block" });
   ctx.setDefaultTimeout(4000);
@@ -207,25 +222,7 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       }
       if (made) {
         await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong"));
-        // Today's 10: the long line is a sum's, so go on to the first sum card.
-        const sum = page.locator("#stage .sum");
-        if (game === "mix/daily-mix/") for (let i = 0; i < 9 && !await sum.count(); i++) {
-          await page.click("#next");
-          await page.locator('#choices [data-correct="false"]').first().click();
-        }
-        if (game === "mix/daily-mix/" && !await sum.count()) found.push("no sum came up, so the longest line was not measured");
-        else if (LONGEST[game]) {
-          await page.evaluate((make) => {
-            const f = document.getElementById("feedback"), longest = new Function("return (" + make + ")()")().reduce((a, b) => b.length > a.length ? b : a);
-            while (f.lastChild && f.lastChild.nodeName !== "STRONG") f.lastChild.remove();
-            f.append(longest);
-            dispatchEvent(new Event("resize"));
-          }, String(LONGEST[game]));
-          await page.waitForTimeout(400);
-          const long = await page.evaluate(measure, "wrong");
-          const cut = await page.evaluate(() => { const f = document.getElementById("feedback"); return f.scrollHeight > f.clientHeight + 1 ? `#feedback cuts off the longest line by ${f.scrollHeight - f.clientHeight}px` : ""; });
-          report("with the longest line", cut ? long.concat(cut) : long);
-        }
+        if (LONGEST[game] && game !== "mix/daily-mix/") report("with the longest line", await longestLine(page, game));
       }
       else if (!NO_WRONG.includes(game)) found.push("after a wrong answer: no wrong answer could be given, so the explanation was not measured (add the game to NO_WRONG only if it truly has no way to give one)");
       // Steps tapped in order (Life Cycles): finish the chain, and at the top level (two things) a few more, so the why-lines show.
@@ -245,6 +242,22 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
           const nx = page.locator("#next");
           if (await nx.isEnabled()) await nx.click();
         }
+      }
+      let summed = false;
+      if (game === "mix/daily-mix/") for (let q = 1; ; q++) {
+        const state = `question ${q}, ${await page.evaluate(() => document.body.dataset.q)}`;
+        const boxes = await page.evaluate(() => [...document.querySelectorAll("#choices button")].map(b => { const r = b.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), t: b.textContent }; }));
+        const signs = boxes.every(b => /^[<=>]$/.test(b.t));
+        if (boxes.length === 3 && new Set(boxes.map(b => signs ? b.y : b.x)).size !== 1) found.push(`${state}: three ${signs ? "signs are not in one row" : "answers are not in one column"}`);
+        if (q > 1) {
+          report(state, await page.evaluate(measure, "fresh"));
+          await wrong.first().click(); await page.waitForTimeout(100);
+          report(`${state}, after a wrong answer`, await page.evaluate(measure, "wrong"));
+        }
+        // The longest line here is a sum's, so it goes in on the first sum card.
+        if (!summed && await page.locator("#stage .sum").count()) { summed = true; report(`${state}, with the longest line`, await longestLine(page, game)); }
+        if (q === 10) { if (!summed) found.push("no sum came up, so the longest line was not measured"); break; }
+        await page.click("#next"); await page.waitForTimeout(100);
       }
       const gear = page.locator("#settings-toggle");
       if (await gear.count() && await gear.isVisible()) {

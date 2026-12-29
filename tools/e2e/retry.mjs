@@ -6,6 +6,10 @@
 //
 // For each game (Today's 10 only logs, so it is checked through Plus and Minus), at age 8 in English:
 //   1. Answer wrong on purpose. The answer log's new row must carry a rebuild note (r).
+//      Then the Again button (every game but the NO_AGAIN ones): it fits at the eight sizes of DESIGN.md, in English
+//      and German, and brings the same question back, empty, under "Second go". Missed again, it shows again. Answered
+//      right, it earns one star, says "You fixed it!" and changes nothing else: no log row, Last 5, level or best
+//      streak, and the mistake stays on the Try again list. In a few games it is tapped with Enter (KEYBOARD).
 //   2. Open the game again with #retry. The first question must be the one that was missed.
 //   3. Answer it right. Open with #retry again: it must still come first (fixed once). Answer it right again.
 //      Open with #retry a third time: it must not come first any more, and Loopy.retry.list() must not have it.
@@ -300,6 +304,143 @@ async function answerRight(p, row) {
   return false;
 }
 
+// Games with no Again button. Every other game must show it, so a new game cannot lose it without anyone seeing.
+const NO_AGAIN = [
+  "languages/word-detective/", "languages/word-trail/", "math/times-sprint/", // Next does not ask a question (OUT in src/loopy-again.js)
+  "mix/class-test/", // does not ask through Loopy.retry.fresh
+  "brain/pairs/", "languages/colours/", "languages/letters/", "math/count-along/", "math/find-shapes/", "math/more-or-fewer/" // no Next: Pairs and the Little games
+];
+// Games where Again is tapped with Enter: pads and picks that use Enter themselves, and a map.
+const KEYBOARD = ["geography/where-is-it/", "math/plus-minus/", "math/tens-ones/", "math/times-grid/", "math/what-time-is-it/"];
+const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [820, 1180], [1180, 820], [1280, 800], [1920, 1080]];
+
+// After a miss: a chain or a sum in steps is finished first, so Next shows. Is Again there then?
+async function againShows(p) {
+  await order(p); await steps(p); await closeCheer(p);
+  return p.locator("#again-btn").waitFor({ timeout: 3000 }).then(() => true, () => false);
+}
+// At each size: Again is on the screen, at least 44px, its word whole, nothing over it, and the page does not scroll.
+async function fits(p, lang, fail) {
+  for (const [width, height] of SIZES) {
+    await p.setViewportSize({ width, height });
+    await p.waitForTimeout(150);
+    const bad = await p.evaluate(() => {
+      document.querySelectorAll(".loopy-hint, .loopy-cheer").forEach(e => e.remove());
+      const b = document.getElementById("again-btn"), page = document.scrollingElement, out = [];
+      if (!b || !b.getClientRects().length) return "not there";
+      const r = b.getBoundingClientRect(), x = r.left + r.width / 2;
+      if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push("off the screen");
+      if (r.width < 43.5 || r.height < 43.5) out.push(`only ${Math.round(r.width)}x${Math.round(r.height)}`);
+      if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) out.push("its word is cut off");
+      if (page.scrollHeight > innerHeight + 1 || page.scrollWidth > innerWidth + 1) out.push("the page scrolls");
+      else if (![r.top + 3, r.bottom - 3].every(y => b.contains(document.elementFromPoint(x, y)))) out.push("covered");
+      return out.join(", ");
+    });
+    if (bad) fail(`Again at ${width}x${height} (${lang}): ${bad}`);
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+}
+// What a second go must not change.
+const kept = p => p.evaluate(() => JSON.stringify([Loopy.log.get(), Loopy.store.get("loopy.recent"), Loopy.store.get("loopy.levels"), Loopy.store.get("fc-walk"),
+  Loopy.rewards.get().best, Loopy.rewards.get().played, (document.getElementById("last5") || {}).innerHTML]));
+const stars = p => p.evaluate(() => +document.querySelector("[data-loopy-stars]").textContent);
+// Tap Again and check what comes: the same question, empty, with the pill.
+async function tapAgain(p, key, pill, keyboard, fail) {
+  const n = await asked(p);
+  if (keyboard) { await p.focus("#again-btn"); await p.keyboard.press("Enter"); }
+  else await p.click("#again-btn");
+  try { await p.waitForFunction(k => window.__questions.length > k, n, { timeout: 3000 }); }
+  catch (e) { fail("Again brought no question"); return false; }
+  await p.waitForTimeout(300);
+  const now = await p.evaluate(() => ({
+    key: document.body.getAttribute("data-q"),
+    pill: [...document.querySelectorAll(".pill-again")].map(e => e.textContent).join(),
+    button: !!document.getElementById("again-btn"),
+    answered: ["next", "k-go"].some(id => { const b = document.getElementById(id); return !!b && !b.disabled && !!b.getClientRects().length && b.textContent === Loopy.t("next"); }),
+    fixed: Loopy.t("correct"),
+    focus: document.activeElement === document.body ? "" : document.activeElement.tagName
+  }));
+  if (now.key !== key) fail(`Again asks "${now.key}", not the missed "${key}"`);
+  if (now.pill !== pill) fail(`the pill says "${now.pill}", not "${pill}"`);
+  if (now.button || now.answered) fail("after Again the question is not empty");
+  if (now.fixed !== "You fixed it!") fail(`during a second go "correct" reads "${now.fixed}"`);
+  if (keyboard && !now.focus) fail("after Again by keyboard nothing has the focus");
+  return now.key === key;
+}
+// The Again button after the miss on screen. row and key: that miss.
+async function again(p, game, row, key, fail) {
+  if (NO_AGAIN.includes(game)) {
+    await p.waitForTimeout(500);
+    if (await p.locator("#again-btn").count()) fail("shows Again, but is on the NO_AGAIN list");
+    return;
+  }
+  if (!await againShows(p)) return fail("no Again button after a wrong answer");
+  await fits(p, "en", fail);
+  const before = await kept(p), had = await stars(p);
+  if (!await tapAgain(p, key, "Second go", KEYBOARD.includes(game), fail)) return;
+  // Putting one number in order counts as nothing yet, so tap until it shows. A guess that happens to be right
+  // ends the question: then there is no third go to test.
+  let shows = false;
+  for (let i = 0; i < 4 && !shows && !(await lastAnswer(p)).ok; i++) {
+    await answerWrong(p);
+    shows = await againShows(p);
+  }
+  if (shows) {
+    if (await kept(p) !== before) fail("a second go that was wrong changed the log, Last 5, the level or the best streak");
+    if (!await tapAgain(p, key, "Another go", false, fail)) return;
+    if (!await answerRight(p, row)) return;
+    await p.waitForFunction(() => Loopy.rewards.last().ok, null, { timeout: 3000 }).catch(() => fail("a second go: the right answer was not accepted"));
+    await p.locator("body", { hasText: "You fixed it!" }).waitFor({ timeout: 3000 }).catch(() => fail('the right second go does not say "You fixed it!"'));
+  } else if (!(await lastAnswer(p)).ok) return fail("no Again button after a second wrong answer");
+  await p.waitForTimeout(500);
+  if (await stars(p) !== had + 1) fail(`a second go gave ${await stars(p) - had} stars, not 1`);
+  if (await kept(p) !== before) fail("a second go changed the log, Last 5, the level or the best streak");
+  // The streak after a fixed question: it and nine normal right answers are 9 in a row, so no level-up yet.
+  if (game === "math/plus-minus/") {
+    const other = await open(game, fail);
+    const got = await other.evaluate(async () => {
+      await Loopy.load("again");
+      const R = Loopy.rewards, up = [];
+      Loopy.levels.up = () => up.push("up");
+      const end = Loopy.again.end;
+      Loopy.again.end = () => true; R.correct("plus-minus", 1); Loopy.again.end = end;
+      for (let i = 2; i <= 10; i++) R.correct("plus-minus", i);
+      const nine = up.length, best = R.get().best["plus-minus"];
+      R.correct("plus-minus", 11); R.correct("plus-minus", 12); // a badge card may put the level-up off by one
+      return { nine, best, then: up.length };
+    });
+    await other.context().close();
+    if (got.nine !== 0 || got.best !== 9 || got.then !== 1) fail(`a second go counts towards 10 in a row: ${JSON.stringify(got)}`);
+  }
+  if (await p.locator("#again-btn").count()) fail("Again shows after a right answer");
+  if (await p.evaluate(() => Loopy.t("correct")) !== "Correct!") fail('after a second go "correct" still reads "You fixed it!"');
+  if (!await p.evaluate(r => Loopy.retry.list().some(x => x.r === r), row.r)) fail("after a second go the mistake left the Try again list");
+}
+// The same button in German, on a fresh page: the longer word fits too, and so does the pill.
+async function againGerman(game, fail) {
+  const p = await open(game, fail);
+  await p.evaluate(() => localStorage.setItem("loopy.lang", "de"));
+  await p.reload();
+  await p.waitForFunction(() => window.__questions.length > 0);
+  let wrong = false;
+  for (let i = 0; i < 12 && !wrong; i++) {
+    const n = await asked(p);
+    wrong = await miss(p);
+    if (!wrong) await next(p, n);
+  }
+  if (!wrong || !await againShows(p)) fail("no Again button after a wrong answer (de)");
+  else {
+    await fits(p, "de", fail);
+    await p.setViewportSize({ width: 360, height: 640 });
+    await p.click("#again-btn");
+    await p.locator(".pill-again").waitFor({ timeout: 3000 }).catch(() => fail("no pill during a second go (de)"));
+    await p.waitForTimeout(300);
+    if (await p.evaluate(() => document.scrollingElement.scrollHeight > innerHeight + 1 || document.scrollingElement.scrollWidth > innerWidth + 1))
+      fail("a second go at 360x640 (de): the page scrolls");
+  }
+  await p.context().close();
+}
+
 // One box asked alone (r, its answer a and its kind k), and the Math.random() values (dice) that make the same problem again right
 // after it. They follow the game's own make function (make5 in Times Table Grid): when that changes, change them too.
 const ALONE = {
@@ -346,6 +487,7 @@ for (const game of GAMES) {
       note = "ok";
       const listed = await p.evaluate(() => Loopy.retry.list().length);
       if (!listed) fail("Loopy.retry.list() is empty after a wrong answer with a note");
+      await again(p, game, row, missedKey, fail);
       // 2. Open again with #retry: the missed question comes first.
       await openRetry(p, game);
       const k1 = await firstKey(p);
@@ -376,6 +518,7 @@ for (const game of GAMES) {
         }
       }
     }
+    if (!NO_AGAIN.includes(game)) await againGerman(game, fail);
     if (ALONE[game]) await alone(game, fail);
     rows.push(`| ${game} | ${note} | ${replay} | ${fixed} |`);
   } catch (e) {

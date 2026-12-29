@@ -96,6 +96,10 @@ Tippe in **Einstellungen** auf den Lautsprecher-Knopf.
 
 Ja, im [Rechtschreib-Quiz](/loopy/guide/de/games/languages/spelling-quiz/) und in [Meine Wörter](/loopy/guide/de/games/languages/my-words/). Tippe die Wörter in **Eure Wortliste** in **Einstellungen**.
 
+## Was macht der Knopf Nochmal?
+
+Nach einer falschen Antwort bringt **Nochmal** dieselbe Frage leer zurück. Ein richtiger zweiter Versuch gibt einen Stern und ändert sonst nichts. Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen. Siehe [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
+
 ## Wie sehe ich, wie es meinem Kind geht?
 
 Tippe unten auf der Startseite auf **Erwachsene**. Siehe [Die Seite für Erwachsene](/loopy/guide/de/grown-ups/grown-ups-page/).

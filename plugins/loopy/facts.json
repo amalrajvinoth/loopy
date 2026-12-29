@@ -194,6 +194,7 @@
   ],
   "built_files": [
     "little.css",
+    "loopy-again.js",
     "loopy-backup.js",
     "loopy-class.js",
     "loopy-handout.js",

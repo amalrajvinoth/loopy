@@ -156,6 +156,31 @@ console.log("3. Birthday");
   await y.ctx.close();
 }
 
+// (issue #616) The game cards of How it's going on a phone.
+console.log("3b. The game cards on a phone");
+{
+  const { ctx, page, errors } = await open("progress/", {});
+  // Make 10 this week and last week, Plus and Minus only this week.
+  await page.evaluate(() => Loopy.store.set("loopy.log", JSON.stringify({ days: { [Loopy.dayKey(0)]: { "make-10": [9, 1], "plus-minus": [12, 4] }, [Loopy.dayKey(-7)]: { "make-10": [5, 5] } }, wrong: [] })));
+  const cards = () => page.evaluate(() => [...document.querySelectorAll(".game")].map(c => ({ name: c.querySelector("h3").textContent, tall: c.offsetHeight,
+    rows: [...c.querySelectorAll(".weeks dt")].filter(d => d.offsetHeight).length, play: c.querySelector(".play").offsetHeight, right: c.querySelector(".play").offsetLeft > c.querySelector("h3").offsetLeft + 60 })));
+  for (const lang of ["en", "de"]) {
+    await page.addInitScript(l => localStorage.setItem("loopy.lang", l), lang);
+    await page.reload();
+    await page.waitForFunction(l => window.Loopy && Loopy.lang === l && document.querySelectorAll(".game").length === 2, lang);
+    await page.setViewportSize({ width: 360, height: 640 });
+    const small = await cards(), says = JSON.stringify(small);
+    const one = small.find(c => c.rows === 1), two = small.find(c => c.rows === 2);
+    check(small.length === 2 && one && two && /10/.test(two.name), `${lang}: last week shows only on the card that has one: ${says}`);
+    check(small.every(c => c.play >= 44 && c.right), `${lang}: Play is a 44px button beside the name`);
+    check(one && one.tall <= 210, `${lang}: a card without a last week is at most 210px tall at 360px wide: ${one && one.tall}`);
+    await page.setViewportSize({ width: 820, height: 1180 });
+    check((await cards()).every(c => c.rows === 2), `${lang}: a tablet shows both weeks on every card`);
+  }
+  check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
+  await ctx.close();
+}
+
 console.log("4. Last 5 pill");
 {
   const { ctx, page } = await open("math/make-10/", { "loopy.recent": JSON.stringify({ "make-10": [1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1] }) });

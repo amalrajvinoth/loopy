@@ -132,9 +132,10 @@ async function open(game, { age, lang }, fail) {
   await p.evaluate(a => Loopy.setAge(a), age);
   // Let the first load end before the reload cuts it: WebKit can report a cut font or lazy part as failed before it
   // tells us a new page has started, so the loads let go above would miss it. The first-time hint's code (loopy-hint.js)
-  // is only asked for 350ms after the page is ready, so wait past that first, then until nothing is loading.
-  // A load that really fails still fails.
-  await p.waitForTimeout(600);
+  // is only asked for 350ms after the page is ready, and a slow machine can take longer than that to get ready (Chess
+  // Puzzles), so wait until it is asked for, then until nothing is loading. A load that really fails still fails.
+  await p.waitForFunction(() => !Loopy.hint.fresh() || document.querySelector('script[src*="loopy-hint.js"]'));
+  await p.waitForTimeout(100);
   for (let quiet = 0, i = 0; quiet < 3 && i < 80; i++) { await p.waitForTimeout(50); quiet = loading.size ? 0 : quiet + 1; }
   await p.reload();
   await p.waitForFunction(() => window.__questions.length > 0);

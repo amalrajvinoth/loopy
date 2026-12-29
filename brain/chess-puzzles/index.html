@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-86jXoSvFubFqobBwFKmCkW6QdRshC7gLxd1bP4ROqRU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-IWpeyZ2wU9Q774HR1PLo1V1Dk/2r2w4RfFCDGMuWdr0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3FOu+hdwZJkRrN4p+4fpN3xH+fdnKT4Cz1RJkF14FDs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-gXuE470CGOOaLXM5hIKkXEBccTz/9i+UmVq5nXTsIVM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -106,7 +106,7 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 }
 .rank { display: contents; }
 /* The first-time hint stands still here: the board leaves it only a tight band, and a bobbing bubble is
-   measured at a different height each time loopy.js looks again, so it would jump between spots. */
+   measured at a different height each time loopy-hint.js looks again, so it would jump between spots. */
 body .loopy-hint, body .loopy-hint.up { animation: none; }
 .sq { position: relative; border: 0; padding: 0; margin: 0; background: transparent; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 0; min-height: 0; }
 .sq.d { background: var(--grain-2) 0 0 / 800% 800%, linear-gradient(135deg, var(--walnut), var(--walnut-2)); }
@@ -173,11 +173,6 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
      is left goes evenly above the task and under the board (the card centres its content). The negative margin
      takes back the card's gap, so the band is 56px, the hint room loopy.js keeps in other games. */
   .problem-card::after { content: ""; order: -1; flex: 0 1 calc(56px - var(--card-gap)); margin-top: calc(-1 * var(--card-gap)); }
-  /* When that band is too thin for the hint (a tablet's home screen app, over its taskbar), the task's words get
-     smaller and the band grows, so the board keeps its size and the hint never lands on Clue and Skip.
-     Only for the first puzzle. --hint-room is the bubble's height and arrow. */
-  .problem-card.hint-room::after { min-height: var(--hint-room); }
-  .problem-card.hint-room .question { font-size: max(1rem, calc(var(--q-font) * 0.7)); }
   /* The board as big as the card allows, with the card's own padding all round, so it never touches the rim. */
   .boardbox { flex: 0 1 auto; aspect-ratio: 1; width: 100%; }
   .problem-card.text .boardbox { flex: 0 0 auto; }
@@ -557,21 +552,6 @@ const CHESS = (function () {
   const card = $("card"), boardEl = $("board"), coordsEl = $("coords"), arrowsEl = $("arrows"), topicEl = $("topic"), picEl = $("pic");
   const qEl = $("question"), introEl = $("intro"), promoEl = $("promo"), feedbackEl = $("feedback"), choicesEl = $("choices");
   const clueBtn = $("clue"), nextBtn = $("next");
-  // The first-time hint goes between the task and the board. If it found no room there and fell under the board
-  // (onto Clue and Skip), the board makes room for this puzzle and loopy places the hint again.
-  // The room stays until the next puzzle, so the board never moves under a child's first tap. loopy places the
-  // hint again later (a turn of the screen), so each move of the hint is looked at too.
-  const hintMoved = new MutationObserver(() => roomForHint());
-  const roomForHint = () => {
-    const hint = document.querySelector("body > .loopy-hint"), box = document.querySelector(".boardbox");
-    if (hint && !hint.dataset.watched) { hint.dataset.watched = "1"; hintMoved.observe(hint, { attributes: true, attributeFilter: ["style"] }); }
-    if (!hint || !box || card.classList.contains("hint-room") || wide.matches) return;
-    if (hint.getBoundingClientRect().top < box.getBoundingClientRect().top) return;
-    card.style.setProperty("--hint-room", hint.offsetHeight + 24 + "px");
-    card.classList.add("hint-room");
-    dispatchEvent(new Event("resize"));
-  };
-  new MutationObserver(roomForHint).observe(document.body, { childList: true });
   const levelBtns = [...document.querySelectorAll("#level-seg button")], topicSeg = $("topic-seg");
   const randInt = (n) => Math.floor(Math.random() * n), pick = (a) => a[randInt(a.length)];
   const store = {

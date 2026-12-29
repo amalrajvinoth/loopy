@@ -1135,6 +1135,7 @@ document.documentElement.classList.add("loopy-building");
 
   var data = { stars: 0, best: {}, played: [], brave: false, b: 0, c: {}, m: {} }, upOwed = false;
   var cheeredBest = {}; // one "new best" cheer per run
+  var lent = 0; // the game's streak right after a second go (Again), which levels and badges leave out
   var owed = []; // badges earned on the same answer as another card, cheered on the next right answer
   var last = null; // the last answer on this page, for "Report a problem"
   var MAX_STARS = 1000000, GAMES = window.Loopy.GAMES;
@@ -1409,13 +1410,16 @@ document.documentElement.classList.add("loopy-building");
     // detail: optional { q: "52 − 17", a: "35", y: "45", k: "sub-rg" } for the grown-ups' progress page (see Loopy.log).
     wrong: function (game, detail) {
       last = { ok: false, d: detail && typeof detail === "object" ? detail : null };
+      // A second go (the Again button, loopy-again.js) is not counted: no log, Last 5 or easier-level offer.
+      var second = Loopy.again && Loopy.again.end();
+      lent = 0;
       if (Loopy.retry) Loopy.retry.missed(game, last.d);
-      if (Loopy.recent) Loopy.recent.add(game, false);
-      if (Loopy.log) Loopy.log.add(game, false, detail);
+      if (Loopy.recent && !second) Loopy.recent.add(game, false);
+      if (Loopy.log && !second) Loopy.log.add(game, false, detail);
       Loopy.sound.play("wrong");
       announce(false);
       if (Loopy.hint) Loopy.hint.done();
-      if (Loopy.levels) Loopy.levels.stuck(game);
+      if (Loopy.levels && !second) Loopy.levels.stuck(game);
     },
     // Call after each right answer with the current streak.
     // kind: what kind of problem it was ("sub-rg"), the same as k in a wrong detail, so the grown-ups' page
@@ -1424,11 +1428,16 @@ document.documentElement.classList.add("loopy-building");
     // null turns that off for this answer, e.g. during a timed round.
     correct: function (game, streak, harder, kind) {
       if (typeof harder === "string") { kind = harder; harder = undefined; }
+      // A second go earns its star and nothing else: the mistake stays on the Try again list.
+      var second = Loopy.again && Loopy.again.end();
+      if (second) harder = null;
+      // The game counts the second go in its streak; levels, badges and the best streak leave it out.
+      if (second) lent = streak; else { if (streak <= lent) lent = 0; streak -= lent; }
       if (harder === undefined && Loopy.levels) harder = Loopy.levels.harder();
       last = { ok: true, d: null };
-      if (Loopy.retry) Loopy.retry.fixed(game);
-      if (Loopy.recent) Loopy.recent.add(game, true);
-      if (Loopy.log) Loopy.log.add(game, true, kind ? { k: kind } : null);
+      if (Loopy.retry) Loopy.retry.fixed(second ? "" : game);
+      if (Loopy.recent && !second) Loopy.recent.add(game, true);
+      if (Loopy.log && !second) Loopy.log.add(game, true, kind ? { k: kind } : null);
       // Read what is saved first: another window may have saved a star whose message has not arrived yet.
       try { var now = window.Loopy.store.get(KEY); if (now) take(now); } catch (e) { /* keep this window's numbers */ }
       var before = badgeFor(data.stars), had = EXTRA.map(hasExtra);
@@ -1437,10 +1446,10 @@ document.documentElement.classList.add("loopy-building");
       data.stars++;
       data = clean(data);
       if (streak <= 1) cheeredBest[game] = false;
-      var newBest = streak > (data.best[game] || 0);
+      var newBest = !second && streak > (data.best[game] || 0);
       if (newBest) { data.best[game] = streak; showBest(game); }
-      if (game !== "daily-mix" && played().indexOf(game) === -1) data.played.push(game);
-      if (streak === 10 && Loopy.levels) { var lv = Loopy.levels.get(); if (lv && lv.at > lv.base) data.brave = true; }
+      if (!second && game !== "daily-mix" && played().indexOf(game) === -1) data.played.push(game);
+      if (!second && streak === 10 && Loopy.levels) { var lv = Loopy.levels.get(); if (lv && lv.at > lv.base) data.brave = true; }
       save(); updateChips(); fly();
       announce(true);
       if (Loopy.hint) Loopy.hint.done();
@@ -1511,8 +1520,8 @@ document.documentElement.classList.add("loopy-building");
 //   get()   the level the child is on now, 0-based, read from the game's settings
 //   set(i)  go to level i: change the settings, save them for this age, redraw
 //   base()  the level the age picker starts at, 0-based (the grown-ups' page and badges use it)
-//   fresh() optional: start a new question at the level just picked. Only the level stepper in Settings calls it,
-//           for a game whose set() keeps the old question (a level-up waits for Next instead)
+//   fresh() optional: start a new question at the level just picked. The level stepper in Settings calls it for a
+//           game whose set() keeps the old question (a level-up waits for Next instead), and so does the Again button
 // The score row's <div id="level"></div> becomes a "Level 2 of 4" pill. The game goes up a level by itself
 // after 10 right in a row, or 18 of the last 20 right across visits (rewards.correct), with a "Back a step"
 // button; after 3 wrong in the last 5 it offers an easier one, once a visit (rewards.wrong). A game calls
@@ -1538,7 +1547,8 @@ document.documentElement.classList.add("loopy-building");
   if (narrow.addEventListener) narrow.addEventListener("change", function () { render(); });
   function at() { return clamp(L.get()); }
   function name(i) { var n = L.names[i]; return typeof n === "function" ? n() : Loopy.t(n); }
-  function go(i) { L.set(clamp(i)); render(); }
+  // A question that does not fit the new level cannot come again, so Again looks once more.
+  function go(i) { L.set(clamp(i)); render(); if (Loopy.again) Loopy.again.look(); }
   // The game on this page, from the Last 5 pill.
   function gameId() { var b = document.getElementById("last5"); return b ? b.getAttribute("data-game") : ""; }
   // The saved records, only the well-formed ones: [level, level before or null, "YYYY-MM-DD", age (since levels follow the child)].
@@ -1656,6 +1666,8 @@ document.documentElement.classList.add("loopy-building");
       asked = true;
       setTimeout(easier, 700);
     },
+    // A new question at this level, in a game that gave init a fresh (the Again button uses it too).
+    fresh: function () { if (L && L.fresh) L.fresh(); },
     // A timed game calls this at the end of a round: "harder" goes up after a clean round, "easier" asks after a poor one.
     offer: function (kind) {
       if (!L) return;
@@ -1887,7 +1899,10 @@ document.documentElement.classList.add("loopy-building");
     // Opened from the Try again card (#retry), the mistakes come first; otherwise every fifth question is one
     // while any is left. The problem gets again: true. The answer that follows marks it (rewards.correct / wrong).
     fresh: function (game, recent, make, rebuild, keep) {
-      var q = null, list, i, note;
+      // Again was tapped: the question just missed, once more. miss is its note, how rebuilds it.
+      var q = Loopy.again && Loopy.again.take(), list, i, note = Loopy.retry.miss;
+      Loopy.retry.miss = ""; Loopy.retry.how = rebuild;
+      if (q) { handed = { g: game, r: note }; document.body.setAttribute("data-q", q.key); q.redo = true; return q; }
       asked++;
       if (first || asked % EVERY === 0) {
         list = pending(game);
@@ -1919,12 +1934,13 @@ document.documentElement.classList.add("loopy-building");
         });
         save();
       }
-      handed = null;
+      handed = null; Loopy.retry.miss = "";
     },
     // rewards.wrong: a replayed mistake missed again keeps its note, so it stays on the list.
     missed: function (game, detail) {
       if (handed && handed.g === game && detail && !detail.r) detail.r = handed.r;
       handed = null;
+      if ((Loopy.retry.miss = document.querySelector("#next, #k-go") && Loopy.retry.how && detail && detail.r)) Loopy.load("again").then(function () { Loopy.again.look(); }, function () {});
     }
   };
 })();
@@ -2237,8 +2253,8 @@ Loopy.nextButton = function (btn, answered) {
   else build();
 })();
 
-// First-time hint: the first time a child opens a game, a bubble says what to tap. It sits where it hides
-// no words and no button (see place()), fades by itself after 8 seconds, hides at the first tap or key
+// First-time hint: the first time a child opens a game, a bubble says what to tap. It covers no button,
+// word or picture (see place()), fades by itself after 8 seconds, hides at the first tap or key
 // press, and stops coming back once the child has answered there
 // (Loopy.rewards calls Loopy.hint.done). The bubble itself lives in loopy-hint.js, which loads only for a game
 // that has not had its hint yet. Kept per child in "loopy.seen" as a list of game folders.
@@ -2293,9 +2309,9 @@ Loopy.nextButton = function (btn, answered) {
       el.style.setProperty("--rgap", /px/.test(cs.rowGap) ? cs.rowGap : "0px");
     }
   }
-  // On a tablet the card fills the question side (issue #370) and its content grows to fill it: the biggest
+  // On a tablet and a phone on its side the card fills the question side (issues #370, #614) and its content grows to fill it: the biggest
   // --card-zoom step (0.7 to 2.6) at which nothing overflows. After an answer the step only goes down.
-  var STEPS = [], tablet = matchMedia("(min-width: 600px) and (min-height: 600px)");
+  var STEPS = [], filled = matchMedia("(min-width: 600px) and (min-height: 600px), (orientation: landscape) and (min-width: 640px)");
   for (var z = 7; z < 27; z++) STEPS.push(z / 10);
   function fits(card) {
     // A child that scrolls inside itself (the explanation line) is squeezed, not cut: it must not scroll.
@@ -2309,7 +2325,7 @@ Loopy.nextButton = function (btn, answered) {
     if (!card) return;
     // The first-time hint needs a free band in the card (the bubble sits inside its bottom edge).
     st.setProperty("--hint-room", document.querySelector(".loopy-hint") ? "56px" : "0px");
-    if (!tablet.matches || document.querySelector("#settings-panel:not([hidden])")) return st.removeProperty("--card-zoom");
+    if (!filled.matches || document.querySelector("#settings-panel:not([hidden])")) return st.removeProperty("--card-zoom");
     if ((card.classList.contains("good") || card.classList.contains("bad")) && card.zoomAt != null) hi = Math.min(hi, card.zoomAt);
     while (lo < hi) {
       var mid = (lo + hi + 1) >> 1;

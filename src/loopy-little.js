@@ -476,3 +476,16 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
 })();
+
+// The six Little games have no title row for the first-time hint, so their card keeps an empty band at its bottom for
+// it (little.css, .lt-hinted). The class is on <html> before the first paint and goes at the first tap or key, never by
+// itself, so nothing jumps while a child looks. At the click, not when the finger goes down: a picture that moves under
+// a finger gives the tap to the picture next to it.
+(function () {
+  var Loopy = window.Loopy, html = document.documentElement;
+  if (!Loopy.hint || !Loopy.hint.fresh() || (Loopy.little && Loopy.little.isHome)) return;
+  html.classList.add("lt-hinted");
+  ["click", "keydown"].forEach(function (k) {
+    document.addEventListener(k, function () { html.classList.remove("lt-hinted"); }, { capture: true, once: true });
+  });
+})();
