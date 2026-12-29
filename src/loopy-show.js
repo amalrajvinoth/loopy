@@ -465,9 +465,10 @@
     open.go.textContent = t(i === n - 1 ? "shTry" : "shStep");
     speaker();
     // After the answer's tone, never over it. A closed panel or another step while it waits cancels this reading, also
-    // when the child comes back to the step before the tone ends (it would start twice).
+    // when the child comes back to the step before the tone ends (it would start twice). A turned screen only draws again.
+    if (silent) return;
     var mine = open, turn = ++open.turn;
-    if (!silent && canRead() && Loopy.sound.isOn()) Loopy.sound.quiet(function () {
+    if (canRead() && Loopy.sound.isOn()) Loopy.sound.quiet(function () {
       if (open === mine && open.turn === turn && canRead() && Loopy.sound.isOn()) Loopy.speech.say(text());
     });
   }
