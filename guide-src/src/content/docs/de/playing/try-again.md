@@ -6,7 +6,7 @@ sidebar:
 ---
 Eine falsch? Sie kommt wieder, damit du sie richtig machst!
 
-Zwei Karten oben auf der Startseite.
+Zwei Karten oben auf der Startseite. Auf dem Handy stehen sie nebeneinander.
 
 ## Weiterspielen
 
@@ -14,7 +14,7 @@ Zwei Karten oben auf der Startseite.
 
 ## Nochmal versuchen
 
-Zeigt die Fehler dieser Woche, zum Beispiel „3 aus dieser Woche: 52 − 17, 7 · 8“. Tippe darauf, und das Spiel mit den meisten Fehlern öffnet sich mit diesen Aufgaben zuerst.
+Zeigt das Spiel mit den Fehlern dieser Woche. Auf einem größeren Bildschirm stehen einige dabei, zum Beispiel „3 von dieser Woche: 52 − 17, 7 · 8“. Tippe darauf, und das Spiel mit den meisten Fehlern öffnet sich mit diesen Aufgaben zuerst.
 
 - Ein Fehler bleibt 7 Tage.
 - Er geht weg, sobald er zweimal richtig ist.
