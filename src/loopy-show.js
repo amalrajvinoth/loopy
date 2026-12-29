@@ -464,10 +464,11 @@
     if (s.sum) open.say.appendChild(Loopy.el("b", "", s.sum));
     open.go.textContent = t(i === n - 1 ? "shTry" : "shStep");
     speaker();
-    // After the answer's tone, never over it. A closed panel or another step while it waits cancels this reading.
-    var mine = open;
+    // After the answer's tone, never over it. A closed panel or another step while it waits cancels this reading, also
+    // when the child comes back to the step before the tone ends (it would start twice).
+    var mine = open, turn = ++open.turn;
     if (!silent && canRead() && Loopy.sound.isOn()) Loopy.sound.quiet(function () {
-      if (open === mine && open.at === i && canRead() && Loopy.sound.isOn()) Loopy.speech.say(text());
+      if (open === mine && open.turn === turn && canRead() && Loopy.sound.isOn()) Loopy.speech.say(text());
     });
   }
   // keyboard: the tap that closed it came from a key.
@@ -533,7 +534,7 @@
     inner.append(head, bars, body, nav);
     panel.appendChild(inner);
     play.appendChild(panel);
-    open = { all: all, at: 0, panel: panel, pic: pic, svg: svg, say: say, bars: bars, count: count, go: go, speak: speak, from: o.from, done: o.done, behind: behind, draw: null };
+    open = { all: all, at: 0, turn: 0, panel: panel, pic: pic, svg: svg, say: say, bars: bars, count: count, go: go, speak: speak, from: o.from, done: o.done, behind: behind, draw: null };
     behind.forEach(function (e) { e.inert = true; });
     prev.addEventListener("click", back);
     go.addEventListener("click", forth);
