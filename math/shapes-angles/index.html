@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P1TiRi8y0Xn13JNRA8+/jGjPqud9p1cMNgCWbnx6Ixg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-bjMELR2ilEwC0lfsSyC8yLHpsS+6Tj7sD9+j2Dtz7RA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3g1AoLMs4khCIB009XwQJD/FZCUuAi12GF/3h0uEX7w='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P1TiRi8y0Xn13JNRA8+/jGjPqud9p1cMNgCWbnx6Ixg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-bjMELR2ilEwC0lfsSyC8yLHpsS+6Tj7sD9+j2Dtz7RA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-t/1I3XgrxE+w0YWNe7AeOgkXBpR6JzDYKtrVVGB4/Q4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -221,6 +221,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 }
 /* Laptops and monitors: the game's own picture and keys grow with the screen (loopy.css --card-zoom, --side-zoom; 1 elsewhere). */
 .problem-card > * { zoom: var(--card-zoom); }
+/* A phone on its side: the picture does not shrink while the text grows (issue #614). */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 599px) { .pic { flex: none; } }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
 <script src="../../loopy.js"></script>

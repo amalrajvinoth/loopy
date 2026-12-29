@@ -2309,9 +2309,9 @@ Loopy.nextButton = function (btn, answered) {
       el.style.setProperty("--rgap", /px/.test(cs.rowGap) ? cs.rowGap : "0px");
     }
   }
-  // On a tablet the card fills the question side (issue #370) and its content grows to fill it: the biggest
+  // On a tablet and a phone on its side the card fills the question side (issues #370, #614) and its content grows to fill it: the biggest
   // --card-zoom step (0.7 to 2.6) at which nothing overflows. After an answer the step only goes down.
-  var STEPS = [], tablet = matchMedia("(min-width: 600px) and (min-height: 600px)");
+  var STEPS = [], filled = matchMedia("(min-width: 600px) and (min-height: 600px), (orientation: landscape) and (min-width: 640px)");
   for (var z = 7; z < 27; z++) STEPS.push(z / 10);
   function fits(card) {
     // A child that scrolls inside itself (the explanation line) is squeezed, not cut: it must not scroll.
@@ -2325,7 +2325,7 @@ Loopy.nextButton = function (btn, answered) {
     if (!card) return;
     // The first-time hint needs a free band in the card (the bubble sits inside its bottom edge).
     st.setProperty("--hint-room", document.querySelector(".loopy-hint") ? "56px" : "0px");
-    if (!tablet.matches || document.querySelector("#settings-panel:not([hidden])")) return st.removeProperty("--card-zoom");
+    if (!filled.matches || document.querySelector("#settings-panel:not([hidden])")) return st.removeProperty("--card-zoom");
     if ((card.classList.contains("good") || card.classList.contains("bad")) && card.zoomAt != null) hi = Math.min(hi, card.zoomAt);
     while (lo < hi) {
       var mid = (lo + hi + 1) >> 1;

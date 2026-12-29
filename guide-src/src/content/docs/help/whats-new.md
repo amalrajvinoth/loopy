@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 27 December 2026
 
+- **Bigger questions on a phone held sideways.** The question card fills its half of the screen, and the words and pictures in it are bigger.
 - **The first-time tip stays out of the way.** The bubble that says what to tap no longer covers a key, a word or a picture. [First minutes](/loopy/guide/start/first-minutes/).
 - **The games come first on a phone.** **Carry on** and **Try again** sit side by side at the top of the home page, and **Today's 10** is shorter. You see the first games without scrolling. [Try again and Carry on](/loopy/guide/playing/try-again/).
 - **Today's 10 is easier to read** on tablets and computers. The question fills the card, and three answers sit one under the other. [Today's 10](/loopy/guide/games/todays-10/).

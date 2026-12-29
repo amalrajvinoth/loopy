@@ -68,7 +68,7 @@
     if (c && put(c.left + c.width / 2, c.bottom - 12) && clear()) return spot(2);
     // At the card's top the arrow would point at the picture, not at the answers: no arrow, 👇 instead.
     if (c && put(c.left + c.width / 2, c.top + 12 + h) && clear()) { look(false, true); return spot(3); }
-    // Under a card that fits its content and sits mid-column (a phone on its side): no arrow, the hand points
+    // Under a card that fits its content and sits mid-column (a phone under 640px wide on its side): no arrow, the hand points
     // at the answers beside it.
     if (c && put(c.left + c.width / 2, c.bottom + 12 + h) && clear()) { look(false, true); return spot(3); }
     if (c) { look(true); if (put(c.left + c.width / 2, c.bottom + 8 + bubble.offsetHeight) && clear()) { look(true); return spot(3); } look(false); }
