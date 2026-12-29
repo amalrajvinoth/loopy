@@ -23,7 +23,7 @@
       shFives: "Count in fives from 12 to the long hand: {m}\u00a0minutes.",
       shMixed: "Count in fives, then ones, to the long hand: {m}\u00a0minutes.",
       shMarks: "Count the small marks from 12 to the long hand: {m}\u00a0minutes.", shMark1: "The long hand is 1 small mark after 12: 1\u00a0minute.",
-      shItIs: "It is {t}.", shNoon: "After noon, add 12: {h} + 12 = {h24}.", shNight: "12 o'clock at night is written 00.", shEarly: "In the morning the hour stays {h}. Put a 0 in front.",
+      shItIs: "It is {t}.", shNoon: "In the afternoon, add 12: {h} + 12 = {h24}.", shNight: "12 o'clock at night is written 00.", shEarly: "In the morning the hour stays {h}. Put a 0 in front.",
       shWhich: "Which fraction?", shPair: "{a} and {b}",
       shAllP: "Count all the slices: {d}. That is the bottom number.", shAllB: "Count all the pieces: {d}. That is the bottom number.",
       shTopP: "{n} have toppings. That is the top number.", shTopP1: "1 has toppings. That is the top number.",
@@ -56,7 +56,7 @@
       shFives: "Zähle in 5er-Schritten von der 12 bis zum langen Zeiger: {m}\u00a0Minuten.",
       shMixed: "Zähle in 5er-Schritten, dann einzeln, bis zum langen Zeiger: {m}\u00a0Minuten.",
       shMarks: "Zähle die kleinen Striche von der 12 bis zum langen Zeiger: {m}\u00a0Minuten.", shMark1: "Der lange Zeiger steht 1 Strich nach der 12: 1\u00a0Minute.",
-      shItIs: "Es ist {t}.", shNoon: "Nach 12 Uhr mittags kommen 12 dazu: {h} + 12 = {h24}.", shNight: "12 Uhr nachts schreibt man 00.", shEarly: "Am Vormittag bleibt die Stunde {h}. Schreib eine 0 davor.",
+      shItIs: "Es ist {t}.", shNoon: "Am Nachmittag kommen 12 dazu: {h} + 12 = {h24}.", shNight: "12 Uhr nachts schreibt man 00.", shEarly: "Am Vormittag bleibt die Stunde {h}. Schreib eine 0 davor.",
       shWhich: "Welcher Bruch?", shPair: "{a} und {b}",
       shAllP: "Zähle alle Stücke: {d}. Das ist die untere Zahl.", shAllB: "Zähle alle Stücke: {d}. Das ist die untere Zahl.",
       shTopP: "{n} haben Belag. Das ist die obere Zahl.", shTopP1: "1 hat Belag. Das ist die obere Zahl.",
@@ -356,7 +356,7 @@
         if (s.hand === "hour") { p = pt(h * 30, 128); el(svg, "circle", { cx: p[0], cy: p[1], r: 27, fill: "none", stroke: "var(--hour)", "stroke-width": 6 }); }
         for (k = 1; k <= 12; k++) { p = pt(k * 30, 128); word(svg, p[0], p[1], 38, NAVY, k); }
         for (k = 1; k <= s.count; k++) { // the fives, then single minutes as dots
-          if (k % 5 === 0) { p = pt(k * 6, 216); word(svg, p[0], p[1], 32, "var(--c2)", k); }
+          if (k % 5 === 0) { p = pt(k * 6, 222); word(svg, p[0], p[1], 38, "var(--c2)", k); }
           else if (k > s.count - s.count % 5) { p = pt(k * 6, 199); el(svg, "circle", { cx: p[0], cy: p[1], r: 7, fill: "var(--c2)" }); }
         }
         var hand = function (deg, r, color, width, faded) {
@@ -420,7 +420,8 @@
       ".sh { position: absolute; inset: 0; z-index: 20; container-type: size; background: var(--bg); }" +
       ".sh-in { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: min(10px, 2cqh); padding: min(16px, 3cqh) 14px; background: var(--card); border: 1px solid var(--line); border-radius: 24px; }" +
       ".sh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-size: clamp(1rem, 5cqmin, 1.6rem); }" +
-      ".sh-head span { margin-left: auto; color: var(--muted); font-size: .85em; }" +
+      ".sh-head b .op { color: var(--accent); } .sh-head b .op.dot { display: inline-block; transform: scale(1.45); }" +
+      ".sh-head > span { margin-left: auto; color: var(--muted); font-size: .85em; }" +
       ".sh-head .read-btn { position: static; margin: -8px -4px -8px 0; }" +
       ".sh-bars { display: flex; gap: 6px; } .sh-bars i { flex: 1; height: 5px; border-radius: 3px; background: var(--chip); } .sh-bars i.on { background: var(--c1); }" +
       ".sh-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }" +
@@ -521,7 +522,7 @@
     speak.setAttribute("aria-label", Loopy.t("readQuestion"));
     var all = steps(o.game, o.note, look);
     all.forEach(function () { bars.appendChild(document.createElement("i")); });
-    head.append(Loopy.el("b", "", name), count, speak);
+    head.append(Loopy.sum(Loopy.el("b"), name), count, speak);
     pic.appendChild(svg);
     body.append(pic, say);
     nav.append(prev, go);

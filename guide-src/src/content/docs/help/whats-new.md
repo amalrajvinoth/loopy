@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 29 December 2026
+
+- **Show me.** Got a sum wrong? Tap **Show me** and see the way in pictures, one step at a time. In Plus and Minus, Times and Share, What Time Is It? and Pizza Fractions. [Try again](/loopy/guide/playing/try-again/).
+
 ## 27 December 2026
 
 - **Again.** Got one wrong? Tap **Again** to try the same question right away. Get it right for a star. Not in Today's 10 yet. [Try again](/loopy/guide/playing/try-again/).
