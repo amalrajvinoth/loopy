@@ -48,6 +48,7 @@ function check(game, note, want, more, look) {
   if (all.length < 2 || all.length > 5) fail(note, all.length + " steps");
   for (const s of all) {
     if (!s.say || /\{|undefined|NaN|\bsh[A-Z]/.test(s.say + s.sum)) fail(note, "bad sentence: " + s.say + " " + s.sum);
+    if (/^1 (are|sind)|(are|sind) 1\.|\b1\s(dots|rows|hundreds|tens|ones|minutes|Punkte|Reihen|Minuten)\b/.test(s.say)) fail(note, "one is not many: " + s.say);
     // 14 words at most; the list of numbers in "Count row by row" is not counted.
     if (words(s.say.replace(/(\d+, )+\d+\.$/, "")) > 14) fail(note, "long sentence: " + s.say);
     sums(note, s.sum); sums(note, s.say.replace(/\.$/, ""));

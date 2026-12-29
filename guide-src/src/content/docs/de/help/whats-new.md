@@ -10,7 +10,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 29. Dezember 2026
 
-- **Zeig mir.** Falsch gerechnet? Tippe auf **Zeig mir** und sieh den Weg in Bildern, einen Schritt nach dem anderen. Bei Plus und Minus, Mal und Teilen, Wie spät ist es? und Pizza-Brüche. [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
+- **Zeig mir.** Falsch gerechnet? Bei vielen Aufgaben gibt es jetzt **Zeig mir**: Sieh den Weg in Bildern, einen Schritt nach dem anderen. Bei Plus und Minus, Mal und Teilen, Wie spät ist es? und Pizza-Brüche. [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
 
 ## 27. Dezember 2026
 

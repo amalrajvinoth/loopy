@@ -8,15 +8,15 @@
     en: {
       shOf: "{n} of {m}", shBack: "Back", shStep: "Next step", shTry: "Now you try", shAnd: " and ", shNothing: "Nothing",
       shH1: "1\u00a0hundred", shH: "{n}\u00a0hundreds", shT1: "1\u00a0ten", shT: "{n}\u00a0tens", shO1: "1\u00a0one", shO: "{n}\u00a0ones",
-      shIs: "{n} is {parts}.", shSwapT: "You can't take {b} from {a}. Swap 1\u00a0ten for 10\u00a0ones.",
+      shIs: "{n} is {parts}.", shIs1: "1 is {parts}.", shSwapT: "You can't take {b} from {a}. Swap 1\u00a0ten for 10\u00a0ones.",
       shSwapH: "You can't take {b} from {a}. Swap 1\u00a0hundred for 10\u00a0tens.", shNoTens: "You can't take {b} from {a}. No tens? Swap 1\u00a0hundred for 10\u00a0tens.",
       shAway: "Take away {parts}.", shLeft: "{parts} are left.", shLeft1: "{parts} is left.", shNone: "Nothing is left.",
       shBoth: "Here are {a} and {b}.", shTogether: "Put them together: {parts}.", shUpO: "Swap 10\u00a0ones for 1\u00a0ten.",
       shUpT: "Swap 10\u00a0tens for 1\u00a0hundred.", shCount: "Count: {parts}.",
       shRows: "{a} {x} {b} means {a}\u00a0rows of {b}.", shRow: "1 {x} {b} means 1\u00a0row of {b}.", shSplit: "Split the {a}\u00a0rows into {x} and {y}.",
-      shByRow: "Count row by row: {list}.", shSo: "So there are {n}\u00a0dots.",
-      shDots: "Here are {n}\u00a0dots.", shShare: "Share them into {b} equal rows.", shShare1: "Put them all into 1\u00a0row.",
-      shEach: "Each row gets {n}.",
+      shByRow: "Count row by row: {list}.", shSo: "So there are {n}\u00a0dots.", shSo1: "So there is 1\u00a0dot.",
+      shDots: "Here are {n}\u00a0dots.", shDots1: "Here is 1\u00a0dot.", shShare: "Share them into {b} equal rows.", shShare1: "Put them all into 1\u00a0row.", shShareIt: "Put it into 1\u00a0row.",
+      shEach: "Each row gets {n}.", shEach1: "Each row gets 1.",
       shWhat: "What time is it?", shOn: "The short hand points to {h}: the hour is\u00a0{h}.",
       shPast: "The short hand is past {h}, not yet {n}: the hour is\u00a0{h}.",
       shNear: "The short hand is almost at {n}, not there yet: the hour is\u00a0{h}.", shZero: "The long hand is on 12: no minutes.",
@@ -41,15 +41,15 @@
     de: {
       shOf: "{n} von {m}", shBack: "Zurück", shStep: "Weiter", shTry: "Jetzt du", shAnd: " und ", shNothing: "Nichts",
       shH1: "1\u00a0Hunderter", shH: "{n}\u00a0Hunderter", shT1: "1\u00a0Zehner", shT: "{n}\u00a0Zehner", shO1: "1\u00a0Einer", shO: "{n}\u00a0Einer",
-      shIs: "{n} sind {parts}.", shSwapT: "{b} von {a} geht nicht. Tausche 1\u00a0Zehner gegen 10\u00a0Einer.",
+      shIs: "{n} sind {parts}.", shIs1: "1 ist {parts}.", shSwapT: "{b} von {a} geht nicht. Tausche 1\u00a0Zehner gegen 10\u00a0Einer.",
       shSwapH: "{b} von {a} geht nicht. Tausche 1\u00a0Hunderter gegen 10\u00a0Zehner.", shNoTens: "{b} von {a} geht nicht. Kein Zehner da? Tausche 1\u00a0Hunderter gegen 10\u00a0Zehner.",
       shAway: "Nimm {parts} weg.", shLeft: "{parts} bleiben übrig.", shLeft1: "{parts} bleibt übrig.", shNone: "Es bleibt nichts übrig.",
       shBoth: "Das sind {a} und {b}.", shTogether: "Leg alles zusammen: {parts}.", shUpO: "Tausche 10\u00a0Einer gegen 1\u00a0Zehner.",
       shUpT: "Tausche 10\u00a0Zehner gegen 1\u00a0Hunderter.", shCount: "Zähle: {parts}.",
       shRows: "{a} {x} {b} heißt: {a}\u00a0Reihen mit je {b}.", shRow: "1 {x} {b} heißt: 1\u00a0Reihe mit {b}.", shSplit: "Teile die {a}\u00a0Reihen in {x} und {y}.",
-      shByRow: "Zähle Reihe für Reihe: {list}.", shSo: "Also sind es {n}\u00a0Punkte.",
-      shDots: "Das sind {n}\u00a0Punkte.", shShare: "Verteile sie gleichmäßig auf {b}\u00a0Reihen.", shShare1: "Leg alle in 1\u00a0Reihe.",
-      shEach: "In jeder Reihe sind {n}.",
+      shByRow: "Zähle Reihe für Reihe: {list}.", shSo: "Also sind es {n}\u00a0Punkte.", shSo1: "Also ist es 1\u00a0Punkt.",
+      shDots: "Das sind {n}\u00a0Punkte.", shDots1: "Das ist 1\u00a0Punkt.", shShare: "Verteile sie gleichmäßig auf {b}\u00a0Reihen.", shShare1: "Leg alle in 1\u00a0Reihe.", shShareIt: "Leg ihn in 1\u00a0Reihe.",
+      shEach: "In jeder Reihe sind {n}.", shEach1: "In jeder Reihe ist 1.",
       shWhat: "Wie spät ist es?", shOn: "Der kurze Zeiger zeigt auf die {h}: die Stunde ist\u00a0{h}.",
       shPast: "Der kurze Zeiger steht zwischen der {h} und der {n}: die Stunde ist\u00a0{h}.",
       shNear: "Der kurze Zeiger ist fast bei der {n}: die Stunde ist noch\u00a0{h}.", shZero: "Der lange Zeiger steht auf der 12: keine Minuten.",
@@ -85,7 +85,9 @@
     var last = list.pop();
     return list.length ? list.join(", ") + t("shAnd") + last : last;
   }
-  var tens = function (n) { return t(n === 1 ? "shT1" : "shT", { n: n }); };
+  var tens = function (n) { return one("shT", n); };
+  // "1 dot", not "1 dots": the keys that end in 1 are the sentences for one.
+  var one = function (key, n) { return t(n === 1 ? key + "1" : key, { n: n }); };
   function plusMinus(op, a, b) {
     var x = digits(a), y = digits(b), out = [], sum = a + " " + Loopy.sign(op) + " " + b + " = " + (op === "add" ? a + b : a - b);
     var step = function (say, groups, extra) { out.push({ say: say, sum: extra || "", groups: groups }); };
@@ -106,7 +108,7 @@
       return out;
     }
     var h = x.slice();
-    step(t("shIs", { n: a, parts: parts(x) }), [pile(x)]);
+    step(t(a === 1 ? "shIs1" : "shIs", { n: a, parts: parts(x) }), [pile(x)]);
     var swap = function (i, say) { // one from the place left of i becomes ten in place i
       var p = pile(h);
       p[i - 1] = [h[i - 1] - 1, 0, 0, 1];
@@ -121,8 +123,8 @@
     if (h[1] < y[1]) swap(1, t("shSwapH", { a: tens(h[1]), b: tens(y[1]) }));
     var left = [h[0] - y[0], h[1] - y[1], h[2] - y[2]];
     step(t("shAway", { parts: parts(y) }), [left.map(function (n, i) { return [n, 0, y[i], 0]; })]);
-    var n = left[0] + left[1] + left[2], one = n === 1;
-    step(n ? t(one ? "shLeft1" : "shLeft", { parts: parts(left) }) : t("shNone"), [pile(left)], sum);
+    var n = left[0] + left[1] + left[2];
+    step(n ? t(n === 1 ? "shLeft1" : "shLeft", { parts: parts(left) }) : t("shNone"), [pile(left)], sum);
     return out;
   }
   // Times and Share: rows is how many dots each row holds; from row `split` on they take the second colour.
@@ -133,9 +135,9 @@
     var step = function (say, rows, extra, more) { out.push(Object.assign({ say: say, sum: extra || "", rows: rows }, more)); };
     if (op === "div") {
       var q = a / b;
-      step(t("shDots", { n: a }), fill(a, 10));
-      step(t(b === 1 ? "shShare1" : "shShare", { b: b }), same(b, q));
-      step(t("shEach", { n: q }), same(b, q), a + sign + b + " = " + q, { mark: 1 });
+      step(one("shDots", a), fill(a, 10));
+      step(t(a === 1 ? "shShareIt" : b === 1 ? "shShare1" : "shShare", { b: b }), same(b, q));
+      step(one("shEach", q), same(b, q), a + sign + b + " = " + q, { mark: 1 });
       return out;
     }
     var all = same(a, b), sum = a + sign + b + " = " + a * b;
@@ -148,7 +150,7 @@
       var list = all.map(function (_, i) { return (i + 1) * b; });
       step(t("shByRow", { list: list.join(", ") }), all, "", { count: list });
     }
-    step(t("shSo", { n: a * b }), all, sum, a > 5 ? { split: x } : {});
+    step(one("shSo", a * b), all, sum, a > 5 ? { split: x } : {});
     return out;
   }
   // What Time Is It? The note is "9:35", or "21:35" / "03:27" in 24-hour time.
@@ -480,7 +482,7 @@
     Loopy.speech.stop();
     removeEventListener("keydown", keys, true);
     removeEventListener("resize", resize);
-    document.removeEventListener("click", speaker);
+    document.removeEventListener("click", tapped);
     o.behind.forEach(function (e) { e.inert = false; });
     o.panel.remove();
     if (focus) o.from.focus({ preventScroll: true });
@@ -503,7 +505,10 @@
     else if (e.key === "ArrowRight") { if (open.at < open.all.length - 1) show(open.at + 1); }
     else if (e.key === "Enter" && !(on instanceof HTMLButtonElement)) { e.preventDefault(); forth({ detail: 0 }); }
   }
-  function speaker() { if (open) open.speak.hidden = !canRead(); } // also after a tap on Read aloud in Settings
+  function speaker() { if (open) open.speak.hidden = !canRead(); }
+  function readNow() { open.turn++; Loopy.speech.say(text()); } // a tap: now, and the reading that waits for the tone is off
+  // Read aloud turned on in Settings: its button starts the question behind the panel, so the step takes over at once.
+  function tapped() { if (!open) return; var off = open.speak.hidden; speaker(); if (off && !open.speak.hidden) readNow(); }
   function resize() { if (open) { picture(); show(open.at, true); } }
   /** @param {{ game: string, note: string, from: HTMLElement, done: (keyboard: boolean) => void }} o */
   function start(o) {
@@ -539,10 +544,10 @@
     behind.forEach(function (e) { e.inert = true; });
     prev.addEventListener("click", back);
     go.addEventListener("click", forth);
-    speak.addEventListener("click", function () { Loopy.speech.say(text()); });
+    speak.addEventListener("click", readNow);
     addEventListener("keydown", keys, true);
     addEventListener("resize", resize);
-    document.addEventListener("click", speaker);
+    document.addEventListener("click", tapped);
     speaker();
     // The sentence takes its room first, so the picture is measured in what is left.
     say.textContent = all[0].say;

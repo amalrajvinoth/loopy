@@ -10,7 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 29 December 2026
 
-- **Show me.** Got a sum wrong? Tap **Show me** and see the way in pictures, one step at a time. In Plus and Minus, Times and Share, What Time Is It? and Pizza Fractions. [Try again](/loopy/guide/playing/try-again/).
+- **Show me.** Got a sum wrong? Many now have a **Show me** button: see the way in pictures, one step at a time. In Plus and Minus, Times and Share, What Time Is It? and Pizza Fractions. [Try again](/loopy/guide/playing/try-again/).
 
 ## 27 December 2026
 
