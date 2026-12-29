@@ -14,6 +14,8 @@
 //   4. A German browser with no saved language starts loopy in German; a saved English choice wins.
 //   5. A link with #lang=de (or #lang=en), as in the WhatsApp invite, opens in that language, keeps it, takes the
 //      hint off the address, works on the other pages too and still gives a new visitor the welcome sheet.
+//   6. A child who comes back, on a small phone (360×640): with Carry on and Try again both showing, a full row of
+//      games is on the first screen, in English and in German, and no word leaves its card.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -166,6 +168,37 @@ check(await E.page.evaluate(() => document.documentElement.lang) === "en", "#lan
 await E.page.goto(BASE + "#lang=fr");
 check(await E.page.evaluate(() => document.documentElement.lang) === "en", "an unknown language changes nothing");
 await E.ctx.close();
+
+// 6. The games come first for a child who comes back (issue #612).
+console.log("6. Coming back on a small phone");
+for (const lang of ["en", "de"]) for (const full of [false, true]) {
+  // full: the tallest cards, a long name, two children, and Today's 10 done on a day streak.
+  const F = await fresh({ viewport: { width: 360, height: 640 } });
+  await F.ctx.addInitScript(l => { localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.hello", '{"w":1}'); }, lang);
+  await F.page.goto(BASE);
+  await F.page.evaluate(full => {
+    if (full) { Loopy.kids.create("Maximilian"); Loopy.daily.finish(); }
+    Loopy.store.set("loopy.last", full ? "geography/flags-capitals/" : "math/times-share/");
+    Loopy.rewards.correct("plus-minus");
+    Loopy.rewards.wrong("plus-minus", { q: "7 + 5", a: "12", y: "11", k: "add", r: "add:7+5" });
+  }, full);
+  await F.page.reload();
+  const at = await F.page.evaluate(() => {
+    document.getElementById("moved").hidden = true; // the card of an old address, which the test server is
+    const box = e => e.getBoundingClientRect(), shown = e => e.getClientRects().length > 0;
+    const cards = ["carry", "again", "today"].map(id => document.getElementById(id));
+    return {
+      two: shown(cards[0]) && shown(cards[1]) && box(cards[0]).top === box(cards[1]).top,
+      row: Math.max(...[...document.querySelectorAll("#list .quiz.game")].slice(0, 3).map(e => box(e).bottom)),
+      out: cards.flatMap(c => [...c.querySelectorAll("*")].filter(e => shown(e) && box(e).right > box(c).right - 3).map(e => e.textContent)),
+    };
+  });
+  const who = lang + (full ? ", streak and long name" : "");
+  check(at.two, `${who}: Carry on and Try again share one row`);
+  check(at.row <= 640, `${who}: the first row of games is on the first screen (ends at ${Math.round(at.row)} of 640)`);
+  check(!at.out.length, `${who}: every word stays in its card` + (at.out.length ? ": " + at.out.join(" | ") : ""));
+  await F.ctx.close();
+}
 
 await browser.close();
 server.close();

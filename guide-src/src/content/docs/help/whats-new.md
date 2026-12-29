@@ -14,6 +14,11 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 27 December 2026
 
+- **How it's going is shorter on a phone.** Each game has a **Play** button beside its name, and last week shows only if the game was played then. [The grown-ups page](/loopy/guide/grown-ups/grown-ups-page/).
+- **Bigger questions on a phone held sideways.** The question card fills its half of the screen, and the words and pictures in it are bigger.
+- **The first-time tip stays out of the way.** The bubble that says what to tap no longer covers a key, a word or a picture. [First minutes](/loopy/guide/start/first-minutes/).
+- **The games come first on a phone.** **Carry on** and **Try again** sit side by side at the top of the home page, and **Today's 10** is shorter. You see the first games without scrolling. [Try again and Carry on](/loopy/guide/playing/try-again/).
+- **Today's 10 is easier to read** on tablets and computers. The question fills the card, and three answers sit one under the other. [Today's 10](/loopy/guide/games/todays-10/).
 - **Again.** Got one wrong? Tap **Again** to try the same question right away. Get it right for a star. Not in Today's 10 yet. [Try again](/loopy/guide/playing/try-again/).
 
 ## 24 December 2026

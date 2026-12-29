@@ -12,6 +12,8 @@
 //                      by the card or box that holds it
 //   after a wrong      the same, with the explanation showing (the longest text in a game)
 //   after the last step  Life Cycles only: the chains done, the why-lines showing (at level 4, two chains in four rounds)
+//   the other nine     Today's 10 only: every question of the round, fresh and after a wrong answer, because they come from
+//                      ten games; three answers sit in one column, the three signs in one row (issue #613)
 //   Settings open      nothing goes past the left or right edge (the page may scroll down here, by design)
 import http from "node:http";
 import fs from "node:fs";
@@ -175,6 +177,19 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
           const nx = page.locator("#next");
           if (await nx.isEnabled()) await nx.click();
         }
+      }
+      if (game === "mix/daily-mix/") for (let q = 1; ; q++) {
+        const state = `question ${q}, ${await page.evaluate(() => document.body.dataset.q)}`;
+        const boxes = await page.evaluate(() => [...document.querySelectorAll("#choices button")].map(b => { const r = b.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), t: b.textContent }; }));
+        const signs = boxes.every(b => /^[<=>]$/.test(b.t));
+        if (boxes.length === 3 && new Set(boxes.map(b => signs ? b.y : b.x)).size !== 1) found.push(`${state}: three ${signs ? "signs are not in one row" : "answers are not in one column"}`);
+        if (q > 1) {
+          report(state, await page.evaluate(measure, "fresh"));
+          await wrong.first().click(); await page.waitForTimeout(100);
+          report(`${state}, after a wrong answer`, await page.evaluate(measure, "wrong"));
+        }
+        if (q === 10) break;
+        await page.click("#next"); await page.waitForTimeout(100);
       }
       const gear = page.locator("#settings-toggle");
       if (await gear.count() && await gear.isVisible()) {

@@ -101,7 +101,7 @@ Right after an update, the site's servers can still hand out an old file for a f
 node tools/e2e/hello.mjs
 ```
 
-A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. CI runs it with the switch test.
+A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. A child who comes back on a 360 × 640 phone sees a full row of games on the first screen, with Carry on and Try again side by side. CI runs it with the switch test.
 
 `class.mjs` checks class codes (in testing) against the real server code with the real class tables:
 
@@ -148,7 +148,7 @@ node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
 7. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no saved choice, so at 5 the Little home is still there; "off" is never changed; a child of 5 with no choice gets the normal home.
 8. The front door `little/` and `little/de/`: a named child with stars, a child with "off" and a child of 6 change nothing in localStorage (the German page only saves the language); a new device shows Age 3, 4 and 5, says nothing before a tap, then writes only the age and `loopy.little`, and opens the Little home; a Little child lands on the Little home; both views fit the eight sizes in English and German with taps of 64px or more; `sitemap.xml` lists both pages with the hreflang pair.
-9. Pairs and More or Fewer: 6, 8 and 12 cards and the two groups fit the eight sizes (fresh and after a wrong answer, taps 64px or more). A pair found earns a star and a dot, two cards that do not match turn back by themselves and log one row per board with a rebuild note, Try again deals the same pictures again, "Not quite" is said the first time and not the second, German, the levels by age, the practise links, the stars code and the keyboard.
+9. Pairs and More or Fewer: 6, 8 and 12 cards and the two groups fit the eight sizes (fresh and after a wrong answer, taps 64px or more). A pair found earns a star and a dot, two cards that do not match turn back by themselves and log one row per board with a rebuild note, Try again deals the same pictures again, "Not quite" is said the first time and not the second, German, the levels by age, the practise links, the stars code and the keyboard. The first-time hint shows in all six Little games and covers no button, words or picture, at the eight sizes in English and German.
 
 A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 
@@ -160,7 +160,7 @@ A headless browser has no voice, so the test gives it one; without a voice the s
 node tools/e2e/taskbar.mjs            # GAME=chess-puzzles for one game
 ```
 
-Chrome on Android draws a home screen app under the system's bar at the bottom and can say the bar is 0px tall. So loopy keeps a floor under every game (`--safe-bottom` in `src/loopy.css`). Headless Chrome cannot be a home screen app, so the test's server turns that rule on. Then, at 390 × 844 (a 24px gesture bar) and at 720 × 1112, 820 × 1180 and 1180 × 820 (a 48px tablet taskbar), it checks that no button, field or problem card ends under the bar, and that the page does not scroll. It came from issue #366: on an Android tablet the taskbar covered Clue and Skip in Chess Puzzles. CI runs it in a part of its own when a game or a shared file changes. On a pull request `PAGES` keeps only the games the change touches (`""` in the list is the Little home), so a change to one game opens that game only.
+Chrome on Android draws a home screen app under the system's bar at the bottom and can say the bar is 0px tall. So loopy keeps a floor under every game (`--safe-bottom` in `src/loopy.css`). Headless Chrome cannot be a home screen app, so the test's server turns that rule on. Then, at 390 × 844 (a 24px gesture bar), at 720 × 1112, 820 × 1180 and 1180 × 820 (a 48px tablet taskbar), and at 360 × 640 and 844 × 390 (a short phone, upright and on its side), it checks that no button, field or problem card ends under the bar, that the page does not scroll, and that the first-time hint shows in every game and covers no button, field, words or picture (issue #372). In Flags and Capitals and Count Along it also presses each button near its top and bottom edge while the hint shows: the tap must reach that button. It came from issue #366: on an Android tablet the taskbar covered Clue and Skip in Chess Puzzles. CI runs it in a part of its own when a game or a shared file changes. On a pull request `PAGES` keeps only the games the change touches (`""` in the list is the Little home), so a change to one game opens that game only.
 
 ## Sign-in card test
 
@@ -208,7 +208,7 @@ GAME=times-share SIZE=360x640 LANG=de node tools/e2e/fit.mjs   # one game, one s
 SHARD=1/3 node tools/e2e/fit.mjs                         # a third of the games
 ```
 
-Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
+Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. Today's 10 is measured on all ten questions, and its three answers must sit in one column (the three signs in one row). It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
 
 ## Two windows test
 
@@ -222,7 +222,7 @@ Window B opens first. Window A earns 3 stars, then window B earns 2. Both window
 
 ## Levels test
 
-`levels.mjs` checks that levels follow the child, in Make 10 and Times Tables Sprint:
+`levels.mjs` checks that levels follow the child, in Make 10 and Times Tables Sprint, and the game cards of How it's going on a phone:
 
 ```sh
 node tools/e2e/levels.mjs
