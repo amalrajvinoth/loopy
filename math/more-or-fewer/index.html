@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BiUly86s9GDLm9kT9kuptNsk/U7OfmbW96Kkyc/0ZW0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-erG72kchAZ5kGfChcBBVPtMrjrUHFDvQUqIsW7Zmb20='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-U8Q7FO1NbLv7dGCC1OhRM0iAkjoIQQcJVIefGqeC/fY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-NY+aFIvkO+FH4EbHc1MejTuvmnnumgFrs1NXdEz5t/c='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -43,10 +43,6 @@
 .lt-ans.mf-ans { flex: 1 1 0; min-height: 0; height: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; align-content: stretch; padding-bottom: 6px; }
 @media (orientation: landscape) { .lt-ans.mf-ans { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); } }
 .lt-ans.mf-ans button { position: relative; height: 100%; container-type: size; padding: 8px; font-size: 1rem; }
-/* The first-time hint sits in an empty band at the card's bottom edge, so it covers no picture and no group; the band goes with the bubble. */
-.lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 84px); }
-/* A phone on its side: the card is wide, so the bubble takes one line and a smaller band leaves the groups their 64px taps. */
-@media (orientation: landscape) and (max-height: 500px) { .lt-card.mf-card.mf-hinted { padding-bottom: calc(var(--card-pad) + 46px); } }
 /* Settings open (grown-up view): the page scrolls, so the groups keep a height of their own instead of sharing what is left. */
 html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-card.mf-card { min-height: 0; }
 html:not(.lt-locked) .lt-page:has(#settings-panel:not([hidden])) .lt-ans.mf-ans { flex: none; min-height: max(320px, 55dvh); }
@@ -154,12 +150,6 @@ Loopy.addStrings({
   const sp = ui.speaker(askEl, () => text(current));
   const dots = ui.dots($("dots"), ROUND);
   askEl.append(signEl, qEl);
-  // The first-time hint needs an empty band at the card's bottom. It is there from the first paint and goes at the
-  // first tap or key (when the bubble goes too), never by itself, so the groups never jump while a child looks.
-  if (Loopy.hint && Loopy.hint.fresh()) {
-    $("card").classList.add("mf-hinted");
-    ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, () => $("card").classList.remove("mf-hinted"), { capture: true, once: true }));
-  }
 
   let current = null, recent = [], answered = false, missed = false, timer = 0, focusBack = false;
   let done = 0, rights = 0, misses = 0, streak = 0, stepped = false;
