@@ -5,7 +5,7 @@
 (function () {
   var Loopy = window.Loopy;
   Loopy.addStrings({
-    en: { prWeekTitle: "{name}'s week at loopy", prWeekTitleNo: "This week at loopy", prWeekDates: "{a} to {b}", prStatAnswers: "answers", prStatRight: "right",
+    en: { prSavePic: "Save picture", prWeekTitle: "{name}'s week at loopy", prWeekTitleNo: "This week at loopy", prWeekDates: "{a} to {b}", prStatAnswers: "answers", prStatRight: "right",
       prStatRightUp: "right, up from {p}%", prStatRightDown: "right, down from {p}%", prStatDays: "days played", prStatStars: "stars",
       prAllRight: "{game}: every answer right.", prMostRight: "{game}: {r} of {n} right.", prGoodNone: "Play a bit more this week to fill this line.",
       prPracNone: "Nothing missed this week.", prMaking: "Making the picture…", prNoPic: "This browser cannot make the picture. Print instead.",
@@ -14,7 +14,7 @@
       prSaved: "Saved to your pictures or downloads.", prSheetMaking: "Making the sheet…", prSheetGo: "Print the sheet",
       prSheetReady: "The sheet is ready. Tap Print the sheet.", prSheetTitle: "Practice sheet", prSheetTitleKid: "Practice sheet for {name}",
       prSheetHow: "20 problems of the kinds missed most. Answers on the last page." },
-    de: { prWeekTitle: "{name}s Woche bei loopy", prWeekTitleNo: "Diese Woche bei loopy", prWeekDates: "{a} bis {b}", prStatAnswers: "Antworten",
+    de: { prSavePic: "Bild speichern", prWeekTitle: "{name}s Woche bei loopy", prWeekTitleNo: "Diese Woche bei loopy", prWeekDates: "{a} bis {b}", prStatAnswers: "Antworten",
       prStatRight: "richtig", prStatRightUp: "richtig, vorher {p}%", prStatRightDown: "richtig, vorher {p}%", prStatDays: "Tage gespielt",
       prStatStars: "Sterne", prAllRight: "{game}: alles richtig.", prMostRight: "{game}: {r} von {n} richtig.",
       prGoodNone: "Spielt diese Woche noch ein bisschen, dann steht hier etwas.", prPracNone: "Diese Woche nichts falsch.", prMaking: "Bild wird gemacht…",
