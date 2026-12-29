@@ -153,16 +153,16 @@ for (const s of SCREENS) {
 // the tap is over (issue #372). Flags and Capitals shrinks its card for the hint, Count Along keeps a band for it.
 for (const [game, w, h, sel] of [["geography/flags-capitals/", 390, 844, "#choices button"], ["math/count-along/", 844, 390, ".lt-card button"]]) {
   if (!GAMES.includes(game)) continue;
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", serviceWorkers: "block" }), missed = [];
-  await ctx.addInitScript(() => { try { localStorage.setItem("loopy.hello", '{"w":1}'); localStorage.setItem("loopy.lang", "de"); } catch (e) { /* no storage */ } });
-  // The same question at every load, so every button gets its two taps (Count Along would show another number of pictures).
-  await ctx.addInitScript(() => { let s = 987654321; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; });
-  const page = await ctx.newPage();
+  const missed = [];
   let n = 1, taps = 0;
   for (let i = 0; i < n; i++) for (const at of [0.06, 0.94]) {
-    // A fresh child each time, so the hint shows again.
-    await page.goto(BASE + "privacy/");
-    await page.evaluate(() => localStorage.clear());
+    // A fresh child each time, so the hint shows again: a new browser profile. localStorage.clear() is not enough, the
+    // browser can write the last page's save after it, and then the child has already played.
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", serviceWorkers: "block" });
+    await ctx.addInitScript(() => { try { localStorage.setItem("loopy.hello", '{"w":1}'); localStorage.setItem("loopy.lang", "de"); } catch (e) { /* no storage */ } });
+    // The same question at every load, so every button gets its two taps (Count Along would show another number of pictures).
+    await ctx.addInitScript(() => { let s = 987654321; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; });
+    const page = await ctx.newPage();
     await page.goto(BASE + game);
     await page.waitForSelector("body > .loopy-hint", { state: "attached" });
     await page.waitForTimeout(1300);
@@ -174,7 +174,7 @@ for (const [game, w, h, sel] of [["geography/flags-capitals/", 390, 844, "#choic
       return { n: all.length, x: r.left + r.width / 2, y: r.top + r.height * at };
     }, [sel, i, at]);
     n = spot.n;
-    if (spot.x === undefined) { missed.push(`button ${i + 1} is not there`); break; }
+    if (spot.x === undefined) { missed.push(`button ${i + 1} is not there`); await ctx.close(); break; }
     taps++;
     await page.mouse.move(spot.x, spot.y);
     await page.mouse.down();
@@ -182,11 +182,11 @@ for (const [game, w, h, sel] of [["geography/flags-capitals/", 390, 844, "#choic
     await page.mouse.up();
     const hit = await page.evaluate(() => window.hit);
     if (hit !== i) missed.push(`button ${i + 1} at ${Math.round(at * 100)}% gave ${hit === undefined ? "no tap" : hit < 0 ? "no button" : "button " + (hit + 1)}`);
+    await ctx.close();
   }
   const where = `${game} at ${w}×${h}: the first tap reaches its button (${taps} taps, ${n} buttons)`;
   if (n < 2 || taps !== 2 * n) missed.push("not every button got its two taps");
   if (missed.length) { problems.push(where); console.log(`  FAIL ${where}\n         ${missed.join("\n         ")}`); } else console.log(`  ok   ${where}`);
-  await ctx.close();
 }
 
 await browser.close();
