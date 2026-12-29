@@ -37,4 +37,4 @@ Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, E
 
 ## Zeig mir
 
-Nach einer falschen Antwort zeichnet **Zeig mir** den Weg zum Ergebnis, ein Bild nach dem anderen. Den Knopf gibt es bei Plus und Minus (Zahlen bis 999), Mal und Teilen (Reihen bis 12 · 12), Wie spät ist es? und Pizza-Brüche. Mit **Weiter** geht es vor, mit **Zurück** zurück. Beim letzten Schritt steht **Jetzt du**: Dieselbe Frage kommt wieder. Ist Vorlesen an, wird jeder Schritt vorgelesen.
+Nach einer falschen Antwort zeichnet **Zeig mir** den Weg zum Ergebnis, ein Bild nach dem anderen. Den Knopf gibt es bei Plus und Minus (Zahlen und Ergebnis bis 999), Mal und Teilen (Reihen bis 12 · 12), Wie spät ist es? und Pizza-Brüche. Mit **Weiter** geht es vor, mit **Zurück** zurück. Beim letzten Schritt steht **Jetzt du**: Dieselbe Frage kommt wieder. Sind Vorlesen und der Ton an, wird jeder Schritt vorgelesen.

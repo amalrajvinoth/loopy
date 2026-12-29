@@ -17,7 +17,7 @@ The sum is written in columns, like on paper. It is as big as the card allows, s
 
 ## After a wrong answer
 
-**Again** asks the same question once more. **Show me** draws the way to the answer, one step at a time: bars for tens and dots for ones, with the ten that is swapped in blue. It is there for numbers up to 999. The last step has **Now you try**, which asks the question again.
+**Again** asks the same question once more. **Show me** draws the way to the answer, one step at a time: bars for tens and dots for ones, with the ten that is swapped in blue. It is there for numbers and answers up to 999. The last step has **Now you try**, which asks the question again.
 
 ## Age levels
 

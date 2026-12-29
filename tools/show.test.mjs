@@ -38,7 +38,9 @@ function sums(note, line) {
     if (t[i] === "=" ? Math.abs(d) > 1e-9 : t[i] === ">" ? d <= 1e-9 : d >= -1e-9) fail(note, `"${part}" is not true`);
   }
 }
-function check(game, note, more, look) {
+// want: whether this question should have pictures, worked out by the caller and not by the code under test.
+function check(game, note, want, more, look) {
+  if (has(game, note) !== want) fail(note, want ? "has no button" : "has the button");
   if (!has(game, note)) return false;
   notes++;
   const all = steps(game, note, look);
@@ -61,7 +63,7 @@ const places = (g, k) => g.reduce((t, c, i) => t + c[k] * [100, 10, 1][i], 0);
 const named = s => [...s.matchAll(/(\d+)\s(hundreds?|tens?|ones?|Hunderter|Zehner|Einer)\b/g)].reduce((t, m) => t + m[1] * (/^[hH]/.test(m[2]) ? 100 : /^(t|Z)/.test(m[2]) ? 10 : 1), 0);
 function plusMinus(op, a, b) {
   const note = `${op} ${a} ${b}`, answer = op === "add" ? a + b : a - b;
-  check("plus-minus", note, all => {
+  check("plus-minus", note, true, all => {
     if (!all.at(-1).sum.endsWith("= " + answer)) fail(note, "last sum " + all.at(-1).sum);
     for (const [i, s] of all.entries()) {
       const total = s.groups.reduce((t, g) => t + solid(g), 0), away = s.groups.reduce((t, g) => t + places(g, 2), 0);
@@ -95,7 +97,7 @@ function plusMinus(op, a, b) {
 // ---- Times and Share ----
 function timesShare(op, a, b) {
   const note = `${op} ${a} ${b}`;
-  check("times-share", note, all => {
+  check("times-share", note, op === "mul" ? a <= 12 : a % b === 0 && a / b <= 12, all => {
     const dots = op === "mul" ? a * b : a;
     if (title("times-share", note) !== `${a} ${Loopy.sign(op)} ${b}`) fail(note, "title");
     if (op === "mul") {
@@ -123,7 +125,7 @@ function timesShare(op, a, b) {
 // ---- What Time Is It? ----
 function clock(note) {
   const [h, m] = note.split(":").map(Number);
-  check("clock", note, all => {
+  check("clock", note, true, all => {
     for (const s of all) if (s.clock[0] !== (h % 12 || 12) || s.clock[1] !== m) fail(note, "the hands show " + s.clock);
     if (all[1].count !== m) fail(note, "counts " + all[1].count);
     if (!all.at(-1).sum.includes(note)) fail(note, "last: " + all.at(-1).sum);
@@ -139,7 +141,9 @@ function clock(note) {
 function pizza(type, a, b, c, d) { for (const look of ["pizza", "bar"]) pizzaIn(look, type, a, b, c, d); }
 function pizzaIn(look, type, a, b, c, d) {
   const note = type === "name" ? `name ${a}/${b}` : `${type} ${a}/${b} ${c}/${d}`;
-  check("pizza-fractions", note, all => {
+  const gcd = (x, y) => y ? gcd(y, x % y) : x, D = type === "name" ? b : b * d / gcd(b, d);
+  const want = type === "name" || type === "cmp" && a === c || D <= 24 && (type === "cmp" || a / b + c / d < 1 + 1e-9);
+  check("pizza-fractions", note, want, all => {
     const value = p => (p.p[0] + p.p[1]) / p.d;
     for (const s of all) {
       for (const p of s.pies) {
@@ -157,7 +161,7 @@ function pizzaIn(look, type, a, b, c, d) {
       says(note, all[0].say, b); says(note, last.say, a);
       return;
     }
-    const gcd = (x, y) => y ? gcd(y, x % y) : x, D = b * d / gcd(b, d), A = a * D / b, C = c * D / d;
+    const A = a * D / b, C = c * D / d;
     if (type === "add") {
       if (Math.abs(value(last.pies[0]) - a / b - c / d) > 1e-9) fail(note, "the sum drawn");
       says(note, last.say, A + C, D);

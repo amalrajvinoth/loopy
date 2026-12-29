@@ -47,10 +47,6 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Looks like: conflicts in `loopy.js`, `loopy.css`, `sw.js` or a page's `Content-Security-Policy` line.
 - Fix: `python3 plugins/loopy/scripts/resolve_built.py` (the after_merge hook runs it), then resolve the rest by hand.
 
-## Show me numbers are wrong
-
-`node tools/show.test.mjs` names the note and what is wrong. Fix `src/loopy-show.js` (the steps) or the pattern table in `src/loopy-again.js`; never the test.
-
 ## Chess puzzles check fails
 - Looks like: `tools/chess/build.mjs --check` says puzzles "no longer play through" or files are "out of date".
 - Fix: out of date: run `node tools/chess/build.mjs`, then `python3 tools/build.py`, and commit. A puzzle that no longer plays: the move rules between `// ENGINE START` and `// ENGINE END` in `brain/chess-puzzles/index.html` changed; fix them. New puzzles: `tools/chess/pick.mjs` on a computer that reaches lichess.org (see its top comment).
@@ -292,3 +288,7 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: a card whose content is taller than the card (`overflow: hidden` hides the rest): a picture sized from the window, not the card (Times and Share dots), or a block that cannot shrink (Step by Step's number line). The test measures the real page, so it is right unless the page hides the text on purpose (then mark it `hidden`).
 - Fix: `GAME=<id> SIZE=360x640 LANG=de node tools/e2e/fit.mjs`, look at the picture, let the picture give way first (`flex: 0 1 auto; min-height`) or size it from `card.clientHeight`. Never loosen the test. Run again for every size. (30 Nov 2026)
 
+## Show me numbers are wrong
+- Looks like: `node tools/show.test.mjs` ends with "Show me: N wrong", with lines above it such as `en sub 52 17: step 2 draws 51, not 52` or `has no button`.
+- Cause: a step or a sentence in `src/loopy-show.js` changed, or the table of questions with pictures in `src/loopy-again.js` (`PICS`) no longer fits it.
+- Fix: correct that step, sentence or table; never the test. (29 Dec 2026)

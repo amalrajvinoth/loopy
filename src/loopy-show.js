@@ -464,7 +464,11 @@
     if (s.sum) open.say.appendChild(Loopy.el("b", "", s.sum));
     open.go.textContent = t(i === n - 1 ? "shTry" : "shStep");
     speaker();
-    if (!silent && canRead() && Loopy.sound.isOn()) Loopy.speech.say(text());
+    // After the answer's tone, never over it. A closed panel or another step while it waits cancels this reading.
+    var mine = open;
+    if (!silent && canRead() && Loopy.sound.isOn()) Loopy.sound.quiet(function () {
+      if (open === mine && open.at === i && canRead() && Loopy.sound.isOn()) Loopy.speech.say(text());
+    });
   }
   // keyboard: the tap that closed it came from a key.
   function close(focus) {

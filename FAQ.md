@@ -181,7 +181,7 @@ After a wrong answer, **Again** brings the same question back, empty. Get it rig
 
 ## What does the Show me button do?
 
-After a wrong answer, **Show me** draws the way to the answer, one picture at a time. It is in Plus and Minus (numbers up to 999), Times and Share (tables up to 12 × 12), What Time Is It? and Pizza Fractions. Tap **Next step** to go on and **Back** to go back. The last step has **Now you try**, which brings the same question back. With Read aloud on, each step is read to you.
+After a wrong answer, **Show me** draws the way to the answer, one picture at a time. It is in Plus and Minus (numbers and answers up to 999), Times and Share (tables up to 12 × 12), What Time Is It? and Pizza Fractions. Tap **Next step** to go on and **Back** to go back. The last step has **Now you try**, which brings the same question back. With Read aloud and the sound on, each step is read to you.
 
 ## How do the words hide in Word Trail?
 

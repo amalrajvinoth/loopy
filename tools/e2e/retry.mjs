@@ -432,9 +432,9 @@ async function again(p, game, row, key, fail) {
   if (!await againShows(p)) return fail("no Again button after a wrong answer");
   await fits(p, "en", fail);
   const before = await kept(p), had = await stars(p);
+  if (!SHOW.includes(game) && await p.locator("#show-btn").count()) fail("shows Show me, but is not on the SHOW list");
   // Where there are pictures, the first second go comes from Show me.
   if (SHOW.includes(game) ? !await showMe(p, key, fail) : !await tapAgain(p, key, "Second go", KEYBOARD.includes(game), fail)) return;
-  if (!SHOW.includes(game) && await p.locator("#show-btn").count()) fail("shows Show me, but is not on the SHOW list");
   // Putting one number in order counts as nothing yet, so tap until it shows. A guess that happens to be right
   // ends the question: then there is no third go to test.
   let shows = false;
