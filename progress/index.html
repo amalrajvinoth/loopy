@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/xLsG0fuLJX34SR3UzPIMe79IBi8OJxQCA95nTkPhfg='; style-src 'self' 'sha256-MYwYd909a6CRaNbzRY0GniLMVJMwj5UiuJVg9bGfh4U='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MCpLRvkwC/CkaPws9SwCFFc0CGHg+7LItMyX0esv278='; style-src 'self' 'sha256-m9zxWmKYesr6m60RbtpRz4wonUsw1VcbeABjc08QkdY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -80,7 +80,7 @@ section[hidden] { display: none; }
   .game .lvl { font-size: 0.9rem; line-height: 1.35; }
   .game .play { grid-area: 1 / 2 / span 2; align-self: center; padding: 0 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--chip); text-decoration: none; }
   .game .tip { padding: 0; background: none; font-size: 0.95rem; }
-  .game .weeks .none { display: none; }
+  .none > :nth-child(n+3) { display: none; }
 }
 .misses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .misses h3 { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -98,7 +98,7 @@ section[hidden] { display: none; }
 .quiet p { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
 .btn.danger { border-color: var(--bad); color: var(--bad); background: var(--card); }
 .btn.sure { background: var(--bad); border-color: var(--bad); color: var(--card); }
-.btn:focus-visible, .play:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
+.btn:focus-visible, .play:focus-visible, .pn .go:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
 
 .sum { border: 3px solid var(--c3); box-shadow: 0 6px 0 var(--c3); border-radius: 24px; gap: 8px; }
 .sum .big { font-family: var(--display); font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.15; }
@@ -120,7 +120,6 @@ section[hidden] { display: none; }
 .pn .how { font-size: 0.9rem; }
 .pn .go { grid-row: 1 / span 3; grid-column: 2; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--c1); color: var(--accent-ink, #fff); font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
 .pn .go.soft { background: var(--chip); color: var(--ink); border: 2px solid var(--line); }
-.pn .go:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
 .topic { border-top: 2px solid var(--line); padding: 6px 0; }
 .topic:first-child { border-top: 0; }
 .topic summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
@@ -167,8 +166,7 @@ section[hidden] { display: none; }
   .wrap .bar, .settings-panel, #kid-picker, .week-foot, .sheet-row, .wrap .btn, .wrap button { display: none !important; }
   section, .game { box-shadow: none; break-inside: avoid; }
   html.week-print body > :not(main), html.week-print .wrap > :not(.week) { display: none !important; }
-  html.week-print, html.week-print body { background: #fff !important; }
-  html.week-print .week { --ink: #000; --muted: #444; --chip: #fff; --card: #fff; --c1: #000; --line: #999; box-shadow: none; color: #000; background: #fff; }
+  html.week-print .week { --c1: #000; box-shadow: none; }
   html.week-print .week .stat div { border: 1px solid #999; }
 }
 </style>
@@ -246,7 +244,7 @@ section[hidden] { display: none; }
 Loopy.addStrings({
   en: {
     prTitle: "How it's going · loopy", prHeading: "How it's going", prHeadingKid: "How it's going for {name}", prLead: "For grown-ups. Answers from this device in the last 30 days.",
-    prWeeks: "Game by game", prThis: "This week", prLast: "Last week", prRight: "✓ {n}", prWrong: "✗ {n}",
+    prWeeks: "Game by game", prThis: "This week", prLast: "Last week",
     prRightAria: "{r} right, {w} wrong", prNone: "Not played", prQuiet: "Not played in the last two weeks ({n})",
     prMisses: "Answers to practise", prMissesText: "Wrong answers from the last 30 days, grouped by what they practise, with how this week went. Tap a group to see them, newest first.",
     prRightAns: "Right answer", prTheirs: "Answer given", prNoMisses: "No wrong answers in the last 30 days.",
@@ -266,17 +264,17 @@ Loopy.addStrings({
     prKindRight: "{r} of {n} right this week.", prKindOf: "{r} of {n} right", prKindAria: "{r} of {n} right this week",
     prShare: "Share this week",
     prGoingWell: "Going well", prToPractise: "To practise",
-    prSharePic: "Share picture", prSavePic: "Save picture", prPrint: "Print",
+    prSharePic: "Share picture", prPrint: "Print",
     prBrand: "Learn. Play. Repeat.",
     prSheet: "Print a practice sheet", prSheetFail: "The sheet could not be made. Open a game and print its worksheet from Settings instead.",
-    prStars: "{n} stars", prStar: "1 star", prDays: "{n} days in a row", prDay: "1 day in a row", prBadge: "{name}", prBest: "Best streak: {n}", prGameBest: "Best streak: {n} in a row", prPlay: "Play →",
+    prStars: "{n} stars", prStar: "1 star", prDays: "{n} days in a row", prDay: "1 day in a row", prBest: "Best streak: {n}", prGameBest: "Best streak: {n} in a row", prPlay: "Play →",
     gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gNumberLab: "Number Lab", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colours", gFindShapes: "Find the Shape", gLetters: "Letters", gLifeCycles: "Life Cycles", gPairs: "Pairs", gMoreOrFewer: "More or Fewer",
     tipNone: "Not played this week. A few minutes a day helps.", tipAll: "All right this week. Try a harder level in Settings.",
     tipLast: "Mostly right. Keep going.",
   },
   de: {
     prTitle: "So läuft es · loopy", prHeading: "So läuft es", prHeadingKid: "So läuft es bei {name}", prLead: "Für Erwachsene. Antworten auf diesem Gerät aus den letzten 30 Tagen.",
-    prWeeks: "Spiel für Spiel", prThis: "Diese Woche", prLast: "Letzte Woche", prRight: "✓ {n}", prWrong: "✗ {n}",
+    prWeeks: "Spiel für Spiel", prThis: "Diese Woche", prLast: "Letzte Woche",
     prRightAria: "{r} richtig, {w} falsch", prNone: "Nicht gespielt", prQuiet: "In den letzten zwei Wochen nicht gespielt ({n})",
     prMisses: "Das üben wir noch", prMissesText: "Falsche Antworten aus den letzten 30 Tagen, nach dem geordnet, was sie üben, mit dem Stand dieser Woche. Tippe auf eine Gruppe, die neuesten zuerst.",
     prRightAns: "Richtig", prTheirs: "Gegeben", prNoMisses: "Keine falschen Antworten in den letzten 30 Tagen.",
@@ -296,10 +294,10 @@ Loopy.addStrings({
     prKindRight: "{r} von {n} diese Woche richtig.", prKindOf: "{r} von {n} richtig", prKindAria: "{r} von {n} diese Woche richtig",
     prShare: "Diese Woche teilen",
     prGoingWell: "Läuft gut", prToPractise: "Zum Üben",
-    prSharePic: "Bild teilen", prSavePic: "Bild speichern", prPrint: "Drucken",
+    prSharePic: "Bild teilen", prPrint: "Drucken",
     prBrand: "Lernen. Spielen. Wiederholen.",
     prSheet: "Übungsblatt drucken", prSheetFail: "Das Blatt konnte nicht gemacht werden. Öffnet ein Spiel und druckt dort in den Einstellungen das Arbeitsblatt.",
-    prStars: "{n} Sterne", prStar: "1 Stern", prDays: "{n} Tage hintereinander", prDay: "1 Tag hintereinander", prBadge: "{name}", prBest: "Beste Serie: {n}", prGameBest: "Beste Serie: {n} hintereinander", prPlay: "Spielen →",
+    prStars: "{n} Sterne", prStar: "1 Stern", prDays: "{n} Tage hintereinander", prDay: "1 Tag hintereinander", prBest: "Beste Serie: {n}", prGameBest: "Beste Serie: {n} hintereinander", prPlay: "Spielen →",
     gPlusMinus: "Plus und Minus", gTimesShare: "Mal und Teilen", gTimesSprint: "Einmaleins-Sprint", gClock: "Wie spät ist es?", gSoundSpell: "Anlaut und Endlaut", gDailyMix: "Die 10 von heute", gMake10: "Ergänze bis 10", gBiggerSmaller: "Größer oder kleiner", gPizza: "Pizza-Brüche", gCoinsChange: "Münzen und Wechselgeld", gWordMatch: "Bild und Wort", gSpellIt: "Wörter schreiben", gSentence: "Satzbau", gQuickFacts: "Blitzwissen", gSortIt: "Sortieren", gGraphs: "Diagramme und Daten", gBox: "Malkreuz", gWhereIsIt: "Wo liegt das?", gFlags: "Flaggen und Hauptstädte", gEquation: "Waage", gPercent: "Prozent und Verhältnis", gStep: "Schrittweise rechnen", gShapes: "Formen und Winkel", gCalendar: "Kalender und Datum", gMeasure: "Messen", gNumberLab: "Zahlenlabor", gPatterns: "Zahlenmuster", gTimesGrid: "Einmaleins-Tabelle", gTensOnes: "Zehner und Einer", gEnough: "Reicht das Geld?", gWhichWay: "Welcher Weg?", gClassTest: "Klassenarbeit", gSpellQuiz: "Rechtschreib-Quiz", gWordTrail: "Wortpfad", gWordDetective: "Wortdetektiv", gMyWords: "Meine Wörter", gWordForms: "Wortformen", gReadAnswer: "Lesen und Antworten", gChess: "Schachrätsel", gCountAlong: "Zähl mit", gColours: "Farben", gFindShapes: "Formen finden", gLetters: "Buchstaben", gLifeCycles: "Kreisläufe", gPairs: "Paare", gMoreOrFewer: "Mehr oder weniger",
     tipNone: "Diese Woche nicht gespielt. Ein paar Minuten am Tag helfen.", tipAll: "Diese Woche alles richtig. Probiert in den Einstellungen eine schwerere Stufe.",
     tipLast: "Fast alles richtig. Weiter so.",
@@ -439,7 +437,7 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     const chip = (ic, text) => { const s = el("span", "ic-" + ic); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[ic] + "</svg>"; s.append(text); box.appendChild(s); };
     chip("star", stars === 1 ? t("prStar") : t("prStars", { n: num(stars) }));
     if (day.streak) chip("flame", day.streak === 1 ? t("prDay") : t("prDays", { n: day.streak }));
-    if (badge) chip("medal", t("prBadge", { name: badge.name }));
+    if (badge) chip("medal", badge.name);
     const best = Loopy.rewards.bestStreak();
     if (best) chip("trophy", t("prBest", { n: num(best) }));
   }
@@ -456,10 +454,8 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     }
     if (now.n) {
       const d = before.n ? pct(now) - pct(before) : 0;
-      const tr = el("span", d > 0 ? "up" : d < 0 ? "down" : "",
-        !before.n ? t("prNoLast") : d > 0 ? t("prUp", { p: num(pct(before)) }) : d < 0 ? t("prDown", { p: num(pct(before)) }) : t("prSame"));
-      row.appendChild(tr);
-      row.appendChild(el("span", "", t("prDaysPlayed", { p: num(thisWeek.filter(d => log.days[d]).length), n: num(thisWeek.length) })));
+      const tr = el("span", d > 0 ? "up" : d < 0 ? "down" : "", t(!before.n ? "prNoLast" : d > 0 ? "prUp" : d < 0 ? "prDown" : "prSame", { p: num(pct(before)) }));
+      row.append(tr, el("span", "", t("prDaysPlayed", { p: num(thisWeek.filter(d => log.days[d]).length), n: num(thisWeek.length) })));
     }
     bars.setAttribute("aria-label", t("prBarsAria", { list: t("prBarNone") }));
     if (!month.n) { bars.hidden = true; return; }
@@ -523,8 +519,8 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     if (!c.n) { dd.className = "muted"; dd.textContent = t("prNone"); }
     else {
       dd.setAttribute("aria-label", t("prRightAria", { r: num(c.r), w: num(c.w) }));
-      const ok = el("span", "ok", t("prRight", { n: num(c.r) })), no = el("span", "no", t("prWrong", { n: num(c.w) })), bar = el("span", "split"), fill = el("i");
-      ok.setAttribute("aria-hidden", "true"); no.setAttribute("aria-hidden", "true"); bar.setAttribute("aria-hidden", "true");
+      const ok = el("span", "ok", "✓ " + num(c.r)), no = el("span", "no", "✗ " + num(c.w)), bar = el("span", "split"), fill = el("i");
+      [ok, no, bar].forEach(x => x.setAttribute("aria-hidden", "true"));
       fill.style.width = pct(c) + "%";
       bar.appendChild(fill);
       dd.append(ok, no, bar);
@@ -539,19 +535,14 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     GAMES.forEach(g => {
       const now = totals(thisWeek, g.id), before = totals(lastWeek, g.id);
       if (!now.n && !before.n) { quiet.push(g); return; }
-      const card = el("article", "game"), dl = el("dl", "weeks"), a = el("a", "play", t("prPlay"));
+      const card = el("article", "game"), dl = el("dl", before.n ? "weeks" : "weeks none"), a = el("a", "play", t("prPlay"));
       weekRow(dl, t("prThis"), now);
       weekRow(dl, t("prLast"), before);
-      if (!before.n) for (const x of [...dl.children].slice(2)) x.classList.add("none");
       const tr = trend(now, before);
       a.href = g.path;
       const best = Loopy.rewards.get().best[g.id];
-      card.appendChild(el("h3", "", t(g.name)));
-      const lvl = levelLine(g.id, seen);
-      if (lvl) card.appendChild(lvl);
-      card.appendChild(dl);
-      if (best >= 3) card.appendChild(el("p", "best", t("prGameBest", { n: num(best) })));
-      card.append(el("p", "tip", (tr ? tr + " " : "") + tip(g.id, now)), a);
+      card.append(el("h3", "", t(g.name)), levelLine(g.id, seen) || "", dl, best >= 3 ? el("p", "best", t("prGameBest", { n: num(best) })) : "",
+        el("p", "tip", (tr ? tr + " " : "") + tip(g.id, now)), a);
       box.appendChild(card);
     });
     // Games with no answers in both weeks share one folded line, with a link to each.
@@ -585,16 +576,17 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     all.forEach((g, i) => {
       const li = el("li"), d = el("details", "topic"), s = el("summary"), span = el("span"), c = counted(week[g.k], g.week);
       s.appendChild(el("b", "", kindName(g.k)));
+      const month = g.items.length > g.week ? t("prMonthN", { n: num(g.items.length) }) : "";
       if (c) {
         // Since 24 Oct 2026 the games count right answers per kind too: "7 of 10 right" and a bar.
         const n = c.r + c.w, bar = el("i", "bar"), fill = el("i");
         fill.style.setProperty("--w", Math.round(c.r / n * 100) + "%");
         bar.appendChild(fill);
         span.append(el("b", "", t("prKindOf", { r: num(c.r), n: num(n) })), bar);
-        span.setAttribute("aria-label", t("prKindAria", { r: num(c.r), n: num(n) }) + (g.items.length > g.week ? ", " + t("prMonthN", { n: num(g.items.length) }) : ""));
-        if (g.items.length > g.week) span.appendChild(el("small", "", t("prMonthN", { n: num(g.items.length) })));
+        span.setAttribute("aria-label", t("prKindAria", { r: num(c.r), n: num(n) }) + (month && ", " + month));
+        if (month) span.append(el("small", "", month));
       } else {
-        span.textContent = [g.week ? t("prThisN", { n: num(g.week) }) : "", g.items.length > g.week ? t("prMonthN", { n: num(g.items.length) }) : ""].filter(Boolean).join(" · ");
+        span.textContent = [g.week ? t("prThisN", { n: num(g.week) }) : "", month].filter(Boolean).join(" · ");
       }
       s.appendChild(span);
       d.appendChild(s);
