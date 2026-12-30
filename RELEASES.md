@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-27 | **A wrong answer now helps more.** Seven games say the way to the answer or what was mixed up. For example, which way to look on the map, or a short way to a sum. Read and Answer marks the sentence with the clue. | Flags and Capitals, Where Is It?, Word Match, Spell It, Read and Answer, Measure It, Today's 10 | [#626](https://github.com/amalrajvinoth/loopy/pull/626) |
 | 2026-12-27 | **How it's going is shorter on a phone.** Each game takes much less room, with a **Play** button beside its name. Last week shows only when your child played the game then. | [How it's going](https://loopykids.de/progress/) | [#631](https://github.com/amalrajvinoth/loopy/pull/631) |
 | 2026-12-27 | **Bigger questions on a phone held sideways.** The question card now fills its half of the screen, and the words and pictures in it are bigger. | Most games | [#629](https://github.com/amalrajvinoth/loopy/pull/629) |
 | 2026-12-27 | **The first-time tip stays out of the way.** The bubble that says what to tap no longer covers a key, a word or a picture. When there is no room next to the answers, it sits by the game's title until the first tap. | Every game | [#628](https://github.com/amalrajvinoth/loopy/pull/628) |

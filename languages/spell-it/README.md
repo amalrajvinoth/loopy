@@ -11,6 +11,8 @@ A spelling game. The browser reads a word out loud and shows its picture. The ch
 5. Wrong: the wrong letters turn red. The right spelling then appears under your try, one letter at a time, and the word is read out loud again.
 6. Tap **Next** to go on.
 
+In the line under the boxes, the part you got wrong is underlined, from the first wrong letter to the last.
+
 The pad has every letter the word needs, once, plus a few extra letters. For a double letter, like the "l" in "ball", tap the same key twice.
 
 ## Age levels

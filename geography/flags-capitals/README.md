@@ -10,6 +10,8 @@ A flag game. A flag shows, and the child picks its country from 4 buttons. Older
 4. In **Flags and capitals**, tap **Next** to get the capital question for the same flag: "What is the capital of Germany?"
 5. Tap **Next** to go on. Every right answer earns a star.
 
+After a wrong flag, one more line says what sets the two apart, when there is a clear one. It can be a colour, the way the stripes run, one stripe or a big cross. Like "The flag of Italy has green, this one has blue." After a wrong capital it says whose capital that was: "Rome is the capital of Italy."
+
 **Skip** moves on without answering.
 
 ## Age levels
