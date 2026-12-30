@@ -2015,13 +2015,11 @@ document.documentElement.classList.add("loopy-building");
 // The key also goes on <body data-q>, so the browser test (tools/e2e) can check for repeats.
 window.Loopy.fresh = function (recent, make, keep) {
   var q, n, i, avoid;
-  function old() {
-    return avoid.indexOf(q.key) !== -1 || (q.blanks || []).some(function (id) { return avoid.indexOf(q.key.replace(/[^:]*$/, id)) !== -1; });
-  }
+  function old(id) { return avoid.indexOf(q.blanks ? q.key.replace(/[^:]*$/, id) : q.key) !== -1; }
   for (n = recent.length; n >= 0; n--) {
     avoid = recent.slice(recent.length - n);
-    for (i = 0; i < 200; i++) { q = make(); if (!old()) break; }
-    if (!old()) break;
+    for (i = 0; i < 200; i++) { q = make(); if (!(q.blanks || [0]).some(old)) break; }
+    if (i < 200) break;
   }
   recent.push(q.key);
   while (recent.length > (keep || 10)) recent.shift();

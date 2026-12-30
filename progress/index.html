@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MCpLRvkwC/CkaPws9SwCFFc0CGHg+7LItMyX0esv278='; style-src 'self' 'sha256-m9zxWmKYesr6m60RbtpRz4wonUsw1VcbeABjc08QkdY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YCVEmz0HfSX32fb+u9phaf8XkC5fXql/iaULC5FxaYk='; style-src 'self' 'sha256-vVFlSvKMgqQ0cEcqIm6xRHtuNefrhRKzeukDczAHK8s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -29,6 +29,7 @@
   --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -41,8 +42,7 @@ h2 { margin: 0; font-family: var(--display); font-size: 1.5rem; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 section { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-section[hidden] { display: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips, .sum-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: var(--chip); font-weight: 600; }
 .chips svg { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ic-star svg { color: var(--c5); fill: currentColor; }
@@ -62,13 +62,12 @@ section[hidden] { display: none; }
 .weeks { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
 .weeks dt { color: var(--muted); font-size: 0.9rem; }
 .weeks dd { margin: 0; display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
-.ok { color: var(--good); font-weight: 700; }
-.no { color: var(--bad); font-weight: 700; }
+.ok, .up { color: var(--good); font-weight: 700; }
+.no, .down { color: var(--bad); font-weight: 700; }
 .split { flex: 1; min-width: 40px; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; }
 .split i { display: block; height: 100%; background: var(--good); }
 .tip { padding: 8px 12px; border-radius: 12px; background: var(--chip); font-weight: 600; }
-.best { margin: 0; color: var(--muted); font-weight: 600; }
-.lvl { margin: 0; color: var(--muted); font-weight: 600; }
+.best, .lvl { margin: 0; color: var(--muted); font-weight: 600; }
 .lvl b { color: var(--ink); margin-left: 6px; }
 .play { align-self: flex-start; color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 /* A phone (issue #616): shorter cards, Play is a pill beside the name, and no line for a last week with nothing in it. */
@@ -83,7 +82,7 @@ section[hidden] { display: none; }
   .none > :nth-child(n+3) { display: none; }
 }
 .misses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.misses h3 { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.misses h3, .week h3 { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .misses li:first-child h3 { margin-top: 0; }
 .miss { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 8px 0; border-top: 2px solid var(--line); align-items: baseline; }
 .miss .q { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -94,7 +93,7 @@ section[hidden] { display: none; }
   background: var(--chip); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
 }
 .quiet { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 16px; padding: 10px 14px; }
-.quiet summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; box-sizing: border-box; }
+.quiet summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
 .quiet p { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
 .btn.danger { border-color: var(--bad); color: var(--bad); background: var(--card); }
 .btn.sure { background: var(--bad); border-color: var(--bad); color: var(--card); }
@@ -107,7 +106,6 @@ section[hidden] { display: none; }
 .up { color: var(--good); font-weight: 700; }
 .down { color: var(--bad); font-weight: 700; }
 .bars { display: flex; align-items: flex-end; gap: 8px; margin-top: 4px; }
-.bars[hidden] { display: none; }
 .bars span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 48px; }
 .bars i { display: block; width: 100%; height: 44px; border-radius: 8px 8px 0 0; background: var(--line); position: relative; overflow: hidden; }
 .bars i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h, 0%); background: var(--c3); opacity: 0.45; }
@@ -141,7 +139,7 @@ section[hidden] { display: none; }
 .week .stat div { background: var(--chip); border-radius: 14px; padding: 10px 12px; }
 .week .stat b { display: block; font-family: var(--display); font-size: 1.6rem; line-height: 1.1; }
 .week .stat small { color: var(--muted); }
-.week h3 { margin: 4px 0 0; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.week h3 { margin: 4px 0 0; }
 .week ul { margin: 0; padding-left: 1.2em; }
 .week .brand { color: var(--muted); font-size: 0.85rem; text-align: center; }
 .brand-logo { color: var(--ink); display: flex; margin-left: auto; align-self: flex-start; flex: 0 0 auto; }
@@ -150,10 +148,8 @@ section[hidden] { display: none; }
 /* stylelint-disable-next-line loopy/no-hard-colour -- paper is black on white */
 .print-head svg { height: 12mm; width: auto; overflow: visible; color: #000; }
 .week-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: -8px; }
-.week-foot[hidden] { display: none; }
 .btn.main { background: var(--c1); border-color: var(--c1); color: var(--accent-ink, #fff); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.sum-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .sheet-row { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
 /* stylelint-disable loopy/no-hard-colour -- paper colours, whatever the theme */
 .week.paper { --ink: #000; --muted: #444; --chip: #fff; --card: #fff; --c1: #000; --line: #999; box-shadow: none; color: #000; background: #fff; }
@@ -412,15 +408,14 @@ daily-mix DailyMix mix`.split("\n").map(l => {
   function levelLine(id, seen) {
     const lv = levelOf(id);
     if (!lv) return null;
-    const rec = seen[id];
-    const p = el("p", "lvl", t("prLevel", { n: num(lv.at + 1), of: num(lv.of), name: lv.name }));
+    const rec = seen[id], p = el("p", "lvl", t("prLevel", { n: num(lv.at + 1), of: num(lv.of), name: lv.name }));
     if (rec && rec[0] === lv.at && rec[1] !== null && rec[1] !== rec[0] && rec[2] >= Loopy.dayKey(-6)) p.append(" ", el("b", "", t(rec[0] > rec[1] ? "prLevelWentUp" : "prLevelEasier")));
     return p;
   }
   function trend(now, before) {
     if (now.n < 5 || before.n < 5) return "";
     const d = pct(now) - pct(before);
-    return d >= 5 ? t("prBetter") : d <= -5 ? t("prWorse") : "";
+    return d >= 5 ? t("prBetter") + " " : d <= -5 ? t("prWorse") + " " : "";
   }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
@@ -447,19 +442,15 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     const now = totals(thisWeek), before = totals(lastWeek), month = totals([].concat(...WEEKS));
     const big = $("sum-big"), row = $("sum-trend"), bars = $("bars");
     row.textContent = ""; bars.textContent = "";
-    if (!now.n) { big.textContent = t(month.n ? "prSumNone" : "prSumNever"); }
+    if (!now.n) big.textContent = t(month.n ? "prSumNone" : "prSumNever");
     else {
       big.textContent = (now.n === 1 ? t("prSumAnswer") : t("prSumAnswers", { n: num(now.n) })) + " · ";
       big.appendChild(el("b", "", t("prSumRight", { p: num(pct(now)) })));
-    }
-    if (now.n) {
       const d = before.n ? pct(now) - pct(before) : 0;
-      const tr = el("span", d > 0 ? "up" : d < 0 ? "down" : "", t(!before.n ? "prNoLast" : d > 0 ? "prUp" : d < 0 ? "prDown" : "prSame", { p: num(pct(before)) }));
-      row.append(tr, el("span", "", t("prDaysPlayed", { p: num(thisWeek.filter(d => log.days[d]).length), n: num(thisWeek.length) })));
+      row.append(el("span", d > 0 ? "up" : d < 0 ? "down" : "", t(!before.n ? "prNoLast" : d > 0 ? "prUp" : d < 0 ? "prDown" : "prSame", { p: num(pct(before)) })), el("span", "", t("prDaysPlayed", { p: num(thisWeek.filter(d => log.days[d]).length), n: num(thisWeek.length) })));
     }
-    bars.setAttribute("aria-label", t("prBarsAria", { list: t("prBarNone") }));
-    if (!month.n) { bars.hidden = true; return; }
-    bars.hidden = false;
+    bars.hidden = !month.n;
+    if (!month.n) return;
     const said = [];
     WEEKS.slice().reverse().forEach(days => {
       const c = totals(days), s = el("span"), bar = el("i");
@@ -504,10 +495,10 @@ daily-mix DailyMix mix`.split("\n").map(l => {
     const ready = GAMES.filter(g => !MIXES.includes(g.id)).map(g => ({ g, c: totals(two, g.id) }))
       .filter(x => x.c.n >= 20 && pct(x.c) >= 90).filter(x => { const lv = levelOf(x.g.id); return !lv || lv.at < lv.of - 1; }).sort((a, b) => b.c.r - a.c.r)[0];
     if (ready) {
-      const row = el("div", "pn"), go = el("a", "go soft", t("prLevelUp"));
+      const row = el("div", "pn"), go = el("a", "go soft", t("prLevelUp")), name = nextLevelName(ready.g.id);
       go.href = ready.g.path + "#practise=harder";
       go.setAttribute("aria-label", t("prLevelUp") + " " + nameOf(ready.g.id));
-      row.append(el("b", "", t("prReady", { game: nameOf(ready.g.id) })), el("small", "", t("prReadyText", { r: num(ready.c.r), n: num(ready.c.n) })), el("span", "how", nextLevelName(ready.g.id) ? t("prReadyNext", { name: nextLevelName(ready.g.id) }) : t("prReadyHow")), go);
+      row.append(el("b", "", t("prReady", { game: nameOf(ready.g.id) })), el("small", "", t("prReadyText", { r: num(ready.c.r), n: num(ready.c.n) })), el("span", "how", name ? t("prReadyNext", { name }) : t("prReadyHow")), go);
       box.appendChild(row);
     }
     if (!box.children.length) box.appendChild(el("p", "muted", t("prNextNone")));
@@ -538,11 +529,10 @@ daily-mix DailyMix mix`.split("\n").map(l => {
       const card = el("article", "game"), dl = el("dl", before.n ? "weeks" : "weeks none"), a = el("a", "play", t("prPlay"));
       weekRow(dl, t("prThis"), now);
       weekRow(dl, t("prLast"), before);
-      const tr = trend(now, before);
       a.href = g.path;
       const best = Loopy.rewards.get().best[g.id];
       card.append(el("h3", "", t(g.name)), levelLine(g.id, seen) || "", dl, best >= 3 ? el("p", "best", t("prGameBest", { n: num(best) })) : "",
-        el("p", "tip", (tr ? tr + " " : "") + tip(g.id, now)), a);
+        el("p", "tip", trend(now, before) + tip(g.id, now)), a);
       box.appendChild(card);
     });
     // Games with no answers in both weeks share one folded line, with a link to each.
@@ -557,8 +547,7 @@ daily-mix DailyMix mix`.split("\n").map(l => {
   function dayLabel(d) {
     if (d === Loopy.dayKey(0)) return t("prToday");
     if (d === Loopy.dayKey(-1)) return t("prYesterday");
-    const [y, m, day] = d.split("-").map(Number);
-    return new Date(y, m - 1, day).toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-US", { weekday: "short", day: "numeric", month: "short" });
+    return new Date(d + "T12:00").toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-US", { weekday: "short", day: "numeric", month: "short" });
   }
 
   // Wrong answers, grouped by kind. The group missed most this week comes first and starts open.
