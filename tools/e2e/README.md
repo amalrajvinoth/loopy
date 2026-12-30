@@ -63,7 +63,7 @@ In the four games on the `SHOW` list the second go comes from **Show me**. The t
 
 The games without the button are named in `NO_AGAIN`. So a new game cannot lose it without anyone seeing.
 
-In a game that asks several boxes per problem, Try again asks one box alone. For the games in `ALONE` the test also makes the same problem come up right after that box, and checks that the game skips it.
+In a game that asks several boxes per problem, Try again asks one box alone. For the games in `ALONE` the test also makes the same problem come up right after that box, and checks that the game skips it. The game names its boxes in `blanks`, and `Loopy.fresh` does the rest.
 
 ## Add a new game
 
@@ -209,6 +209,20 @@ SHARD=1/3 node tools/e2e/fit.mjs                         # a third of the games
 ```
 
 Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. Today's 10 is measured on all ten questions, and its three answers must sit in one column (the three signs in one row). It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
+
+## German test
+
+`german.mjs` opens every game in English and in German with the same dice, so both show the same question, and compares every text a child can see or hear:
+
+```sh
+node tools/e2e/german.mjs                          # about a minute; CI runs it in the fit job
+GAME=plus-minus node tools/e2e/german.mjs          # one game
+SEED=7 AGE=6 node tools/e2e/german.mjs             # other questions, another age (from 5; default: seed 4711, age 9)
+```
+
+It reads the page fresh, after a wrong answer, with Settings open and on the printed worksheet, with the labels a screen reader says. A text that is the same in both languages is English left on a German page, unless every word in it is in the `SAME` list (Name, Sport, cm) or is the same in the game's own data (Berlin, Sirius, Zebra). Then it taps **Deutsch** on the English page: nothing English may stay. Every page of a worksheet must show the real loopy logo when it prints. The games with no worksheet are named in `NO_SHEET`. The test ends with the games where it could not give a wrong answer.
+
+It does not see: English that differs from the English page's own text, ages and levels it does not open, and pages that are not games.
 
 ## Two windows test
 

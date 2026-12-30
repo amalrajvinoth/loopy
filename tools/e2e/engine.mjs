@@ -90,3 +90,40 @@ export async function warmUp(browser, url) {
   } finally { await ctx.close(); }
   console.error(`warm-up (${ENGINE}): ${((performance.now() - t0) / 1000).toFixed(1)}s`);
 }
+
+/**
+ * Give a wrong answer, so the explanation shows. Returns false when the game has no way to give one here (a drawing,
+ * a chain, a puzzle). A pad game gets a number that is almost never the answer. Used by the fit and the German test.
+ */
+export async function answerWrong(page) {
+  const wrong = page.locator('[data-correct="false"]:enabled'), cards = page.locator("#board .pa-card");
+  if (await wrong.count()) { await wrong.first().click(); return true; }
+  if (await cards.count()) {
+    // A board of cards (Pairs): two cards that do not match, both showing.
+    const names = await cards.evaluateAll(l => l.map(c => c.dataset.pair));
+    await cards.nth(0).click(); await cards.nth(names.findIndex(x => x !== names[0])).click();
+    return true;
+  }
+  if (await page.locator("#pad").count()) {
+    // A pad that works another way (a drawing, a grid) gets no wrong answer.
+    try {
+      for (let i = 0; i < 3 && await page.locator("#k-go").isDisabled(); i++) await page.click('#pad [data-d="7"]', { timeout: 1500 });
+      await page.click("#k-go", { timeout: 1500 });
+      return true;
+    } catch (e) { return false; }
+  }
+  // A spelling game: its own letters until Check turns on.
+  if (await page.locator("#letters button").count() && await page.locator("#k-go").count()) {
+    for (let i = 0; i < 12 && await page.locator("#k-go").isDisabled(); i++) await page.locator("#letters button").first().click();
+    await page.click("#k-go");
+    return true;
+  }
+  // A map: places in turn until one is not the one asked.
+  const places = page.locator('#map [role="button"]');
+  if (await places.count()) for (let i = 0; i < 3; i++) {
+    await places.nth(i).dispatchEvent("click");
+    if (await page.locator("#card.bad").count()) return true;
+    await page.click("#next");
+  }
+  return false;
+}

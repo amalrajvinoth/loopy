@@ -228,6 +228,7 @@ jobs:
           PAGES: ${{ needs.changes.outputs.play }}
 
   # Every game at the eight sizes of DESIGN.md "Screens", in English and German: nothing scrolls and nothing is cut off.
+  # Then every game in both languages side by side: no English left in German, and the logo on every worksheet.
   # It runs when the play test does, on the same pages, in three parts that run at once (Chromium; the sizes are CSS, not the engine).
   fit:
     name: fit test (part ${{ matrix.part }} of ${{ needs.changes.outputs.play == 'all' && 3 || 1 }})
@@ -253,6 +254,12 @@ jobs:
           npm ci --prefix "$RUNNER_TEMP/a11y" --ignore-scripts --no-audit --no-fund
       - name: Every game fits every screen size, in English and German
         run: node tools/e2e/fit.mjs
+        env:
+          A11Y_DEPS: ${{ runner.temp }}/a11y
+          SHARD: ${{ matrix.part }}/${{ needs.changes.outputs.play == 'all' && 3 || 1 }}
+          PAGES: ${{ needs.changes.outputs.play }}
+      - name: No English on a German page, and the loopy logo on every worksheet
+        run: node tools/e2e/german.mjs
         env:
           A11Y_DEPS: ${{ runner.temp }}/a11y
           SHARD: ${{ matrix.part }}/${{ needs.changes.outputs.play == 'all' && 3 || 1 }}
