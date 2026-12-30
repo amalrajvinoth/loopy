@@ -476,8 +476,24 @@ const REASONS = {
       return out;
     } },
   "languages/word-match/": { note: (de) => (de ? "de" : "en") + ":apple",
-    check: (de) => { const w = LOOPY_WORDS.flatMap(t => t[2]).find(x => x[1] === document.querySelector('#choices [class="wrong"]').textContent || x[2] === document.querySelector('#choices [class="wrong"]').textContent);
-      return w[0] === "🍎" ? [] : [[document.getElementById("feedback").textContent.endsWith(de ? `„${w[2]}“ ist ${w[0]}.` : `“${w[1]}” is ${w[0]}.`), true]]; } },
+    check: (de) => {
+      const picked = document.querySelector('#choices [class="wrong"]').textContent, w = LOOPY_WORDS.flatMap(t => t[2]).find(x => x[1] === picked || x[2] === picked);
+      return [[document.getElementById("feedback").textContent.endsWith(de ? `„${w[2]}“ ist ${w[0]}.` : `“${w[1]}” is ${w[0]}.`), true]];
+    },
+    // Every wrong word that can come up beside each word: none has its picture (milk and glass are both 🥛).
+    table: (de) => {
+      const lang = de ? "de" : "en", twins = [], out = [];
+      for (const w of ALL) for (const level of [4, 5]) {
+        const twin = distractors(w, lang, 9, level, ALL.length).find(o => o.pic === w.pic);
+        if (twin) twins.push(`${w.pic} ${say(w, lang)} and ${say(twin, lang)}`);
+      }
+      for (const age of [5, 9]) for (const w of wordsFor("all", age)) for (const level of [3, 4, 5]) {
+        const n = distractors(w, lang, age, level, level === 3 ? 2 : 3).length;
+        if (n !== (level === 3 ? 2 : 3)) out.push([`${say(w, lang)}: ${n} wrong words`, "2 or 3"]);
+      }
+      out.push([twins.join(", "), ""]);
+      return out;
+    } },
   "languages/spell-it/": { note: (de) => de ? "de:Katze" : "en:house",
     miss: async (p, de) => { for (const c of de ? "katez" : "houes") await p.locator("#letters button", { hasText: c }).first().click(); await p.click("#k-go"); },
     want: (de) => de ? "Man schreibt es so: K‑a‑t‑z‑e." : "It is spelled h‑o‑u‑s‑e.",
@@ -508,7 +524,8 @@ const REASONS = {
         [miWay("scale", 250, kg), de ? "Jeder kleine Strich steht für ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark stands for ¼ kg. The needle is 1 mark after 0."],
         [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."]];
     } },
-  "mix/daily-mix/": { table: (de) => {
+  "mix/daily-mix/": { table: async (de) => {
+    await loadData(["wm"]);
     const x = de ? "·" : "×", d = de ? ":" : "÷", f = de ? "Erst" : "First", then = de ? "dann" : "then", and = de ? "und" : "and";
     const out = [[shortWay("sub", 52, 17), `${f} 52 − 10 = 42, ${then} 42 − 7 = 35.`], [shortWay("add", 8, 5), `${f} 8 + 2 = 10, ${then} 10 + 3 = 13.`],
       [shortWay("mul", 7, 8), `5 ${x} 8 = 40 ${and} 2 ${x} 8 = 16.`], [shortWay("mul", 60, 7), `${f} 6 ${x} 7 = 42, ${then} 42 ${x} 10 = 420.`],
@@ -535,6 +552,14 @@ const REASONS = {
         if (Math.abs(is - val(got)) > 1e-6) out.push([`${op} ${a} ${b}: ${m[0]}`, "true"]);
       }
     }
+    // Word Match: a wrong word never has the right one's picture (milk and glass are both 🥛).
+    const lang = de ? "de" : "en", twins = new Set();
+    for (let i = 0; i < 6000; i++) {
+      const q = makeWM(i % 3, lang, i % 2 ? 9 : 5);
+      for (const c of q.choices) if (c !== q.answer && WM.some(w => w[lang] === c && w.pic === q.pic)) twins.add(`${q.pic} ${q.answer} and ${c}`);
+      if (q.choices.length !== (i % 3 ? 4 : 3)) out.push([`${q.pic} has ${q.choices.length} words`, "3 or 4"]);
+    }
+    out.push([[...twins].join(", "), ""]);
     return out;
   } }
 };
