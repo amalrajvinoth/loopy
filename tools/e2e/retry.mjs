@@ -319,21 +319,26 @@ async function againShows(p) {
   await order(p); await steps(p); await closeCheer(p);
   return p.locator("#again-btn").waitFor({ timeout: 3000 }).then(() => true, () => false);
 }
-// At each size: Again is on the screen, at least 44px, its word whole, nothing over it, and the page does not scroll.
+// At each size: Again (and Show me) is on the screen, at least 44px, its word whole, nothing over it, and the page does not scroll.
 async function fits(p, lang, fail) {
   for (const [width, height] of SIZES) {
     await p.setViewportSize({ width, height });
     await p.waitForTimeout(150);
     const bad = await p.evaluate(() => {
       document.querySelectorAll(".loopy-hint, .loopy-cheer").forEach(e => e.remove());
-      const b = document.getElementById("again-btn"), page = document.scrollingElement, out = [];
-      if (!b || !b.getClientRects().length) return "not there";
+      const page = document.scrollingElement, out = [];
+      if (!document.getElementById("again-btn")) return "not there";
+      for (const b of document.querySelectorAll("#again-btn, #show-btn")) {
+      if (!b.getClientRects().length) return "not there";
       const r = b.getBoundingClientRect(), x = r.left + r.width / 2;
       if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push("off the screen");
       if (r.width < 43.5 || r.height < 43.5) out.push(`only ${Math.round(r.width)}x${Math.round(r.height)}`);
       if (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1) out.push("its word is cut off");
       if (page.scrollHeight > innerHeight + 1 || page.scrollWidth > innerWidth + 1) out.push("the page scrolls");
       else if (![r.top + 3, r.bottom - 3].every(y => b.contains(document.elementFromPoint(x, y)))) out.push("covered");
+      const next = b.parentElement.classList.contains("again-row") && document.getElementById("next");
+      if (next && next.getBoundingClientRect().width < r.width - 0.5) out.push("wider than Next");
+      }
       return out.join(", ");
     });
     if (bad) fail(`Again at ${width}x${height} (${lang}): ${bad}`);
@@ -367,6 +372,56 @@ async function tapAgain(p, key, pill, keyboard, fail) {
   if (keyboard && !now.focus) fail("after Again by keyboard nothing has the focus");
   return now.key === key;
 }
+// Show me (four games): every step fits, Escape and the arrows work, and "Now you try" brings the question back.
+const SHOW = ["math/plus-minus/", "math/times-share/", "math/what-time-is-it/", "math/pizza-fractions/"];
+async function panelFits(p, where, fail) {
+  const bad = await p.evaluate(() => {
+    const s = document.querySelector(".sh-in"), r = s.getBoundingClientRect(), nav = s.querySelector(".sh-nav").getBoundingClientRect(), out = [];
+    if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) out.push("the panel overflows");
+    if (document.scrollingElement.scrollHeight > innerHeight + 1) out.push("the page scrolls");
+    if (nav.bottom > Math.min(r.bottom, innerHeight) + 1) out.push("its buttons are cut off");
+    if (s.querySelector(".sh-pic").getBoundingClientRect().height < 60) out.push("no room for the picture");
+    return out.join(", ");
+  });
+  if (bad) fail(`Show me ${where}: ${bad}`);
+}
+// Opens Show me and walks to the last step at each size. Returns true when "Now you try" asked the question again.
+async function showMe(p, key, fail) {
+  if (!await p.locator("#show-btn").count()) { fail("no Show me button after a wrong answer"); return false; }
+  await p.click("#show-btn");
+  const panel = p.locator(".sh");
+  try { await panel.waitFor({ timeout: 3000 }); } catch (e) { fail("Show me opened nothing"); return false; }
+  await p.keyboard.press("Escape");
+  if (await panel.count() || await p.evaluate(() => document.activeElement.id) !== "show-btn") fail("Escape did not close Show me and go back to its button");
+  await p.click("#show-btn");
+  await panel.waitFor();
+  const steps = await p.locator(".sh-bars i").count();
+  // What is drawn, counted on the page: 7 × 8 has 56 dots.
+  const sum = /^(mul|div) (\d+) (\d+)$/.exec(await p.evaluate(() => window.Loopy.retry.miss));
+  const dots = await p.locator(".sh-pic circle").count();
+  if (sum && dots !== (sum[1] === "mul" ? sum[2] * sum[3] : +sum[2])) fail(`Show me draws ${dots} dots for ${sum[0]}`);
+  for (let i = 0; i < steps; i++) {
+    for (const [width, height] of SIZES) {
+      await p.setViewportSize({ width, height });
+      await p.waitForTimeout(60);
+      await panelFits(p, `step ${i + 1} at ${width}x${height}`, fail);
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    if (i < steps - 1) await p.keyboard.press("ArrowRight");
+  }
+  await p.keyboard.press("ArrowLeft");
+  await p.keyboard.press("Enter");
+  if ((await p.locator(".sh-go").textContent()) !== "Now you try") { fail("the last step has no Now you try"); return false; }
+  const n = await asked(p);
+  await p.click(".sh-go");
+  try { await p.waitForFunction(k => window.__questions.length > k, n, { timeout: 3000 }); }
+  catch (e) { fail("Now you try brought no question"); return false; }
+  await p.waitForTimeout(300);
+  if (await p.evaluate(() => document.body.getAttribute("data-q")) !== key) fail("Now you try asks another question");
+  if (await panel.count() || await p.locator(".play [inert], #show-btn").count()) fail("Show me did not go away");
+  return true;
+}
+
 // The Again button after the miss on screen. row and key: that miss.
 async function again(p, game, row, key, fail) {
   if (NO_AGAIN.includes(game)) {
@@ -377,7 +432,9 @@ async function again(p, game, row, key, fail) {
   if (!await againShows(p)) return fail("no Again button after a wrong answer");
   await fits(p, "en", fail);
   const before = await kept(p), had = await stars(p);
-  if (!await tapAgain(p, key, "Second go", KEYBOARD.includes(game), fail)) return;
+  if (!SHOW.includes(game) && await p.locator("#show-btn").count()) fail("shows Show me, but is not on the SHOW list");
+  // Where there are pictures, the first second go comes from Show me.
+  if (SHOW.includes(game) ? !await showMe(p, key, fail) : !await tapAgain(p, key, "Second go", KEYBOARD.includes(game), fail)) return;
   // Putting one number in order counts as nothing yet, so tap until it shows. A guess that happens to be right
   // ends the question: then there is no third go to test.
   let shows = false;

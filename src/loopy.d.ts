@@ -224,6 +224,16 @@ interface LoopyAgain {
   look(): void;
   take(): Problem | null;
   end(): boolean;
+  /** Whether Show me has pictures for this game's rebuild note. */
+  has(game: string, note: string): boolean;
+}
+
+/** Show me (loopy-show.js, loaded at the first tap): the way to the answer in pictures. */
+interface LoopyShow {
+  steps(game: string, note: string, look?: string): any[];
+  title(game: string, note: string): string;
+  open(o: { game: string; note: string; from: HTMLElement; done: (keyboard: boolean) => void }): void;
+  close(focus?: boolean): void;
 }
 
 interface LoopyRecent {
@@ -236,6 +246,8 @@ interface LoopyRecent {
 }
 
 interface LoopySpeech {
+  /** Read aloud is on. */
+  on(): boolean;
   /** The Read aloud pill: host gets the button, text() is read on a tap, lang() the voice's language. */
   question(o: { host: HTMLElement; text: () => string; lang?: () => string; inline?: boolean; [option: string]: any }): void;
   toggle(o?: any): void;
@@ -445,6 +457,7 @@ interface Loopy {
   log: LoopyLog;
   retry: LoopyRetry;
   again?: LoopyAgain;
+  show?: LoopyShow;
   recent: LoopyRecent;
   hint: { done(): void; fresh(): boolean; hide?(): void; [member: string]: any };
   worksheet: LoopyWorksheet;

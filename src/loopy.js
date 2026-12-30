@@ -1072,6 +1072,8 @@ document.documentElement.classList.add("loopy-building");
     // The word games that read with their own utterance use these, so every page picks the same voice.
     voice: voiceFor,
     stop: stop,
+    // Read aloud is on (the setting, or the age's start).
+    on: isOn,
     // True when the voice that say() would use stays on the device (localService). An online voice sends the spoken words
     // to the browser's maker, so a child's name is never spoken with one.
     local: function () { var v = hasVoice() ? voiceFor(opts && opts.lang ? opts.lang() : Loopy.lang) : null; return !!(v && v.localService); },

@@ -34,3 +34,7 @@ After a wrong answer, tap **Again** to try the same question right now.
 - The mistake still comes back later, with **Try again**.
 
 Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
+
+## Show me
+
+After a wrong answer, **Show me** draws the way to the answer, one picture at a time. It is in Plus and Minus (numbers and answers up to 999), Times and Share (tables up to 12 × 12), What Time Is It? and Pizza Fractions. Tap **Next step** to go on and **Back** to go back. The last step has **Now you try**, which brings the same question back. With Read aloud and the sound on, each step is read to you.

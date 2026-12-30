@@ -4,6 +4,7 @@ Newest first. One line per change: date, plugin and version, what it learned, an
 
 | Date | Plugin | What changed | Learned from |
 | --- | --- | --- | --- |
+| 2026-12-27 | loopy 1.29.1 | `loopy-show.js` (Show me, the pictures after a wrong answer) joins the built files, and `tools/show.test.mjs` checks its numbers. | #623 |
 | 2026-12-27 | loopy 1.29.1 | A new built part, `loopy-again.js` (the Again button after a wrong answer), joins the built files the hooks know. | #622 |
 | 2026-12-27 | loopy 1.29.0 | New `competitor-research` skill: one card shape (`card.md`) for another learning app, a link for every fact, "Not found" instead of a guess, then numbered ideas for loopy. The idea is from a saas-hackers.com article; the text is loopy's own. A first try on ANTON added the lines on FAQ pages, exact quotes, old reviews and checking "every game" in the games themselves. | Owner's ask "Create competitor research skill", loopy project 27 Dec 2026 (#609) |
 | 2026-12-24 | loopy 1.28.3 | Two new built parts, `loopy-kinds.js` (names and weak spots, shared with the teacher's page) and `loopy-teacher.js` (class codes, the teacher's side), join the built files the hooks know. | Class codes, part 3b (#590) |

@@ -8,6 +8,7 @@
     "checks.yml: Every game has a page in the guide, in English and German",
     "checks.yml: The Family sync server answers right (sync/, with a stand-in database)",
     "checks.yml: The Family sync usage report prints counts only (tools/sync-usage.mjs)",
+    "checks.yml: Show me has the right numbers in every picture (src/loopy-show.js)",
     "checks.yml: The guide moves to the root of loopykids.de and keeps every link (tools/guide_root.py)",
     "checks.yml: CI picks the right browser tests and pages for a change (tools/ci_changes.py)",
     "checks.yml: Every chess puzzle plays through with the game's own rules (tools/chess/build.mjs)",
@@ -207,6 +208,7 @@
     "loopy-little.js",
     "loopy-report.js",
     "loopy-sheet.js",
+    "loopy-show.js",
     "loopy-sync.js",
     "loopy-teacher.js",
     "loopy.css",
@@ -232,5 +234,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "7c4f1e1"
+  "learned_at": "2a1dc5e7"
 }

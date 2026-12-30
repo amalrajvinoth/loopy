@@ -12,6 +12,10 @@ Practice reading a clock with hands.
 
 You can also use a keyboard. Press **1** to **4** to pick an answer, and **Enter** to go on.
 
+## After a wrong answer
+
+**Again** asks the same question once more. **Show me** draws the way to the answer, one step at a time: first the short hand and the hour, then the minutes counted in fives around the clock. The last step has **Now you try**, which asks the question again.
+
 ## Age levels
 
 | Age | Times on the clock |

@@ -71,6 +71,8 @@ jobs:
         run: node sync/test.mjs
       - name: The Family sync usage report prints counts only (tools/sync-usage.mjs)
         run: node tools/sync-usage.test.mjs
+      - name: Show me has the right numbers in every picture (src/loopy-show.js)
+        run: node tools/show.test.mjs
       - name: The guide moves to the root of loopykids.de and keeps every link (tools/guide_root.py)
         run: python3 tools/guide_root_test.py
       - name: CI picks the right browser tests and pages for a change (tools/ci_changes.py)

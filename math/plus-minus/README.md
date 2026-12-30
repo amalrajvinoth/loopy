@@ -15,6 +15,10 @@ You can also type on a keyboard. Use the number keys, **Backspace** to erase and
 
 The sum is written in columns, like on paper. It is as big as the card allows, so on a phone, a tablet held upright or on its side, and a computer, both numbers and the answer line always show.
 
+## After a wrong answer
+
+**Again** asks the same question once more. **Show me** draws the way to the answer, one step at a time: bars for tens and dots for ones, with the swapped ten in its own colour. It is there for numbers and answers up to 999. The last step has **Now you try**, which asks the question again.
+
 ## Age levels
 
 The numbers grow with age.

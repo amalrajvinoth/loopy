@@ -125,6 +125,8 @@ expect("edit built loopy-little.js", blocked(gf, edit("loopy-little.js", "x")), 
 expect("edit built little.css", blocked(gf, edit("little.css", "x")), True)
 expect("edit src/loopy.js", blocked(gf, edit("src/loopy.js", "x")), False)
 expect("edit src/loopy-little.js", blocked(gf, edit("src/loopy-little.js", "x")), False)
+expect("edit built loopy-show.js", blocked(gf, edit("loopy-show.js", "x")), True)
+expect("edit src/loopy-show.js", blocked(gf, edit("src/loopy-show.js", "x")), False)
 expect("edit src/little.css", blocked(gf, edit("src/little.css", "x")), False)
 expect("style= in a page", blocked(gf, write("math/x/index.html", '<div class="a" sty' 'le="color:red">')), True)
 expect("onclick= in a page", blocked(gf, edit("index.html", '<button on' 'click="go()">')), True)

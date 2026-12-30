@@ -197,7 +197,8 @@
   }
   function styles() {
     var easy = document.documentElement.getAttribute("data-font") === "easy", css = [], fonts = [];
-    Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+    // Parts such as loopy-show.js bring their styles as adopted sheets.
+    Array.from(document.styleSheets).concat(document.adoptedStyleSheets || []).forEach(function (sheet) {
       var rules; try { rules = sheet.cssRules; } catch (e) { return; }
       Array.prototype.forEach.call(rules, function (r) {
         var t = r.cssText;

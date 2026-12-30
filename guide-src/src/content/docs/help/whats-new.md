@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 29 December 2026
+
+- **Show me.** Got a sum wrong? Many now have a **Show me** button: see the way in pictures, one step at a time. In Plus and Minus, Times and Share, What Time Is It? and Pizza Fractions. [Try again](/loopy/guide/playing/try-again/).
+
 ## 27 December 2026
 
 - **A wrong answer now helps more.** Seven games say the way to the answer or what was mixed up. They are Flags and Capitals, Where Is It?, Word Match, Spell It, Read and Answer, Measure It and Today's 10.

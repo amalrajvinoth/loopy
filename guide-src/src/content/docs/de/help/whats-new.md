@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 29. Dezember 2026
+
+- **Zeig mir.** Falsch gerechnet? Bei vielen Aufgaben gibt es jetzt **Zeig mir**: Sieh den Weg in Bildern, einen Schritt nach dem anderen. Bei Plus und Minus, Mal und Teilen, Wie spät ist es? und Pizza-Brüche. [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
+
 ## 27. Dezember 2026
 
 - **Eine falsche Antwort hilft jetzt mehr.** Sieben Spiele zeigen den Weg zur Lösung oder was verwechselt wurde. Es sind Flaggen und Hauptstädte, Wo liegt das?, Bild und Wort, Wörter schreiben, Lesen und Antworten, Messen und Die 10 von heute.
