@@ -177,7 +177,7 @@ A wrong answer is not lost. When a child gets something wrong, the home page sho
 
 ## What does the Again button do?
 
-After a wrong answer, **Again** brings the same question back, empty. Get it right and loopy says You fixed it! and gives a star. A second go changes nothing else: not Last 5, the level, the best streak or the grown-ups' page. The mistake still comes back later with Try again. Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
+After a wrong answer, **Again** brings the same question back, empty. Get it right and loopy says You fixed it! and gives a star. A second go changes nothing else: not Last 5, the level, the best streak or the grown-ups' page. The mistake still comes back later with Try again. Again is not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
 
 ## What does the Show me button do?
 

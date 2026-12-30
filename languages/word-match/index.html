@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o5yYBQ+aF66I9yAFAPqkfvWJMycYIGVF4tkeIJ3MxxI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IeBUHBIqeCNxrrM5kKr4QZKXz9ZApTMZEVG0Jku7V7o='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -355,9 +355,10 @@ function wordsFor(topic, age) {
   return ALL.filter(w => (topic === "all" || w.topic === topic) && (age >= 7 || w.level === 1));
 }
 // Wrong choices: other words at this age. Level 5 ("tricky") takes them from the same topic as the picture,
-// the easier levels from the other topics, so they are easy to tell apart.
+// the easier levels from the other topics, so they are easy to tell apart. Never a word with the same picture:
+// milk and glass are both 🥛, so both would be right.
 function distractors(word, lang, age, level, n) {
-  const pool = ALL.filter(w => w !== word && say(w, lang) !== say(word, lang) && (age >= 7 || w.level === 1) &&
+  const pool = ALL.filter(w => w.pic !== word.pic && say(w, lang) !== say(word, lang) && (age >= 7 || w.level === 1) &&
     (level === 5 ? w.topic === word.topic : w.topic !== word.topic));
   return shuffle(pool).slice(0, n);
 }
@@ -370,8 +371,8 @@ function makeProblem(lang, topic, age, level, avoid) {
   return { word, options, key: word.en, answer: say(word, lang) };
 }
 
-// After a miss: what the picked word is. "" when it has the same picture as the right one (milk and glass).
-const wmPicked = (word, picked, lang) => word.pic === picked.pic ? "" : Loopy.t("wmPicked", { w: say(picked, lang), p: picked.pic });
+// After a miss: what the picked word is.
+const wmPicked = (picked, lang) => Loopy.t("wmPicked", { w: say(picked, lang), p: picked.pic });
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -495,7 +496,7 @@ const wmPicked = (word, picked, lang) => word.pic === picked.pic ? "" : Loopy.t(
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
     // The answer, then the same word in the other language, so every round teaches a word in both.
     const other = wordsLang === "de" ? t("wmInEn", { w: current.word.en }) : t("wmInDe", { w: current.word.de });
-    const picked = ok ? "" : wmPicked(current.word, current.options[+btn.id.slice(7)], wordsLang);
+    const picked = ok ? "" : wmPicked(current.options[+btn.id.slice(7)], wordsLang);
     // Each word carries its own language, so a screen reader says it right.
     const put = (text, w, l) => {
       const i = text.lastIndexOf(w), word = Loopy.el("span", "", w);

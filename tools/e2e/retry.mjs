@@ -4,7 +4,8 @@
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/retry.mjs                      (exit code 1 if anything fails; GAME=plus-minus for one game)
 //
-// For each game (Today's 10 only logs, so it is checked through Plus and Minus), at age 8 in English:
+// Today's 10 hands its mistakes to the games they come from, so only its Again button is tested (daily, below).
+// For each other game, at age 8 in English:
 //   1. Answer wrong on purpose. The answer log's new row must carry a rebuild note (r).
 //      Then the Again button (every game but the NO_AGAIN ones): it fits at the eight sizes of DESIGN.md, in English
 //      and German, and brings the same question back, empty, under "Second go". Missed again, it shows again. Answered
@@ -31,7 +32,6 @@ for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
   if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|class|help|little|progress|node_modules|guide-src)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
-    if (game === "daily-mix") continue; // Today's 10 hands its mistakes to the games they come from; Class Test replays its own
     const file = path.join(dir, game, "index.html");
     if (`${subject}/${game}/`.includes(ONLY) && fs.existsSync(file) && !/http-equiv="refresh"|location\.replace/.test(fs.readFileSync(file, "utf8"))) GAMES.push(`${subject}/${game}/`);
   }
@@ -521,8 +521,64 @@ async function alone(game, fail) {
   await p.context().close();
 }
 
+// Today's 10: miss every question, fix it with Again. The ten stay ten, a miss stays a miss, each fixed one gives a star.
+async function daily(game, lang, fail) {
+  const p = await open(game, fail), dots = () => p.locator("#dots i").evaluateAll(l => l.map(d => d.className).join());
+  const here = () => p.evaluate(() => document.body.getAttribute("data-q"));
+  if (lang === "de") {
+    await p.evaluate(() => localStorage.setItem("loopy.lang", "de"));
+    await p.reload();
+    await p.waitForFunction(() => window.__questions.length > 0);
+  }
+  const had = await stars(p);
+  for (let i = 0; i < 10; i++) {
+    const key = await here();
+    if (!await miss(p) || !await againShows(p)) return fail(`question ${i + 1}: no Again button after a wrong answer (${lang})`);
+    await fits(p, lang, fail);
+    const before = await kept(p), after = await dots();
+    if (lang === "de") await p.click("#again-btn");
+    else {
+      if (!await tapAgain(p, key, "Second go", i === 0, fail)) return;
+      if (i === 0 || i === 9) { // wrong once more
+        await answerWrong(p);
+        if (!await againShows(p)) return fail(`question ${i + 1}: no Again button after a second wrong answer`);
+        if (!await tapAgain(p, key, "Another go", false, fail)) return;
+      }
+    }
+    await p.locator('#choices [data-correct="true"]:enabled').click();
+    await p.locator("#feedback", { hasText: lang === "de" ? "Jetzt stimmt es!" : "You fixed it!" }).waitFor({ timeout: 3000 }).catch(() => fail(`question ${i + 1}: a right second go is not cheered (${lang})`));
+    if (await kept(p) !== before) fail(`question ${i + 1}: a second go changed the log, the level or the best streak`);
+    if (await dots() !== after) fail(`question ${i + 1}: a second go changed the dots`);
+    if (await stars(p) !== had + i + 1) fail(`question ${i + 1}: ${await stars(p) - had} stars after ${i + 1} fixed questions`);
+    if (await p.locator("#again-btn").count()) fail(`question ${i + 1}: Again shows after a right answer`);
+    await p.waitForTimeout(500); // a badge card comes a moment after its star
+    await closeCheer(p);
+    await p.click("#next");
+    if (i < 9 && await here() === key) fail(`question ${i + 1}: Next brings the same question`);
+  }
+  const end = await p.locator("#res-score, #res-stars").allTextContents();
+  if (end[0] !== "0 / 10" || end[1] !== (lang === "de" ? "+10 Sterne · 10\u00a0verbessert" : "+10 stars · 10\u00a0fixed")) fail(`the results say ${end.join(" and ")}, not 0 / 10 and +10 stars · 10 fixed`);
+  // Start again in the middle of a second go: the new first question counts as always.
+  await closeCheer(p);
+  const more = async tap => { const n = await asked(p); await tap(); await p.waitForFunction(k => window.__questions.length > k, n); };
+  await more(() => p.click("#again"));
+  await miss(p);
+  if (!await againShows(p)) return fail("no Again button in a second set");
+  await more(() => p.click("#again-btn"));
+  await more(() => p.evaluate(() => document.getElementById("restart").click()));
+  await p.waitForFunction(() => !document.querySelector(".pill-again"), null, { timeout: 3000 }).catch(() => fail("Start again keeps the second go"));
+  if (await miss(p) !== true) fail("after Start again a wrong answer is not logged");
+  await p.context().close();
+}
+
 for (const game of GAMES) {
   const fail = what => problems.push(`${game}: ${what}`);
+  if (game === "mix/daily-mix/") {
+    for (const lang of ["en", "de"]) await daily(game, lang, fail).catch(e => fail(`could not play (${lang}): ${e.message.split("\n").slice(0, 3).join(" ")}`));
+    rows.push(`| ${game} | Again only | - | - |`);
+    console.error(`${game}: ${problems.length ? problems.length + " problem(s) so far" : "ok"} (${Math.round(performance.now() / 1000)}s)`);
+    continue;
+  }
   let p, note = "-", replay = "-", fixed = "-";
   try {
     p = await open(game, fail);

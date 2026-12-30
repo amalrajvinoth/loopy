@@ -98,7 +98,7 @@ Ja, im [Rechtschreib-Quiz](/loopy/guide/de/games/languages/spelling-quiz/) und i
 
 ## Was macht der Knopf Nochmal?
 
-Nach einer falschen Antwort bringt **Nochmal** dieselbe Frage leer zurück. Ein richtiger zweiter Versuch gibt einen Stern und ändert sonst nichts. Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen. Siehe [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
+Nach einer falschen Antwort bringt **Nochmal** dieselbe Frage leer zurück. Ein richtiger zweiter Versuch gibt einen Stern und ändert sonst nichts. Nochmal gibt es nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen. Siehe [Nochmal versuchen](/loopy/guide/de/playing/try-again/).
 
 ## Was macht der Knopf Zeig mir?
 

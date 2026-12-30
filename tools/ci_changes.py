@@ -138,7 +138,7 @@ def test_pages(root=ROOT):
     games = [p for p in pages if p.count("/") == 2 and not p.startswith(("little/", "class/"))]
     pictures = root / "tools/e2e/pictures.mjs"
     pics = re.search(r"const PAGES = \[([^\]]*)\]", pictures.read_text(encoding="utf-8")) if pictures.is_file() else None
-    out = {"a11y": pages, "play": games, "retry": [g for g in games if g != "mix/daily-mix/"],
+    out = {"a11y": pages, "play": games, "retry": games,
            "pictures": re.findall(r'"([^"]*)"', pics.group(1)) if pics else pages}
     for name in EXTRAS:
         f = root / f"tools/e2e/{name}.mjs"

@@ -57,7 +57,7 @@ const LONGEST = {
   "languages/word-match/": () => {
     const lang = Loopy.lang === "de" ? "de" : "en", other = lang === "de" ? "wmInEn" : "wmInDe";
     const picked = ALL.slice().sort((a, b) => say(b, lang).length - say(a, lang).length)[0];
-    return ALL.map(w => Loopy.t("wmIs", { w: say(w, lang) }) + " " + Loopy.t(other, { w: say(w, lang === "de" ? "en" : "de") }) + ". " + wmPicked(w, picked, lang));
+    return ALL.map(w => Loopy.t("wmIs", { w: say(w, lang) }) + " " + Loopy.t(other, { w: say(w, lang === "de" ? "en" : "de") }) + ". " + wmPicked(picked, lang));
   },
   "languages/spell-it/": () => WORDS[Loopy.lang === "de" ? "de" : "en"].map(w => Loopy.t("siSpelled", { s: [...w[1]].join("\u2011") })),
   "languages/read-answer/": () => RA[Loopy.lang === "de" ? "de" : "en"].flatMap(row => row[3].map(q => raLine(q[1], q[4] || ""))),

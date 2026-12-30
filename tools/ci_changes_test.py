@@ -33,9 +33,9 @@ class Picks(unittest.TestCase):
         self.assertEqual(pages(plan("languages/spelling-quiz/words.js")["play"]), ["languages/my-words/", "languages/spelling-quiz/"])
         self.assertEqual(pages(plan("languages/words.js")["play"]), ["languages/word-match/", "languages/word-trail/", "mix/daily-mix/"])  # Today's 10 loads it for Word Match problems
 
-    def test_today_10_is_left_out_of_try_again(self):
+    def test_today_10_is_tested_for_its_again_button(self):
         p = plan("mix/daily-mix/index.html")
-        self.assertEqual(p["retry"], "none")
+        self.assertEqual(pages(p["retry"]), ["mix/daily-mix/"])
         self.assertEqual(pages(p["play"]), ["mix/daily-mix/"])
         self.assertIn("levels", json.loads(p["extras"]))
 
