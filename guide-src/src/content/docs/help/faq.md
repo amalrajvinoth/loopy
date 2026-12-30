@@ -98,7 +98,7 @@ Yes, in [Spelling Quiz](/loopy/guide/games/languages/spelling-quiz/) and [My Wor
 
 ## What does the Again button do?
 
-After a wrong answer, **Again** brings the same question back, empty. A right second go earns a star and changes nothing else. Again is not in Today's 10 yet. It is also not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games. See [Try again](/loopy/guide/playing/try-again/).
+After a wrong answer, **Again** brings the same question back, empty. A right second go earns a star and changes nothing else. Again is not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games. See [Try again](/loopy/guide/playing/try-again/).
 
 ## What does the Show me button do?
 

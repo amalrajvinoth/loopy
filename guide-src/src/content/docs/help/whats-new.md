@@ -10,6 +10,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 29 December 2026
 
+- **Again in Today's 10.** Got one wrong? Tap **Again** and fix it for a star. Your ten stay ten, and the results say how many you fixed. [Today's 10](/loopy/guide/games/todays-10/).
 - **Show me.** Got a sum wrong? Many now have a **Show me** button: see the way in pictures, one step at a time. In Plus and Minus, Times and Share, What Time Is It? and Pizza Fractions. [Try again](/loopy/guide/playing/try-again/).
 
 ## 27 December 2026

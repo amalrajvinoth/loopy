@@ -150,7 +150,8 @@
       seen = new MutationObserver(look);
       buttons.forEach(function (b) { seen.observe(b, { attributes: true, childList: true, characterData: true, subtree: true }); });
     }
-    var next = buttons.filter(function (b) { return !b.disabled && b.textContent === Loopy.t("next") && b.getClientRects().length; })[0];
+    // data-goes: a button that only ever goes on, whatever it says ("See results" in Today's 10).
+    var next = buttons.filter(function (b) { return !b.disabled && (b.textContent === Loopy.t("next") || b.hasAttribute("data-goes")) && b.getClientRects().length; })[0];
     if (!next || !question()) return off();
     live = next;
     if (!btn) make(next);

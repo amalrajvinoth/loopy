@@ -47,7 +47,7 @@ Each game gets its next question from `Loopy.fresh(recent, make)` in `src/loopy.
 
 ## Try again test
 
-`retry.mjs` checks Try again in every game (Today's 10 only logs, so it is covered through the games that replay its mistakes):
+`retry.mjs` checks Try again in every game (Today's 10 hands its mistakes to the games they come from, so there only **Again** is tested: every one of the ten missed and fixed, in English and German):
 
 ```sh
 node tools/e2e/retry.mjs            # GAME=plus-minus for one game

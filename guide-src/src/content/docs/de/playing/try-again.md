@@ -32,8 +32,9 @@ Nach einer falschen Antwort tippst du auf **Nochmal** und versuchst dieselbe Fra
 - Sonst ändert ein zweiter Versuch nichts. Die letzten 5, die Stufe und die beste Serie bleiben gleich.
 - Die Seite für Erwachsene zählt nur deine erste Antwort.
 - Der Fehler kommt später trotzdem wieder, bei **Nochmal versuchen**.
+- Bei Die 10 von heute zählt für das Ergebnis deine erste Antwort. Am Ende steht auch, wie viele du verbessert hast.
 
-Nochmal gibt es noch nicht bei Die 10 von heute. Auch nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen.
+Nochmal gibt es nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen.
 
 ## Zeig mir
 
