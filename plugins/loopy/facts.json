@@ -45,6 +45,7 @@
     "checks.yml: Build the site from src/ minified as the deploy sends it (the built files are not in git)",
     "checks.yml: Install the checker (exact versions from the lock file, no browser download)",
     "checks.yml: Every game fits every screen size, in English and German",
+    "checks.yml: No English on a German page, and the loopy logo on every worksheet",
     "checks.yml: \"browser tests: ${{ matrix.group.name }}\"",
     "checks.yml: Install the minifier (exact versions from the lock file)",
     "checks.yml: Build the site from src/ (the built files are not in git)",
@@ -149,6 +150,7 @@
     "tools/e2e/engine.mjs",
     "tools/e2e/fit.mjs",
     "tools/e2e/gate.mjs",
+    "tools/e2e/german.mjs",
     "tools/e2e/hello.mjs",
     "tools/e2e/levels.mjs",
     "tools/e2e/little.mjs",
@@ -234,5 +236,5 @@
     "844 × 390"
   ],
   "games_lists": 1,
-  "learned_at": "2a1dc5e7"
+  "learned_at": "502619c"
 }

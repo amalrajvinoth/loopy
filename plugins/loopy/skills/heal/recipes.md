@@ -288,6 +288,11 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Cause: a card whose content is taller than the card (`overflow: hidden` hides the rest): a picture sized from the window, not the card (Times and Share dots), or a block that cannot shrink (Step by Step's number line). The test measures the real page, so it is right unless the page hides the text on purpose (then mark it `hidden`).
 - Fix: `GAME=<id> SIZE=360x640 LANG=de node tools/e2e/fit.mjs`, look at the picture, let the picture give way first (`flex: 0 1 auto; min-height`) or size it from `card.clientHeight`. Never loosen the test. Run again for every size. (30 Nov 2026)
 
+## German test: English on a German page, or a worksheet without the logo
+- Looks like: `node tools/e2e/german.mjs` or CI "No English on a German page, and the loopy logo on every worksheet" names a game and the text ("English on the German page", "still English after a tap on Deutsch", "prints without the loopy logo").
+- Cause: a string with no German (`Loopy.addStrings`), a text with no `data-t` or `data-t-aria`, a text set once and not again on a change of language, or a print that writes the word loopy. A new game's questions can also meet a word that is the same in German.
+- Fix: give it its German words, or `Loopy.logo()`. Add a word to `SAME` in the test only when a German child would read it as German; when a data file has it in both languages, let `sameInData` read that file. The dice are fixed: `SEED=7 AGE=6 GAME=<id>` asks other questions. (30 Dec 2026)
+
 ## Show me numbers are wrong
 - Looks like: `node tools/show.test.mjs` ends with "Show me: N wrong", with lines above it such as `en sub 52 17: step 2 draws 51, not 52` or `has no button`.
 - Cause: a step or a sentence in `src/loopy-show.js` changed, or the table of questions with pictures in `src/loopy-again.js` (`PICS`) no longer fits it.
