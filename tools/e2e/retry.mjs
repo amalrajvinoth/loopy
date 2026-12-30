@@ -499,9 +499,12 @@ async function againGerman(game, fail) {
 }
 
 // One box asked alone (r, its answer a and its kind k), and the Math.random() values (dice) that make the same problem again right
-// after it. They follow the game's own make function (make5 in Times Table Grid): when that changes, change them too.
+// after it. They follow each game's own make function (such as make5 in Times Table Grid): when that changes, change them too.
 const ALONE = {
-  "math/times-grid/": { age: 16, r: "5:s:11:6:s1", a: "6", k: "tg-split", dice: [0, 0, 0.5] }
+  "math/times-grid/": { age: 16, r: "5:s:11:6:s1", a: "6", k: "tg-split", dice: [0, 0, 0.5] },
+  "math/tens-ones/": { age: 6, r: "1:r:7:o", a: "7", k: "to-read", dice: [0.325] },
+  "math/which-way/": { age: 16, r: "5:f:23:29:round:s1", a: "52", k: "wy-fill", dice: [0.75, 0.2, 0.25, 0.2, 0.9, 0.5] },
+  "math/enough-money/": { age: 8, r: "3:s:0:0-5,1-8,2-15:0:5,2,1:-:d", a: "3", k: "em-diff", dice: [0, 0.03, 0.06, 0, 0, 0, 0, 0, 0.2, 0] }
 };
 async function alone(game, fail) {
   const { age, r, a, k, dice } = ALONE[game], id = game.split("/")[1], p = await open(game, fail);

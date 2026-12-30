@@ -2010,13 +2010,18 @@ document.documentElement.classList.add("loopy-building");
 // make() returns a question with a .key; recent is the game's own list of keys, newest last (kept here,
 // at most keep long, 10 if not given). When there are too few questions to skip them all, the oldest
 // may come back first, so the questions go round and the last one never comes straight back.
+// A problem with several questions names them in blanks: the last part of the key is the box asked first, and the
+// other boxes only swap that part. It counts as asked lately when any of its boxes was: Try again asks one box alone.
 // The key also goes on <body data-q>, so the browser test (tools/e2e) can check for repeats.
 window.Loopy.fresh = function (recent, make, keep) {
   var q, n, i, avoid;
+  function old() {
+    return avoid.indexOf(q.key) !== -1 || (q.blanks || []).some(function (id) { return avoid.indexOf(q.key.replace(/[^:]*$/, id)) !== -1; });
+  }
   for (n = recent.length; n >= 0; n--) {
     avoid = recent.slice(recent.length - n);
-    for (i = 0; i < 200; i++) { q = make(); if (avoid.indexOf(q.key) === -1) break; }
-    if (avoid.indexOf(q.key) === -1) break;
+    for (i = 0; i < 200; i++) { q = make(); if (!old()) break; }
+    if (!old()) break;
   }
   recent.push(q.key);
   while (recent.length > (keep || 10)) recent.shift();
