@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u9M4U9/fDw1biENVLEhFUW+J/6PA0ijm0ex76lV424w='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-skUbZLEffZHsiEHGrx5awmlF+BZLKYIgeAPA0+5kul4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NstZA3HpbPsNrmm4rcGg9WOVSSL1T1MAfYJR19fCQ14='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-skUbZLEffZHsiEHGrx5awmlF+BZLKYIgeAPA0+5kul4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -849,11 +849,12 @@ function makeWF(rung, lang) {
 }
 
 // Word Match: a picture and its word in loopy's language. 3 words, then 4, then 4 from the same topic.
+// Never a wrong word with the same picture: milk and glass are both 🥛, so both would be right.
 let WM = null;
 function makeWM(rung, lang, age) {
   WM = WM || LOOPY_WORDS.filter(th => ["animals", "food", "home", "school"].includes(th[0])).flatMap(th => th[2].filter(w => w.length > 3).map(w => ({ pic: w[0], en: w[1], de: w[2], level: w[3], topic: th[0] })));
   const ok = WM.filter(w => age >= 7 || w.level === 1), word = pick(ok), say = (w) => w[lang];
-  const wrong = shuffle(ok.filter(w => say(w) !== say(word) && (rung === 2 ? w.topic === word.topic : w.topic !== word.topic))).slice(0, rung ? 3 : 2).map(say);
+  const wrong = shuffle(ok.filter(w => w.pic !== word.pic && say(w) !== say(word) && (rung === 2 ? w.topic === word.topic : w.topic !== word.topic))).slice(0, rung ? 3 : 2).map(say);
   return wordQ("wm", lang + ":" + word.en, say(word), wrong, { pic: word.pic, ask: T("dmWmAsk"), why: T("dmIs", { eq: word.pic + " = " + say(word) }), words: true,
     miss: { q: word.pic, k: "wm-" + word.topic, r: "word-match:" + lang + ":" + word.en } });
 }
@@ -960,10 +961,10 @@ function shortWay(op, a, b, f) {
   const p = place(cut), d = cut / p;
   return d === 1 ? "" : first(part(d, by), eq(show(d * by), op, n(p), show(cut * by)));
 }
-// After a wrong word: what the picked one is, unless it shares the right one's picture (milk and glass).
-function dmPicked(word, pic) {
+// After a wrong word: what the picked one is.
+function dmPicked(word) {
   const w = WM && WM.find(x => x[Loopy.lang === "de" ? "de" : "en"] === word);
-  return w && w.pic !== pic ? Loopy.t("dmPicked", { w: word, p: w.pic }) : "";
+  return w ? Loopy.t("dmPicked", { w: word, p: w.pic }) : "";
 }
 
 (function () {
@@ -1160,7 +1161,7 @@ function dmPicked(word, pic) {
     else if (p.kind === "ss") { showWord(p, p.answer); why = t(p.mode === "start" ? "ssStartsWith" : "ssEndsWith", { word: p.word[1], u: p.answer }); }
     else { const q = stage.querySelector(".q"); if (q) q.textContent = p.fill; why = p.why; }
     // After a miss: the short way to a sum, or what the picked word is.
-    const way = ok ? "" : isSum(p) ? shortWay(p.op, p.a, p.b) : p.way ? shortWay(...p.way) : p.kind === "wm" ? dmPicked(btn.textContent, p.pic) : "";
+    const way = ok ? "" : isSum(p) ? shortWay(p.op, p.a, p.b) : p.way ? shortWay(...p.way) : p.kind === "wm" ? dmPicked(btn.textContent) : "";
     if (way) why += " " + way;
     const head = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : (p.kind === "cl" ? t("clItIs", { time: p.answer }) : t("notQuite"));
     feedbackEl.innerHTML = "<strong></strong>";
