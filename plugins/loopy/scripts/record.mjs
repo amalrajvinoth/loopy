@@ -1,11 +1,12 @@
 // A short recording (GIF) of a changed game for the pull request: a wrong answer, Again, the right answer, Next.
 // Used by the ship-pr skill.
 //
-//   node plugins/loopy/scripts/record.mjs [games...] [--out DIR] [--root DIR]
+//   node plugins/loopy/scripts/record.mjs [games...] [--out DIR] [--root DIR] [--age N]
 //
 //   games   site paths like math/plus-minus/ (default: every game whose page or data differs from origin/main)
 //   --out   where the GIFs go (default: recordings/ in the current folder), named <subject>-<game>.gif
 //   --root  which checkout to serve (default: this one; build it first)
+//   --age   the child's age, 3 to 16 (default: the game's usual one). Tens and Ones needs 6: at 8 it opens on drawing
 //
 // Needs ffmpeg, and the packages of the accessibility check once: npm ci --prefix tools/a11y --ignore-scripts
 // It plays in English at 390×844 for about 6 seconds and keeps the file under 1 MB. A game it cannot play to the end
@@ -23,6 +24,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); if (i === -1) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
 const OUT = path.resolve(opt("--out", "recordings")), ROOT = path.resolve(opt("--root", REPO));
+const AGE = Number(opt("--age", 0));
 const FRAME = 160, LIMIT = 1e6;
 
 const games = args.length ? args.map(sitePath) : changedGames(REPO);
@@ -76,6 +78,7 @@ async function film(browser, game, dir) {
   let on = true, stop = "";
   try {
     await page.goto(BASE + game);
+    if (AGE) { await page.evaluate(a => Loopy.setAge(a), AGE); await page.reload(); }
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     const camera = (async () => {
@@ -85,7 +88,7 @@ async function film(browser, game, dir) {
         frames.push({ file, t });
         await new Promise(r => setTimeout(r, Math.max(0, FRAME - (Date.now() - t))));
       }
-    })();
+    })().catch(e => { stop = `a picture failed: ${e.message.split("\n")[0]}`; });
     const step = async (name, act, wait) => { await act(); played.push(name); await page.waitForTimeout(wait); };
     try {
       await page.waitForTimeout(700);
@@ -95,10 +98,11 @@ async function film(browser, game, dir) {
         await step("right answer", () => answerRight(page), 1300);
       }
       await step("Next", () => page.locator("#next:visible, #k-go:visible").first().click(), 900);
-    } catch (e) { stop = e.message.split("\n")[0]; await page.waitForTimeout(400); }
+    } catch (e) { stop = stop || e.message.split("\n")[0]; await page.waitForTimeout(400); }
     on = false;
     await camera;
   } finally { on = false; await ctx.close(); }
+  if (!frames.length) throw new Error(stop || "no picture was taken");
   return { frames, played, stop };
 }
 

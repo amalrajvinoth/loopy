@@ -59,10 +59,11 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}/loopy/`;
 
 // Runs in the page: every text with a word in it that shows now, and every label a screen reader says or a pointer shows.
-// The language picker and parts marked with their own language (the other word of a pair) are left out.
+// The language picker and parts marked as the other language (the other word of a pair) are left out.
 function texts() {
   const out = new Set(), word = /\p{L}{2,}/u, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const skip = e => e.closest("script, style, #lang-picker, body [lang]") || !e.checkVisibility();
+  const other = e => { const part = e.closest("body [lang]"); return part && part.lang.slice(0, 2) !== document.documentElement.lang.slice(0, 2); };
+  const skip = e => e.closest("script, style, #lang-picker") || other(e) || !e.checkVisibility();
   while (walk.nextNode()) {
     const s = walk.currentNode.data.replace(/\s+/g, " ").trim();
     if (word.test(s) && !skip(walk.currentNode.parentElement)) out.add(s);
@@ -84,7 +85,8 @@ function sameInData() {
   if (typeof THINGS !== "undefined") THINGS.forEach(t => pair(t[4], t[5]));
   if (typeof FACTS !== "undefined") Object.values(FACTS).flat().forEach(f => { const de = [f[3][1], ...f[3][2]]; out.push(...[f[2][1], ...f[2][2]].filter(a => de.includes(a))); });
   // The word games: a list per language. A word in both is the same word; Sound and Spell shows it without its first or last letter.
-  const words = l => new Set(JSON.stringify(l).toLowerCase().match(/\p{L}{2,}/gu));
+  const values = x => typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(values) : [];
+  const words = l => new Set(values(l).join(" ").toLowerCase().match(/\p{L}{2,}/gu));
   for (const d of [typeof LETTERS !== "undefined" && LETTERS, typeof SENTENCES !== "undefined" && SENTENCES, typeof WORDS !== "undefined" && WORDS, typeof WF !== "undefined" && WF, typeof RA !== "undefined" && RA]) {
     if (!d || !d.en || !d.de) continue;
     const de = words(d.de);
