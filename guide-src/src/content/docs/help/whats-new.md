@@ -14,6 +14,9 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 27 December 2026
 
+- **A wrong answer now helps more.** Seven games say the way to the answer or what was mixed up. They are Flags and Capitals, Where Is It?, Word Match, Spell It, Read and Answer, Measure It and Today's 10.
+- You see which way to look on the map, or a short way to a sum. Read and Answer marks the sentence with the clue.
+- **Syria's flag** is drawn as it is today: green, white and black, with three red stars.
 - **How it's going is shorter on a phone.** Each game has a **Play** button beside its name, and last week shows only if the game was played then. [The grown-ups page](/loopy/guide/grown-ups/grown-ups-page/).
 - **Bigger questions on a phone held sideways.** The question card fills its half of the screen, and the words and pictures in it are bigger.
 - **The first-time tip stays out of the way.** The bubble that says what to tap no longer covers a key, a word or a picture. [First minutes](/loopy/guide/start/first-minutes/).

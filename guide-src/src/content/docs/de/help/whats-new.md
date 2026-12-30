@@ -14,6 +14,9 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 27. Dezember 2026
 
+- **Eine falsche Antwort hilft jetzt mehr.** Sieben Spiele zeigen den Weg zur Lösung oder was verwechselt wurde. Es sind Flaggen und Hauptstädte, Wo liegt das?, Bild und Wort, Wörter schreiben, Lesen und Antworten, Messen und Die 10 von heute.
+- Du siehst, in welche Richtung du auf der Karte schauen musst, oder einen kurzen Rechenweg. Lesen und Antworten markiert den Satz mit dem Hinweis.
+- **Die Flagge von Syrien** ist so gezeichnet, wie sie heute aussieht: grün, weiß und schwarz, mit drei roten Sternen.
 - **„So läuft es“ ist auf dem Handy kürzer.** Jedes Spiel hat einen Knopf **Spielen** neben dem Namen, und letzte Woche steht nur da, wenn das Spiel dann gespielt wurde. [Die Seite für Erwachsene](/loopy/guide/de/grown-ups/grown-ups-page/).
 - **Größere Aufgaben auf dem Handy im Querformat.** Die Karte mit der Aufgabe füllt ihre Bildschirmhälfte, und Wörter und Bilder darin sind größer.
 - **Die Blase beim ersten Spielen ist nicht mehr im Weg.** Sie sagt, wo du tippen sollst, und verdeckt keine Taste, kein Wort und kein Bild mehr. [Deine ersten Minuten](/loopy/guide/de/start/first-minutes/).

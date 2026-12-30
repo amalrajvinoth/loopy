@@ -10,6 +10,8 @@ A picture and word game. The child sees a picture and picks its word from three 
 4. Tap **Hear the word** to have the browser read it out loud. You can tap it before you pick, as a help.
 5. Tap **Next** to go on. Every right answer earns a star.
 
+After a wrong word the line also says what that word is, like: “dog” is 🐶. It leaves this out when both words share a picture, like milk and glass.
+
 ## Age levels
 
 | Age | What changes |
