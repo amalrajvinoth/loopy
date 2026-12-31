@@ -157,7 +157,7 @@ Tap the speaker button. On a game page, it is inside Settings.
 
 ## Who makes Loopy?
 
-Loopy was made by a parent for their own child. It is open source, so anyone can read the code on GitHub.
+Loopy was made by a parent for their own child. Anyone can read the code on GitHub.
 
 ## A question or answer in a game is wrong. How do I tell you?
 
@@ -197,7 +197,7 @@ Yes. On the grown-ups' page, tap **Share this week**. You get a card with the we
 
 ## How do I share loopy with another family?
 
-Send the link https://loopykids.de. In WhatsApp, iMessage and Signal it shows the loopy picture and a short line. Add #lang=de to the link (https://loopykids.de/#lang=de) and loopy opens in German, or #lang=en for English. The German home page is https://loopykids.de/de/. The link carries nothing about your child.
+Open the [Help page](https://loopykids.de/help/) and tap **Share loopy** below the questions, or send the link https://loopykids.de. In WhatsApp, iMessage and Signal it shows the loopy picture and a short line. Add #lang=de to the link (https://loopykids.de/#lang=de) and loopy opens in German, or #lang=en for English. The German home page is https://loopykids.de/de/. The link carries nothing about your child.
 
 ## How do I send feedback or report a problem?
 

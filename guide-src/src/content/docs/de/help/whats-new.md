@@ -8,6 +8,11 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 31. Dezember 2026
+
+- **loopy weitersagen.** Ein neuer Knopf auf der [Hilfe-Seite](/loopy/help/) schickt den Link an eine andere Familie.
+- **Klarere Titel.** Der Seitentitel jedes Spiels sagt jetzt, was du üben kannst. So findest du es leichter wieder.
+
 ## 29. Dezember 2026
 
 - **Nochmal bei Die 10 von heute.** Eine falsch? Tippe auf **Nochmal** und hol dir den Stern. Es bleiben zehn Aufgaben, und am Ende steht, wie viele du verbessert hast. [Die 10 von heute](/loopy/guide/de/games/todays-10/).

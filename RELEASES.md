@@ -4,6 +4,7 @@ The big changes, newest first. Small fixes are not listed.
 
 | Date | What's new | Where | PR |
 | --- | --- | --- | --- |
+| 2026-12-31 | **Share loopy, and clearer titles.** The Help page has a **Share loopy** button: send the link to another family. Each game's page title now says what you can practise, in English and German. | [Help](https://loopykids.de/help/), every game | |
 | 2026-12-29 | **Again in Today's 10.** Got one wrong? Tap **Again** and fix it for a star. The ten stay ten, and the results say how many your child fixed. | [Today's 10](https://loopykids.de/mix/daily-mix/) | [#634](https://github.com/amalrajvinoth/loopy/pull/634) |
 | 2026-12-29 | **Show me.** Got a sum wrong? Many now have a **Show me** button: see the way in pictures, one step at a time. Then **Now you try**. | Plus and Minus, Times and Share, What Time Is It?, Pizza Fractions, [Guide](https://loopykids.de/guide/playing/try-again/) | [#632](https://github.com/amalrajvinoth/loopy/pull/632) |
 | 2026-12-27 | **A wrong answer now helps more.** Seven games say the way to the answer or what was mixed up. For example, which way to look on the map, or a short way to a sum. Read and Answer marks the sentence with the clue. | Flags and Capitals, Where Is It?, Word Match, Spell It, Read and Answer, Measure It, Today's 10 | [#626](https://github.com/amalrajvinoth/loopy/pull/626) |
