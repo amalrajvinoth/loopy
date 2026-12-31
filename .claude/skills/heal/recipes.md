@@ -294,6 +294,6 @@ One per failure. Add new ones at the end (the heal skill step 3). Keep each to f
 - Fix: correct that step, sentence or table; never the test. (29 Dec 2026)
 
 ## German test: English on a German page, or a worksheet without the logo
-- Looks like: `node tools/e2e/german.mjs` or CI "No English on a German page, and the loopy logo on every worksheet" names a game and the text ("English on the German page", "still English after a tap on Deutsch", "prints without the loopy logo").
+- Looks like: `node tools/e2e/german.mjs` or CI "No English on a German page, and the loopy logo on every worksheet" names a game and the text ("English on the German page", "still English after a tap on Deutsch", "English in the German words of <key>", "prints without the loopy logo").
 - Cause: a string with no German (`Loopy.addStrings`), a text with no `data-t` or `data-t-aria`, a text set once and not again on a change of language, or a print that writes the word loopy. A new game's questions can also meet a word that is the same in German.
 - Fix: give it its German words, or `Loopy.logo()`. Add a word to `SAME` in the test only when a German child would read it as German; when a data file has it in both languages, let `sameInData` read that file. The dice are fixed: `SEED=7 AGE=6 GAME=<id>` asks other questions. (30 Dec 2026)

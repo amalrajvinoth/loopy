@@ -222,7 +222,9 @@ SEED=7 AGE=6 node tools/e2e/german.mjs             # other questions, another ag
 
 It reads the page fresh, after a wrong answer, with Settings open and on the printed worksheet, with the labels a screen reader says. A text that is the same in both languages is English left on a German page, unless every word in it is in the `SAME` list (Name, Sport, cm) or is the same in the game's own data (Berlin, Sirius, Zebra). Then it taps **Deutsch** on the English page: nothing English may stay. Every page of a worksheet must show the real loopy logo when it prints. The games with no worksheet are named in `NO_SHEET`. The test ends with the games where it could not give a wrong answer.
 
-It does not see: English that differs from the English page's own text, ages and levels it does not open, and pages that are not games.
+It also compares the two word lists of a page (`Loopy.addStrings`), so a line that this run does not meet, such as another explanation, counts too.
+
+It does not see: a game's own data (questions, facts) at ages and levels it does not open, English that is not the same as the English page's own text, and pages that are not games.
 
 ## Two windows test
 

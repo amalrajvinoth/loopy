@@ -11,6 +11,7 @@
 // after a wrong answer, with Settings open and on the printed worksheet. A text that is the same in both languages is
 // English left on a German page, unless every word in it is in SAME or is the same in the page's own data (a country,
 // a capital, a word that both word lists have). Then it taps Deutsch on the English page: nothing English may stay.
+// It also compares the two word lists a page adds (Loopy.addStrings), so a line this run does not meet counts too.
 // Every page of a worksheet must show the real logo when it prints (Loopy.logo, not the word loopy).
 import http from "node:http";
 import fs from "node:fs";
@@ -25,7 +26,7 @@ const SEED = Number(process.env.SEED) || 4711, AGE = Number(process.env.AGE) || 
 // Words that really are the same in English and German. Add one only when a German child would read it as German.
 const SAME = `Name English Deutsch plus minus Region Sport Pizza Euro Dollar kg cm mm km ml min
   Jan Feb Apr Jun Jul Aug Sep Nov April August September November Mo Fr Sa Mia Ben Ana Noah Emma Finn Lina Paul Lea Tom
-  Planet Sand Popcorn Winter Orange Butter Pollen Teenager Baby Parallel Oval En passant`.split(/\s+/);
+  Planet Sand Popcorn Winter Orange Butter Pollen Teenager Baby Parallel Oval En passant loopy Champion Superstar in`.split(/\s+/);
 // Games with no worksheet: their questions need the screen (cards to turn, dots to tap, a mixed round).
 const NO_SHEET = ["brain/pairs/", "languages/colours/", "languages/letters/", "math/count-along/", "math/find-shapes/", "math/more-or-fewer/", "mix/daily-mix/"];
 
@@ -114,6 +115,15 @@ async function look(game, lang) {
       let s = seed;
       Math.random = () => (s = s * 16807 % 2147483647) / 2147483647;
       window.print = () => {};
+      // Every word list a page hands to Loopy.addStrings, so a line this run does not meet is checked too.
+      window.addedStrings = [];
+      let loopy;
+      Object.defineProperty(window, "Loopy", { configurable: true, get: () => loopy, set: v => {
+        if (v === loopy) return;
+        let add = v.addStrings;
+        Object.defineProperty(v, "addStrings", { configurable: true, get: () => add && (d => { window.addedStrings.push(d); add(d); }), set: f => { add = f; } });
+        loopy = v;
+      } });
     }, [lang, SEED]);
     const page = await ctx.newPage(), r = { seen: new Set(), after: new Set(), sheet: [] };
     const settle = ms => page.waitForTimeout(ms);
@@ -122,6 +132,7 @@ async function look(game, lang) {
     await page.evaluate(a => Loopy.setAge(a), AGE);
     await settle(400); await add(r.seen);
     r.same = await page.evaluate(sameInData);
+    r.lines = await page.evaluate(() => window.addedStrings.flatMap(({ en, de }) => Object.keys(en || {}).map(k => [k, en[k], (de || {})[k]])).filter(l => typeof l[1] === "string"));
     r.wrong = await answerWrong(page);
     await settle(600); await add(r.seen);
     const gear = page.locator("#settings-toggle"), hasGear = await gear.count() && await gear.isVisible();
@@ -160,6 +171,9 @@ async function check(game) {
     const parts = s => s.toLowerCase().match(/\p{L}{2,}/gu) || [], same = new Set([...SAME, ...en.same].flatMap(parts));
     const left = list => [...list].filter(s => en.seen.has(s) && parts(s).some(w => !same.has(w)));
     left(de.seen).forEach(s => found.push(`English on the German page: "${s}"`));
+    if (!en.lines.length) found.push("no word list was seen (Loopy.addStrings), so the lines this run did not meet were not checked");
+    en.lines.filter(([, e, d]) => d === undefined || (d === e && parts(e.replace(/\{\w+\}/g, "")).some(w => !same.has(w))))
+      .forEach(([k, e, d]) => found.push(`${d === undefined ? "no German for" : "English in the German words of"} ${k}: "${e}"`));
     left(en.after).filter(s => !de.seen.has(s)).forEach(s => found.push(`still English after a tap on Deutsch: "${s}"`));
     if (de.hasSheet === NO_SHEET.includes(game)) found.push(de.hasSheet ? "has a worksheet now: take it out of NO_SHEET" : "has no worksheet (add the game to NO_SHEET only if its questions cannot go on paper)");
     [en, de].forEach((r, l) => r.sheet.forEach((ok, i) => { if (!ok) found.push(`page ${i + 1} of the ${l ? "German" : "English"} worksheet prints without the loopy logo (Loopy.logo)`); }));
