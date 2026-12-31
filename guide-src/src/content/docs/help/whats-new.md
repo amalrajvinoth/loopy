@@ -8,6 +8,12 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 31 December 2026
+
+- **Share loopy.** A new button on the [Help page](/loopy/help/) sends the link to another family.
+- **Clearer titles.** Each game's page title now says what you can practise. That helps you find it again.
+- **The privacy note** no longer says "open source", because there is no licence. What loopy keeps stays the same. [Privacy note](/loopy/privacy/).
+
 ## 29 December 2026
 
 - **Again in Today's 10.** Got one wrong? Tap **Again** and fix it for a star. Your ten stay ten, and the results say how many you fixed. [Today's 10](/loopy/guide/games/todays-10/).

@@ -16,6 +16,8 @@
 //      hint off the address, works on the other pages too and still gives a new visitor the welcome sheet.
 //   6. A child who comes back, on a small phone (360×640): with Carry on and Try again both showing, a full row of
 //      games is on the first screen, in English and in German, and no word leaves its card.
+//   7. Share loopy on the Help page, in English and German: the share sheet gets the right link, a cancel says
+//      nothing, without a share sheet the link is copied, and when that fails the address is shown.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -198,6 +200,41 @@ for (const lang of ["en", "de"]) for (const full of [false, true]) {
   check(at.row <= 640, `${who}: the first row of games is on the first screen (ends at ${Math.round(at.row)} of 640)`);
   check(!at.out.length, `${who}: every word stays in its card` + (at.out.length ? ": " + at.out.join(" | ") : ""));
   await F.ctx.close();
+}
+
+// 7. Share loopy (help/). The share sheet and the clipboard are made up: what the button asks of them is checked.
+console.log("7. Share loopy");
+for (const [lang, url, copied] of [["en", "https://loopykids.de/", "Link copied."], ["de", "https://loopykids.de/de/", "Link kopiert."]]) {
+  const G = await fresh();
+  await G.ctx.addInitScript(l => {
+    localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.hello", '{"w":1}');
+    window.sent = []; window.copies = []; window.cancel = false; window.blocked = false;
+    Object.defineProperty(navigator, "share", { configurable: true, writable: true, value: d => {
+      window.sent.push(d);
+      return window.cancel ? Promise.reject(new DOMException("no", "AbortError")) : Promise.resolve();
+    } });
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: t => {
+      if (window.blocked) return Promise.reject(new Error("no"));
+      window.copies.push(t); return Promise.resolve();
+    } } });
+  }, lang);
+  await G.page.goto(BASE + "help/");
+  const button = G.page.locator("#share"), msg = G.page.locator("#share-msg");
+  const tap = async () => { await button.click(); await G.page.waitForTimeout(100); return msg.innerText(); };
+  check((await button.boundingBox()).height >= 44, `${lang}: the Share loopy button is 44px or more`);
+  let said = await tap();
+  const sent = await G.page.evaluate(() => window.sent);
+  check(sent.length === 1 && sent[0].url === url && sent[0].title === "loopy" && !!sent[0].text && said === "", `${lang}: the share sheet gets ${url}`);
+  await G.page.evaluate(() => { window.cancel = true; });
+  said = await tap();
+  check(said === "" && !(await G.page.evaluate(() => window.copies.length)), `${lang}: a cancel says nothing and copies nothing`);
+  await G.page.evaluate(() => { navigator.share = undefined; });
+  said = await tap();
+  check(said === copied && (await G.page.evaluate(() => window.copies[0])) === url, `${lang}: without a share sheet the link is copied: "${said}"`);
+  await G.page.evaluate(() => { window.blocked = true; });
+  said = await tap();
+  check(said.includes(url), `${lang}: when copying fails, the address is shown: "${said}"`);
+  await G.ctx.close();
 }
 
 await browser.close();

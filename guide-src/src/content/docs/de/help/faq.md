@@ -114,7 +114,7 @@ Tippe oben im Spiel auf die Fahne. Siehe [Problem melden](/loopy/guide/de/help/r
 
 ## Wie teile ich loopy?
 
-Schick **loopykids.de/de/**. Der Link enthält nichts über dein Kind.
+Tippe auf der [Hilfe-Seite](/loopy/help/#lang=de) auf **loopy weitersagen**, oder schick **loopykids.de/de/**. Der Link enthält nichts über dein Kind.
 
 ## Gibt es eine Seite für Lehrkräfte?
 
@@ -126,4 +126,4 @@ Bitte poste es nicht öffentlich. Siehe [Sicherheit](/loopy/guide/de/help/securi
 
 ## Wer macht loopy?
 
-Ein Elternteil, für das eigene Kind. Der Code ist offen auf GitHub.
+Ein Elternteil, für das eigene Kind. Jeder kann den Code auf GitHub lesen.

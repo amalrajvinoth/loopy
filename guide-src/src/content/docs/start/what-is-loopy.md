@@ -34,6 +34,6 @@ A grown-up can sign in with Google if they want to. On loopykids.de a small stri
 
 ## Who makes it
 
-A parent made loopy for their own child. The code is open on [GitHub](https://github.com/amalrajvinoth/loopy).
+A parent made loopy for their own child. Anyone can read the code on [GitHub](https://github.com/amalrajvinoth/loopy).
 
 Next: [Your first minutes](/loopy/guide/start/first-minutes/).

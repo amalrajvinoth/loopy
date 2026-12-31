@@ -13,12 +13,13 @@ What it writes, from what each page already says (its <title>, its description a
     Twitter tags for a share preview (WhatsApp, iMessage, Signal) with og:locale, and schema.org JSON-LD
     (Organization and WebSite on the home page, WebApplication with school grades on every game).
     The progress page gets noindex instead: it is a child's own page.
-  - a short brand suffix on a page's title ("Plus and Minus · loopy"). A page whose title is translated by
-    data-t gets data-sfx too, so the suffix stays when loopy switches language (src/loopy.js).
+  - a game page's <title> from guide-src/src/games.ts: its name and what people search for, the German one in
+    data-de (src/loopy.js shows it in German). Every other title only gets a short brand suffix ("· loopy").
   - robots.txt and sitemap.xml at the root, listing every page that is not noindex and not a redirect.
 Nothing here is tracking and nothing loads from another website: the tags are plain text.
 
 Rules checked (--check): one title per page of 10 to 60 characters, a description of 60 to 200, both unique;
+every game has a search phrase, its German title is unique and 10 to 60 characters, its German guide title at most 60;
 a game page and its guide page do not share half of their description words;
 the share card is a 1200 x 630 PNG under 60 KB; no page in the sitemap is noindex; the AI search bots
 (ChatGPT, Perplexity, Claude) may read every page.
@@ -111,24 +112,30 @@ def card_problems():
     return out
 
 
-def fix_title(src):
-    """The title with the brand suffix once. A title that data-t translates also gets data-sfx, which
-    src/loopy.js adds after each translation, so the suffix survives a language switch."""
+def search_title(name, phrase):
+    """"Name: phrase", and "Name? Phrase" for a name that is a question."""
+    return f"{name} {phrase}" if name.endswith("?") else f"{name}: {phrase}"
+
+
+def fix_title(path, src):
+    """A game page's title, made from its name and search phrase, with the German one in data-de. Any other
+    page keeps its own title, with the brand suffix once."""
     m = TITLE.search(src)
     if not m:
         return src
     attrs, plain = m.group(1), html.unescape(m.group(2)).strip()
-    if 'data-sfx="' in attrs:
-        plain = plain[: -len(BRAND)] if plain.endswith(BRAND) else plain
+    game = game_names().get(path)
+    if game:
+        attrs = f' data-de="{esc(search_title(game[1], game[4]) + BRAND)}"'
+        plain = search_title(game[0], game[3])
     elif plain.endswith(BRAND.strip()):
         return src
-    if "data-t=" in attrs:
-        attrs = re.sub(r'\sdata-sfx="[^"]*"', "", attrs) + f' data-sfx="{BRAND}"'
     return src[: m.start()] + f"<title{attrs}>{esc(plain + BRAND)}</title>" + src[m.end():]
 
 
 def seo_block(path, src, age):
     title = html.unescape(TITLE.search(src).group(2)).strip()
+    name = game_names().get(path, (re.sub(re.escape(BRAND.strip()) + "$", "", title).rstrip(" ·"),))[0]
     url = SITE + path
     if path in NOINDEX:
         return f'{OPEN}\n<meta name="robots" content="noindex">\n{CLOSE}\n'
@@ -139,7 +146,7 @@ def seo_block(path, src, age):
         data = {"@context": "https://schema.org", "@graph": [org, {"@type": "WebSite", "name": "loopy", "url": SITE,
                 "inLanguage": ["en", "de"], "publisher": {"@id": SITE + "#org"}}]}
     elif age:
-        data = {"@context": "https://schema.org", "@type": "WebApplication", "name": re.sub(re.escape(BRAND.strip()) + "$", "", title).rstrip(" ·"),
+        data = {"@context": "https://schema.org", "@type": "WebApplication", "name": name,
                 "url": url, "applicationCategory": "EducationalApplication", "operatingSystem": "Any", "isAccessibleForFree": True,
                 "inLanguage": ["en", "de"], "educationalLevel": grades(age),
                 "audience": {"@type": "PeopleAudience", "suggestedMinAge": age[0], "suggestedMaxAge": age[1]},
@@ -161,19 +168,20 @@ def seo_block(path, src, age):
 ABOUT_OPEN, ABOUT_CLOSE = "<!-- about -->", "<!-- /about -->"
 ABOUT = re.compile(r"\n *" + re.escape(ABOUT_OPEN) + r".*?" + re.escape(ABOUT_CLOSE), re.S)
 TOP = re.compile(r'(<section class="top"[^>]*>.*?</section>)', re.S)
-GAME_NAMES = re.compile(r'\bg\("([a-z]+)", "([a-z0-9-]+)", "[^"]*", \[(\d+), (\d+)\], "([^"]+)", "([^"]+)"\)')
+GAME_NAMES = re.compile(r'\bg\("([a-z]+)", "([a-z0-9-]+)", "[^"]*", \[(\d+), (\d+)\], "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"\)')
+MIX_NAMES = re.compile(r'\{ path: "(mix/[a-z-]+/)",[^\n]*?ages: \[(\d+), (\d+)\], subject: "[a-z]+", en: "([^"]+)", de: "([^"]+)", '
+                       r'seoEn: "([^"]+)", seoDe: "([^"]+)"')
 KIND = {"math": ("math game", "Mathespiel"), "languages": ("word game", "Wörterspiel"), "science": ("science game", "Wissensspiel"),
         "geography": ("geography game", "Erdkundespiel"), "brain": ("brain game", "Denkspiel"), "mix": ("learning game", "Lernspiel")}
 LITTLE = {"math/count-along/", "math/find-shapes/", "math/more-or-fewer/", "languages/colours/", "languages/letters/", "brain/pairs/"}
 
 
 def game_names():
-    """{page path: (English name, German name, (youngest, oldest))} from the guide's game list (guide-src/src/games.ts)."""
+    """{page path: (English name, German name, (youngest, oldest), English phrase, German phrase)} from the
+    guide's game list (guide-src/src/games.ts)."""
     text = (ROOT / "guide-src" / "src" / "games.ts").read_text(encoding="utf-8")
-    out = {f"{sub}/{folder}/": (en, de, (int(a), int(b))) for sub, folder, a, b, en, de in GAME_NAMES.findall(text)}
-    out["mix/daily-mix/"] = ("Today's 10", "Die 10 von heute", TODAY[1])
-    out["mix/class-test/"] = ("Class Test", "Klassenarbeit", (7, 10))
-    return out
+    rows = [(f"{sub}/{folder}/", *rest) for sub, folder, *rest in GAME_NAMES.findall(text)] + MIX_NAMES.findall(text)
+    return {path: (en, de, (int(lo), int(hi)), find_en, find_de) for path, lo, hi, en, de, find_en, find_de in rows}
 
 
 def about_line(path):
@@ -194,8 +202,8 @@ def about_line(path):
     else:
         g_en, g_de = f"grades {lo} to {hi}", f"Klasse {lo} bis {hi}"
     kind = KIND[path.split("/")[0]]
-    return (f"{en} is a free {kind[0]} for {g_en} (ages {young} to {old}), in English and German, with no ads and no sign-up.",
-            f"{de} ist ein kostenloses {kind[1]} für {g_de} ({young} bis {old} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.")
+    return (f"{en} is a free {kind[0]} for {g_en} (ages {young} to {old}), in English and German, with no ads and no sign-up to play.",
+            f"{de} ist ein kostenloses {kind[1]} für {g_de} ({young} bis {old} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.")
 
 
 def about_block(path, src):
@@ -213,7 +221,7 @@ def render(path, src, age):
         return src
     src = about_block(path, ABOUT.sub("", BLOCK.sub("", src)))
     if path not in HOME_LIKE:
-        src = fix_title(src)
+        src = fix_title(path, src)
     if path == "":
         src = seo_de.LIST_BLOCK.sub("", src)
         marker = '<main id="list" class="list" tabindex="-1"></main>\n'
@@ -259,8 +267,25 @@ def guide_alternates(url, slugs):
     return [("en", en), ("de", ge), ("x-default", en)]
 
 
+def title_problems(ages_by_path):
+    """Every game has a search phrase; its German title and German guide title fit too."""
+    out, seen, names = [], {}, game_names()
+    for path in ages_by_path:
+        if path not in names:
+            out.append(f"{path}index.html: needs a search phrase in guide-src/src/games.ts (seoEn and seoDe, its title is made from them).")
+            continue
+        title = search_title(names[path][1], names[path][4])
+        for what, text, low in (("German title", title + BRAND, 10), ("German guide title", title + " | loopy-Anleitung", 10)):
+            if not low <= len(text) <= 60:
+                out.append(f"{path}: the {what} is {len(text)} characters, it should be 10 to 60.")
+        if title in seen:
+            out.append(f"{path}: the same German title as {seen[title]}. Each page says its own.")
+        seen.setdefault(title, path)
+    return out
+
+
 def problems(found, ages_by_path):
-    out, titles, descs = [], {}, {}
+    out, titles, descs = title_problems(ages_by_path), {}, {}
     for path, f in found.items():
         src = source(path, f)
         if 'http-equiv="refresh"' in src:

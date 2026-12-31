@@ -40,7 +40,8 @@ On loopykids.de (Cloudflare Pages) the same build is served at `/guide/`: the Pa
 
 1. Copy `src/content/docs/games/math/box-multiply.mdx` to `src/content/docs/games/<subject>/<game>.mdx`, and the
    German one under `de/`. The file name is the game's folder name.
-2. Add the game to `src/games.ts`, in the same place as on the home page.
+2. Add the game to `src/games.ts`, in the same place as on the home page. Give it two search phrases, English and
+   German. They make the game page's title.
 3. Run `npm run screens` to make its pictures, then `npm run build`.
 
 `tools/guide_check.py` fails if a game on the home page has no guide page in both languages.

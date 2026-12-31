@@ -34,6 +34,6 @@ Ein Erwachsener kann sich mit Google anmelden, wenn er möchte. Auf loopykids.de
 
 ## Wer es macht
 
-Ein Elternteil hat loopy für das eigene Kind gemacht. Der Code ist offen auf [GitHub](https://github.com/amalrajvinoth/loopy).
+Ein Elternteil hat loopy für das eigene Kind gemacht. Jeder kann den Code auf [GitHub](https://github.com/amalrajvinoth/loopy) lesen.
 
 Weiter: [Deine ersten Minuten](/loopy/guide/de/start/first-minutes/).

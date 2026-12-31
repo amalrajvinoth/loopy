@@ -114,7 +114,7 @@ Tap the flag at the top of the game. See [Report a problem](/loopy/guide/help/re
 
 ## How do I share loopy?
 
-Send **loopykids.de**, or **loopykids.de/de/** for German. The link carries nothing about your child.
+Tap **Share loopy** on the [Help page](/loopy/help/), or send **loopykids.de**, or **loopykids.de/de/** for German. The link carries nothing about your child.
 
 ## Is there a page for teachers?
 
@@ -126,4 +126,4 @@ Please do not post it in public. See [Security](/loopy/guide/help/security/).
 
 ## Who makes loopy?
 
-A parent, for their own child. The code is open on GitHub.
+A parent, for their own child. Anyone can read the code on GitHub.

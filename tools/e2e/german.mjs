@@ -11,6 +11,7 @@
 // after a wrong answer, with Settings open and on the printed worksheet. A text that is the same in both languages is
 // English left on a German page, unless every word in it is in SAME or is the same in the page's own data (a country,
 // a capital, a word that both word lists have). Then it taps Deutsch on the English page: nothing English may stay.
+// The page title in German is the one tools/seo.py wrote in data-de.
 // It also compares the two word lists a page adds (Loopy.addStrings), so a line this run does not meet counts too.
 // Every page of a worksheet must show the real logo when it prints (Loopy.logo, not the word loopy).
 import http from "node:http";
@@ -131,6 +132,7 @@ async function look(game, lang) {
     await page.goto(BASE + game);
     await page.evaluate(a => Loopy.setAge(a), AGE);
     await settle(400); await add(r.seen);
+    r.title = await page.evaluate(() => [document.title, document.querySelector("title").getAttribute("data-de")]);
     r.same = await page.evaluate(sameInData);
     r.lines = await page.evaluate(() => window.addedStrings.flatMap(({ en, de }) => Object.keys(en || {}).map(k => [k, en[k], (de || {})[k]])).filter(l => typeof l[1] === "string"));
     r.wrong = await answerWrong(page);
@@ -170,6 +172,7 @@ async function check(game) {
     const [en, de] = await Promise.all([look(game, "en"), look(game, "de")]);
     const parts = s => s.toLowerCase().match(/\p{L}{2,}/gu) || [], same = new Set([...SAME, ...en.same].flatMap(parts));
     const left = list => [...list].filter(s => en.seen.has(s) && parts(s).some(w => !same.has(w)));
+    if (de.title[0] !== de.title[1]) found.push(`the German page title is "${de.title[0]}", not the title's data-de "${de.title[1]}"`);
     left(de.seen).forEach(s => found.push(`English on the German page: "${s}"`));
     if (!en.lines.length) found.push("no word list was seen (Loopy.addStrings), so the lines this run did not meet were not checked");
     en.lines.filter(([, e, d]) => d === undefined || (d === e && parts(e.replace(/\{\w+\}/g, "")).some(w => !same.has(w))))

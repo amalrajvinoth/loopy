@@ -30,8 +30,8 @@ const kind: Record<string, [string, string]> = {
 };
 const [kindEn, kindDe] = kind[game.split("/")[0]] ?? kind.mix;
 const answer = !entry ? "" : de
-  ? `${entry.de} ist ein kostenloses ${kindDe} für ${grades} (${entry.ages[0]} bis ${entry.ages[1]} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung.`
-  : `${entry.en} is a free ${kindEn} for ${grades} (ages ${entry.ages[0]} to ${entry.ages[1]}), in English and German, with no ads and no sign-up.`;
+  ? `${entry.de} ist ein kostenloses ${kindDe} für ${grades} (${entry.ages[0]} bis ${entry.ages[1]} Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.`
+  : `${entry.en} is a free ${kindEn} for ${grades} (ages ${entry.ages[0]} to ${entry.ages[1]}), in English and German, with no ads and no sign-up to play.`;
 ---
 {answer && <p class="game-answer">{answer}</p>}
 <section class="kids not-content" aria-labelledby="kids-title" data-lang={de ? "de-DE" : "en-US"}>
