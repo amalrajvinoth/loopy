@@ -4,6 +4,7 @@ Newest first. One line per change: date, plugin and version, what it learned, an
 
 | Date | Plugin | What changed | Learned from |
 | --- | --- | --- | --- |
+| 2026-12-31 | loopy 1.31.0 | A new outside skill, `marketing`, in `.claude/skills/`: eight parts of coreyhaines31/marketingskills (MIT) under one description, with `loopy.md` for what loopy may and must not claim. 45 skills stayed out because they need money, sign-ups or tracking, or because loopy has its own. | Owner's ask "install and setup and adapt" with the link, loopy project 31 December 2026 (#649) |
 | 2026-12-30 | loopy 1.30.0, work-style 1.5.5 | Repeat mistakes become checks. New test `tools/e2e/german.mjs` (no English left on a game page in German, the loopy logo on every worksheet), in check.py and the fit job, with a heal recipe; the two rules in RULES.md got shorter. add-rule: a new check goes red on the old mistake first. ship-pr: a changed game also gets a short recording (`scripts/record.mjs`); which pages changed moved to `scripts/pages.mjs`. | Owner's "go" on options 1 and 2 of the plan after a post on AI software factories, loopy project 30 Dec 2026 (#635) |
 | 2026-12-27 | loopy 1.29.1 | `loopy-show.js` (Show me, the pictures after a wrong answer) joins the built files, and `tools/show.test.mjs` checks its numbers. | #623 |
 | 2026-12-27 | loopy 1.29.1 | A new built part, `loopy-again.js` (the Again button after a wrong answer), joins the built files the hooks know. | #622 |
