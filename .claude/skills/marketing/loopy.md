@@ -22,9 +22,9 @@ What parents say about loopy is not written down anywhere yet. Do not make up qu
 ## May say
 
 - Free. No ads. No tracking. No sign-up to play.
-- "Over 35 games" (short games for maths, words, science, geography and chess). Say an exact number only after counting `Loopy.GAMES`.
+- "Over 35 games" (short games for maths, words, science, geography and chess). For an exact number use the one in `README.md`, never the length of `Loopy.GAMES`: that list also holds Today's 10 and the Little games.
 - The games follow what is usually taught in grades 1 to 10. The age sets the start, and the level moves with the child.
-- After an answer there is a short reason, and a mistake comes back later as Try again.
+- Most games give a short reason after an answer, and a mistake comes back later as Try again.
 - Works on phones, tablets and computers, and offline after one visit.
 - Stars stay on the device, unless a grown-up turns on Family sync.
 - Made by one parent in Germany, for their own child and for any child. No company behind it.
@@ -38,7 +38,7 @@ What parents say about loopy is not written down anywhere yet. Do not make up qu
 | Number of players, "loved by", stars, reviews, "recommended by teachers" | Nobody counts, and there are no reviews |
 | "Proven to improve grades" | Nobody has tested it |
 | Class codes as something a school can use | In testing with made-up pupils only |
-| "Open source" as a selling point | The repo has no licence file yet: ask the owner |
+| "Open source" as a selling point | The site says it, but the repo has no licence file yet: ask the owner |
 | "The best", "safer than", another app's name | Naming a competitor is the owner's decision |
 | "App" in a store | It is a website that can go on the home screen |
 
@@ -46,9 +46,9 @@ Nothing about the owner's child, their school or where they live, even when a st
 
 ## Voice
 
-Plain, warm, short. A parent telling another parent. Lowercase "loopy", also at the start of a line in a post. British spelling in English. German on the site and for teachers says "Sie"; a WhatsApp text between parents may say "du". One emoji is fine in a WhatsApp text, none in press or for teachers. A picture shows the real site and the real logo (`logo.svg`, `logo-white.svg`, `og-card.png`).
+Plain, warm, short. A parent telling another parent. Lowercase "loopy", also at the start of a line in a post. British spelling in English. German says "du", like the site. Only text for teachers, schools and the press says "Sie". One emoji is fine in a WhatsApp text, none in press or for teachers. A picture shows the real site and the real logo (`logo.svg`, `logo-white.svg`, `og-card.png`).
 
-The owner's invites end with a line that loopy is made with AI help and that mistakes can be reported with the flag in a game. Keep it.
+An invite may end with how to report a mistake: the flag at the top of a game.
 
 ## Links
 
@@ -57,6 +57,6 @@ The owner's invites end with a line that loopy is made with AI help and that mis
 | Play | `https://loopykids.de/#lang=en` | `https://loopykids.de/#lang=de` |
 | Guide for parents | https://loopykids.de/guide/ | https://loopykids.de/guide/de/ |
 | Teachers and parents, one page to print | https://loopykids.de/help/teachers/ | the same page, it follows the language |
-| What is new | `RELEASES.md` | the same |
+| What is new | https://loopykids.de/guide/help/whats-new/ | https://loopykids.de/guide/de/help/whats-new/ |
 
-A post about one game links to that game's page, not to the home page.
+A post about one game links to that game's page, not to the home page. Something in several games links to its guide page, like `/guide/playing/try-again/` and `/guide/de/playing/try-again/`.

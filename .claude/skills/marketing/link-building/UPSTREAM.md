@@ -13,23 +13,6 @@ Every placement is judged on two outcomes:
 - **SEO:** does it pass authority to a page that needs it to rank?
 - **AI citations:** is it a page AI engines cite for the category's prompts? A mention there helps even without a link, because shortlists are built from what third-party pages say.
 
-## Before Starting
-
-**Check for product marketing context first:**
-If `.agents/product-marketing.md` exists (or `.claude/product-marketing.md`, or the legacy `product-marketing-context.md` filename, in older setups), read it before asking questions. Use that context and only ask for information not already covered or specific to this task.
-
-Gather this context (ask if not provided):
-
-1. **Target pages.** Which pages need to rank or be cited? Links go to pages, and a homepage link rarely moves a commercial page.
-2. **Target queries and prompts.** The keywords those pages compete on, and the AI prompts where the user wants to appear.
-3. **Current position.** Rankings for those queries, and who outranks them.
-4. **Assets.** What could someone link to: data, tools, templates, integrations, a founder with expertise, customers, partners.
-5. **Resources.** Hours per week, budget, and whether there's someone to do outreach.
-6. **Tools.** Ahrefs, Semrush, DataForSEO, Moz, or none. See the tools section below.
-7. **History.** Past link vendors, paid placements, link swaps, or a manual action in Search Console.
-
----
-
 ## Step 1: Confirm Links Are the Bottleneck
 
 Links fix an authority gap. They don't fix a page that doesn't match intent, isn't indexed, or is thinner than what ranks. Before any outreach:

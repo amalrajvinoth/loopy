@@ -268,17 +268,3 @@ Depending on what the user needs, offer:
 6. **Research gap analysis** — what you still don't know and how to find it
 
 Ask the user which deliverable(s) they need before generating output.
-
----
-
-## Questions to Ask Before Proceeding
-
-If context is unclear:
-
-1. **What's the goal?** Improve messaging? Build personas? Find product gaps? Understand churn?
-2. **What do you already have?** (transcripts, surveys, tickets, G2 reviews, nothing)
-3. **Who is the target segment?** (all customers, a specific tier, churned users, prospects who didn't buy)
-4. **What's your product?** (if not in the product marketing context file)
-5. **What do you want delivered?** (synthesis report, persona, quote bank, competitive intel)
-
-Don't ask all five at once — lead with #1 and #2, then follow up as needed.
