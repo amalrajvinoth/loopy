@@ -140,11 +140,9 @@ document.documentElement.classList.add("loopy-building");
 
   function apply() {
     document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = Loopy.t(el.getAttribute("data-t")); });
-    // A page title keeps its brand suffix (tools/seo.py writes data-sfx) after the translation above.
-    var tt = document.querySelector("title[data-sfx]"); if (tt) tt.textContent += tt.getAttribute("data-sfx");
     document.querySelectorAll("[data-t-aria]").forEach(function (el) { el.setAttribute("aria-label", Loopy.t(el.getAttribute("data-t-aria"))); });
-    // The one-line answer under a game's title (tools/seo.py writes it in English and keeps the German in data-de).
-    if (lang === "de") document.querySelectorAll(".about-line").forEach(function (el) { el.textContent = el.getAttribute("data-de"); });
+    // A game's title and the line under it (tools/seo.py writes them in English and keeps the German in data-de).
+    if (lang === "de") document.querySelectorAll("[data-de]").forEach(function (el) { el.textContent = el.getAttribute("data-de"); });
     document.querySelectorAll("[data-t-placeholder]").forEach(function (el) { el.setAttribute("placeholder", Loopy.t(el.getAttribute("data-t-placeholder"))); });
     var box = document.getElementById("lang-picker");
     if (box) {
