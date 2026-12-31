@@ -52,6 +52,10 @@ const BASE = `http://127.0.0.1:${server.address().port}/loopy/`;
 // The right answer: the choice marked right, or the answer the game logged with the mistake, typed on its pad.
 async function answerRight(page) {
   const right = page.locator('[data-correct="true"]:enabled');
+  if (await page.locator("#words button").count()) {   // a sentence: the right word each time, then Check
+    for (let i = 0; i < 20 && await page.locator("#k-go").isDisabled(); i++) await right.first().click();
+    return page.click("#k-go");
+  }
   if (await right.count()) return right.first().click();
   const a = await page.evaluate(() => (Loopy.log.get().wrong.slice(-1)[0] || {}).a);
   if (!a || !/^\d+$/.test(a) || !await page.locator("#pad").count()) throw new Error("no way to give the right answer");

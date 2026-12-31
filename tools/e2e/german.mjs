@@ -136,7 +136,7 @@ async function look(game, lang) {
       await add(r.seen);
       r.sheet = await page.evaluate(() => [...document.querySelectorAll(".sheet-page")].map(p => {
         const logo = p.querySelector("svg.sheet-logo");
-        return !!logo && logo.checkVisibility() && logo.getBoundingClientRect().height > 10;
+        return !!logo && logo.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && logo.getBoundingClientRect().height > 10;
       }));
       await page.emulateMedia({ media: null });
     }

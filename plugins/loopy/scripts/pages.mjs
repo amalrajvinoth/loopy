@@ -3,11 +3,12 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-/** The files that differ from origin/main in this checkout, committed or not. */
+/** The files that differ from origin/main in this checkout: committed, staged, not staged, or new. */
 export function changedFiles(repo) {
   try {
-    const git = (...a) => execFileSync("git", ["diff", "--name-only", ...a], { cwd: repo, encoding: "utf8" });
-    return [...new Set((git("origin/main...HEAD") + git()).split("\n").filter(Boolean))];
+    const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" });
+    const out = git("diff", "--name-only", "origin/main...HEAD") + git("diff", "--name-only", "HEAD") + git("ls-files", "--others", "--exclude-standard");
+    return [...new Set(out.split("\n").filter(Boolean))];
   } catch { return []; }
 }
 
@@ -18,10 +19,17 @@ export function changedPages(repo) {
   return [...new Set(files.filter(f => f.endsWith("index.html")).map(f => f.replace(/index\.html$/, "")))];
 }
 
-/** The games with a changed page or data file. */
+/** The games with a changed page or data file, their own or one they share (languages/words.js). */
 export function changedGames(repo) {
-  const dirs = changedFiles(repo).map(f => /^((?:brain|geography|languages|math|mix|science)\/[a-z0-9-]+\/)(?:index\.html|[a-z]+\.js)$/.exec(f)?.[1]);
-  return [...new Set(dirs.filter(d => d && fs.existsSync(path.join(repo, d, "index.html"))))];
+  const files = changedFiles(repo).filter(f => /^(brain|geography|languages|math|mix|science)\/.+\.(html|js)$/.test(f));
+  if (!files.length) return [];
+  const games = [...new Set(files.map(f => f.split("/")[0]))].flatMap(s => fs.readdirSync(path.join(repo, s), { withFileTypes: true })
+    .filter(d => d.isDirectory() && fs.existsSync(path.join(repo, s, d.name, "index.html"))).map(d => `${s}/${d.name}/`));
+  return games.filter(g => {
+    const html = fs.readFileSync(path.join(repo, g, "index.html"), "utf8");
+    const loads = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => path.posix.join(g, m[1]));
+    return files.some(f => f === g + "index.html" || loads.includes(f));
+  });
 }
 
 /** A page named by hand: no leading slash, no index.html, and a "/" at the end, so ../../loopy.js resolves. */
