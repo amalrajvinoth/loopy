@@ -22,7 +22,7 @@ The plan:
 
 How a changed file counts, first match wins (RULES, then the pages):
     - Docs, pictures for the README, .claude/, plugins/: no browser test.
-    - A test or its saved pictures: that test, on every page. The Family sync server: the sync test.
+    - A test or its saved pictures: that test, on every page (german.mjs: the play and fit jobs, it runs in the second). The Family sync server: the sync test.
     - Tools the fast job runs (lints, build, review, the Mac-only scripts): no browser test.
     - A file inside a page's folder (its index.html, words.js, data.js ...), or a file a page loads from another
       folder (languages/words.js, ../spelling-quiz/words.js): that page and every page that loads the file.
@@ -78,6 +78,8 @@ RULES = [
     # A test, or the pictures the picture test compares with: that test on every page it covers.
     (re.compile(r"^tools/e2e/pictures(/.*|\.mjs)$"), {"pictures": ALL}),
     (re.compile(r"^tools/e2e/(play|retry)\.mjs$"), lambda m: {m.group(1): ALL}),
+    # The German test runs in the fit job, which runs when the play test does.
+    (re.compile(r"^tools/e2e/german\.mjs$"), {"play": ALL}),
     (re.compile(r"^tools/e2e/(offline|sync|levels|switch|hello|taskbar|tabs|gate|little|move|class)\.mjs$"), lambda m: {m.group(1): True}),
     (re.compile(r"^tools/a11y/check\.mjs$"), {"a11y": ALL}),
     (re.compile(r"^tools/lighthouse/"), {"lighthouse": True}),

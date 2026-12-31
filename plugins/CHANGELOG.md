@@ -4,6 +4,7 @@ Newest first. One line per change: date, plugin and version, what it learned, an
 
 | Date | Plugin | What changed | Learned from |
 | --- | --- | --- | --- |
+| 2026-12-30 | loopy 1.30.0, work-style 1.5.5 | Repeat mistakes become checks. New test `tools/e2e/german.mjs` (no English left on a game page in German, the loopy logo on every worksheet), in check.py and the fit job, with a heal recipe; the two rules in RULES.md got shorter. add-rule: a new check goes red on the old mistake first. ship-pr: a changed game also gets a short recording (`scripts/record.mjs`); which pages changed moved to `scripts/pages.mjs`. | Owner's "go" on options 1 and 2 of the plan after a post on AI software factories, loopy project 30 Dec 2026 (#635) |
 | 2026-12-27 | loopy 1.29.1 | `loopy-show.js` (Show me, the pictures after a wrong answer) joins the built files, and `tools/show.test.mjs` checks its numbers. | #623 |
 | 2026-12-27 | loopy 1.29.1 | A new built part, `loopy-again.js` (the Again button after a wrong answer), joins the built files the hooks know. | #622 |
 | 2026-12-27 | loopy 1.29.0 | New `competitor-research` skill: one card shape (`card.md`) for another learning app, a link for every fact, "Not found" instead of a guess, then numbered ideas for loopy. The idea is from a saas-hackers.com article; the text is loopy's own. A first try on ANTON added the lines on FAQ pages, exact quotes, old reviews and checking "every game" in the games themselves. | Owner's ask "Create competitor research skill", loopy project 27 Dec 2026 (#609) |

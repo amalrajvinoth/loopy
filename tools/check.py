@@ -143,6 +143,8 @@ CHECKS = [
      "Picture test is red"),
     ("fit", "node tools/e2e/fit.mjs", "every game fits the eight screen sizes in English and German: no scroll, nothing cut off (GAME=<id> SIZE=360x640 LANG=de for one)", SITE,
      BROWSER, "Fix the page's layout with the size-class variables in src/loopy.css, never the test.", "Fit test: a game is cut off at a size"),
+    ("german", "node tools/e2e/german.mjs", "no English left on a game page in German, and the loopy logo on every worksheet (GAME=<id> for one)", SITE,
+     BROWSER, "Give the text its German words (Loopy.addStrings, data-t) or the sheet its Loopy.logo(). Never loosen the test.", "German test: English on a German page, or a worksheet without the logo"),
     ("retry", "node tools/e2e/retry.mjs", "Try again in every game: a mistake comes back until it is fixed", SITE, BROWSER,
      "Make the game's rebuild accept every question it makes. Never loosen the test.", "Try again test: the missed question does not come first"),
     ("levels", "node tools/e2e/levels.mjs", "levels follow the child: up when ready, kept over the birthday", SITE, BROWSER,
@@ -179,7 +181,7 @@ CHECKS = [
      "Look for layout that leans on dvh, :has(), dialogs, speech or audio.", "A browser test is red in WebKit only"),
 ]
 ENV = {"pictures": {"ENGINE": "pinned"}, "a11y-webkit": {"ENGINE": "webkit"}, "play-webkit": {"ENGINE": "webkit"}}
-SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "class", "guide", "a11y-webkit", "play-webkit"}
+SLOW = {"a11y", "play", "fit", "german", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "class", "guide", "a11y-webkit", "play-webkit"}
 
 
 # A browser test says this when its browser is not on the machine; the line after "Run:" installs it.
@@ -230,7 +232,7 @@ def musts_on_base(base):
 
 
 # The browser tests that test only the pages a change touches, and the key of tools/ci_changes.py that says which.
-SCOPED = {"a11y": "a11y", "play": "play", "pictures": "pictures", "retry": "retry", "a11y-webkit": "a11y", "play-webkit": "play", "fit": "play",
+SCOPED = {"a11y": "a11y", "play": "play", "pictures": "pictures", "retry": "retry", "a11y-webkit": "a11y", "play-webkit": "play", "fit": "play", "german": "play",
           "taskbar": "taskbar"}
 
 

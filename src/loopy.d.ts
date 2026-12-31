@@ -15,6 +15,8 @@ type Detail = { [key: string]: any };
 /** A problem a game makes with Loopy.fresh / Loopy.retry.fresh: `key` names the question so it does not repeat. */
 interface Problem {
   key: string;
+  /** A problem with several questions: the box ids. Each box's key is `key` with its last ":" part swapped for the id. */
+  blanks?: string[];
   [field: string]: any;
 }
 

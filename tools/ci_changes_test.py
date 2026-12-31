@@ -66,6 +66,8 @@ class Picks(unittest.TestCase):
     def test_one_test_runs_only_that_test(self):
         p = plan("tools/e2e/play.mjs")
         self.assertEqual((p["play"], p["a11y"], p["retry"], p["pictures"]), ("all", "none", "none", "none"))
+        p = plan("tools/e2e/german.mjs")
+        self.assertEqual((p["play"], p["a11y"], p["retry"], p["pictures"]), ("all", "none", "none", "none"))
         self.assertEqual(json.loads(plan("tools/e2e/levels.mjs")["extras"]), ["levels"])
         self.assertEqual(json.loads(plan("tools/e2e/taskbar.mjs")["extras"]), ["taskbar"])
         self.assertEqual(json.loads(plan("tools/e2e/tabs.mjs")["extras"]), ["tabs"])

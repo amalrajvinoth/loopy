@@ -2422,18 +2422,23 @@ async function backCache() {
     // The home page, left and shown again after a join: it starts afresh. Chromium itself drops a cached page when
     // another page changes storage (Safari may keep it), so here the cached page's own read of "loopy.class" is
     // changed instead, before it is left.
-    await page.goto(BASE);
-    await ready(page);
-    await wait(1500);
-    await page.evaluate(() => {
-      window.stayed = 1;
-      const real = Storage.prototype.getItem;
-      Storage.prototype.getItem = function (k) { return k === "loopy.class" ? "{}" : real.call(this, k); };
-    });
-    await page.goto(PLAIN);
-    await back();
-    const home = await persisted();
-    check("A home page from the back cache starts afresh when it reads another loopy.class (faked here)", home === "/loopy/" && await until(async () => !(await page.evaluate(() => window.stayed)), 8000), home || "not persisted");
+    // Chromium may also drop the page for reasons of its own ("not persisted", seen on CI on 31 Dec 2026):
+    // then nothing was tested, so it is left and shown again, five times at most.
+    let home = null, tries = 0;
+    while (home !== "/loopy/" && tries++ < 5) {
+      await page.goto(BASE);
+      await ready(page);
+      await wait(1500);
+      await page.evaluate(() => {
+        window.stayed = 1;
+        const real = Storage.prototype.getItem;
+        Storage.prototype.getItem = function (k) { return k === "loopy.class" ? "{}" : real.call(this, k); };
+      });
+      await page.goto(PLAIN);
+      await back();
+      home = await persisted();
+    }
+    check("A home page from the back cache starts afresh when it reads another loopy.class (faked here)", home === "/loopy/" && await until(async () => !(await page.evaluate(() => window.stayed)), 8000), home || `not persisted in ${tries - 1} tries`);
   } finally {
     await browser.close();
     browser = off;

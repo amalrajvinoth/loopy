@@ -90,3 +90,56 @@ export async function warmUp(browser, url) {
   } finally { await ctx.close(); }
   console.error(`warm-up (${ENGINE}): ${((performance.now() - t0) / 1000).toFixed(1)}s`);
 }
+
+/**
+ * Give a wrong answer, so the explanation shows. True only when the game logged a mistake: a guess that happens to be
+ * right goes on to the next question, three times at most. False when the game has no way to give one here (a drawing,
+ * a chain, a puzzle). Used by the fit test, the German test and the recording script.
+ */
+export async function answerWrong(page) {
+  const mistakes = () => page.evaluate(() => Loopy.log.get().wrong.length);
+  for (let i = 0; i < 3; i++) {
+    const before = await mistakes();
+    if (!await answerSomething(page, i)) return false;
+    try { await page.waitForFunction(n => Loopy.log.get().wrong.length > n, before, { timeout: 800 }); return true; } catch { /* it was right, or not an answer */ }
+    const next = page.locator("#next:visible:enabled, #k-go:visible:enabled").first();
+    if (i < 2 && await next.count()) await next.click();
+  }
+  return false;
+}
+
+/** One answer that is wrong as far as the page can tell. turn: the how-manieth try, so a map is tapped somewhere else. */
+async function answerSomething(page, turn) {
+  const wrong = page.locator('[data-correct="false"]:enabled'), cards = page.locator("#board .pa-card"), go = page.locator("#k-go");
+  // A sentence: a word that does not come first, then the others, then Check.
+  if (await page.locator("#words button").count() && await go.count()) {
+    await wrong.first().click();
+    for (let i = 0; i < 20 && await go.isDisabled(); i++) await page.locator("#words button:enabled").first().click();
+    await go.click();
+    return true;
+  }
+  if (await wrong.count()) { await wrong.first().click(); return true; }
+  if (await cards.count()) {
+    // A board of cards (Pairs): two cards that do not match, both showing.
+    const names = await cards.evaluateAll(l => l.map(c => c.dataset.pair));
+    await cards.nth(0).click(); await cards.nth(names.findIndex(x => x !== names[0])).click();
+    return true;
+  }
+  if (await page.locator("#pad").count()) {
+    // A number that is almost never the answer. A pad that works another way (a drawing, a grid) gets no answer.
+    try {
+      for (let i = 0; i < 3 && await go.isDisabled(); i++) await page.click('#pad [data-d="7"]', { timeout: 1500 });
+      await go.click({ timeout: 1500 });
+      return true;
+    } catch { return false; }
+  }
+  // A spelling game: its own letters until Check turns on.
+  if (await page.locator("#letters button").count() && await go.count()) {
+    for (let i = 0; i < 12 && await go.isDisabled(); i++) await page.locator("#letters button").first().click();
+    await go.click();
+    return true;
+  }
+  const places = page.locator('#map [role="button"]');
+  if (await places.count()) { await places.nth(turn).dispatchEvent("click"); return true; }
+  return false;
+}

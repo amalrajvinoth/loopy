@@ -19,7 +19,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launch, ENGINE, body, picked } from "./engine.mjs";
+import { launch, ENGINE, body, picked, answerWrong } from "./engine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -191,35 +191,9 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       await page.evaluate(() => document.fonts.ready.then(() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))));
       await page.waitForTimeout(500);
       report("fresh", await page.evaluate(measure, "fresh"));
-      // A wrong answer, so the explanation shows. A pad game gets a number that is almost never the answer.
+      // A wrong answer, so the explanation shows.
       const wrong = page.locator('[data-correct="false"]:enabled');
-      let made = false;
-      const cards = page.locator("#board .pa-card");
-      if (await wrong.count()) { await wrong.first().click(); made = true; }
-      else if (await cards.count()) {
-        // A board of cards (Pairs): two cards that do not match, both showing.
-        const names = await cards.evaluateAll(l => l.map(c => c.dataset.pair));
-        await cards.nth(0).click(); await cards.nth(names.findIndex(x => x !== names[0])).click(); made = true;
-      }
-      else if (await page.locator("#pad").count()) {
-        // A game whose pad works another way (a drawing, a grid) gets no wrong answer here: its fresh state is still measured.
-        try {
-          for (let i = 0; i < 3 && await page.locator("#k-go").isDisabled(); i++) await page.click('#pad [data-d="7"]', { timeout: 1500 });
-          await page.click("#k-go", { timeout: 1500 }); made = true;
-        } catch (e) { made = false; }
-      }
-      // A spelling game: its own letters until Check turns on.
-      else if (await page.locator("#letters button").count() && await page.locator("#k-go").count()) {
-        for (let i = 0; i < 12 && await page.locator("#k-go").isDisabled(); i++) await page.locator("#letters button").first().click();
-        await page.click("#k-go"); made = true;
-      }
-      // A map: places in turn until one is not the one asked.
-      else if (await page.locator('#map [role="button"]').count()) {
-        for (let i = 0; i < 3 && !made; i++) {
-          await page.locator('#map [role="button"]').nth(i).dispatchEvent("click");
-          if (await page.locator("#card.bad").count()) made = true; else await page.click("#next");
-        }
-      }
+      const made = await answerWrong(page);
       if (made) {
         await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong"));
         if (LONGEST[game] && game !== "mix/daily-mix/") report("with the longest line", await longestLine(page, game));

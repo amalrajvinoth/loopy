@@ -13,9 +13,9 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { changedPages, sitePath } from "./pages.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../../..");
@@ -31,16 +31,7 @@ const { chromium } = require("playwright-core");
 const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [820, 1180], [1180, 820], [1280, 800], [1920, 1080]];
 const LANGS = ["en", "de"];
 
-function changedPages() {
-  try {
-    const out = execFileSync("git", ["diff", "--name-only", "origin/main...HEAD"], { cwd: REPO, encoding: "utf8" })
-      + execFileSync("git", ["diff", "--name-only"], { cwd: REPO, encoding: "utf8" });
-    const files = [...new Set(out.split("\n").filter(Boolean))];
-    if (files.some(f => f.startsWith("src/"))) return ["", "math/plus-minus/", "languages/word-match/", "mix/daily-mix/"];
-    return [...new Set(files.filter(f => f.endsWith("index.html")).map(f => f.replace(/index\.html$/, "")))];
-  } catch { return []; }
-}
-let pages = args.length ? args.map(p => p.replace(/^\/+/, "").replace(/index\.html$/, "").replace(/([^/])$/, "$1/")) : changedPages(); // a folder ends in "/", so ../../loopy.js resolves
+let pages = args.length ? args.map(sitePath) : changedPages(REPO);
 if (!pages.length) pages = [""];
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
