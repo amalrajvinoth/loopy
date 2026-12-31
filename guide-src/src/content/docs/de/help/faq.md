@@ -126,4 +126,4 @@ Bitte poste es nicht öffentlich. Siehe [Sicherheit](/loopy/guide/de/help/securi
 
 ## Wer macht loopy?
 
-Ein Elternteil, für das eigene Kind. Der Code ist offen auf GitHub.
+Ein Elternteil, für das eigene Kind. Jeder kann den Code auf GitHub lesen.

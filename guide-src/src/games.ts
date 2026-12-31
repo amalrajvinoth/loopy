@@ -37,11 +37,11 @@ export const GAMES: Game[] = [
   g("math", "count-along", "🍎", [3, 5], "Count Along", "Zähl mit", "counting game for ages 3 to 5", "Zählen lernen ab 3 Jahren"),
   g("math", "find-shapes", "🔷", [3, 5], "Find the Shape", "Formen finden", "shape game for ages 3 to 5", "Spiel ab 3 Jahren"),
   g("math", "more-or-fewer", "⚖️", [3, 5], "More or Fewer", "Mehr oder weniger", "compare amounts, ages 3 to 5", "Mengen vergleichen"),
-  g("languages", "sound-spell", "👂", [5, 8], "Sound Spell", "Anlaut und Endlaut", "phonics game for kids", "Laute hören üben"),
+  g("languages", "sound-spell", "👂", [5, 8], "Sound Spell", "Anlaut und Endlaut", "phonics game for kids", "Laute heraushören"),
   g("languages", "word-match", "🖼️", [5, 10], "Word Match", "Bild und Wort", "picture and word game for kids", "erste Wörter lesen"),
   g("languages", "spell-it", "✏️", [6, 10], "Spell It", "Wörter schreiben", "spelling practice for kids", "Rechtschreibung üben"),
   g("languages", "sentence-builder", "🧩", [6, 12], "Sentence Builder", "Satzbau", "put words in order, free game", "Sätze bilden üben"),
-  g("languages", "spelling-quiz", "🐝", [6, 12], "Spelling Quiz", "Rechtschreib-Quiz", "free spelling test game", "richtig schreiben"),
+  g("languages", "spelling-quiz", "🐝", [6, 12], "Spelling Quiz", "Rechtschreib-Quiz", "pick the right spelling", "richtige Wörter finden"),
   g("languages", "word-detective", "🕵️", [6, 14], "Word Detective", "Wortdetektiv", "guess the word in six tries", "Wörter raten für Kinder"),
   g("languages", "word-trail", "🔗", [6, 14], "Word Trail", "Wortpfad", "word search game for kids", "Wortsuche für Kinder"),
   g("languages", "my-words", "📝", [6, 12], "My Words", "Meine Wörter", "practise your spelling list", "Lernwörter üben"),
@@ -52,10 +52,10 @@ export const GAMES: Game[] = [
   g("science", "quick-facts", "🔬", [7, 12], "Quick Facts", "Blitzwissen", "free science quiz for kids", "Sachkunde-Quiz für Kinder"),
   g("science", "sort-it", "🗂️", [6, 12], "Sort It", "Sortieren", "science sorting game for kids", "Sachkunde-Spiel für Kinder"),
   g("science", "life-cycles", "🦋", [6, 12], "Life Cycles", "Kreisläufe", "frog, plant and water cycle", "Natur und Sachkunde"),
-  g("geography", "where-is-it", "🗺️", [7, 14], "Where Is It?", "Wo liegt das?", "Free map quiz for kids", "Länder und Hauptstädte"),
+  g("geography", "where-is-it", "🗺️", [7, 14], "Where Is It?", "Wo liegt das?", "Free map quiz for kids", "Länder auf der Karte"),
   g("geography", "flags-capitals", "🚩", [7, 16], "Flags and Capitals", "Flaggen und Hauptstädte", "free flag quiz for kids", "Quiz für Kinder"),
   g("brain", "chess-puzzles", "♞", [5, 16], "Chess Puzzles", "Schachrätsel", "chess for kids, free", "Schach lernen für Kinder"),
-  g("brain", "pairs", "🃏", [3, 5], "Pairs", "Paare", "matching game for ages 3 to 5", "Karten finden ab 3 Jahren"),
+  g("brain", "pairs", "🃏", [3, 5], "Pairs", "Paare", "matching game for ages 3 to 5", "gleiche Karten finden ab 3 Jahren"),
 ];
 
 export const SUBJECTS: Record<string, { en: string; de: string; pic: string }> = {

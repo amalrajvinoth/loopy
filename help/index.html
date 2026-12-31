@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ef1gD4yI7lsJJ+lSNfKERxpeSzXXPwTVa6Lu3bLbfVM='; style-src 'self' 'sha256-5wWbyPfP1GEDEn7aGqt/murKIbvfOatXNmohk6kMzlA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mzatPXECjG+ldUDVBpPZCs8jjEBh1/NeK3ghbvCQWUM='; style-src 'self' 'sha256-5wWbyPfP1GEDEn7aGqt/murKIbvfOatXNmohk6kMzlA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -227,7 +227,7 @@ Loopy.addStrings({
     q40: "Welche Spiele sind in den 10 von heute?", a40: "Die Spiele, die zum Alter deines Kindes passen. Jede Aufgabe ist so schwer wie die Stufe, die dein Kind in diesem Spiel erreicht hat. Passen 10 oder mehr Spiele, kommen die zehn Aufgaben aus 10 verschiedenen Spielen. So ist jeden Tag eine neue Mischung dran. Mit 5 Jahren sind es 6 Spiele, mit 6 bis 12 Jahren 11 bis 14, für Jugendliche 5 bis 7. Spiele, die ein eigenes Bild oder mehrere Schritte brauchen, wie Pizza-Brüche oder Schachrätsel, sind nicht dabei.",
     q41: "Kann eine ganze Klasse loopy nutzen?", a41: "Ja, ganz ohne Code, wie immer. Die Sterne bleiben dann auf diesem Gerät. Klassen-Codes sind neu und nur im Test: Jedes Kind bekommt eine Karte mit zwei Codes und findet seine Sterne auf einem anderen Gerät wieder. loopy testet sie mit erfundenen Kindern. Für echte Klassen sind sie noch nicht offen, und eine Klasse lässt sich nur mit einem Schlüssel von loopy anlegen. Wie sie funktionieren, steht in der Anleitung unter Einrichten.",
     q36: "Sieht ein kleines Kind den Anmelde-Streifen?", a36: "Nein. Im Kleinen-Modus gibt es keinen Streifen „Sterne sichern“, kein Banner, kein „Die 10 von heute“ und keine Zeile für den Familien-Code. Das ist alles für Erwachsene und liegt hinter dem Schloss.",
-    shTitle: "loopy weitersagen", shText: "Kennst du eine Familie, der loopy gefällt? Schick ihr den Link. Er enthält nichts über dein Kind.",
+    shTitle: "loopy weitersagen", shText: "Kennst du eine Familie, der loopy gefallen könnte? Schick ihr den Link. Er enthält nichts über dein Kind.",
     shMsg: "Kostenlose Lernspiele für Kinder", shCopied: "Link kopiert.", shByHand: "Kopiere diese Adresse: {url}",
     fbTitle: "Sag uns deine Meinung", fbIntro: "Ein Problem, eine Idee, eine Frage oder ein Dank? Wir lesen alles. Tippe in einem Spiel auf die 🚩 Fahne.",
     fbMail: "E-Mail an loopy", fbMailText: "hello [at] loopykids.de", fbHow: "So meldest du ein Problem", fbHowText: "Die 🚩 Fahne im Spiel, Schritt für Schritt",
@@ -249,8 +249,9 @@ document.getElementById("share").addEventListener("click", () => {
     navigator.clipboard.writeText(url).then(() => { msg.textContent = Loopy.t("shCopied"); }, byHand);
   };
   msg.textContent = "";
+  // A cancel, or a second tap while the share sheet is open, says nothing. Any other error copies the link.
   if (!navigator.share) return copy();
-  navigator.share({ title: "loopy", text: Loopy.t("shMsg"), url }).catch(e => { if (e.name !== "AbortError") copy(); });
+  navigator.share({ title: "loopy", text: Loopy.t("shMsg"), url }).catch(e => { if (e.name !== "AbortError" && e.name !== "InvalidStateError") copy(); });
 });
 (function () {
   const box = document.getElementById("faq");

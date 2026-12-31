@@ -22,7 +22,7 @@ What parents say about loopy is not written down anywhere yet. Do not make up qu
 ## May say
 
 - Free. No ads. No tracking. No sign-up to play.
-- "Over 40 games" (short games for maths, words, science, geography and chess). For an exact number count `guide-src/src/games.ts`, never the length of `Loopy.GAMES`: that list also holds Today's 10 and the Little games.
+- "Over 40 games" (short games for maths, words, science, geography and chess). For an exact number count the list in `guide-src/src/games.ts` (it holds Today's 10 and the Little games too).
 - The games follow what is usually taught in grades 1 to 10. The age sets the start, and the level moves with the child.
 - Most games give a short reason after an answer, and a mistake comes back later as Try again.
 - Works on phones, tablets and computers, and offline after one visit.

@@ -126,4 +126,4 @@ Please do not post it in public. See [Security](/loopy/guide/help/security/).
 
 ## Who makes loopy?
 
-A parent, for their own child. The code is open on GitHub.
+A parent, for their own child. Anyone can read the code on GitHub.
