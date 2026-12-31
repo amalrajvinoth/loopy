@@ -22,7 +22,7 @@ What parents say about loopy is not written down anywhere yet. Do not make up qu
 ## May say
 
 - Free. No ads. No tracking. No sign-up to play.
-- "Over 35 games" (short games for maths, words, science, geography and chess). For an exact number use the one in `README.md`, never the length of `Loopy.GAMES`: that list also holds Today's 10 and the Little games.
+- "Over 40 games" (short games for maths, words, science, geography and chess). For an exact number count `guide-src/src/games.ts`, never the length of `Loopy.GAMES`: that list also holds Today's 10 and the Little games.
 - The games follow what is usually taught in grades 1 to 10. The age sets the start, and the level moves with the child.
 - Most games give a short reason after an answer, and a mistake comes back later as Try again.
 - Works on phones, tablets and computers, and offline after one visit.
@@ -38,7 +38,7 @@ What parents say about loopy is not written down anywhere yet. Do not make up qu
 | Number of players, "loved by", stars, reviews, "recommended by teachers" | Nobody counts, and there are no reviews |
 | "Proven to improve grades" | Nobody has tested it |
 | Class codes as something a school can use | In testing with made-up pupils only |
-| "Open source" as a selling point | The site says it, but the repo has no licence file yet: ask the owner |
+| "Open source" | The repo has no licence file, so the site no longer says it. "Anyone can read the code on GitHub" is fine |
 | "The best", "safer than", another app's name | Naming a competitor is the owner's decision |
 | "App" in a store | It is a website that can go on the home screen |
 

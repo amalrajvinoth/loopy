@@ -13,8 +13,8 @@ SUBJECTS = ["math", "languages", "science", "geography", "brain"]
 LIST_OPEN, LIST_CLOSE = "<!-- games -->", "<!-- /games -->"
 LIST_BLOCK = re.compile(re.escape(LIST_OPEN) + r".*?" + re.escape(LIST_CLOSE) + r"\n?", re.S)
 DE_TITLE = "loopy: kostenlose Lernspiele für Kinder, Klasse 1 bis 10"
-DE_DESC = ("Mathe, Wörter, Naturwissenschaft und Erdkunde für Kinder von 3 bis 16 Jahren. Kostenlos, ohne Werbung, "
-           "ohne Anmeldung, ohne Tracking. Auf Deutsch und Englisch, auf Handy und Tablet.")
+DE_DESC = ("Mathe, Wörter, Naturwissenschaft, Erdkunde und Schach für Kinder von 3 bis 16. Kostenlos, ohne Werbung, "
+           "ohne Anmeldung zum Spielen, ohne Tracking. Auf Deutsch und Englisch, auf Handy und Tablet.")
 
 
 def esc(text):
@@ -126,7 +126,7 @@ nav li + li {{ margin-top: 0; }}
   </header>
   <section aria-labelledby="was">
     <h2 id="was">Was ist loopy?</h2>
-    <p>loopy ist eine Spielesammlung zum Üben für Kinder von 3 bis 16 Jahren (Vorschule bis Klasse 10): Mathe, Wörter, Naturwissenschaft und Erdkunde. Kostenlos, ohne Werbung, ohne Anmeldung und ohne Tracking. Alles gibt es auf Deutsch und auf Englisch, und die Aufgaben wachsen mit dem Alter deines Kindes.</p>
+    <p>loopy ist eine Spielesammlung zum Üben für Kinder von 3 bis 16 Jahren (Vorschule bis Klasse 10): Mathe, Wörter, Naturwissenschaft, Erdkunde und Schach. Kostenlos, ohne Werbung, ohne Anmeldung zum Spielen und ohne Tracking. Alles gibt es auf Deutsch und auf Englisch, und die Aufgaben wachsen mit dem Alter deines Kindes.</p>
   </section>
 {body}
   <nav aria-label="Mehr über loopy">
