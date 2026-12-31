@@ -10,8 +10,9 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 31. Dezember 2026
 
-- **loopy weitersagen.** Ein neuer Knopf auf der [Hilfe-Seite](/loopy/help/) schickt den Link an eine andere Familie.
+- **loopy weitersagen.** Ein neuer Knopf auf der [Hilfe-Seite](/loopy/help/#lang=de) schickt den Link an eine andere Familie.
 - **Klarere Titel.** Der Seitentitel jedes Spiels sagt jetzt, was du üben kannst. So findest du es leichter wieder.
+- **Die Datenschutzerklärung** sagt nicht mehr „Open Source“, weil es keine Lizenz gibt. Was loopy speichert, bleibt gleich. [Datenschutzerklärung](/loopy/privacy/#lang=de).
 
 ## 29. Dezember 2026
 

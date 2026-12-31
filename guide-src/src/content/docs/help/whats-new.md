@@ -12,6 +12,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 - **Share loopy.** A new button on the [Help page](/loopy/help/) sends the link to another family.
 - **Clearer titles.** Each game's page title now says what you can practise. That helps you find it again.
+- **The privacy note** no longer says "open source", because there is no licence. What loopy keeps stays the same. [Privacy note](/loopy/privacy/).
 
 ## 29 December 2026
 
