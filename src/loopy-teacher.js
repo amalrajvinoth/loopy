@@ -2,10 +2,10 @@
    loopy-class.js (codes, keys, locking, the server), loopy-backup.js (a pupil's copy) and loopy-kinds.js itself. */
 // A teacher code is 16 letters. All three teacher keys are made from it here; it is never saved or sent. The class
 // record on the server is locked: { v: 1, code: the teacher code, cc: the class code, name, age,
-// p: [{ n: place, o: own code, i: class tag + pupil id, k: the pupil's lock key }] }. Fields a newer loopy added
+// p: [{ n: place, o: own code, i: class tag + pupil id, k: the pupil's lock key, g: how often it was emptied }] }. Fields a newer loopy added
 // stay, and a record with v above 1 is only read.
 // Saved for this page: "loopy.teacher" { v: 1, on: the open class, c: [{ i: class id, w: write key, k: lock key,
-// n: class name, d: the end, names: { place: a name typed here }, m: 1 while a new class has no answer yet,
+// n: class name, d: the end, names: { place, or place.g once emptied: a name typed here }, m: 1 while a new class has no answer yet,
 // s: 1 once the teacher has the teacher code (typed it, printed the teacher sheet or went on from "ready"),
 // q: the change on its way }] }, in sessionStorage, or in localStorage for a remembered class. An entry that is not
 // remembered stays until the tab closes, it is forgotten, or a pupil joins (loopy-class.js "shut": only with s or m,
@@ -228,6 +228,15 @@
     return cache[c.i] = { e: r.j.e, rec: await openRecord(c, r.j.b), d: r.j.d, pupils: had ? had.pupils : {} };
   }
 
+  // ---- names ----
+  // The name of a child who left must not show beside the next one, in any browser: an emptied place has a new key.
+  var nameKey = function (p) { return p.g ? p.n + "." + p.g : String(p.n); };
+  function tidy(c, rec) {
+    var all = c.names || {}, keep = {};
+    rec.p.forEach(function (p) { var k = nameKey(p); if (k in all) keep[k] = all[k]; });
+    c.names = keep;
+  }
+
   // ---- what the page gets ----
   // A place as it goes on a card.
   function card(cc, x) {
@@ -239,7 +248,7 @@
     return {
       id: id, code: groups(rec.code), classCode: groups(rec.cc), name: rec.name, age: rec.age, places: rec.p.length, d: now.d, last: ymd(now.d),
       readOnly: rec.v > 1, remembered: x.local,
-      pupils: rec.p.map(function (p) { return Object.assign(card(rec.cc, p), { name: typeof names[p.n] === "string" ? names[p.n] : "" }); })
+      pupils: rec.p.map(function (p) { return Object.assign(card(rec.cc, p), { name: typeof names[nameKey(p)] === "string" ? names[nameKey(p)] : "" }); })
     };
   }
 
@@ -351,11 +360,13 @@
     }
     now.pupils = seen;
   }
-  // The change on its way: { op: "code", n } or { op: "end", last }, else { op: "del" }.
-  var about = function (q) { return q.op === "code" ? { op: q.op, n: q.n } : q.op === "end" ? { op: q.op, last: q.last } : { op: q.op }; };
+  // The change on its way: { op: "code", n, fresh: 1 when the place is emptied } or { op: "end", last }, else { op: "del" }.
+  var about = function (q) { return q.op === "code" ? { op: q.op, n: q.n, fresh: q.fresh } : q.op === "end" ? { op: q.op, last: q.last } : { op: q.op }; };
   // Is the change already in the record? A date change made its date. For a New code any other id than the old one will
-  // do: when another device made a new card meanwhile, one more would only stop that good card.
+  // do: when another device made a new card meanwhile, one more would only stop that good card. An emptied place has a
+  // higher g: a New code of another device keeps the stars, so that is not it.
   function applied(q, now) {
+    if (q.fresh) return now.rec.p.some(function (x) { return x.n === q.n && (x.g || 0) > q.g; });
     return q.op === "code" ? now.rec.p.some(function (x) { return x.n === q.n && x.i !== q.was; }) : q.op === "end" && now.d === q.d;
   }
   // Nothing is sent from here: what got no answer waits for a tap ("pending").
@@ -382,6 +393,7 @@
     update(id, function (x) {
       x.n = now.rec.name;
       x.d = now.d;
+      tidy(x, now.rec);
       if (!pending && !(done && look)) delete x.q;
     });
     var out = /** @type {any} */ (view(id)), K = Loopy.kinds, week = K.weeks()[0];
@@ -411,17 +423,27 @@
     var r = await call("GET", "/c/" + c.i + "/p?after=" + (want.n - 1), undefined, progress);
     if (r.n !== 200) throw no(reason(r.n));
     var row = (r.j.p || []).filter(function (x) { return x.n === want.n; })[0], text;
-    // The old copy's text is locked again as it is, not read: nothing in it can be dropped.
-    try { text = await K.unlock(at, row.b); } catch (e) { throw no("copy"); }
+    if (!row) throw no("break");
+    var gone = at.g || 0;
+    if (want.fresh) {
+      // Emptied for another child: a first copy, as in build. The class name in it gets one more space each time, which
+      // no one sees: a device where the child before is still in then never keeps their stars for the new card
+      // (loopy-class.js "enter" compares the names, in every version of loopy).
+      at.g = gone + 1;
+      text = await Loopy.backup.pupilNew({ v: 1, n: want.n, name: rec.name + " ".repeat(at.g) }, rec.age);
+    } else {
+      // The old copy's text is locked again as it is, not read: nothing in it can be dropped.
+      try { text = await K.unlock(at, row.b); } catch (e) { throw no("copy"); }
+    }
     var own = "", taken = rec.p.map(function (x) { return x.o; });
     while (!own || taken.indexOf(own) >= 0) own = K.letters(Loopy.classes.OWN);
     var p = await K.derive(rec.cc, own);
     var was = at.i;
     Object.assign(at, { o: own, i: p.i, k: p.k });
-    return { op: "code", n: want.n, was: was, path: "/c/" + c.i + "/new?e=" + now.e,
+    return { op: "code", n: want.n, was: was, fresh: want.fresh, g: gone, path: "/c/" + c.i + "/new?e=" + now.e,
       body: { k: c.w, b: await lockRecord(c, rec), n: want.n, o: row.e, i: p.i, w: p.w, p: await K.lock(p, text) } };
   }
-  var same = function (q, want) { return q.op === want.op && q.n === want.n && q.last === want.last; };
+  var same = function (q, want) { return q.op === want.op && q.n === want.n && q.last === want.last && !q.fresh === !want.fresh; };
   // What the server now holds is taken in, and the change is off the list.
   async function finish(c, q, e, d) {
     var had = cache[c.i], rec = await openRecord(c, q.body.b);
@@ -464,10 +486,18 @@
     }
     throw no("busy");
   }
-  async function newCode(id, n, progress) {
-    await change(id, { op: "code", n: n }, progress);
+  async function newCode(id, n, progress, fresh) {
+    await change(id, { op: "code", n: n, fresh: fresh }, progress);
     var rec = cache[id].rec, at = rec.p.filter(function (x) { return x.n === n; })[0];
     return { classCode: groups(rec.cc), name: rec.name, pupil: card(rec.cc, at) };
+  }
+  // A child left the class: a new card, no stars, no answers and no name.
+  async function empty(id, n, progress) {
+    var out = await newCode(id, n, progress, 1);
+    update(id, function (c) { tidy(c, cache[id].rec); });
+    await safe();
+    Object.assign(out.pupil, { name: "" });
+    return out;
   }
   async function setEnd(id, last, progress) {
     var d = endOf(last), c = need(id).c;
@@ -497,6 +527,7 @@
     open: function (code, o) { return run(function () { return enter(code, o); }); },
     load: function (id, progress, look) { return run(function () { return overview(id, progress, look); }); },
     newCode: function (id, n, progress) { return run(function () { return newCode(id, n, progress); }); },
+    empty: function (id, n, progress) { return run(function () { return empty(id, n, progress); }); },
     setEnd: function (id, last, progress) { return run(function () { return setEnd(id, last, progress); }); },
     remove: function (id, progress) { return run(function () { return remove(id, progress); }); },
     // Back to the list of classes: none is open.
@@ -508,10 +539,10 @@
     // A name typed by the teacher, only for this device.
     setName: function (id, n, name) {
       if (!find(id)) return { why: "gone" };
-      var text = String(name || "").slice(0, TYPED);
+      var text = String(name || "").slice(0, TYPED), now = cache[id], at = now && now.rec.p.filter(function (x) { return x.n === n; })[0], key = at ? nameKey(at) : n;
       return update(id, function (c) {
         c.names = c.names && typeof c.names === "object" ? c.names : {};
-        c.names[n] = text;
+        c.names[key] = text;
       }) ? { ok: true } : { why: "full" };
     },
     remember: function (id, yes) {

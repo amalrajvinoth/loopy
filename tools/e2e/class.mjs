@@ -2,11 +2,12 @@
 // no star on the server is lost and nothing of the pupil stays on the device. See tools/e2e/README.md.
 //
 //   npm ci --prefix tools/a11y --ignore-scripts   (once)
-//   node tools/e2e/class.mjs                      (exit code 1 if anything fails; about 6 minutes)
+//   node tools/e2e/class.mjs                      (exit code 1 if anything fails; about 8 minutes)
 //   PART=engine node tools/e2e/class.mjs          only the engine (Loopy.classes called by hand), PART=rare: its rare
 //                                                 cases, PART=page: what a pupil sees (class/, the home page's bar), or
 //                                                 PART=teacher: the teacher's engine (Loopy.teacher called by hand) and
-//                                                 class/teacher/ as a teacher sees it
+//                                                 class/teacher/ as a teacher sees it, or PART=left: emptying one
+//                                                 place, a full device and two windows (issue #669)
 //
 // As sync.mjs does it: the site is served at /loopy/ with Loopy.syncHost set to "sync.test", and requests to
 // https://sync.test go to the real server code (sync/worker.js), with the real class tables in Node's SQLite
@@ -28,7 +29,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const HOST = "sync.test";
 const PART = process.env.PART || "all";
-if (!["all", "engine", "rare", "page", "teacher"].includes(PART)) throw new Error("PART must be engine, rare, page or teacher");
+if (!["all", "engine", "rare", "page", "teacher", "left"].includes(PART)) throw new Error("PART must be engine, rare, page, teacher or left");
 let standIn = false;
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
@@ -530,7 +531,7 @@ const teach = (page, name, ...args) => page.evaluate(async ([name, args]) => {
   await Loopy.load("teacher");
   window.told = window.told || [];
   const note = p => window.told.push(p), a = [...args];
-  if (["probe", "make", "load", "remove", "newCode", "setEnd"].includes(name)) a.push(note);
+  if (["probe", "make", "load", "remove", "newCode", "empty", "setEnd"].includes(name)) a.push(note);
   return Loopy.teacher[name](...a);
 }, [name, args]);
 const bothStores = page => page.evaluate(() => [localStorage, sessionStorage].map(s => Object.fromEntries(Object.keys(s).sort().map(k => [k, s.getItem(k)]))));
@@ -1021,7 +1022,7 @@ async function teacherPageTests() {
 
   // New code.
   await page.click("#new-1");
-  check("New code asks first, and the focus is on Cancel", await text(page, "#dlg-title") === "New code for 1 Fox?" && await text(page, "#dlg-text") === "The old card stops at once. The stars stay." && await page.evaluate(() => document.activeElement.id === "dlg-cancel"));
+  check("New code asks first, and the focus is on Cancel", await text(page, "#dlg-title") === "New code for 1 Fox?" && await text(page, "#dlg-text") === "The old card stops at once. The stars stay. For another child, empty this place." && await page.evaluate(() => document.activeElement.id === "dlg-cancel"));
   await page.click("#dlg-acts >> text=Print the same card again");
   let one = await paper(page);
   check("Print the same card again: one card, one page", one.pages === 1 && one.cards.length === 1 && one.cards[0].own === cards[0].own);
@@ -1895,9 +1896,11 @@ async function followUps() {
   older();
   await F.page.goto(BASE);
   await ready(F.page);
+  check("Stars that did not fit in a game: the home page's bar says so", await says(F.page, ".cb-state", WORDS.en.full));
   await F.page.click("#class-bar button");
-  check("Stars that did not fit in a game: I'm done on the home page says full and stays", await says(F.page, ".cb-state", WORDS.en.full) && !(await joined(F.page)).out && F.page.url() === BASE);
+  check("and I'm done says it once and stays", await says(F.page, ".cb-state", WORDS.en.lost) && !(await joined(F.page)).out && F.page.url() === BASE);
   await F.page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("fill")).forEach(k => localStorage.removeItem(k)));
+  await wait(1600);   // a second tap right after the message is a slip
   const twice = await engine(F.page, "done");
   check("and with room again the next tap lets them go", twice.ok === true, JSON.stringify(twice));
 
@@ -2115,7 +2118,7 @@ async function rareCases() {
   await ready(P.page);
   check("A forgotten tablet whose last answer got lost does not roll the level back", (await serverCopy(p16)).p[0].g[LV] === "6" && (await mine(P.page, [LV]))[LV] === "6", (await serverCopy(p16)).p[0].g[LV]);
 
-  // A lost answer, the level set back, and the page hidden before a read: nothing is sent, so the note of the copy stays.
+  // A lost answer, the level set back, and the page hidden before a read: it is read first, then sent.
   const p17 = await big.pupil(17), R = await device("lost, back, hidden");
   await joinBig(R, p17);
   await set(R.page, { [LV]: "3" });
@@ -2128,7 +2131,7 @@ async function rareCases() {
   await set(R.page, { [LV]: "3" });
   older();
   await show(R.page, "hidden");
-  await wait(1000);
+  check("After a lost answer, hiding the page still saves what is new", await until(async () => (await serverCopy(p17)).p[0].g[LV] === "3", 5000), (await serverCopy(p17)).p[0].g[LV]);
   await R.page.reload();
   await ready(R.page);
   await save(R);
@@ -2476,6 +2479,7 @@ const WORDS = {
     no: "That did not work. Check both codes on your card. If they are right, ask your teacher.", offline: "No internet right now. You need it to join your class.",
     busy: "Lots of children are joining. We try again by ourselves in ", break: "The class server needs a break. Please try again later.",
     copy: "We could not open your stars. Nothing is lost. Ask your teacher.", full: "This device has no room left. Ask your teacher.",
+    lost: "No room for your newest answers. Tell your teacher, then tap again.",
     other: n => `The stars of ${n} are not saved yet, so ${n} stays here. Go to the games and tap I'm done.`, saving: "Saving…", not: "Not saved yet", at: /^Saved at \d\d:\d\d$/,
     line: n => `Class 3b · ${n}`, done: "I'm done", bye: n => `All saved. Bye, ${n}! Who is next?`, byeForced: n => `Bye, ${n}! Who is next?`, games: "Go to the games", again: "Try again", stay: "Keep playing",
     offlineBar: n => `No internet. ${n} stays here until it is saved. You can keep playing.`, busyBar: "Many children are saving. One moment.",
@@ -2488,6 +2492,7 @@ const WORDS = {
     no: "Das hat nicht geklappt. Prüfe beide Codes auf deiner Karte. Stimmen sie, frag deine Lehrkraft.", offline: "Gerade kein Internet. Du brauchst es, um in deine Klasse zu kommen.",
     busy: "Gerade kommen viele Kinder rein. Wir versuchen es in ", break: "Der Klassen-Server macht gerade Pause. Bitte versuche es später noch mal.",
     copy: "Wir konnten deine Sterne nicht öffnen. Nichts ist verloren. Frag deine Lehrkraft.", full: "Auf diesem Gerät ist kein Platz mehr. Frag deine Lehrkraft.",
+    lost: "Kein Platz für neue Antworten. Sag es deiner Lehrkraft und tippe noch mal.",
     other: n => `Die Sterne von ${n} sind noch nicht gespeichert. Geh zu den Spielen und tippe auf „Ich bin fertig“.`, saving: "Wird gespeichert…", not: "Noch nicht gespeichert", at: /^Gespeichert um \d\d:\d\d$/,
     line: n => `Klasse 3b · ${n}`, done: "Ich bin fertig", bye: n => `Alles gespeichert. Tschüss, ${n}! Wer ist dran?`, byeForced: n => `Tschüss, ${n}! Wer ist dran?`, games: "Zu den Spielen", again: "Noch mal versuchen", stay: "Weiterspielen",
     offlineBar: n => `Kein Internet. ${n} bleibt hier, bis gespeichert ist. Du kannst weiterspielen.`, busyBar: "Gerade speichern viele Kinder. Einen Moment.",
@@ -2784,10 +2789,327 @@ async function pageTests() {
   check("and no saved copy of a page has a code in its address", !cached.some(u => u.includes(CC) || u.includes(ONE.own)), cached.length + " files");
 }
 
+// ---- issue #669: one place emptied, a full device, two windows ----
+// Emptying a place, the engine called by hand: the child before is gone everywhere, nobody else notices.
+async function emptyEngine() {
+  const cls = await makeClass({ name: "3b", pupils: 5, age: 8, days: 30 }, { key: CLASS_KEY, send: call }), id = cls.id, cc = cls.code.replace("-", "");
+  const A = await device("empties"), B = await device("empties too");
+  await fresh(A); await fresh(B);
+  for (const d of [A, B]) { await teach(d.page, "open", cls.teacherCode, { remember: true }); await teach(d.page, "load", id); }
+  const rowNow = n => classes.db.prepare("SELECT id, e, b, t FROM pupils WHERE c = ? AND n = ?").get(id, n);
+  const pupilOf = async (n, own) => ({ n, c: id, keys: await derive(cc, own) });
+  const ownNow = async n => (await serverRecord(id, cls.teacherCode)).rec.p[n - 1].o;
+  const nowOf = async n => serverCopy(await pupilOf(n, await ownNow(n)));
+  // A pupil joins with a card (own code) and earns stars that are saved. Gives the device back.
+  const plays = async (name, n, own, count) => {
+    const d = await device(name);
+    const out = await engine(d.page, "join", cls.code, own);
+    await d.page.goto(PLAIN); await ready(d.page);
+    check(`${name}: joined`, out.ok === true, JSON.stringify(out));
+    if (count) { await earn(d.page, count); await save(d); }
+    return d;
+  };
+
+  // 1. The stars, the answers and the name go; the old card stops; the others keep theirs, byte for byte.
+  const K = await plays("child one", 1, cls.pupils[0].own, 4);
+  await K.page.evaluate(() => Loopy.rewards.wrong("plus-minus", { q: "38 + 25", a: "1", y: "2", k: "add-rg" }));
+  await save(K);
+  await plays("child two", 2, cls.pupils[1].own, 2);
+  for (const d of [A, B]) { await teach(d.page, "setName", id, 1, "Zoe"); await teach(d.page, "setName", id, 2, "Ben"); }
+  await teach(B.page, "remember", id, false);
+  await teach(B.page, "remember", id, true);
+  const rest = () => JSON.stringify([2, 3, 4, 5].map(rowNow)), others0 = rest();
+  let a = await teach(A.page, "empty", id, 1);
+  let server = await serverRecord(id, cls.teacherCode), copy = await nowOf(1);
+  check("Empty: no stars, no answers, a new own code", a.ok === true && copy.p[0].rewards.stars === 0 && !JSON.stringify(copy.p[0].log).includes("38 + 25") && a.pupil.own !== cls.pupils[0].own && a.pupil.name === "", JSON.stringify([a.why, copy.p[0].rewards]));
+  check("The other places are the same bytes", rest() === others0);
+  check("The place counts how often it was emptied, the other places have no count", server.rec.p[0].g === 1 && server.rec.p.slice(1).every(p => !("g" in p)), JSON.stringify(server.rec.p.map(p => p.g)));
+  check("The class name in the copy differs only in spaces nobody sees", copy.c.name !== "3b" && copy.c.name.trim() === "3b", JSON.stringify(copy.c));
+  const X = await device("old card");
+  check("The old card stops at once", (await engine(X.page, "join", cls.code, cls.pupils[0].own)).why === "no");
+  let v = await teach(A.page, "load", id);
+  check("The overview: an empty place with no name, the other name stays", v.pupils[0].stars === 0 && v.pupils[0].answers === 0 && v.pupils[0].name === "" && v.pupils[1].name === "Ben", JSON.stringify(v.pupils.slice(0, 2)));
+  await wait(600);
+  const kept = JSON.stringify(await bothStores(A.page)) + await idbText(A.page);
+  check("The old name is gone from both storages and IndexedDB", !kept.includes("Zoe") && kept.includes("Ben"));
+  v = await teach(B.page, "load", id);
+  await wait(600);
+  const keptB = JSON.stringify(await bothStores(B.page)) + await idbText(B.page);
+  check("Another browser drops the old name when it opens the class", v.pupils[0].name === "" && v.pupils[1].name === "Ben" && !keptB.includes("Zoe"), JSON.stringify(v.pupils[0]));
+  await teach(A.page, "setName", id, 1, "Mia");
+  await A.page.reload();
+  check("The next child's name stays after a reload", (await teach(A.page, "load", id)).pupils[0].name === "Mia");
+
+  // 2. The child before is still in on a device, and the new card is typed there: nothing of theirs moves over.
+  older();
+  let out = await engine(K.page, "join", cls.code, a.pupil.own);
+  await K.page.goto(PLAIN); await ready(K.page);
+  check("The new card on the old child's device starts with no stars", out.ok === true && await stars(K.page) === 0 && (await nowOf(1)).p[0].rewards.stars === 0, JSON.stringify(out));
+  await K.page.goto(BASE); await ready(K.page);
+  check("and the bar says the class as before", await says(K.page, ".cb-who", "Class 3b · 🦊 Fox"), await text(K.page, ".cb-who"));
+  // With stars that are not saved yet.
+  const L = await plays("child three", 3, cls.pupils[2].own, 1);
+  await earn(L.page, 2);
+  let three = await teach(A.page, "empty", id, 3);
+  older();
+  out = await engine(L.page, "join", cls.code, three.pupil.own);
+  check("With unsaved stars the child before stays in, and nothing is mixed", out.why === "other" && (await nowOf(3)).p[0].rewards.stars === 0 && await stars(L.page) === 3, JSON.stringify(out));
+  // The next child loses a card: New code keeps what is theirs, also what is not saved yet.
+  await earn(K.page, 2); await save(K);
+  await earn(K.page, 1);
+  let nc = await teach(A.page, "newCode", id, 1);
+  older();
+  out = await engine(K.page, "join", cls.code, nc.pupil.own);
+  await K.page.goto(PLAIN); await ready(K.page);
+  await save(K);
+  check("New code on an emptied place keeps the next child's stars", nc.ok === true && out.ok === true && await stars(K.page) === 3 && (await nowOf(1)).p[0].rewards.stars === 3, JSON.stringify([out, await stars(K.page)]));
+  check("and their name", (await teach(A.page, "load", id)).pupils[0].name === "Mia");
+
+  // 3. A lost answer: one empty, the same bytes, also after a reload.
+  A.lose = NEWCODE;
+  let n0 = posted(A, NEWCODE).length;
+  a = await teach(A.page, "empty", id, 2);
+  const q = JSON.parse((await bothStores(A.page))[0]["loopy.teacher"]).c[0].q;
+  check("An older page reads the waiting change as a New code, never as a delete", a.why === "offline" && q.op === "code" && q.n === 2, JSON.stringify([a.why, q && q.op]));
+  const own2 = await ownNow(2);
+  a = await teach(A.page, "empty", id, 2);
+  let two = posted(A, NEWCODE).slice(n0);
+  check("Empty with a lost answer, tried again: one empty, the same bytes", a.ok === true && a.pupil.own === own2 && two.length === 2 && two[0].body === two[1].body && (await serverRecord(id, cls.teacherCode)).rec.p[1].g === 1, JSON.stringify([a.why, two.length]));
+  A.lose = NEWCODE;
+  await teach(A.page, "empty", id, 2);
+  await A.page.reload();
+  v = await teach(A.page, "load", id);
+  check("After a reload the overview finds it done", v.done && v.done.op === "code" && !!v.done.fresh && v.done.n === 2 && !v.pending && (await serverRecord(id, cls.teacherCode)).rec.p[1].g === 2, JSON.stringify([v.done, v.pending]));
+
+  // 4. The request never arrives and another device makes a New code: that is not an empty place.
+  const four = await plays("child four", 4, cls.pupils[3].own, 5);
+  A.drop = NEWCODE;
+  a = await teach(A.page, "empty", id, 4);
+  await teach(B.page, "newCode", id, 4);
+  v = await teach(A.page, "load", id);
+  check("A New code from another device does not count as emptied", a.why === "offline" && !v.done && v.pending && !!v.pending.fresh, JSON.stringify([v.done, v.pending]));
+  a = await teach(A.page, "empty", id, 4);
+  check("and Try again empties the place", a.ok === true && (await nowOf(4)).p[0].rewards.stars === 0, JSON.stringify(a.why));
+  // Another device emptied it, and the next child plays already: Try again leaves them alone.
+  A.drop = NEWCODE;
+  a = await teach(A.page, "empty", id, 4);
+  const other = await teach(B.page, "empty", id, 4);
+  await plays("the next child four", 4, other.pupil.own, 3);
+  a = await teach(A.page, "empty", id, 4);
+  check("Emptied by another device meanwhile: the next child keeps the stars", a.ok === true && a.pupil.own === other.pupil.own && (await nowOf(4)).p[0].rewards.stars === 3, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
+  await four.ctx.close();
+
+  // 5. The pupil saves while the request is on its way.
+  const M = await plays("child five", 5, cls.pupils[4].own, 1);
+  const go = hold(A, "POST");
+  n0 = posted(A, NEWCODE).length;
+  const coming = teach(A.page, "empty", id, 5);
+  await until(() => A.held === 1);
+  await earn(M.page, 2); await save(M);
+  go();
+  a = await coming;
+  check("A pupil saves during Empty: tried again, and empty", a.ok === true && posted(A, NEWCODE).length === n0 + 2 && (await nowOf(5)).p[0].rewards.stars === 0, JSON.stringify([a.why, posted(A, NEWCODE).length - n0]));
+
+  // 6. A copy that does not open can still be emptied.
+  const bad = rowNow(5).b.replace(/"d":"..../, '"d":"AAAA');
+  classes.db.prepare("UPDATE pupils SET b = ? WHERE c = ? AND n = 5").run(bad, id);
+  check("New code on a copy that does not open says copy", (await teach(A.page, "newCode", id, 5)).why === "copy");
+  a = await teach(A.page, "empty", id, 5);
+  v = await teach(A.page, "load", id);
+  check("Empty works on it", a.ok === true && v.pupils[4].ok === true && v.pupils[4].stars === 0, JSON.stringify(a.why));
+}
+
+// Empty this place as a teacher sees it.
+async function emptyPage() {
+  for (const lang of ["en", "de"]) {
+    const L = lang.toUpperCase(), cls = await theirClass(lang === "en" ? "7a" : "7b"), A = await teacherDevice("empties " + lang, { lang }), page = A.page;
+    const W = { en: { empty: "Empty this place", title: "Empty place 3 Tiger?", text: /^For a child who leaves the class\. .*for good\./, done: "Place 3 Tiger is empty and has a new card.", print: "Print the new card", lost: "Tiger: No answer from the server. Try again: nothing is made twice." },
+      de: { empty: "Diesen Platz leeren", title: "Platz 3 Tiger leeren?", text: /^Für ein Kind, das die Klasse verlässt\. .*endgültig\./, done: "Platz 3 Tiger ist leer und hat eine neue Karte.", print: "Neue Karte drucken", lost: "Tiger: Keine Antwort vom Server. Versuchen Sie es noch einmal, nichts entsteht doppelt." } }[lang];
+    const shown = async what => {
+      const bad = [];
+      for (const [width, height] of SIZES) {
+        await page.setViewportSize({ width, height });
+        await wait(60);
+        const over = await page.evaluate(() => { const d = document.getElementById("dlg"), b = d.getBoundingClientRect(); return d.scrollHeight > d.clientHeight + 1 || b.top < 0 || b.bottom > innerHeight || [...d.querySelectorAll("button")].some(x => x.scrollWidth > x.clientWidth + 1); });
+        if (over) bad.push(width + "x" + height);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      check(`${L} ${what} fits the eight sizes without scrolling`, !bad.length, bad.join());
+    };
+    const P = await device("leaves " + lang);
+    await engine(P.page, "join", cls.code, cls.pupils[2].own);
+    await P.page.goto(PLAIN); await ready(P.page);
+    await earn(P.page, 3); await save(P);
+    await openByCode(A, cls.teacherCode);
+    await page.fill("#name-3", "Zoe");
+    await page.click("#new-3");
+    await shown("The New code box");
+    await page.click("#dlg-empty");
+    check(`${L} Empty asks its own question, the focus is on Cancel`, await text(page, "#dlg-title") === W.title && W.text.test(await text(page, "#dlg-text")) && await page.evaluate(() => document.activeElement.id === "dlg-cancel"), await text(page, "#dlg-text"));
+    await shown("The Empty box");
+    const n0 = posted(A, NEWCODE).length;
+    await page.click("#dlg-go", { force: true });
+    await wait(300);
+    check(`${L} A slip right after the box opened does nothing`, posted(A, NEWCODE).length === n0);
+    // The request never arrives: the banner asks again, it does not send by itself.
+    A.drop = NEWCODE;
+    await confirm(page, true);
+    await until(() => posted(A, NEWCODE).length === n0 + 1);
+    await until(() => page.evaluate(() => !document.getElementById("dlg-cancel").disabled));
+    await page.click("#dlg-cancel");
+    await closed(page);
+    check(`${L} No answer: the overview says so`, await says(page, "#banner-text", W.lost), await text(page, "#banner-text"));
+    await page.click("#banner-btn");
+    check(`${L} Try again asks first`, await text(page, "#dlg-title") === W.title && posted(A, NEWCODE).length === n0 + 1);
+    await confirm(page, true);
+    check(`${L} Then it says it is done`, await says(page, "#dlg-text", W.done), await text(page, "#dlg-text"));
+    await page.click("#dlg-acts >> text=" + W.print);
+    const one = await paper(page);
+    check(`${L} The new card is printed`, one.cards.length === 1 && one.cards[0].own !== cls.pupils[2].own && one.cards[0].cc === cls.code.replace("-", ""));
+    await page.click("#dlg-acts button:last-child");
+    await closed(page);
+    check(`${L} The row is empty, with no name, and the banner offers the card`, await says(page, "#banner-text", W.done) && await page.inputValue("#name-3") === "" && (await page.textContent("#rows tr:nth-child(3) .c-ans")) === "–");
+    check(`${L} The server has no star of the child who left`, (await serverCopyOf({ n: 3, own: one.cards[0].own }, cls.id, cls.code.replace("-", ""))).p[0].rewards.stars === 0);
+  }
+}
+
+// A full device says so: not only for stars.
+async function fullDevice() {
+  const big = await bigClass(), W = WORDS.en;
+  // Saving a key that t.no matches fails, as on a full device.
+  const noRoom = (page, re) => page.evaluate(re => { if (re) localStorage.setItem("t.no", re); else localStorage.removeItem("t.no"); }, re);
+  const into = async (name, n, url, opts) => {
+    const d = await device(name, opts), p = await big.pupil(n);
+    await d.ctx.addInitScript(() => {
+      const real = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { const no = real && localStorage.getItem("t.no"); if (no && k !== "t.no" && new RegExp(no).test(k)) throw new Error("full"); return real.call(this, k, v); };
+    });
+    d.page = await (await d.page.close(), d.open());
+    await engine(d.page, "join", big.made.code, p.own);
+    await d.page.goto(url); await ready(d.page);
+    return [d, p];
+  };
+  const wrong = page => page.evaluate(() => Loopy.rewards.wrong("plus-minus", { q: "38 + 25", a: "1", y: "2", k: "add-rg" }));
+  const card = page => page.evaluate(() => { const c = document.querySelector(".loopy-cheer.big"); return c ? c.textContent : ""; });
+  const LOG = "^loopy\\.kid\\.1000001\\.loopy\\.log$";
+
+  // Only the answer does not fit, the stars do.
+  const [A, pa] = await into("no room for an answer", 1, GAME);
+  await earn(A.page, 1); await save(A);
+  await noRoom(A.page, LOG);
+  await wrong(A.page);
+  check("An answer that does not fit: one calm card in the game", await until(async () => (await card(A.page)) === W.not + W.full + W.stay, 6000), await card(A.page));
+  await A.page.click(".loopy-cheer button");
+  await wrong(A.page);
+  await wait(2500);
+  check("It comes only once", await card(A.page) === "");
+  await A.page.goto(BOX); await ready(A.page);
+  await wrong(A.page);
+  await wait(2500);
+  check("also not again in the next game", await card(A.page) === "");
+  older();
+  await A.page.goto(BASE); await ready(A.page);
+  await wait(2500);
+  check("The home page's bar says it, not Saved at", await text(A.page, ".cb-state") === W.full, await text(A.page, ".cb-state"));
+  await A.page.click("#class-bar button");
+  check("I'm done says once that the newest answers did not fit", await says(A.page, ".cb-state", W.lost) && !(await joined(A.page)).out);
+  await A.page.click("#class-bar button");
+  await wait(300);
+  check("A second tap right after it is a slip", A.page.url() === BASE);
+  await wait(1500); older();
+  await A.page.click("#class-bar button");
+  check("The next tap lets them go, and Bye does not say All saved", await until(async () => await text(A.page, "#bye") === W.byeForced("Fox"), 25000), await text(A.page, "#bye"));
+  check("The star that did fit is on the server", await serverStars(pa) === 1);
+
+  // Room again on the same page: all is there, nothing is said.
+  const [B, pb] = await into("room again", 2, BASE);
+  await noRoom(B.page, LOG);
+  await wrong(B.page);
+  check("The bar says it at once", await says(B.page, ".cb-state", W.full));
+  await noRoom(B.page, "");
+  await wrong(B.page);
+  check("With room again it stops saying it", await says(B.page, ".cb-state", W.not), await text(B.page, ".cb-state"));
+  older();
+  await B.page.click("#class-bar button");
+  check("and one tap leaves, All saved", await until(async () => await text(B.page, "#bye") === W.bye("Panda"), 25000), await text(B.page, "#bye"));
+  check("with both answers on the server", (await serverCopy(pb)).p[0].log.wrong.length === 2, (await serverCopy(pb)).p[0].log.wrong.length);
+
+  // A level counts, a small thing does not.
+  const [C] = await into("small things", 3, GAME);
+  await noRoom(C.page, "loopy\\.(recent|last|seen|breakUse)$");
+  await C.page.evaluate(() => ["recent", "last", "seen", "breakUse"].forEach(k => Loopy.store.set("loopy." + k, "{}")));
+  await wait(2200);
+  check("The last answer dots or a tip that do not fit are no reason for a message", await card(C.page) === "" && await C.page.evaluate(() => Loopy.classes.state().state !== "full"));
+  await noRoom(C.page, "bm\\.level");
+  await set(C.page, { "bm.level.a8": "4" });
+  check("A level that does not fit is", await until(async () => (await card(C.page)).includes(W.full), 6000));
+
+  // German, the longest name: the bar and the class page keep their size.
+  const [D] = await into("full, German", 28, BASE, { lang: "de", viewport: { width: 390, height: 844 } });
+  await noRoom(D.page, LOG);
+  await wrong(D.page);
+  const want = SIZES.map(([width]) => width < 600 ? 104 : 64).join();
+  await shows(D.page, ".cb-state", WORDS.de.full);
+  let got = await barHeights(D.page);
+  check("DE Eichhörnchen: the bar keeps its height: full", got === want, got);
+  await D.page.click("#class-bar button");
+  await shows(D.page, ".cb-state", WORDS.de.lost);
+  got = await barHeights(D.page);
+  check("DE Eichhörnchen: the bar keeps its height: lost", got === want, got);
+  await D.page.goto(CLASS);
+  await until(() => D.page.locator("#first").isVisible());
+  await D.page.click("#second");
+  await shows(D.page, "#msg", WORDS.de.lost);
+  await oneScreen(D.page, "de Eichhörnchen, the newest answers did not fit");
+}
+
+// Two windows of one pupil: what one of them changes is never taken as saved by the other.
+async function twoWindows() {
+  const big = await bigClass(), joinBig = joinTo(big);
+  const waits = page => page.evaluate(() => JSON.parse(localStorage.getItem("loopy.classSync")).x);
+  const p1 = await big.pupil(11), A = await device("two windows at once");
+  await joinBig(A, p1);
+  const B = await A.open(PLAIN);
+  await ready(B);
+  await earn(A.page, 1);
+  await landed(A.page); older();
+  const go = hold(A, "POST"), first = A.page.evaluate(() => Loopy.classes.save());
+  await until(() => A.held === 1);
+  await earn(B, 2);
+  go();
+  await first;
+  check("Something earned in one window while the other saves still waits", await waits(B) === 1, await waits(B));
+  older();
+  await show(B, "hidden");
+  check("and hiding that window sends it at once", await until(async () => await serverStars(p1) === 3, 6000), await serverStars(p1));
+  await landed(B);
+  const posts = A.posts.length;
+  await show(A.page, "hidden");
+  await wait(800);
+  check("The other window then sends nothing twice", A.posts.length === posts && !A.log.some(l => l.endsWith(" 429")), A.log.join());
+
+  // A window closes and its save does not get out: the one that stays open sends it. Its long waits are short here.
+  const p2 = await big.pupil(12), C = await device("one window closes");
+  await joinBig(C, p2);
+  const idle = await C.ctx.newPage();
+  await idle.addInitScript(() => { const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => real(f, ms > 15000 ? 1500 : ms, ...a); });
+  await idle.goto(PLAIN);
+  await ready(idle);
+  await wait(500);
+  C.net = "offline";
+  await earn(C.page, 4);
+  await show(C.page, "hidden");
+  await wait(500);
+  await C.page.close();
+  C.net = ""; older();
+  check("A window closed with no internet: the other window sends its stars", await until(async () => await serverStars(p2) === 4, 15000), await serverStars(p2));
+}
+
 try {
   if (PART !== "page") standIn = true;
   if (PART === "all" || PART === "engine") { await engineTests(); await followUps(); }
   if (PART === "all" || PART === "rare") await rareCases();
+  if (PART === "all" || PART === "left") { standIn = true; await emptyEngine(); standIn = false; await emptyPage(); await fullDevice(); await twoWindows(); standIn = true; }
   if (PART === "all" || PART === "teacher") { standIn = true; await teacherTests(); standIn = false; await teacherPageTests(); await teacherReviewTests(); await teacherSecondReview(); }
   if (PART === "all" || PART === "page") {
     standIn = false;
