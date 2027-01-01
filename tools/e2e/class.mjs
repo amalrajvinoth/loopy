@@ -2942,7 +2942,7 @@ async function emptyPage() {
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height });
         await wait(60);
-        const over = await page.evaluate(() => { const d = document.getElementById("dlg"), b = d.getBoundingClientRect(); return d.scrollHeight > d.clientHeight + 1 || b.top < 0 || b.bottom > innerHeight || [...d.querySelectorAll("button")].some(x => x.scrollWidth > x.clientWidth + 1); });
+        const over = await page.evaluate(() => { const d = document.getElementById("dlg"), b = d.getBoundingClientRect(); return d.scrollHeight > d.clientHeight + 1 || b.top < 0 || b.bottom > innerHeight || [...d.querySelectorAll("button")].some(x => x.scrollWidth > x.clientWidth + 1 || x.offsetHeight > x.offsetWidth / 2); });
         if (over) bad.push(width + "x" + height);
       }
       await page.setViewportSize({ width: 390, height: 844 });
