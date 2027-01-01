@@ -248,7 +248,7 @@
     return {
       id: id, code: groups(rec.code), classCode: groups(rec.cc), name: rec.name, age: rec.age, places: rec.p.length, d: now.d, last: ymd(now.d),
       readOnly: rec.v > 1, remembered: x.local,
-      pupils: rec.p.map(function (p) { return Object.assign(card(rec.cc, p), { name: typeof names[nameKey(p)] === "string" ? names[nameKey(p)] : "" }); })
+      pupils: rec.p.map(function (p) { return Object.assign(card(rec.cc, p), { name: typeof names[nameKey(p)] === "string" ? names[nameKey(p)] : "", g: p.g || 0 }); })
     };
   }
 
@@ -440,10 +440,10 @@
     var p = await K.derive(rec.cc, own);
     var was = at.i;
     Object.assign(at, { o: own, i: p.i, k: p.k });
-    return { op: "code", n: want.n, was: was, fresh: want.fresh, g: gone, path: "/c/" + c.i + "/new?e=" + now.e,
+    return { op: "code", n: want.n, was: was, fresh: want.fresh, last: want.last, g: gone, path: "/c/" + c.i + "/new?e=" + now.e,
       body: { k: c.w, b: await lockRecord(c, rec), n: want.n, o: row.e, i: p.i, w: p.w, p: await K.lock(p, text) } };
   }
-  var same = function (q, want) { return q.op === want.op && q.n === want.n && q.last === want.last && !q.fresh === !want.fresh; };
+  var same = function (q, want) { return q.op === want.op && q.n === want.n && q.last === want.last; };
   // What the server now holds is taken in, and the change is off the list.
   async function finish(c, q, e, d) {
     var had = cache[c.i], rec = await openRecord(c, q.body.b);
@@ -467,6 +467,8 @@
         if (now && now.rec.v > 1) throw no("old");
         // Refused as older, but what was asked for is done (another try of it arrived, or another device did it).
         if (lost && applied(lost, now)) { update(id, function (x) { delete x.q; }); return lost; }
+        // Emptied since the teacher looked: another child may have the place, so nothing is sent.
+        if (want.fresh && applied(want, now)) { update(id, function (x) { delete x.q; }); return null; }
         q = await request(c, now, want, progress);
         // Saved before it goes, so the next try sends the same bytes.
         if (!update(id, function (x) { x.q = q; })) throw no("full");
@@ -486,14 +488,15 @@
     }
     throw no("busy");
   }
-  async function newCode(id, n, progress, fresh) {
-    await change(id, { op: "code", n: n, fresh: fresh }, progress);
+  async function newCode(id, n, progress, want) {
+    await change(id, Object.assign({ op: "code", n: n }, want), progress);
     var rec = cache[id].rec, at = rec.p.filter(function (x) { return x.n === n; })[0];
     return { classCode: groups(rec.cc), name: rec.name, pupil: card(rec.cc, at) };
   }
-  // A child left the class: a new card, no stars, no answers and no name.
-  async function empty(id, n, progress) {
-    var out = await newCode(id, n, progress, 1);
+  // A child left the class: a new card, no stars, no answers and no name. g: how often the place on screen was emptied.
+  // last: an older loopy in another tab compares it, so its New code (the stars stay) never sends a waiting Empty.
+  async function empty(id, n, g, progress) {
+    var out = await newCode(id, n, progress, { fresh: 1, last: "empty", g: g });
     update(id, function (c) { tidy(c, cache[id].rec); });
     await safe();
     Object.assign(out.pupil, { name: "" });
@@ -527,7 +530,7 @@
     open: function (code, o) { return run(function () { return enter(code, o); }); },
     load: function (id, progress, look) { return run(function () { return overview(id, progress, look); }); },
     newCode: function (id, n, progress) { return run(function () { return newCode(id, n, progress); }); },
-    empty: function (id, n, progress) { return run(function () { return empty(id, n, progress); }); },
+    empty: function (id, n, g, progress) { return run(function () { return empty(id, n, g, progress); }); },
     setEnd: function (id, last, progress) { return run(function () { return setEnd(id, last, progress); }); },
     remove: function (id, progress) { return run(function () { return remove(id, progress); }); },
     // Back to the list of classes: none is open.

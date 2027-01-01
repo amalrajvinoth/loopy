@@ -2819,7 +2819,7 @@ async function emptyEngine() {
   await teach(B.page, "remember", id, false);
   await teach(B.page, "remember", id, true);
   const rest = () => JSON.stringify([2, 3, 4, 5].map(rowNow)), others0 = rest();
-  let a = await teach(A.page, "empty", id, 1);
+  let a = await teach(A.page, "empty", id, 1, 0);
   let server = await serverRecord(id, cls.teacherCode), copy = await nowOf(1);
   check("Empty: no stars, no answers, a new own code", a.ok === true && copy.p[0].rewards.stars === 0 && !JSON.stringify(copy.p[0].log).includes("38 + 25") && a.pupil.own !== cls.pupils[0].own && a.pupil.name === "", JSON.stringify([a.why, copy.p[0].rewards]));
   check("The other places are the same bytes", rest() === others0);
@@ -2850,7 +2850,7 @@ async function emptyEngine() {
   // With stars that are not saved yet.
   const L = await plays("child three", 3, cls.pupils[2].own, 1);
   await earn(L.page, 2);
-  let three = await teach(A.page, "empty", id, 3);
+  let three = await teach(A.page, "empty", id, 3, 0);
   older();
   out = await engine(L.page, "join", cls.code, three.pupil.own);
   check("With unsaved stars the child before stays in, and nothing is mixed", out.why === "other" && (await nowOf(3)).p[0].rewards.stars === 0 && await stars(L.page) === 3, JSON.stringify(out));
@@ -2868,15 +2868,15 @@ async function emptyEngine() {
   // 3. A lost answer: one empty, the same bytes, also after a reload.
   A.lose = NEWCODE;
   let n0 = posted(A, NEWCODE).length;
-  a = await teach(A.page, "empty", id, 2);
+  a = await teach(A.page, "empty", id, 2, 0);
   const q = JSON.parse((await bothStores(A.page))[0]["loopy.teacher"]).c[0].q;
   check("An older page reads the waiting change as a New code, never as a delete", a.why === "offline" && q.op === "code" && q.n === 2, JSON.stringify([a.why, q && q.op]));
   const own2 = await ownNow(2);
-  a = await teach(A.page, "empty", id, 2);
+  a = await teach(A.page, "empty", id, 2, 0);
   let two = posted(A, NEWCODE).slice(n0);
   check("Empty with a lost answer, tried again: one empty, the same bytes", a.ok === true && a.pupil.own === own2 && two.length === 2 && two[0].body === two[1].body && (await serverRecord(id, cls.teacherCode)).rec.p[1].g === 1, JSON.stringify([a.why, two.length]));
   A.lose = NEWCODE;
-  await teach(A.page, "empty", id, 2);
+  await teach(A.page, "empty", id, 2, 1);
   await A.page.reload();
   v = await teach(A.page, "load", id);
   check("After a reload the overview finds it done", v.done && v.done.op === "code" && !!v.done.fresh && v.done.n === 2 && !v.pending && (await serverRecord(id, cls.teacherCode)).rec.p[1].g === 2, JSON.stringify([v.done, v.pending]));
@@ -2884,26 +2884,38 @@ async function emptyEngine() {
   // 4. The request never arrives and another device makes a New code: that is not an empty place.
   const four = await plays("child four", 4, cls.pupils[3].own, 5);
   A.drop = NEWCODE;
-  a = await teach(A.page, "empty", id, 4);
+  a = await teach(A.page, "empty", id, 4, 0);
   await teach(B.page, "newCode", id, 4);
   v = await teach(A.page, "load", id);
   check("A New code from another device does not count as emptied", a.why === "offline" && !v.done && v.pending && !!v.pending.fresh, JSON.stringify([v.done, v.pending]));
-  a = await teach(A.page, "empty", id, 4);
+  a = await teach(A.page, "empty", id, 4, 0);
   check("and Try again empties the place", a.ok === true && (await nowOf(4)).p[0].rewards.stars === 0, JSON.stringify(a.why));
   // Another device emptied it, and the next child plays already: Try again leaves them alone.
   A.drop = NEWCODE;
-  a = await teach(A.page, "empty", id, 4);
-  const other = await teach(B.page, "empty", id, 4);
+  a = await teach(A.page, "empty", id, 4, 1);
+  const other = await teach(B.page, "empty", id, 4, 1);
   await plays("the next child four", 4, other.pupil.own, 3);
-  a = await teach(A.page, "empty", id, 4);
+  a = await teach(A.page, "empty", id, 4, 1);
   check("Emptied by another device meanwhile: the next child keeps the stars", a.ok === true && a.pupil.own === other.pupil.own && (await nowOf(4)).p[0].rewards.stars === 3, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
+  // The same on a first try: this overview is older than the other device's change, nothing waits.
+  const third = await teach(B.page, "empty", id, 4, 2);
+  await plays("the third child four", 4, third.pupil.own, 2);
+  n0 = posted(A, NEWCODE).length;
+  a = await teach(A.page, "empty", id, 4, 2);
+  check("Empty on an old overview: the child who has the place now keeps the stars", a.ok === true && a.pupil.own === third.pupil.own && posted(A, NEWCODE).length === n0 && (await nowOf(4)).p[0].rewards.stars === 2, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
+  // An Empty waits, and the teacher taps New code: the stars stay. An older loopy in another tab tells them apart by "last".
+  A.drop = NEWCODE;
+  await teach(A.page, "empty", id, 4, 3);
+  const q4 = JSON.parse((await bothStores(A.page))[0]["loopy.teacher"]).c[0].q;
+  a = await teach(A.page, "newCode", id, 4);
+  check("New code never sends an Empty that waits", a.ok === true && q4.last === "empty" && (await nowOf(4)).p[0].rewards.stars === 2, JSON.stringify([a.why, q4.last, (await nowOf(4)).p[0].rewards.stars]));
   await four.ctx.close();
 
   // 5. The pupil saves while the request is on its way.
   const M = await plays("child five", 5, cls.pupils[4].own, 1);
   const go = hold(A, "POST");
   n0 = posted(A, NEWCODE).length;
-  const coming = teach(A.page, "empty", id, 5);
+  const coming = teach(A.page, "empty", id, 5, 0);
   await until(() => A.held === 1);
   await earn(M.page, 2); await save(M);
   go();
@@ -2914,7 +2926,7 @@ async function emptyEngine() {
   const bad = rowNow(5).b.replace(/"d":"..../, '"d":"AAAA');
   classes.db.prepare("UPDATE pupils SET b = ? WHERE c = ? AND n = 5").run(bad, id);
   check("New code on a copy that does not open says copy", (await teach(A.page, "newCode", id, 5)).why === "copy");
-  a = await teach(A.page, "empty", id, 5);
+  a = await teach(A.page, "empty", id, 5, 1);
   v = await teach(A.page, "load", id);
   check("Empty works on it", a.ok === true && v.pupils[4].ok === true && v.pupils[4].stars === 0, JSON.stringify(a.why));
 }
@@ -3043,6 +3055,51 @@ async function fullDevice() {
   await noRoom(C.page, "bm\\.level");
   await set(C.page, { "bm.level.a8": "4" });
   check("A level that does not fit is", await until(async () => (await card(C.page)).includes(W.full), 6000));
+
+  // Taken back: nothing is missing any more.
+  await C.page.click(".loopy-cheer button");
+  await C.page.evaluate(() => Loopy.store.remove("bm.level.a8"));
+  check("A setting that did not fit and is taken back is no loss", await C.page.evaluate(() => Loopy.classes.state().state !== "full"));
+
+  // Another card is open (a new badge): the message waits for it.
+  const [E] = await into("a card is open", 4, GAME);
+  await E.page.evaluate(() => Loopy.rewards.celebrate("New badge", "Yes", true));
+  await noRoom(E.page, LOG);
+  await wrong(E.page);
+  await wait(2500);
+  check("The message takes no other card away", (await card(E.page)).startsWith("New badge"), await card(E.page));
+  await E.page.click(".loopy-cheer button");
+  check("and comes after it", await until(async () => (await card(E.page)).includes(W.full), 6000));
+
+  // Two windows: what did not fit in one is known in the other.
+  const [F] = await into("full in the other window", 5, BASE), game = await F.open(GAME);
+  await ready(game);
+  await noRoom(F.page, LOG);
+  await wrong(game);
+  check("The home page in one window says what did not fit in the other", await says(F.page, ".cb-state", W.full), await text(F.page, ".cb-state"));
+  await noRoom(F.page, "");
+  await wrong(game);
+  check("and stops when it fits again", await says(F.page, ".cb-state", W.not), await text(F.page, ".cb-state"));
+  await noRoom(F.page, LOG);
+  await wrong(game);
+  await shows(F.page, ".cb-state", W.full);
+  await game.close();
+  older();
+  await F.page.click("#class-bar button");
+  check("That window is closed: I'm done in the first one still says so", await says(F.page, ".cb-state", W.lost), await text(F.page, ".cb-state"));
+
+  // Another device saved more than fits here: nobody gets stuck on this one.
+  const [G, pg] = await into("the copy does not fit", 6, BASE);
+  await earn(G.page, 1); await save(G);
+  await rewrite(pg, c => { const day = Object.keys(c.log.days)[0]; c.log.days[day]["plus-minus"] = [9, 9]; c.rewards.stars += 8; c.rewards.c.other = 8; });
+  await noRoom(G.page, LOG);
+  older();
+  await G.page.click("#class-bar button");
+  check("A copy that does not fit: I'm done warns", await says(G.page, ".cb-state", W.sure("Octopus")), await text(G.page, ".cb-state"));
+  await wait(1600); older();
+  await G.page.click("#class-bar button");
+  check("and the second tap lets them go", await until(async () => await text(G.page, "#bye") === W.byeForced("Octopus"), 25000), await text(G.page, "#bye") + await text(G.page, "#msg"));
+  check("with every star still on the server", await serverStars(pg) === 9, await serverStars(pg));
 
   // German, the longest name: the bar and the class page keep their size.
   const [D] = await into("full, German", 28, BASE, { lang: "de", viewport: { width: 390, height: 844 } });

@@ -119,8 +119,8 @@ interface LoopyTeacher {
   /** look: only to show the teacher code, so a done note is kept for the overview. */
   load(id: string, progress?: LoopyTeacherProgress, look?: boolean): LoopyTeacherResult;
   newCode(id: string, n: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
-  /** A child left: place n gets a new card, no stars and no name. */
-  empty(id: string, n: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  /** A child left: place n gets a new card, no stars and no name. g: the place's g on screen; emptied meanwhile, nothing is sent. */
+  empty(id: string, n: number, g: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   setEnd(id: string, last: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   remove(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   close(): void;

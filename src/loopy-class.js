@@ -53,11 +53,11 @@
     ["🐌", "Snail", "Schnecke"], ["🦔", "Hedgehog", "Igel"], ["🐿️", "Squirrel", "Eichhörnchen"], ["🦒", "Giraffe", "Giraffe"], ["🐘", "Elephant", "Elefant"]];
   // The pupil this page started with (undefined on a page that started without one).
   var mine = Loopy.kids.pupil;
-  var pending = null, timer = null, relay = null, box = null, pushed = 0, tries = 0, joins = 0, tell = [];
+  var pending = null, timer = null, relay = null, warning = null, box = null, pushed = 0, tries = 0, joins = 0, tell = [];
   // stale: a read changed what this page keeps in memory. seen: the last "r". held: "I'm done" or a join is running. met: the last read.
   var stale = false, seen = 0, held = false, met = 0;
-  // "loopy.classFull" (this tab only) { j, t: 1 once the card in a game said it }: something of this join did not fit
-  // on the device. early: a page before this one noted it. told: when "I'm done" said it.
+  // "loopy.classFull" (sessionStorage) { j, t: 1 once the card in a game said it, o: 1 when another open window said so }:
+  // something of this join did not fit on the device. early: a page before this one noted it. told: when "I'm done" said it.
   var FULL = "loopy.classFull", early = false, told = 0;
   // Small things that never count as lost: the last answer dots, the last game, tips seen, the time played today.
   var SMALL = /^loopy\.(recent|last|seen|breakUse)$/;
@@ -114,13 +114,22 @@
   function fullNote(me) {
     try { var n = JSON.parse(sessionStorage.getItem(FULL)); return n && n.j === me.j ? n : null; } catch (e) { return null; }
   }
-  function noteFull(me, t) { try { sessionStorage.setItem(FULL, JSON.stringify({ j: me.j, t: t })); } catch (e) {} }
+  function noteFull(me, n) { try { if (n) sessionStorage.setItem(FULL, JSON.stringify(n)); else sessionStorage.removeItem(FULL); } catch (e) {} }
+  // The other open windows hear of it ({ j, full }), or "I'm done" there would say that all is saved.
+  var air = mine && "BroadcastChannel" in window ? new BroadcastChannel("loopy.class") : null;
+  if (air) air.onmessage = function (e) {
+    var d = e.data, n = d && d.j === mine.j ? fullNote(mine) : null;
+    if (!d || d.j !== mine.j || (n ? !n.o || d.full : !d.full)) return;
+    noteFull(mine, d.full ? { j: mine.j, t: 1, o: 1 } : null);
+    say(readSync(mine).x ? "unsaved" : "saved");
+  };
+  function spread(me, full) { if (air) air.postMessage({ j: me.j, full: full }); }
   // Did something of this join not fit on the device? With room again the next save on the same page brings it back; what
   // a page before this one had is gone, so that note stays until the pupil leaves.
   function lost(me) {
     var note = fullNote(me), now = failing();
-    if (now && !note) noteFull(me, 0);
-    if (!now && note && !early) { try { sessionStorage.removeItem(FULL); } catch (e) {} return false; }
+    if (now && (!note || note.o)) { noteFull(me, { j: me.j, t: note ? 1 : 0 }); spread(me, true); }
+    if (!now && note && !early && !note.o) { noteFull(me, null); spread(me, false); return false; }
     return now || !!note;
   }
 
@@ -202,6 +211,8 @@
   // What a server answer that is no good means. A 404 says "ended" past the class's last day.
   function reason(n, sy) { return n === 0 ? "offline" : n === 429 ? "busy" : n === 404 ? (sy && sy.d && Date.now() > sy.d ? "ended" : "card") : "break"; }
   var dead = function (why) { return why === "card" || why === "ended"; };
+  // Waiting does not help: the pupil may leave all the same, after a second tap.
+  var stuck = function (why) { return dead(why) || why === "full"; };
   var pause = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
   function backup() { return Loopy.load("backup").then(function () { return Loopy.backup; }, function () { throw new Error("offline"); }); }
   // One thing at a time, also across windows.
@@ -426,7 +437,7 @@
 
   // ---- "I'm done" ----
   // Saves, then marks the pupil as leaving. The caller then goes to class/, which calls finish(). anyway: a second
-  // tap, for a card that no longer works with things not saved.
+  // tap, for a card that no longer works, or a device with no room for the newest copy, with things not saved.
   function done(anyway) {
     var me = current();
     if (!me) return Promise.resolve({ ok: true });
@@ -441,8 +452,8 @@
       }
       var why = await push(me), out = /** @type {1 | 2} */ (1);
       // A dead card or a full device: they may still go when all of it is on the server.
-      if (why && !((dead(why) || why === "full") && await saved(me))) {
-        if (!dead(why) || !anyway) return { why: why, name: name };
+      if (why && !(stuck(why) && await saved(me))) {
+        if (!stuck(why) || !anyway) return { why: why, name: name };
         out = 2;
       }
       var c = readClass();
@@ -468,8 +479,8 @@
       var why = "";
       for (var turn = 0; turn < 3; turn++) {
         why = await push(me);
-        var force = dead(why) && me.out === 2;
-        if (why && !(force || (dead(why) || why === "full") && await saved(me))) break;
+        var force = stuck(why) && me.out === 2;
+        if (why && !(force || stuck(why) && await saved(me))) break;
         var short = lost(me);
         if (await leave(me, force)) return Object.assign({ ok: true, forced: force || short }, kid);
         why = "changed";
@@ -512,10 +523,14 @@
   // bar says it there.
   function warn(me) {
     var n = fullNote(me);
-    if (box || !n || n.t) return;
-    noteFull(me, 1);
-    setTimeout(function () {
-      if (lost(me) && !held) Loopy.rewards.celebrate(Loopy.t("clsNot"), Loopy.t("clsFull"), true, [{ label: Loopy.t("clsStay") }], true);
+    if (box || warning || !n || n.t) return;
+    warning = setTimeout(function () {
+      warning = null;
+      if (!still(me) || !lost(me)) return;
+      // Another card is open (a new badge, a level up): after it.
+      if (held || document.querySelector(".loopy-cheer.big")) { warn(me); return; }
+      noteFull(me, { j: me.j, t: 1 });
+      Loopy.rewards.celebrate(Loopy.t("clsNot"), Loopy.t("clsFull"), true, [{ label: Loopy.t("clsStay") }], true);
     }, 1500);
   }
   function changed() {
@@ -562,14 +577,14 @@
       done(anyway).catch(function () { return { why: "offline" }; }).then(function (r) {
         if ("ok" in r) { location.href = Loopy.root + "class/"; return; }
         btn.disabled = false;
-        // A card that no longer works, with things not saved: the next tap takes them off all the same.
-        sure = r.why === "card" || r.why === "ended" ? Date.now() : 0;
+        // A card that no longer works or a full device, with things not saved: the next tap takes them off all the same.
+        sure = stuck(r.why) ? Date.now() : 0;
         paint(r.why);
       });
     });
     box.append(who, line, btn);
     tell.push(function (s) {
-      if (s.state !== "card" && s.state !== "ended") sure = 0;
+      if (!stuck(s.state)) sure = 0;
       paint(s.state);
     });
     paint(status.state);
@@ -605,7 +620,8 @@
     return;
   }
   shut();
-  early = !!fullNote(mine);
+  var old = fullNote(mine);
+  early = !!old && !old.o;
   if (mine.out) {
     if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
     return;
@@ -618,11 +634,12 @@
     var me = e.key === SYNC && e.newValue ? current() : null, sy = me ? readSync(me) : null;
     if (!sy) return;
     if (sy.r > seen) { seen = sy.r; stale = true; again(); }
-    // Something waits there. If that window closes before it is saved, this one saves it.
-    if (sy.x && !relay) relay = setTimeout(function () { relay = null; if (waiting()) save(); }, GAP);
+    // Something waits there. That window goes first; if it closed before it was saved, this one saves it.
+    if (!sy.x) { clearTimeout(relay); relay = null; }
+    else if (!relay) relay = setTimeout(function () { relay = null; if (waiting()) save(); }, GAP + 30000);
   });
   if (first.g < Loopy.GAMES.length) { first.g = Loopy.GAMES.length; writeSync(mine, first); }
-  status = { state: early ? "full" : first.x ? "unsaved" : "saved", time: first.t };
+  status = { state: old ? "full" : first.x ? "unsaved" : "saved", time: first.t };
   if (soon) Loopy.keep.soon = function () { soon(); changed(); };
   box = document.getElementById("class-bar");
   if (box) bar(box);
