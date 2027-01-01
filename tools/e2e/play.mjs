@@ -400,6 +400,12 @@ async function enoughMoneyFits(run, fail) {
 // (The ruler's line, "stands for 1 mm", also comes after a right answer.)
 const NEW_LINE = /this one|, the flag of|diese nicht|die Flagge .{1,40} nicht|Auf der Flagge|stripes go|die Streifen|stripe is|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked text|markierten Text|fits the whole|zum ganzen Text|small mark stands for (?!1 mm)|kleine Strich steht für (?!1 mm)|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d|half of|Hälfte von/;
 const REASONS = {
+  // Near the end of a month every choice is still a day of that month (no "38th"): January the 24th plus a week.
+  "math/calendar-dates/": { note: (de) => (de ? "de" : "en") + ":c:inweeks:0:24:1", set: { "cd.level.a": 3 },
+    check: () => {
+      const days = [...document.querySelectorAll("#choices button")].map(b => parseInt(b.textContent, 10));
+      return [[days.length, 4], [days.filter(d => !(d >= 1 && d <= 31)).join(", "), ""]];
+    } },
   "geography/flags-capitals/": { note: () => "FRA", table: (de) => {
     const by = (c) => FLAGS.find(f => f.code === c), lang = de ? "de" : "en";
     // One line of each kind: two colours, one side each way, stripes across and down, the top and the left stripe,
