@@ -114,17 +114,20 @@
   function fullNote(me) {
     try { var n = JSON.parse(sessionStorage.getItem(FULL)); return n && n.j === me.j ? n : null; } catch (e) { return null; }
   }
-  function noteFull(me, n) { try { if (n) sessionStorage.setItem(FULL, JSON.stringify(n)); else sessionStorage.removeItem(FULL); } catch (e) {} }
-  // The other open windows hear of it ({ j, full }), or "I'm done" there would say that all is saved. A window that
-  // starts, or has room again, asks ({ j, ask }).
+  // Nothing missing here or in another window: no note.
+  function noteFull(me, n) { try { if (n.w || Object.keys(n.o || {}).length) sessionStorage.setItem(FULL, JSON.stringify(n)); else sessionStorage.removeItem(FULL); } catch (e) {} }
+  // The note: { j, t: 1 when the card was shown, w: this window's mark while something of its own is missing,
+  // o: { mark: 1 } the other windows that miss something }. They tell each other ({ j, w, full }), or "I'm done" in one
+  // would say that all is saved. A window that starts asks ({ j, ask }).
   var air = mine && "BroadcastChannel" in window ? new BroadcastChannel("loopy.class") : null;
   if (air) air.onmessage = function (e) {
     var d = e.data, n = d && d.j === mine.j ? fullNote(mine) : null;
     if (!d || d.j !== mine.j) return;
-    if (d.ask) { if (failing() || n && !n.o) spread(mine, { full: true }); return; }
-    if (n ? !n.o || d.full : !d.full) return;
-    noteFull(mine, d.full ? { j: mine.j, t: 1, o: 1 } : null);
-    if (!d.full) spread(mine, { ask: true });
+    if (d.ask) { if (n && n.w) spread(mine, { w: n.w, full: true }); return; }
+    var o = Object.assign({}, n && n.o);
+    if (!d.full === !o[d.w]) return;
+    if (d.full) o[d.w] = 1; else delete o[d.w];
+    noteFull(mine, { j: mine.j, t: n ? n.t : 1, w: n && n.w, o: o });
     say(readSync(mine).x ? "unsaved" : "saved");
   };
   function spread(me, what) { if (air) air.postMessage(Object.assign({ j: me.j }, what)); }
@@ -132,8 +135,16 @@
   // a page before this one had is gone, so that note stays until the pupil leaves.
   function lost(me) {
     var note = fullNote(me), now = failing();
-    if (now && (!note || note.o)) { noteFull(me, { j: me.j, t: note ? 1 : 0 }); spread(me, { full: true }); }
-    if (!now && note && !early && !note.o) { noteFull(me, null); spread(me, { full: false }); spread(me, { ask: true }); return false; }
+    if (now && !(note && note.w)) {
+      note = { j: me.j, t: note ? 1 : 0, w: hex(crypto.getRandomValues(new Uint8Array(8))), o: note ? note.o : {} };
+      noteFull(me, note);
+      spread(me, { w: note.w, full: true });
+    } else if (!now && note && note.w && !early) {
+      spread(me, { w: note.w, full: false });
+      note.w = "";
+      noteFull(me, note);
+      note = fullNote(me);
+    }
     return now || !!note;
   }
 
@@ -533,7 +544,7 @@
       if (!still(me) || !lost(me)) return;
       // Another card is open (a new badge, a level up): after it.
       if (held || document.querySelector(".loopy-cheer.big")) { warn(me); return; }
-      noteFull(me, { j: me.j, t: 1 });
+      noteFull(me, Object.assign(fullNote(me) || {}, { t: 1 }));
       Loopy.rewards.celebrate(Loopy.t("clsNot"), Loopy.t("clsFull"), true, [{ label: Loopy.t("clsStay") }], true);
     }, 1500);
   }
@@ -625,7 +636,7 @@
   }
   shut();
   var old = fullNote(mine);
-  early = !!old && !old.o;
+  early = !!old && !!old.w;
   spread(mine, { ask: true });
   if (mine.out) {
     if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
@@ -644,10 +655,13 @@
     else if (!relay) relay = setTimeout(function () { relay = null; if (waiting()) save(); }, GAP + 30000);
   });
   if (first.g < Loopy.GAMES.length) { first.g = Loopy.GAMES.length; writeSync(mine, first); }
-  status = { state: old ? "full" : first.x ? "unsaved" : "saved", time: first.t };
+  // Something may have failed before this part was here.
+  var missing = lost(mine);
+  status = { state: missing ? "full" : first.x ? "unsaved" : "saved", time: first.t };
   if (soon) Loopy.keep.soon = function () { soon(); changed(); };
   box = document.getElementById("class-bar");
   if (box) bar(box);
+  if (missing) warn(mine);
   document.addEventListener("visibilitychange", function () {
     var me = current();
     if (!me || me.out) return;

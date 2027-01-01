@@ -2919,6 +2919,51 @@ async function emptyEngine() {
   check("New code never sends an Empty that waits", a.ok === true && q4.last === "empty" && (await nowOf(4)).p[0].rewards.stars === 2, JSON.stringify([a.why, q4.last, (await nowOf(4)).p[0].rewards.stars]));
   await four.ctx.close();
 
+  // The same for a plain New code: with a card of the next child the child before would be in their place.
+  const gOf = async n => (await teach(A.page, "load", id)).pupils[n - 1].g;
+  for (const look of [true, false]) {
+    const g = await gOf(3), says = look ? "after a reload" : "Try again";
+    A.drop = NEWCODE;
+    const waits = await teach(A.page, "newCode", id, 3), next = await teach(B.page, "empty", id, 3, g);
+    if (look) {
+      v = await teach(A.page, "load", id);
+      check(`A New code that waits, the place was emptied elsewhere (${says}): no card is offered`, waits.why === "offline" && next.ok === true && !v.done && !v.pending && v.pupils[2].g === g + 1, JSON.stringify([waits.why, next.why, v.done, v.pending]));
+    } else {
+      a = await teach(A.page, "newCode", id, 3);
+      check(`A New code that waits, the place was emptied elsewhere (${says}): no card is offered`, waits.why === "offline" && next.ok === true && a.why === "changed" && !a.pupil, JSON.stringify([waits.why, next.why, a.why]));
+    }
+    check(`and the next child's card still works (${says})`, await ownNow(3) === next.pupil.own);
+  }
+  const g3 = await gOf(3), next3 = await teach(B.page, "empty", id, 3, g3);
+  n0 = posted(A, NEWCODE).length;
+  a = await A.page.evaluate(([id, g]) => Loopy.teacher.newCode(id, 3, undefined, g), [id, g3]);
+  check("New code on an old overview: nothing is sent, the next child's card stays", a.why === "changed" && !a.pupil && posted(A, NEWCODE).length === n0 && await ownNow(3) === next3.pupil.own, JSON.stringify(a.why));
+  a = await A.page.evaluate(([id, g]) => Loopy.teacher.newCode(id, 3, undefined, g), [id, g3 + 1]);
+  check("on a new one it works", a.ok === true && await ownNow(3) === a.pupil.own, JSON.stringify(a.why));
+
+  // Two windows in a browser without locks: an overview that started before the place was emptied keeps the new name.
+  const W2 = await device("no locks");
+  await W2.ctx.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
+  await fresh(W2);
+  await teach(W2.page, "open", cls.teacherCode, { remember: true });
+  await teach(W2.page, "load", id);
+  await teach(W2.page, "setName", id, 3, "Old");
+  const two2 = await W2.ctx.newPage();
+  await fresh({ page: two2 });
+  await teach(two2, "load", id);
+  let free, asked = 0;
+  const held = new Promise(ok => { free = ok; });
+  await W2.page.route(/\/p\?after=/, async r => { asked++; await held; await r.fallback(); });
+  const slow = teach(W2.page, "load", id);
+  await until(() => asked > 0);
+  a = await teach(two2, "empty", id, 3, g3 + 1);
+  await teach(two2, "setName", id, 3, "New");
+  free();
+  await slow;
+  v = await teach(two2, "load", id);
+  check("An overview from before the place was emptied does not take the new name away", a.ok === true && asked > 0 && v.pupils[2].name === "New", JSON.stringify([a.why, asked, v.pupils[2].name]));
+  await W2.ctx.close();
+
   // 5. The pupil saves while the request is on its way.
   const M = await plays("child five", 5, cls.pupils[4].own, 1);
   const go = hold(A, "POST");
@@ -3099,6 +3144,41 @@ async function fullDevice() {
   older();
   await F.page.click("#class-bar button");
   check("That window is closed: I'm done in the first one still says so", await says(F.page, ".cb-state", W.lost), await text(F.page, ".cb-state"));
+
+  // Both windows miss something: each loss is known for itself.
+  const [H] = await into("full in both windows", 7, BASE);
+  let twin = await H.open(GAME);
+  await ready(twin);
+  await noRoom(H.page, LOG);
+  await wrong(twin); await wrong(H.page);
+  await shows(H.page, ".cb-state", W.full);
+  await wait(300);
+  await noRoom(H.page, "");
+  await wrong(H.page); await wrong(twin);
+  check("Both windows have room again: neither says it", await says(H.page, ".cb-state", W.not) && await until(() => twin.evaluate(() => Loopy.classes.state().state !== "full"), 5000), await text(H.page, ".cb-state"));
+  await noRoom(H.page, LOG);
+  await wrong(twin); await wrong(H.page);
+  await wait(300);
+  await twin.close();
+  await noRoom(H.page, "");
+  await wrong(H.page);
+  await wait(300);
+  check("One closes, the other has room again: what the closed one missed is still said", await text(H.page, ".cb-state") === W.full, await text(H.page, ".cb-state"));
+  older();
+  await H.page.click("#class-bar button");
+  check("also by I'm done", await says(H.page, ".cb-state", W.lost), await text(H.page, ".cb-state"));
+
+  // An answer before the class part is there.
+  const [J] = await into("a slow start", 8, BASE);
+  let come;
+  const comes = new Promise(ok => { come = ok; });
+  await J.page.route("**/loopy-class.js", async r => { await comes; await r.fallback(); });
+  await noRoom(J.page, LOG);
+  await J.page.goto(GAME);
+  await wrong(J.page);
+  come();
+  await ready(J.page);
+  check("An answer that did not fit before the class part was there: the card comes too", await until(async () => (await card(J.page)).includes(W.full), 6000), await card(J.page));
 
   // Another device saved more than fits here: nobody gets stuck on this one.
   const [G, pg] = await into("the copy does not fit", 6, BASE);

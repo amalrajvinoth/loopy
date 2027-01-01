@@ -212,7 +212,8 @@
     var C = Loopy.classes;
     return !!r && typeof r.v === "number" && typeof r.name === "string" && C.clean(r.code, 16) === r.code && C.clean(r.cc, C.CC) === r.cc
       && Array.isArray(r.p) && r.p.length >= 1 && r.p.length <= PLACES && r.p.every(function (x) {
-        return !!x && x.n >= 1 && x.n <= PLACES && Math.floor(x.n) === x.n && C.clean(x.o, C.OWN) === x.o && TAGGED.test(x.i) && LOCK.test(x.k);
+        return !!x && x.n >= 1 && x.n <= PLACES && Math.floor(x.n) === x.n && C.clean(x.o, C.OWN) === x.o && TAGGED.test(x.i) && LOCK.test(x.k)
+          && (x.g === undefined || Number.isSafeInteger(x.g) && x.g >= 0);
       });
   }
   async function openRecord(c, body) {
@@ -232,9 +233,13 @@
   // ---- names ----
   // The name of a child who left must not show beside the next one, in any browser: an emptied place has a new key.
   var nameKey = function (p) { return p.g ? p.n + "." + p.g : String(p.n); };
+  // A name of a later child stays: another window may have emptied the place since rec was read.
   function tidy(c, rec) {
     var all = c.names || {}, keep = {};
-    rec.p.forEach(function (p) { var k = nameKey(p); if (k in all) keep[k] = all[k]; });
+    Object.keys(all).forEach(function (k) {
+      var at = k.split(".");
+      if (rec.p.some(function (p) { return String(p.n) === at[0] && Number(at[1] || 0) >= (p.g || 0); })) keep[k] = all[k];
+    });
     c.names = keep;
   }
 
@@ -370,6 +375,10 @@
     if (q.fresh) return now.rec.p.some(function (x) { return x.n === q.n && (x.g || 0) > q.g; });
     return q.op === "code" ? now.rec.p.some(function (x) { return x.n === q.n && x.i !== q.was; }) : q.op === "end" && now.d === q.d;
   }
+  // Was the place emptied since (g: how often it was by then), and not by q itself? Its card is another child's now.
+  function taken(q, g, now) {
+    return q.op === "code" && now.rec.p.some(function (x) { return x.n === q.n && (x.g || 0) > g && !(q.body && x.i === q.body.i); });
+  }
   // Nothing is sent from here: what got no answer waits for a tap ("pending").
   async function overview(id, progress, look) {
     var c = need(id).c, now;
@@ -386,9 +395,8 @@
       throw e;
     }
     var q = need(id).c.q, done = null, pending = null;
-    // Emptied by another device: that card is another child's by now, so nothing here says "print it".
-    var theirs = q && q.fresh && applied(q, now) && !now.rec.p.some(function (x) { return x.i === q.body.i; });
-    if (theirs) q = null;
+    // Nothing here says "print it" then. A New code from an older loopy has no g: no place was emptied yet.
+    if (q && taken(q, q.g || 0, now)) q = null;
     if (q && applied(q, now)) done = about(q);
     // A last day that is past cannot be sent any more.
     else if (q && !(q.op === "end" && q.last < dates().min)) pending = about(q);
@@ -469,10 +477,11 @@
           if (e.message === "gone") return null;
         }
         if (now && now.rec.v > 1) throw no("old");
+        // Emptied since the teacher looked, or since this was first sent: another child may have the place, so nothing is
+        // sent and no card is offered.
+        if (lost ? taken(lost, lost.g || 0, now) : want.g !== undefined && taken(want, want.g, now)) { update(id, function (x) { delete x.q; }); return null; }
         // Refused as older, but what was asked for is done (another try of it arrived, or another device did it).
         if (lost && applied(lost, now)) { update(id, function (x) { delete x.q; }); return lost; }
-        // Emptied since the teacher looked: another child may have the place, so nothing is sent.
-        if (want.fresh && applied(want, now)) { update(id, function (x) { delete x.q; }); return null; }
         q = await request(c, now, want, progress);
         // Saved before it goes, so the next try sends the same bytes.
         if (!update(id, function (x) { x.q = q; })) throw no("full");
@@ -492,11 +501,11 @@
     }
     throw no("busy");
   }
+  // want: { g: how often the place on screen was emptied }, and for an empty place fresh and last.
   async function newCode(id, n, progress, want) {
     var q = await change(id, Object.assign({ op: "code", n: n }, want), progress);
     var rec = cache[id].rec, at = rec.p.filter(function (x) { return x.n === n; })[0];
-    // Emptied, but not by this request: the card may be another child's by now.
-    if (want && !(q && q.body.i === at.i)) throw no("changed");
+    if (!q || want.fresh && q.body.i !== at.i) throw no("changed");
     return { classCode: groups(rec.cc), name: rec.name, pupil: card(rec.cc, at) };
   }
   // A child left the class: a new card, no stars, no answers and no name. g: how often the place on screen was emptied.
@@ -535,7 +544,7 @@
     make: function (o, progress) { return run(function () { return o.id ? retry(o, progress) : build(o, progress); }); },
     open: function (code, o) { return run(function () { return enter(code, o); }); },
     load: function (id, progress, look) { return run(function () { return overview(id, progress, look); }); },
-    newCode: function (id, n, progress) { return run(function () { return newCode(id, n, progress); }); },
+    newCode: function (id, n, progress, g) { return run(function () { return newCode(id, n, progress, { g: g }); }); },
     empty: function (id, n, g, progress) { return run(function () { return empty(id, n, g, progress); }); },
     setEnd: function (id, last, progress) { return run(function () { return setEnd(id, last, progress); }); },
     remove: function (id, progress) { return run(function () { return remove(id, progress); }); },

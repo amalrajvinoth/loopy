@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0Lu/3fRrHRS1qMV5iOlt+YRHV0XNb6SY00LVh7lCqck='; style-src 'self' 'sha256-FKbRk2YDs4u9WKitZo6xIg/fosVDtmknEsnFdL1EMQg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Tn5MrDbuUfu7XQFPS94h8rDKfXXgJ1bGt5QlB0tmFWc='; style-src 'self' 'sha256-FKbRk2YDs4u9WKitZo6xIg/fosVDtmknEsnFdL1EMQg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
@@ -805,7 +805,7 @@ Loopy.addStrings({
     if (r.readOnly) banner(t("tcNewer"));
     // Asked again first, as for a class: nothing is deleted by one tap here.
     else if (q && q.op === "code" && q.fresh) banner(animal(pupil(q.n)) + ": " + t("tcNoAnswerOther"), t("tcAgain"), () => newCode(q.n, true));
-    else if (q && q.op === "code") banner(animal(pupil(q.n)) + ": " + t("tcNoAnswer"), t("tcAgain"), () => again((id, tell) => T.newCode(id, q.n, tell), "tcNoAnswer", q.n));
+    else if (q && q.op === "code") banner(animal(pupil(q.n)) + ": " + t("tcNoAnswer"), t("tcAgain"), () => again((id, tell) => T.newCode(id, q.n, tell, pupil(q.n).g), "tcNoAnswer", q.n));
     else if (q && q.op === "end") banner(t("tcNoAnswerOther"), t("tcAgain"), () => again((id, tell) => T.setEnd(id, q.last, tell), "tcNoAnswerOther"));
     else if (q) banner(t("tcNoAnswerOther"), t("tcAgain"), deleteClass);
     else if (d && d.op === "code") banner(newDone(pupil(d.n), d.fresh), t("tcNewCard"), () => printCards([pupil(d.n)], $("over-msg")), true);
@@ -926,7 +926,7 @@ Loopy.addStrings({
         // From here on the old card may be shut, whatever comes back.
         sentFor.add(n);
         same.hidden = empty.hidden = true;
-        const r = await (fresh ? T.empty(id, n, p.g, tell) : T.newCode(id, n, tell));
+        const r = await (fresh ? T.empty(id, n, p.g, tell) : T.newCode(id, n, tell, p.g));
         if (r.ok && view && view.id === id) {
           const card = r.pupil, print = button(t("tcNewCard"), "", () => printCards([card], $("dlg-msg"))), close = button(t("tcClose"), "quiet", closeBox);
           renewed(card);
