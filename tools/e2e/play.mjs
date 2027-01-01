@@ -326,6 +326,18 @@ async function wordsFollowLanguage(game, run, fail) {
   await ctx.close();
 }
 
+// One minute past the hour is "1 minute", not "0 + 1 = 1 minutes" (What Time Is It?).
+async function oneMinute(game, run, fail) {
+  const p = await open(game, { age: 9, lang: run.lang }, fail);
+  await p.evaluate(() => Loopy.rewards.wrong("clock", { q: "?", a: "3:01", y: "3:15", k: "cl-1", r: "3:01" }));
+  await p.goto(BASE + game + "?again#retry");
+  await p.waitForFunction(() => document.body.getAttribute("data-q") === "3:01");
+  await p.locator('#answers [data-correct="false"]').first().click();
+  const got = await p.locator("#feedback").textContent(), want = run.lang === "de" ? "nach der 12. Das ist 1 Minute." : "past the 12. That is 1 minute.";
+  if (!got.endsWith(want)) fail(`the clock at 3:01: "${got}" does not end with "${want}"`);
+  await p.context().close();
+}
+
 // Money on screen (Class Test, Is It Enough?): every note and coin carries its € sign, so a note does not look like a
 // plain number card, and Class Test's hint speaks of coins only when there are some (issue #272).
 async function money(p, fail, game) {
@@ -702,6 +714,7 @@ for (const game of GAMES) {
     }
     if (p) await p.context().close();
     if (run.age < 5) { console.error(`${where}: ok (${Math.round(performance.now() / 1000)}s)`); continue; }
+    if (game === "math/what-time-is-it/") { try { await oneMinute(game, run, fail); } catch (e) { fail(`one minute past: ${e.message.split("\n")[0]}`); } }
     if (game === "mix/class-test/") { try { await classTestMoney(run, fail); } catch (e) { fail(`money task: ${e.message.split("\n")[0]}`); } }
     if (game === "math/enough-money/" && run.lang === "de") { try { await enoughMoneyFits(run, fail); } catch (e) { fail(`card fit: ${e.message.split("\n")[0]}`); } }
     if (REASONS[game] && (run.age === 8 || run.age === 16)) { try { await reasons(game, run, fail); } catch (e) { fail(`the reason: ${e.message.split("\n")[0]}`); } }
