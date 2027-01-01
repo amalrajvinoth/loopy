@@ -10,6 +10,8 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 1 January 2027
 
+- **New pictures in this guide.** Every game looks here the way it looks now. The four newest Little games have a picture too.
+- **The guide is right again about a few levels.** At age 10, [Today's 10](/loopy/guide/games/todays-10/) also picks Equation Balance and Percent and Ratio. The last level of Step by Step goes up to 100,000.
 - **Share from the home page.** Tap **Share** at the bottom, next to Guide, to send loopy to another family.
 
 ## 31 December 2026
@@ -58,6 +60,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 15 December 2026
 
+- **More games in Today's 10.** It now picks from 16 games instead of 4, by your child's age. Each question is at the level your child has reached in that game. [Today's 10](/loopy/guide/games/todays-10/).
 - **Easier to find in search.** Search engines now see which school grades each game is for and when the text on a page last changed. In the German guide, **Spielen** opens the game in German.
 
 ## 14 December 2026

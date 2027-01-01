@@ -34,8 +34,9 @@ Today's 10 uses the games that fit the age. Each problem is as hard as the level
 | 5 | Plus and Minus, Times Tables Sprint, Make 10, What Time Is It?, Sound Spell, Word Match |
 | 6 | The games for 5, and Times and Share, Bigger or Smaller, Number Patterns, Calendar and Dates, Word Forms, Sort It |
 | 7 to 8 | The games for 6, and Box Multiplication, Quick Facts |
-| 9 to 10 | The games for 8, without Sound Spell |
-| 11 | The games for 10, and Equation Balance, Percent and Ratio, without What Time Is It? and Word Match |
+| 9 | The games for 8, without Sound Spell |
+| 10 | The games for 9, and Equation Balance, Percent and Ratio |
+| 11 | The games for 10, without What Time Is It? and Word Match |
 | 12 | The games for 11, without Make 10 and Calendar and Dates |
 | 13 | Plus and Minus, Times and Share, Times Tables Sprint, Number Patterns, Equation Balance, Percent and Ratio, Word Forms |
 | 14 | The games for 13, without Word Forms |
