@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QnLktbvJe+p1UxAnYeHRCNv4vRBoUld8kBqemEEV3xw='; style-src 'self' 'sha256-FKbRk2YDs4u9WKitZo6xIg/fosVDtmknEsnFdL1EMQg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0Lu/3fRrHRS1qMV5iOlt+YRHV0XNb6SY00LVh7lCqck='; style-src 'self' 'sha256-FKbRk2YDs4u9WKitZo6xIg/fosVDtmknEsnFdL1EMQg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
@@ -519,7 +519,7 @@ Loopy.addStrings({
       box.append(el("span", "loopy-sr", line), eyes);
     } else eyes.textContent = line;
   };
-  const WHY = { off: "tcOff", key: "tcWrongKey", date: "tcNot", many: "tcMany", full: "tcFull", offline: "tcOffline", busy: "tcBusy", break: "tcBreak", gone: "tcGone", copy: "tcCopy", old: "tcOld" };
+  const WHY = { off: "tcOff", key: "tcWrongKey", date: "tcNot", many: "tcMany", full: "tcFull", offline: "tcOffline", busy: "tcBusy", break: "tcBreak", gone: "tcGone", copy: "tcCopy", old: "tcOld", changed: "tcReadFirst" };
   const BAD = { name: "tcNeedName", places: "tcNeedPlaces", age: "tcAge", code: "tcNeedCode" };
   const whyText = r => t(r.why === "bad" ? BAD[r.field] || "tcBreak" : WHY[r.why] || "tcBreak");
 

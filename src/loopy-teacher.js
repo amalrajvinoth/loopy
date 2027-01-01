@@ -21,13 +21,14 @@
 //   is not right; "code" for a teacher code), "date", "many" (12 classes here), "full" (no room on the device),
 //   "offline", "busy" (too many requests, also after the waits), "break" (the server or this page cannot),
 //   "gone" (no such class; with deleted: true when our own delete did it), "pending" (a new class with no answer:
-//   make({ id, key })), "copy" (does not open), "old" (a newer loopy wrote it: nothing is changed).
+//   make({ id, key })), "copy" (does not open), "old" (a newer loopy wrote it: nothing is changed),
+//   "changed" (somebody emptied this place meanwhile, so another child may have it: nothing is sent).
 // progress({ n, of }) counts the codes of a new class; progress({ wait: seconds }) comes before a wait the server
 // asked for.
 (function () {
   var Loopy = window.Loopy, KEY = "loopy.teacher", ROUNDS = 200000, MAX = 12, PLACES = 30, NAME = 10, TYPED = 30, DAY = 86400000;
   var SITE = "https://loopykids.de/class/", WAITS = [5, 10, 20, 40, 60];
-  var WHYS = /^(off|key|bad|date|many|full|offline|busy|break|gone|pending|copy|old)$/;
+  var WHYS = /^(off|key|bad|date|many|full|offline|busy|break|gone|pending|copy|old|changed)$/;
   var ID = /^[0-9a-f]{32}$/, WRITE = /^[A-Za-z0-9_-]{43}$/, LOCK = /^[A-Za-z0-9+/]{43}=$/, TAGGED = /^[0-9a-f]{36}$/;
   // What this page has opened, by class id: { e, rec, d, pupils: { place: { e, stars, log } } }.
   var cache = Object.create(null);
@@ -241,14 +242,14 @@
   // A place as it goes on a card.
   function card(cc, x) {
     var a = kit().ANIMALS[x.n - 1];
-    return { n: x.n, pic: a[0], en: a[1], de: a[2], own: x.o, link: SITE + "#c=" + cc + x.o };
+    return { n: x.n, pic: a[0], en: a[1], de: a[2], own: x.o, g: x.g || 0, link: SITE + "#c=" + cc + x.o };
   }
   function view(id) {
     var x = need(id), now = cache[id], rec = now.rec, names = x.c.names || {};
     return {
       id: id, code: groups(rec.code), classCode: groups(rec.cc), name: rec.name, age: rec.age, places: rec.p.length, d: now.d, last: ymd(now.d),
       readOnly: rec.v > 1, remembered: x.local,
-      pupils: rec.p.map(function (p) { return Object.assign(card(rec.cc, p), { name: typeof names[nameKey(p)] === "string" ? names[nameKey(p)] : "", g: p.g || 0 }); })
+      pupils: rec.p.map(function (p) { return Object.assign(card(rec.cc, p), { name: typeof names[nameKey(p)] === "string" ? names[nameKey(p)] : "" }); })
     };
   }
 
@@ -385,6 +386,9 @@
       throw e;
     }
     var q = need(id).c.q, done = null, pending = null;
+    // Emptied by another device: that card is another child's by now, so nothing here says "print it".
+    var theirs = q && q.fresh && applied(q, now) && !now.rec.p.some(function (x) { return x.i === q.body.i; });
+    if (theirs) q = null;
     if (q && applied(q, now)) done = about(q);
     // A last day that is past cannot be sent any more.
     else if (q && !(q.op === "end" && q.last < dates().min)) pending = about(q);
@@ -489,8 +493,10 @@
     throw no("busy");
   }
   async function newCode(id, n, progress, want) {
-    await change(id, Object.assign({ op: "code", n: n }, want), progress);
+    var q = await change(id, Object.assign({ op: "code", n: n }, want), progress);
     var rec = cache[id].rec, at = rec.p.filter(function (x) { return x.n === n; })[0];
+    // Emptied, but not by this request: the card may be another child's by now.
+    if (want && !(q && q.body.i === at.i)) throw no("changed");
     return { classCode: groups(rec.cc), name: rec.name, pupil: card(rec.cc, at) };
   }
   // A child left the class: a new card, no stars, no answers and no name. g: how often the place on screen was emptied.

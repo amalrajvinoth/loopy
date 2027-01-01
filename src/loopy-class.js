@@ -115,21 +115,25 @@
     try { var n = JSON.parse(sessionStorage.getItem(FULL)); return n && n.j === me.j ? n : null; } catch (e) { return null; }
   }
   function noteFull(me, n) { try { if (n) sessionStorage.setItem(FULL, JSON.stringify(n)); else sessionStorage.removeItem(FULL); } catch (e) {} }
-  // The other open windows hear of it ({ j, full }), or "I'm done" there would say that all is saved.
+  // The other open windows hear of it ({ j, full }), or "I'm done" there would say that all is saved. A window that
+  // starts, or has room again, asks ({ j, ask }).
   var air = mine && "BroadcastChannel" in window ? new BroadcastChannel("loopy.class") : null;
   if (air) air.onmessage = function (e) {
     var d = e.data, n = d && d.j === mine.j ? fullNote(mine) : null;
-    if (!d || d.j !== mine.j || (n ? !n.o || d.full : !d.full)) return;
+    if (!d || d.j !== mine.j) return;
+    if (d.ask) { if (failing() || n && !n.o) spread(mine, { full: true }); return; }
+    if (n ? !n.o || d.full : !d.full) return;
     noteFull(mine, d.full ? { j: mine.j, t: 1, o: 1 } : null);
+    if (!d.full) spread(mine, { ask: true });
     say(readSync(mine).x ? "unsaved" : "saved");
   };
-  function spread(me, full) { if (air) air.postMessage({ j: me.j, full: full }); }
+  function spread(me, what) { if (air) air.postMessage(Object.assign({ j: me.j }, what)); }
   // Did something of this join not fit on the device? With room again the next save on the same page brings it back; what
   // a page before this one had is gone, so that note stays until the pupil leaves.
   function lost(me) {
     var note = fullNote(me), now = failing();
-    if (now && (!note || note.o)) { noteFull(me, { j: me.j, t: note ? 1 : 0 }); spread(me, true); }
-    if (!now && note && !early && !note.o) { noteFull(me, null); spread(me, false); return false; }
+    if (now && (!note || note.o)) { noteFull(me, { j: me.j, t: note ? 1 : 0 }); spread(me, { full: true }); }
+    if (!now && note && !early && !note.o) { noteFull(me, null); spread(me, { full: false }); spread(me, { ask: true }); return false; }
     return now || !!note;
   }
 
@@ -622,6 +626,7 @@
   shut();
   var old = fullNote(mine);
   early = !!old && !old.o;
+  spread(mine, { ask: true });
   if (mine.out) {
     if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
     return;

@@ -1206,8 +1206,8 @@ async function visit(d, page, cls, n = 0) {
   await page.goto(CLASS);
   await ready(page);
   older();
-  await engine(page, "finish");
-  // class/ takes the pupil off too and may load again: wait until it has settled.
+  // class/ takes the pupil off too and may load again under this call: wait until it has settled.
+  await engine(page, "finish").catch(() => {});
   await until(async () => !(await joined(page)));
   await wait(1000);
   await ready(page);
@@ -2896,16 +2896,24 @@ async function emptyEngine() {
   const other = await teach(B.page, "empty", id, 4, 1);
   await plays("the next child four", 4, other.pupil.own, 3);
   a = await teach(A.page, "empty", id, 4, 1);
-  check("Emptied by another device meanwhile: the next child keeps the stars", a.ok === true && a.pupil.own === other.pupil.own && (await nowOf(4)).p[0].rewards.stars === 3, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
+  check("Emptied by another device meanwhile: the next child keeps the stars, and their card is not offered", a.why === "changed" && !a.pupil && (await nowOf(4)).p[0].rewards.stars === 3, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
   // The same on a first try: this overview is older than the other device's change, nothing waits.
   const third = await teach(B.page, "empty", id, 4, 2);
   await plays("the third child four", 4, third.pupil.own, 2);
   n0 = posted(A, NEWCODE).length;
   a = await teach(A.page, "empty", id, 4, 2);
-  check("Empty on an old overview: the child who has the place now keeps the stars", a.ok === true && a.pupil.own === third.pupil.own && posted(A, NEWCODE).length === n0 && (await nowOf(4)).p[0].rewards.stars === 2, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
-  // An Empty waits, and the teacher taps New code: the stars stay. An older loopy in another tab tells them apart by "last".
+  check("Empty on an old overview: the child who has the place now keeps the stars", a.why === "changed" && !a.pupil && posted(A, NEWCODE).length === n0 && (await nowOf(4)).p[0].rewards.stars === 2, JSON.stringify([a.why, (await nowOf(4)).p[0].rewards.stars]));
+  v = await teach(A.page, "load", id);
+  check("The overview offers no card then either", !v.done && !v.pending && v.pupils[3].g === 3 && v.pupils[3].stars === 2, JSON.stringify([v.done, v.pending, v.pupils[3].g]));
   A.drop = NEWCODE;
   await teach(A.page, "empty", id, 4, 3);
+  const fourth = await teach(B.page, "empty", id, 4, 3);
+  v = await teach(A.page, "load", id);
+  check("nor when an Empty of this device still waited", fourth.ok === true && fourth.pupil.g === 4 && !v.done && !v.pending, JSON.stringify([v.done, v.pending]));
+  await plays("the fourth child four", 4, fourth.pupil.own, 2);
+  // An Empty waits, and the teacher taps New code: the stars stay. An older loopy in another tab tells them apart by "last".
+  A.drop = NEWCODE;
+  await teach(A.page, "empty", id, 4, 4);
   const q4 = JSON.parse((await bothStores(A.page))[0]["loopy.teacher"]).c[0].q;
   a = await teach(A.page, "newCode", id, 4);
   check("New code never sends an Empty that waits", a.ok === true && q4.last === "empty" && (await nowOf(4)).p[0].rewards.stars === 2, JSON.stringify([a.why, q4.last, (await nowOf(4)).p[0].rewards.stars]));
@@ -3083,6 +3091,10 @@ async function fullDevice() {
   await noRoom(F.page, LOG);
   await wrong(game);
   await shows(F.page, ".cb-state", W.full);
+  const late = await F.open(PLAIN);
+  await ready(late);
+  check("A window opened after that knows it too", await until(() => late.evaluate(() => Loopy.classes.state().state === "full"), 5000));
+  await late.close();
   await game.close();
   older();
   await F.page.click("#class-bar button");
