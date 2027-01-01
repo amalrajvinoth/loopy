@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tpmJvp8H+K7u9dTZtfw+RwFM3Q50baVvK73EHI6nBu0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EETAj847CPFIA7a+QJpmDIS5wxzdsvmbVtCfVjX0PwU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -397,8 +397,9 @@ Loopy.addStrings({
     miWhyStepsUp: "Count {n} steps up from {a}: {list}.", miWhyStepsDown: "Count {n} steps down from {a}: {list}.",
     miDay: "day|days", miWeek: "week|weeks",
     miReadList: "{q} Is it {list}?", miSayConv: "{q}. That is how many {u}?", miSayMinus: "minus",
-    miSayUnits: "cm=centimetres;mm=millimetres;km=kilometres;m=metres;kg=kilograms;g=grams;ml=millilitres;l=litres;min=minutes;h=hours;s=seconds",
-    miSayFrac: "¼= and a quarter;½= and a half;¾= and three quarters", miSayFracLone: "¼=a quarter;½=a half;¾=three quarters",
+    miSayUnits: "cm=centimetres; mm=millimetres; km=kilometres; m=metres; kg=kilograms; g=grams; ml=millilitres; l=litres; min=minutes; h=hours; s=seconds; °C=degrees",
+    miSayFrac: "¼= and a quarter;½= and a half;¾= and three quarters", miSayOne: "cm=centimetre; mm=millimetre; km=kilometre; m=metre; kg=kilogram; g=gram; ml=millilitre; l=litre; min=minute; h=hour; s=second; °C=degree",
+    miSayLone: "¼ h=a quarter of an hour; ½ h=half an hour; ¾ h=three quarters of an hour; ¼ kg=a quarter of a kilogram; ½ kg=half a kilogram; ¾ kg=three quarters of a kilogram; ¼ l=a quarter of a litre; ½ l=half a litre; ¾ l=three quarters of a litre; ½ cm=half a centimetre",
     miHow: "Read the picture or the sum. Circle the right answer, or write it on the line."
   },
   de: {
@@ -429,8 +430,9 @@ Loopy.addStrings({
     miWhyStepsUp: "Zähle von {a} aus {n} Schritte nach oben: {list}.", miWhyStepsDown: "Zähle von {a} aus {n} Schritte nach unten: {list}.",
     miDay: "Tag|Tage", miWeek: "Woche|Wochen",
     miReadList: "{q} Ist es {list}?", miSayConv: "{q}. Wie viele {u} sind das?", miSayMinus: "minus",
-    miSayUnits: "cm=Zentimeter;mm=Millimeter;km=Kilometer;m=Meter;kg=Kilogramm;g=Gramm;ml=Milliliter;l=Liter;min=Minuten;h=Stunden;s=Sekunden",
-    miSayFrac: "¼= und ein Viertel;½= und ein halb;¾= und drei Viertel", miSayFracLone: "¼=ein Viertel;½=ein halber;¾=drei Viertel",
+    miSayUnits: "cm=Zentimeter; mm=Millimeter; km=Kilometer; m=Meter; kg=Kilogramm; g=Gramm; ml=Milliliter; l=Liter; min=Minuten; h=Stunden; s=Sekunden; °C=Grad",
+    miSayFrac: "¼= und ein Viertel;½= und ein halb;¾= und drei Viertel", miSayOne: "min=Minute; h=Stunde; s=Sekunde",
+    miSayLone: "¼ h=eine Viertelstunde; ½ h=eine halbe Stunde; ¾ h=eine Dreiviertelstunde; ¼ kg=ein Viertel Kilogramm; ½ kg=ein halbes Kilogramm; ¾ kg=drei Viertel Kilogramm; ¼ l=ein Viertel Liter; ½ l=ein halber Liter; ¾ l=drei Viertel Liter; ½ cm=ein halber Zentimeter",
     miHow: "Lies das Bild oder die Aufgabe. Kreise die richtige Antwort ein oder schreib sie auf die Linie."
   }
 });
@@ -458,6 +460,19 @@ function miWay(inst, v, s) {
 function miFar(v, s) {
   const n = Math.trunc(v / s.label) * s.label;
   return n === v ? "" : " " + Loopy.t(v < 0 ? "miThUnder" : "miThOver", { d: temp(Math.abs(v - n)), n: temp(n) });
+}
+
+// Read aloud: units and fractions in words, so "7½ cm" is heard as "7 and a half centimetres", "½ h" as "half an hour",
+// "1 h" as "1 hour" and "−3 °C" as "minus 3 degrees". A unit stands alone: the l in "länger" is no litre.
+function miSay(s) {
+  const pairs = (key) => Loopy.t(key).split(/; */).map(x => x.split("="));
+  const swap = (key, before) => pairs(key).forEach(([u, w]) => { s = s.replace(new RegExp("(" + before + ")" + u + "(?!\\p{L})", "gu"), "$1" + w); });
+  s = s.replace(/−/g, " " + Loopy.t("miSayMinus") + " ");
+  swap("miSayLone", "^|[^\\d\\p{L}]");
+  pairs("miSayFrac").forEach(([f, w]) => { s = s.replaceAll(f, w); });
+  swap("miSayOne", "(?:^|[^\\d.,])1 ");
+  swap("miSayUnits", "^|[^\\p{L}]");
+  return s;
 }
 
 (function () {
@@ -860,20 +875,10 @@ function miFar(v, s) {
     if (n >= 1 && n <= 4 && !answered) { const b = choicesEl.children[n - 1]; if (b) choose(b); }
   });
 
-  // Read aloud: units and fractions in words, so "7½ cm" is heard as "7 and a half centimetres" and "−3 °C" as "minus 3 degrees".
-  const pairs = (key) => t(key).split(";").map(x => x.split("="));
-  function say(s) {
-    const frac = pairs("miSayFrac"), lone = pairs("miSayFracLone");
-    s = s.replace(/−/g, " " + t("miSayMinus") + " ");
-    s = s.replace(/(\d*)([¼½¾])/g, (m, n, f) => n ? n + frac.find(p => p[0] === f)[1] : lone.find(p => p[0] === f)[1]);
-    s = s.replace(/°C/g, lang === "de" ? "Grad" : "degrees");
-    pairs("miSayUnits").forEach(([u, w]) => { s = s.replace(new RegExp("(^|[^A-Za-z])" + u + "(?![A-Za-z])", "g"), "$1" + w); });
-    return s;
-  }
   Loopy.speech.question({ host: card, text: () => {
-    if (isPad()) return say(t("miSayConv", { q: current.left, u: current.unit }));
+    if (isPad()) return miSay(t("miSayConv", { q: current.left, u: current.unit }));
     const o = current.options;
-    return say(t("miReadList", { q: current.q, list: o.slice(0, -1).join(", ") + " " + t("orWord") + " " + o[o.length - 1] }));
+    return miSay(t("miReadList", { q: current.q, list: o.slice(0, -1).join(", ") + " " + t("orWord") + " " + o[o.length - 1] }));
   } });
 
   // Print worksheet: 20 questions at the game's level. A reading question prints its small drawing with the answers

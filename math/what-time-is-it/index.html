@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Baeel/1E0oV/sXXrB/D0mwZZZUzjQnlCC3Gm5fXngF8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-vH2GGv1aR+VKdLLeo+7OmZOKd5UjrHrQjKZN6oV/828='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QRUliXHh+xXZGKLkTy5YKPo08j3OyplQR6fBIKqlh6g='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-vH2GGv1aR+VKdLLeo+7OmZOKd5UjrHrQjKZN6oV/828='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -289,6 +289,7 @@ Loopy.addStrings({
     clockAria: "Analog clock", clockAsk: "Analog clock showing a time to read",
     clHourOn: "The short hand points to {h}.", clHourPast: "The short hand is just past {h}.", clHourBetween: "The short hand is between {h} and {n}, so the hour is still {h}.",
     clOclock: "The long hand points to 12, so it is {h} o'clock.", clMin: "The long hand points to {n}, which is {m} minutes.",
+    clOne: "The long hand is 1 small mark past the 12. That is 1 minute.",
     clMark: "The long hand is 1 small mark past the {n}, so {b} + 1 = {m} minutes.",
     clMarks: "The long hand is {k} small marks past the {n}, so {b} + {k} = {m} minutes.",
    
@@ -303,6 +304,7 @@ Loopy.addStrings({
     clockAria: "Analoguhr", clockAsk: "Analoguhr mit einer Uhrzeit zum Ablesen",
     clHourOn: "Der kurze Zeiger zeigt auf die {h}.", clHourPast: "Der kurze Zeiger ist kurz nach der {h}.", clHourBetween: "Der kurze Zeiger steht zwischen der {h} und der {n}, die Stunde ist also noch {h}.",
     clOclock: "Der lange Zeiger zeigt auf die 12, also ist es {h} Uhr.", clMin: "Der lange Zeiger zeigt auf die {n}, das sind {m} Minuten.",
+    clOne: "Der lange Zeiger steht 1 kleinen Strich nach der 12. Das ist 1 Minute.",
     clMark: "Der lange Zeiger steht 1 kleinen Strich nach der {n}, also {b} + 1 = {m} Minuten.",
     clMarks: "Der lange Zeiger steht {k} kleine Striche nach der {n}, also {b} + {k} = {m} Minuten.",
    
@@ -437,7 +439,7 @@ Loopy.addStrings({
     if (t.m % 5 !== 0) {
       const base = Math.floor(t.m / 5);
       const marks = t.m % 5;
-      return hour + " " + L(marks > 1 ? "clMarks" : "clMark", { k: marks, n: base || 12, b: base * 5, m: t.m });
+      return hour + " " + L(t.m === 1 ? "clOne" : marks > 1 ? "clMarks" : "clMark", { k: marks, n: base || 12, b: base * 5, m: t.m });
     }
     return hour + " " + (t.m === 0 ? L("clOclock", { h: t.h }) : L("clMin", { n: t.m / 5 || 12, m: t.m }));
   }

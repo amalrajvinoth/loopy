@@ -12,6 +12,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 - **Neue Bilder in dieser Anleitung.** Jedes Spiel sieht hier so aus wie jetzt. Auch die vier neuesten Spiele für die Kleinen haben ein Bild.
 - **Ein paar Stufen stehen wieder richtig da.** Mit 10 Jahren kommen bei [Die 10 von heute](/loopy/guide/de/games/todays-10/) auch Waage und Prozent und Verhältnis vor. Die letzte Stufe von Schrittweise rechnen geht bis 100.000.
+- **Weitersagen auf der Startseite.** Tippe unten neben Anleitung auf **Weitersagen** und schick loopy an eine andere Familie.
 
 ## 31. Dezember 2026
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kjumjZZF0FQvmovu1B47TYOHHe7VKqWuVq9orY0/N2I='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-LxBqi/eylUzaCDuZIJkUZtdUXTbSWr6KCF8sQzqLcK0=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-fFrT9CRQJBx9ceC4py8roX3ubVQxyx4BdFFkowJ90dk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GbuBzxSmL9tSsUuSXhVptX8ZOuX3GHhpIs6HLoHUW/g='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-LxBqi/eylUzaCDuZIJkUZtdUXTbSWr6KCF8sQzqLcK0=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-fFrT9CRQJBx9ceC4py8roX3ubVQxyx4BdFFkowJ90dk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -397,7 +397,7 @@ Loopy.addStrings({
     toNHundred: "Hunderter", toNHundreds: "Hunderter", toNTen: "Zehner", toNTens: "Zehner", toNOne: "Einer", toNOnes: "Einer",
     toNSquare: "Quadrat", toNSquares: "Quadrate", toNLine: "Strich", toNLines: "Striche", toNDot: "Punkt", toNDots: "Punkte",
     toAskH: "Wie viele Hunderter?", toAskT: "Wie viele Zehner?", toAskO: "Wie viele Einer?", toAskN: "Wie heißt die Zahl?",
-    toWhyH: "Zähl die Quadrate: {h}. Das sind {hundreds}.", toWhyT: "Zähl die Striche: {t}. Das sind {tens}.", toWhyO: "Zähl die Punkte: {o}. Das sind {ones}.",
+    toWhyH: "Zähl die Quadrate: {h}. Das {is} {hundreds}.", toWhyT: "Zähl die Striche: {t}. Das {is} {tens}.", toWhyO: "Zähl die Punkte: {o}. Das {is} {ones}.",
     toWhyN: "{tens} und {ones} sind {n}.", toWhyNH: "{hundreds}, {tens} und {ones} sind {n}.",
     toAskDraw: "Male {n} mit Strichen und Punkten.", toDrawTip: "Tippe — für einen Zehner und • für einen Einer.",
     toTen: "— Zehner", toOne: "• Einer", toTenAria: "Einen Zehner dazu", toOneAria: "Einen Einer dazu",
@@ -453,7 +453,7 @@ Loopy.addStrings({
     return { type: "r", n, h: d.h, t: d.t, o: d.o, cells, blanks, i: 0, done: {},
       key: level + ":r:" + n + ":" + blanks[0],
       ask: (id) => t({ h: "toAskH", t: "toAskT", o: "toAskO", n: "toAskN" }[id]),
-      why: (id) => t(id === "n" ? (d.h ? "toWhyNH" : "toWhyN") : { h: "toWhyH", t: "toWhyT", o: "toWhyO" }[id], Object.assign({ h: fmt(d.h), t: fmt(d.t), o: fmt(d.o), n: fmt(n) }, words(d.h, d.t, d.o))),
+      why: (id) => t(id === "n" ? (d.h ? "toWhyNH" : "toWhyN") : { h: "toWhyH", t: "toWhyT", o: "toWhyO" }[id], Object.assign({ h: fmt(d.h), t: fmt(d.t), o: fmt(d.o), n: fmt(n), is: d[id] === 1 ? "ist" : "sind" }, words(d.h, d.t, d.o))), // is: German only
       sub: (id, i) => i === 0 ? t(d.h ? "toLegendH" : "toLegend") : t("toWhere", { n: fmt(i + 1), of: fmt(blanks.length) }) };
   }
   // Draw the number: one question, answered with the line and dot keys.

@@ -296,6 +296,15 @@ function repeats(keys, whole) {
   return out;
 }
 
+// Word Trail, Read aloud with the words hidden: the last word is "1 word to find", not "1 words".
+async function lastWord(game, run, fail) {
+  const p = await open(game, run, fail), got = await p.evaluate(() => [wtReadLeft("X", 1, 5), wtReadLeft("X", 2, 4)]);
+  const want = run.lang === "de" ? ["Thema: X. 1 Wort zu finden. Es hat 5 Buchstaben.", "Thema: X. 2 Wörter zu finden. Das nächste hat 4 Buchstaben."]
+    : ["Topic: X. 1 word to find. It has 5 letters.", "Topic: X. 2 words to find. The next one has 4 letters."];
+  want.forEach((w, i) => { if (got[i] !== w) fail(`Read aloud says "${got[i]}", not "${w}"`); });
+  await p.context().close();
+}
+
 // Word games: the words follow loopy's language. A "Words in" pick saved before the fix, or one made under the other
 // loopy language, must not keep the words in the other language. A pick made under this loopy language holds.
 const WORDS_IN = { "languages/my-words/": "mw", "languages/sentence-builder/": "sb", "languages/sound-spell/": "ss", "languages/spell-it/": "si",
@@ -323,7 +332,31 @@ async function wordsFollowLanguage(game, run, fail) {
   await p.evaluate((l) => Loopy.setLang(l), run.lang);
   await p.waitForFunction((l) => window.Loopy && Loopy.lang === l && document.querySelector('#words-seg [aria-pressed]'), run.lang);
   if (await pick() !== run.lang) fail(`a "Words in" pick of ${other} still held after loopy went to ${other} and back to ${run.lang}`);
+  // A list of one word says "1 word", and its meaning "1 of them has" (the games with a grown-up's list).
+  if (await p.locator("#word-list").count()) {
+    const [src, status] = await p.evaluate(() => {
+      const list = document.getElementById("word-list");
+      list.value = "Apfel (apple)";
+      document.getElementById("list-save").click();
+      return [document.getElementById("src").textContent, document.getElementById("list-status").textContent];
+    });
+    const de = run.lang === "de";
+    if (src !== (de ? "Eure Liste · 1 Wort" : "Your list · 1 word")) fail(`a list of one word says "${src}"`);
+    if (!status.endsWith(de ? " 1 davon hat eine Bedeutung." : " 1 of them has a meaning.")) fail(`one meaning in the list says "${status}"`);
+  }
   await ctx.close();
+}
+
+// One minute past the hour is "1 minute", not "0 + 1 = 1 minutes" (What Time Is It?).
+async function oneMinute(game, run, fail) {
+  const p = await open(game, { age: 9, lang: run.lang }, fail);
+  await p.evaluate(() => Loopy.rewards.wrong("clock", { q: "?", a: "3:01", y: "3:15", k: "cl-1", r: "3:01" }));
+  await p.goto(BASE + game + "?again#retry");
+  await p.waitForFunction(() => document.body.getAttribute("data-q") === "3:01");
+  await p.locator('#answers [data-correct="false"]').first().click();
+  const got = await p.locator("#feedback").textContent(), want = run.lang === "de" ? "nach der 12. Das ist 1 Minute." : "past the 12. That is 1 minute.";
+  if (!got.endsWith(want)) fail(`the clock at 3:01: "${got}" does not end with "${want}"`);
+  await p.context().close();
 }
 
 // Money on screen (Class Test, Is It Enough?): every note and coin carries its € sign, so a note does not look like a
@@ -356,6 +389,19 @@ async function classTestMoney(run, fail) {
   await p.waitForFunction(() => document.querySelector(".money"), null, { timeout: 5000 }).catch(() => fail("Try again did not put the money task first"));
   await money(p, fail, "mix/class-test/");
   await ctx.close();
+}
+
+// One ten is "Das ist 1 Zehner" in German, and two are "Das sind 2 Zehner" (Tens and Ones, 12: one line, two dots).
+async function oneTen(game, run, fail) {
+  const p = await open(game, { age: 6, lang: run.lang }, fail), de = run.lang === "de";
+  await p.evaluate(() => Loopy.rewards.wrong("tens-ones", { q: "?", a: "1", y: "7", k: "to-read", r: "1:r:12:t" }));
+  await p.goto(BASE + game + "?again#retry");
+  await p.waitForFunction(() => document.body.getAttribute("data-q") === "1:r:12:t");
+  await p.click('#pad [data-d="7"]');
+  await p.click("#k-go");
+  const got = await p.locator("#feedback").textContent(), want = de ? "Das ist 1 Zehner." : "That is 1 ten.";
+  if (!got.endsWith(want)) fail(`one line in the picture: "${got}" does not end with "${want}"`);
+  await p.context().close();
 }
 
 // Is It Enough? on a phone whose keys leave a short card (issue #310: at 426×828 the "?" box and the kind tag were cut
@@ -400,6 +446,12 @@ async function enoughMoneyFits(run, fail) {
 // (The ruler's line, "stands for 1 mm", also comes after a right answer.)
 const NEW_LINE = /this one|, the flag of|diese nicht|die Flagge .{1,40} nicht|Auf der Flagge|stripes go|die Streifen|stripe is|capital of Ital|Look further|Schau weiter|“ is |“ ist |marked text|markierten Text|fits the whole|zum ganzen Text|small mark stands for (?!1 mm)|kleine Strich steht für (?!1 mm)|First \d|Erst \d|Check:|Probe:|count on:|zähle weiter:|\d and \d|\d und \d|half of|Hälfte von/;
 const REASONS = {
+  // Near the end of a month every choice is still a day of that month (no "38th"): January the 24th plus a week.
+  "math/calendar-dates/": { note: (de) => (de ? "de" : "en") + ":c:inweeks:0:24:1", set: { "cd.level.a": 3 },
+    check: () => {
+      const days = [...document.querySelectorAll("#choices button")].map(b => parseInt(b.textContent, 10));
+      return [[days.length, 4], [days.filter(d => !(d >= 1 && d <= 31)).join(", "), ""]];
+    } },
   "geography/flags-capitals/": { note: () => "FRA", table: (de) => {
     const by = (c) => FLAGS.find(f => f.code === c), lang = de ? "de" : "en";
     // One line of each kind: two colours, one side each way, stripes across and down, the top and the left stripe,
@@ -522,7 +574,11 @@ const REASONS = {
         [miWay("thermo", -5, th), ""],
         [miFar(17, th), de ? " Das liegt 2 °C über 15 °C." : " That is 2 °C above 15 °C."], [miFar(-7, th), de ? " Das liegt 2 °C unter −5 °C." : " That is 2 °C below −5 °C."], [miFar(-5, th), ""],
         [miWay("scale", 250, kg), de ? "Jeder kleine Strich steht für ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark stands for ¼ kg. The needle is 1 mark after 0."],
-        [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."]];
+        [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."],
+        // Read aloud: one unit, half a unit, and no litre in "länger".
+        ...(de ? [["Was ist länger?", "Was ist länger?"], ["1 h", "1 Stunde"], ["21 h", "21 Stunden"], ["1 min 15 s", "1 Minute 15 Sekunden"], ["½ h", "eine halbe Stunde"], ["½ kg", "ein halbes Kilogramm"], ["½ cm", "ein halber Zentimeter"], ["−3 °C", " minus 3 Grad"], ["1½ l", "1 und ein halb Liter"], ["1.001 g", "1.001 Gramm"]]
+          : [["1 h", "1 hour"], ["21 h", "21 hours"], ["1 m 50 cm", "1 metre 50 centimetres"], ["½ h", "half an hour"], ["¾ kg", "three quarters of a kilogram"], ["½ cm", "half a centimetre"], ["1 °C", "1 degree"], ["−3 °C", " minus 3 degrees"], ["1½ l", "1 and a half litres"], ["Is it 1 l, ½ l or 2 l?", "Is it 1 litre, half a litre or 2 litres?"], ["1,001 g", "1,001 grams"]])
+          .map(([text, said]) => [miSay(text), said])];
     } },
   "mix/daily-mix/": { table: async (de) => {
     await loadData(["wm"]);
@@ -696,10 +752,13 @@ for (const game of GAMES) {
     }
     if (p) await p.context().close();
     if (run.age < 5) { console.error(`${where}: ok (${Math.round(performance.now() / 1000)}s)`); continue; }
+    if (game === "math/what-time-is-it/") { try { await oneMinute(game, run, fail); } catch (e) { fail(`one minute past: ${e.message.split("\n")[0]}`); } }
     if (game === "mix/class-test/") { try { await classTestMoney(run, fail); } catch (e) { fail(`money task: ${e.message.split("\n")[0]}`); } }
     if (game === "math/enough-money/" && run.lang === "de") { try { await enoughMoneyFits(run, fail); } catch (e) { fail(`card fit: ${e.message.split("\n")[0]}`); } }
+    if (game === "math/tens-ones/") { try { await oneTen(game, run, fail); } catch (e) { fail(`one ten: ${e.message.split("\n")[0]}`); } }
     if (REASONS[game] && (run.age === 8 || run.age === 16)) { try { await reasons(game, run, fail); } catch (e) { fail(`the reason: ${e.message.split("\n")[0]}`); } }
     if (WORDS_IN[game]) { try { await wordsFollowLanguage(game, run, fail); } catch (e) { fail(`words language: ${e.message.split("\n")[0]}`); } }
+    if (game === "languages/word-trail/") { try { await lastWord(game, run, fail); } catch (e) { fail(`last word: ${e.message.split("\n")[0]}`); } }
     console.error(`${where}: ${problems.length ? problems.length + " problem(s) so far" : "ok"} (${Math.round(performance.now() / 1000)}s)`);
   }
 }
