@@ -136,6 +136,7 @@ loopy lives at one address, `loopykids.de`, served by Cloudflare Pages. GitHub P
 - The home page still reads `?to=<page>#load=<code>` (the old address sent it); `node tools/e2e/move.mjs` tests it. Drop `?to=` once GitHub Pages is switched off.
 - `sync/wrangler.toml` still lists github.io in `ORIGINS` and `HOMES`. Drop it in a sync change once GitHub Pages is switched off.
 - The home page still has the "loopy has a new home" card (`NEW_HOME` in `index.html`). It shows on any address but loopykids.de, such as a preview.
+- **If the repository is made private** (GitHub's free plan): `pages.yml` still deploys to Cloudflare Pages and checks the live site. The free plan gives a private repo 2,000 Actions minutes a month and the full browser tests use about 55 a run, so `checks.yml` then runs only the fast checks (and the guide check when it is needed) on a change. The browser tests run on your own machine before a pull request (`python3 tools/check.py`) and on GitHub every Sunday, or any time from Actions → Checks → Run workflow with "full" ticked.
 
 ## Build the small files
 
