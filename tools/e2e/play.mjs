@@ -565,7 +565,11 @@ const REASONS = {
         [miWay("thermo", -5, th), ""],
         [miFar(17, th), de ? " Das liegt 2 °C über 15 °C." : " That is 2 °C above 15 °C."], [miFar(-7, th), de ? " Das liegt 2 °C unter −5 °C." : " That is 2 °C below −5 °C."], [miFar(-5, th), ""],
         [miWay("scale", 250, kg), de ? "Jeder kleine Strich steht für ¼ kg. Der Zeiger steht 1 Strich nach 0." : "Each small mark stands for ¼ kg. The needle is 1 mark after 0."],
-        [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."]];
+        [miWay("jug", 100, jug), de ? "Jeder kleine Strich steht für 100 ml. Das Wasser steht 1 Strich unter 200." : "Each small mark stands for 100 ml. The water is 1 mark below 200."],
+        // Read aloud: one unit, half a unit, and no litre in "länger".
+        ...(de ? [["Was ist länger?", "Was ist länger?"], ["1 h", "1 Stunde"], ["21 h", "21 Stunden"], ["1 min 15 s", "1 Minute 15 Sekunden"], ["½ h", "eine halbe Stunde"], ["½ kg", "ein halbes Kilogramm"], ["½ cm", "ein halber Zentimeter"], ["−3 °C", " minus 3 Grad"], ["1½ l", "1 und ein halb Liter"], ["1.001 g", "1.001 Gramm"]]
+          : [["1 h", "1 hour"], ["21 h", "21 hours"], ["1 m 50 cm", "1 metre 50 centimetres"], ["½ h", "half an hour"], ["¾ kg", "three quarters of a kilogram"], ["½ cm", "half a centimetre"], ["1 °C", "1 degree"], ["−3 °C", " minus 3 degrees"], ["1½ l", "1 and a half litres"], ["Is it 1 l, ½ l or 2 l?", "Is it 1 litre, half a litre or 2 litres?"], ["1,001 g", "1,001 grams"]])
+          .map(([text, said]) => [miSay(text), said])];
     } },
   "mix/daily-mix/": { table: async (de) => {
     await loadData(["wm"]);
