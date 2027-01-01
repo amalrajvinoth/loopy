@@ -58,6 +58,8 @@ The **For kids** box on a guide game page has 3 steps of up to 10 easy words. A 
 
 Read every new sentence once more as a busy parent on a phone. Cut what does not help them.
 
+A new or rewritten game README can also be scored with the `docs` rubric (`tools/rubrics/docs.json`, how in the loopy-review skill's `rubric.md`). Only its proven questions get a score.
+
 ## 5. Say it in the pull request
 
 One line in the "Changes" list says which docs changed: "Guide (EN + DE), FAQ and Help page: Spelling Quiz word lists". Or "Docs: nothing people see changed".

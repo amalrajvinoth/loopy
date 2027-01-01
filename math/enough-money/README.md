@@ -2,7 +2,7 @@
 
 Money up to 100 euros, the way it comes up in a shop. First count notes and coins. Then a small shop with three things and price tags: Samu wants the helmet and the pads. Is the money enough? Then how much is left, or how much is missing. In German the game is called "Reicht das Geld?".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/enough-money/)
+[Play it](https://loopykids.de/math/enough-money/)
 
 ## How to play
 

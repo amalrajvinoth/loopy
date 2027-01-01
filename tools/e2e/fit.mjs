@@ -3,7 +3,7 @@
 //   npm ci --prefix tools/a11y --ignore-scripts   (once: the same two packages as the play test)
 //   node tools/e2e/fit.mjs                        (exit code 1 if anything fails)
 //   GAME=plus-minus SIZE=360x640 LANG=de node tools/e2e/fit.mjs     one game, one size, one language
-//   SHARD=1/4 node tools/e2e/fit.mjs              a quarter of the games (CI runs the parts side by side)
+//   SHARD=1/3 node tools/e2e/fit.mjs              a third of the games (CI runs the parts side by side)
 //
 // "One phone or tablet screen, no scrolling" (AGENTS.md "Site") and "nothing is cut off" (DESIGN.md "Screens") were checked by
 // eye and by pictures of a few pages. This opens every game at the eight sizes of DESIGN.md "Screens", in English
@@ -11,12 +11,15 @@
 //   fresh              the page does not scroll, and nothing a child reads or taps is cut off by the screen's edge or
 //                      by the card or box that holds it
 //   after a wrong      the same, with the explanation showing (the longest text in a game)
+//   after the last step  Life Cycles only: the chains done, the why-lines showing (at level 4, two chains in four rounds)
+//   the other nine     Today's 10 only: every question of the round, fresh and after a wrong answer, because they come from
+//                      ten games; three answers sit in one column, the three signs in one row (issue #613)
 //   Settings open      nothing goes past the left or right edge (the page may scroll down here, by design)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { launch, ENGINE, body, picked } from "./engine.mjs";
+import { launch, ENGINE, body, picked, answerWrong } from "./engine.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -28,7 +31,7 @@ const LANGS = process.env.LANG && /^(en|de)$/.test(process.env.LANG) ? [process.
 const GAMES = [], ONLY = process.env.GAME || "";
 for (const subject of fs.readdirSync(ROOT).sort()) {
   const dir = path.join(ROOT, subject);
-  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|help|progress|privacy|node_modules|guide-src|plugins|sync|images)$/.test(subject)) continue;
+  if (!fs.statSync(dir).isDirectory() || /^[._]|^(docs|fonts|tools|src|class|help|little|progress|privacy|node_modules|guide-src|plugins|sync|images)$/.test(subject)) continue;
   for (const game of fs.readdirSync(dir).sort()) {
     const file = path.join(dir, game, "index.html");
     if (`${subject}/${game}/`.includes(ONLY) && fs.existsSync(file) && !/http-equiv="refresh"|location\.replace/.test(fs.readFileSync(file, "utf8"))) GAMES.push(`${subject}/${game}/`);
@@ -37,8 +40,45 @@ for (const subject of fs.readdirSync(ROOT).sort()) {
 GAMES.splice(0, GAMES.length, ...picked(GAMES));
 // Games where the test has no way to give a wrong answer yet (no data-correct choice, and no plain number pad):
 // their fresh and Settings states are measured, the explanation after a wrong answer is not. Shorten this list, never grow it.
-const NO_WRONG = ["brain/chess-puzzles/", "geography/where-is-it/", "languages/my-words/", "languages/spell-it/", "languages/word-detective/",
+const NO_WRONG = ["brain/chess-puzzles/", "languages/my-words/", "languages/word-detective/",
   "languages/word-trail/", "math/bigger-or-smaller/", "math/pizza-fractions/", "math/tens-ones/"];
+// Games whose line after a wrong answer is built from what was asked and what was picked: the longest their helpers
+// can build goes into #feedback, so a long one is never cut off or left in a scrolling box, whatever this run asked.
+const LONGEST = {
+  "geography/flags-capitals/": () => {
+    const lang = Loopy.lang === "de" ? "de" : "en", t = Loopy.t, cap = (f) => f.en.cap ? t("fcCapOf", { cap: f[lang].cap, c: nameOf(f, lang) }) : t("fcFlagOf", { c: nameOf(f, lang) });
+    return FLAGS.flatMap(f => FLAGS.flatMap(o => o === f ? [] : [cap(f) + " " + fcClue(f, o, lang), cap(f) + " " + cap(o)]));
+  },
+  "geography/where-is-it/": () => {
+    const lang = Loopy.lang, dirs = Loopy.t("wiDirs").split("|"), dir = dirs.indexOf(dirs.slice().sort((a, b) => b.length - a.length)[0]);
+    const hit = PLACES.map(p => placeName(p, lang, true)).sort((a, b) => b.length - a.length)[0];
+    return PLACES.map(p => wiLine(hit, placeName(p, lang, true), p[3] ? capitalOf(p, lang) : "", dir));
+  },
+  "languages/word-match/": () => {
+    const lang = Loopy.lang === "de" ? "de" : "en", other = lang === "de" ? "wmInEn" : "wmInDe";
+    const picked = ALL.slice().sort((a, b) => say(b, lang).length - say(a, lang).length)[0];
+    return ALL.map(w => Loopy.t("wmIs", { w: say(w, lang) }) + " " + Loopy.t(other, { w: say(w, lang === "de" ? "en" : "de") }) + ". " + wmPicked(picked, lang));
+  },
+  "languages/spell-it/": () => WORDS[Loopy.lang === "de" ? "de" : "en"].map(w => Loopy.t("siSpelled", { s: [...w[1]].join("\u2011") })),
+  "languages/read-answer/": () => RA[Loopy.lang === "de" ? "de" : "en"].flatMap(row => row[3].map(q => raLine(q[1], q[4] || ""))),
+  "math/measure-it/": () => {
+    const kg = { max: 4000, tick: 250, label: 1000, step: 250, big: true }, g = { max: 1000, tick: 50, label: 200, step: 50 };
+    const all = [["thermo", -9, { label: 5 }], ["thermo", -2, { label: 5 }], ["scale", 3750, kg], ["scale", 950, g],
+      ["jug", 1750, { tick: 250, label: 500, big: true }], ["jug", 100, { tick: 100, label: 200 }], ["jug", 900, { tick: 100, label: 200 }]];
+    return all.map(([i, v, s]) => Loopy.t("qfAnswerIs", { a: i === "thermo" ? "−10 °C" : "1,000 ml" }) + " " + miWay(i, v, s));
+  },
+  "mix/daily-mix/": () => {
+    const out = [], n = Loopy.num, r = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1)), line = (op, a, b) =>
+      Loopy.t("dmIs", { eq: n(a) + " " + Loopy.sign(op) + " " + n(b) + " = " + n(op === "add" ? a + b : op === "sub" ? a - b : op === "mul" ? a * b : a / b) }) + " " + shortWay(op, a, b);
+    for (let i = 0; i < 5000; i++) {
+      const a = r(10000, 90000), b = r(1000, 9999);
+      out.push(line("add", a, b), line("sub", a, b), line("add", 1000 * r(10, 90), 1000 * r(2, 9)), line("mul", r(100, 999), r(2, 9)), line("mul", r(12, 99), r(11, 19)));
+      const d = r(2, 9);
+      out.push(line("div", d * r(100, 999), d));
+    }
+    return out;
+  }
+};
 const [SHARD, SHARDS] = (process.env.SHARD || "1/1").split("/").map(Number);
 if (!(SHARDS >= 1 && SHARD >= 1 && SHARD <= SHARDS)) throw new Error(`SHARD must look like 1/2, not ${process.env.SHARD}`);
 GAMES.splice(0, GAMES.length, ...GAMES.filter((_, i) => i % SHARDS === SHARD - 1));
@@ -113,6 +153,19 @@ const browser = await launch();
 const problems = [];
 let checked = 0;
 
+/** The game's longest line put in the feedback of a wrong answer: what goes past an edge, and by how much the line is cut. */
+async function longestLine(page, game) {
+  await page.evaluate((make) => {
+    const f = document.getElementById("feedback"), longest = new Function("return (" + make + ")()")().reduce((a, b) => b.length > a.length ? b : a);
+    while (f.lastChild && f.lastChild.nodeName !== "STRONG") f.lastChild.remove();
+    f.append(longest);
+    dispatchEvent(new Event("resize"));
+  }, String(LONGEST[game]));
+  await page.waitForTimeout(400);
+  const long = await page.evaluate(measure, "wrong");
+  const cut = await page.evaluate(() => { const f = document.getElementById("feedback"); return f.scrollHeight > f.clientHeight + 1 ? `#feedback cuts off the longest line by ${f.scrollHeight - f.clientHeight}px` : ""; });
+  return cut ? long.concat(cut) : long;
+}
 for (const lang of LANGS) for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, reducedMotion: "reduce", serviceWorkers: "block" });
   ctx.setDefaultTimeout(4000);
@@ -138,19 +191,48 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
       await page.evaluate(() => document.fonts.ready.then(() => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))));
       await page.waitForTimeout(500);
       report("fresh", await page.evaluate(measure, "fresh"));
-      // A wrong answer, so the explanation shows. A pad game gets a number that is almost never the answer.
+      // A wrong answer, so the explanation shows.
       const wrong = page.locator('[data-correct="false"]:enabled');
-      let made = false;
-      if (await wrong.count()) { await wrong.first().click(); made = true; }
-      else if (await page.locator("#pad").count()) {
-        // A game whose pad works another way (a drawing, a grid) gets no wrong answer here: its fresh state is still measured.
-        try {
-          for (let i = 0; i < 3 && await page.locator("#k-go").isDisabled(); i++) await page.click('#pad [data-d="7"]', { timeout: 1500 });
-          await page.click("#k-go", { timeout: 1500 }); made = true;
-        } catch (e) { made = false; }
+      const made = await answerWrong(page);
+      if (made) {
+        await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong"));
+        if (LONGEST[game] && game !== "mix/daily-mix/") report("with the longest line", await longestLine(page, game));
       }
-      if (made) { await page.waitForTimeout(400); report("after a wrong answer", await page.evaluate(measure, "wrong")); }
       else if (!NO_WRONG.includes(game)) found.push("after a wrong answer: no wrong answer could be given, so the explanation was not measured (add the game to NO_WRONG only if it truly has no way to give one)");
+      // Steps tapped in order (Life Cycles): finish the chain, and at the top level (two things) a few more, so the why-lines show.
+      if (await page.locator("[data-order]").count()) {
+        const gearO = page.locator("#settings-toggle");
+        const top = page.locator('#level-seg [data-level="4"]');
+        if (await top.count() && await gearO.count() && await gearO.isVisible()) { await gearO.click(); await top.click(); await gearO.click(); }
+        for (let round = 0; round < 4; round++) {
+          for (let i = 0; i < 12 && await page.locator('[data-order="on"]').count(); i++) await page.locator('#words [data-correct="true"]:enabled').first().click();
+          await page.waitForTimeout(300);
+          report("after the last step", await page.evaluate(measure, "wrong"));
+          // The why-line must show in full: no scrolling box, no cut text, and it is there at all (level 4: two lines).
+          const why = await page.evaluate(() => { const e = document.getElementById("why"); if (!e || e.hidden) return null;
+            const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { cut: e.scrollHeight > e.clientHeight + 1, scrolls: /auto|scroll/.test(s.overflowY), out: r.bottom > innerHeight + 1 || r.right > innerWidth + 1 }; });
+          if (!why) found.push("after the last step: the why-line is not showing");
+          else if (why.cut || why.scrolls || why.out) found.push(`after the last step: the why-line is ${why.out ? "off the screen" : "cut off or in a scrolling box"}`);
+          const nx = page.locator("#next");
+          if (await nx.isEnabled()) await nx.click();
+        }
+      }
+      let summed = false;
+      if (game === "mix/daily-mix/") for (let q = 1; ; q++) {
+        const state = `question ${q}, ${await page.evaluate(() => document.body.dataset.q)}`;
+        const boxes = await page.evaluate(() => [...document.querySelectorAll("#choices button")].map(b => { const r = b.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), t: b.textContent }; }));
+        const signs = boxes.every(b => /^[<=>]$/.test(b.t));
+        if (boxes.length === 3 && new Set(boxes.map(b => signs ? b.y : b.x)).size !== 1) found.push(`${state}: three ${signs ? "signs are not in one row" : "answers are not in one column"}`);
+        if (q > 1) {
+          report(state, await page.evaluate(measure, "fresh"));
+          await wrong.first().click(); await page.waitForTimeout(100);
+          report(`${state}, after a wrong answer`, await page.evaluate(measure, "wrong"));
+        }
+        // The longest line here is a sum's, so it goes in on the first sum card.
+        if (!summed && await page.locator("#stage .sum").count()) { summed = true; report(`${state}, with the longest line`, await longestLine(page, game)); }
+        if (q === 10) { if (!summed) found.push("no sum came up, so the longest line was not measured"); break; }
+        await page.click("#next"); await page.waitForTimeout(100);
+      }
       const gear = page.locator("#settings-toggle");
       if (await gear.count() && await gear.isVisible()) {
         await gear.click(); await page.waitForTimeout(300);

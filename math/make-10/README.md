@@ -3,7 +3,7 @@
 Find the number that makes 10. Then 20, then 100.
 These pairs are called number bonds. They help with adding and taking away in your head.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/make-10/)
+[Play it](https://loopykids.de/math/make-10/)
 
 ## How to play
 

@@ -1,0 +1,31 @@
+-- Class codes (issue #590, sync/classes.js): a teacher's class with up to 30 pupil places, in its own database,
+-- loopy-classes, kept in the EU (the deploy job makes it with --jurisdiction eu). The devices make every id and key
+-- from the codes, and lock every copy before it is sent: the server never sees a code and cannot read a copy.
+-- Only IF NOT EXISTS, so the deploy job runs this file every time.
+--
+-- classes, one row per class:
+--   id  the class id, 32 hex. The teacher's device makes it, and the write key, from the long teacher code (16 letters,
+--       like a family code). Never from the class code, which every pupil knows, nor with a pupil's 5 letters.
+--   k   the hash of the teacher's write key, never the key
+--   e   a hash the server makes, so a device can ask "has it changed?" and a save cannot overwrite a newer one: of d
+--       and b, and when the class is made also of the places (sync/classes.js)
+--   c   when the class was made, ms
+--   t   when the record was last written, ms
+--   d   delete at, ms: the class answers 404 from then on. The nightly job deletes its pupils and empties the row, and
+--       removes the row once d is more than a day ago. A class the teacher deletes gets d = now
+--       An empty marker (ended or deleted) has e and b '' and c and t 0: only its id and k are left, so the id is taken
+--   b   the locked teacher record. Last, in both tables: SQLite reads a row from the front, so a look-up of the short
+--       columns never walks through a long copy, and a hit takes nearly as long as a miss
+CREATE TABLE IF NOT EXISTS classes (id TEXT PRIMARY KEY, k TEXT NOT NULL, e TEXT NOT NULL, c INTEGER NOT NULL, t INTEGER NOT NULL, d INTEGER NOT NULL, b TEXT NOT NULL);
+-- No index on d: the nightly job reads the whole classes table three times a night, which is a few thousand rows of the
+-- 5 million a day D1 allows, and an index would add a write to every teacher save.
+--
+-- pupils, one row per place:
+--   id  a hash of the pupil's address (the class tag and the pupil's id), never the address itself
+--   c   the class id (classes.id)
+--   n   the place in the class, 1 to 30
+--   k   the hash of the pupil's write key
+--   e   the hash of b
+--   t   when the copy was last written, ms
+--   b   the pupil's locked copy
+CREATE TABLE IF NOT EXISTS pupils (id TEXT PRIMARY KEY, c TEXT NOT NULL, n INTEGER NOT NULL CHECK (n BETWEEN 1 AND 30), k TEXT NOT NULL, e TEXT NOT NULL, t INTEGER NOT NULL, b TEXT NOT NULL, UNIQUE (c, n));

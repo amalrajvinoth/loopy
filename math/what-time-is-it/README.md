@@ -2,7 +2,7 @@
 
 Practice reading a clock with hands.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/what-time-is-it/)
+[Play it](https://loopykids.de/math/what-time-is-it/)
 
 ## How to play
 
@@ -11,6 +11,10 @@ Practice reading a clock with hands.
 3. Read the short reason, then tap **Next**.
 
 You can also use a keyboard. Press **1** to **4** to pick an answer, and **Enter** to go on.
+
+## After a wrong answer
+
+**Again** asks the same question once more. **Show me** draws the way to the answer, one step at a time: first the short hand and the hour, then the minutes counted in fives around the clock. The last step has **Now you try**, which asks the question again.
 
 ## Age levels
 

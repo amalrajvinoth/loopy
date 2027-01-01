@@ -9,7 +9,10 @@
 //   3. Birthday: a child who reached level 5 at age 8 opens the game at age 9 and is still on level 5, and the
 //      grown-ups' levels list says so too. A record without an age (from before) carries nothing.
 //   4. The Last 5 pill shows five dots at most, and old 5-long lists still load.
-//   5. Today's 10 asks each game at the level the child reached there, and the chip says the level.
+//   6. The level stepper in Settings sits in the same row as the age picker, moves the level by hand (saved for the
+//      age, the pill follows), stops at the first and last level, and keeps its row at 360px wide.
+//   5. Today's 10 asks each game at the level the child reached there, draws 10 different games at age 8, and the
+//      chip says the level.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -153,6 +156,31 @@ console.log("3. Birthday");
   await y.ctx.close();
 }
 
+// (issue #616) The game cards of How it's going on a phone.
+console.log("3b. The game cards on a phone");
+{
+  const { ctx, page, errors } = await open("progress/", {});
+  // Make 10 this week and last week, Plus and Minus only this week.
+  await page.evaluate(() => Loopy.store.set("loopy.log", JSON.stringify({ days: { [Loopy.dayKey(0)]: { "make-10": [9, 1], "plus-minus": [12, 4] }, [Loopy.dayKey(-7)]: { "make-10": [5, 5] } }, wrong: [] })));
+  const cards = () => page.evaluate(() => [...document.querySelectorAll(".game")].map(c => ({ name: c.querySelector("h3").textContent, tall: c.offsetHeight,
+    rows: [...c.querySelectorAll(".weeks dt")].filter(d => d.offsetHeight).length, play: c.querySelector(".play").offsetHeight, right: c.querySelector(".play").offsetLeft > c.querySelector("h3").offsetLeft + 60 })));
+  for (const lang of ["en", "de"]) {
+    await page.addInitScript(l => localStorage.setItem("loopy.lang", l), lang);
+    await page.reload();
+    await page.waitForFunction(l => window.Loopy && Loopy.lang === l && document.querySelectorAll(".game").length === 2, lang);
+    await page.setViewportSize({ width: 360, height: 640 });
+    const small = await cards(), says = JSON.stringify(small);
+    const one = small.find(c => c.rows === 1), two = small.find(c => c.rows === 2);
+    check(small.length === 2 && one && two && /10/.test(two.name), `${lang}: last week shows only on the card that has one: ${says}`);
+    check(small.every(c => c.play >= 44 && c.right), `${lang}: Play is a 44px button beside the name`);
+    check(one && one.tall <= 210, `${lang}: a card without a last week is at most 210px tall at 360px wide: ${one && one.tall}`);
+    await page.setViewportSize({ width: 820, height: 1180 });
+    check((await cards()).every(c => c.rows === 2), `${lang}: a tablet shows both weeks on every card`);
+  }
+  check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
+  await ctx.close();
+}
+
 console.log("4. Last 5 pill");
 {
   const { ctx, page } = await open("math/make-10/", { "loopy.recent": JSON.stringify({ "make-10": [1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1] }) });
@@ -170,23 +198,43 @@ console.log("4. Last 5 pill");
 
 console.log("5. Today's 10 at the child's levels");
 {
-  // Plus and Minus on level 5 (to 1,000 with carrying) and Times and Share on level 5 (all tables to 12) at age 8.
-  const { ctx, page, errors } = await open("mix/daily-mix/", { "pm100.max.a8": "1000", "pm100.rg.a8": '"yes"', "ts.lv.a8": "4" });
+  // Plus and Minus on level 5 (to 1,000 with carrying), Times and Share on level 5 (all tables to 12) and Make 10 on
+  // level 4 (to 100) at age 8. Today's 10 draws 10 different games, so the sets below ask for these games by name.
+  const { ctx, page, errors } = await open("mix/daily-mix/", { "pm100.max.a8": "1000", "pm100.rg.a8": '"yes"', "ts.lv.a8": "4", "mk.lv.a8": '"100"' });
   await page.waitForTimeout(500);
-  const chips = [], sums = [];
-  for (let i = 0; i < 10; i++) {
-    chips.push(await page.locator("#kind").innerText());
-    sums.push((await page.locator("#stage").innerText()).replace(/\s+/g, " "));
-    await page.locator("#choices button").first().click(); await page.waitForTimeout(80);
-    const big = page.locator(".loopy-cheer.big button"); if (await big.count()) await big.first().click();
-    if (i < 9) { await page.click("#next"); await page.waitForTimeout(80); }
-  }
-  const pm = chips.map((c, i) => [c, sums[i]]).filter(x => /Plus and Minus/i.test(x[0]));
-  check(pm.length > 0 && pm.every(x => /Level 5\/7/i.test(x[0])), "Plus and Minus problems say Level 5/7: " + pm.map(x => x[0]).join(", "));
-  check(pm.some(x => /\d{3}/.test(x[1])), "the sums have three-digit numbers: " + pm.map(x => x[1]).join(" | "));
-  const ts = chips.filter(c => /Times and Share/i.test(c));
-  check(ts.length > 0 && ts.every(c => /Level 5\/7/i.test(c)), "Times and Share problems say Level 5/7");
-  check(chips.filter(c => /What Time/i.test(c)).every(c => /Level 3\/5/i.test(c)), "What Time Is It? stays at the age's level 3/5");
+  const got = await page.evaluate(() => {
+    const set = makeSet(["pm", "pm", "pm", "ts", "ts", "ts", "cl", "mk", "mk", "np"], 8, "en");
+    return { set: set.map(p => ({ kind: p.kind, level: p.level.n + "/" + p.level.m, a: p.a, b: p.b, big: p.big })), picked: pickKinds(8) };
+  });
+  const of = (kind) => got.set.filter(p => p.kind === kind);
+  check(of("pm").every(p => p.level === "5/7") && of("pm").some(p => p.a >= 100 || p.b >= 100), "Plus and Minus problems are on level 5/7, with three-digit numbers");
+  check(of("ts").every(p => p.level === "5/7"), "Times and Share problems are on level 5/7");
+  check(of("cl").every(p => p.level === "3/5"), "What Time Is It? stays at the age's level 3/5");
+  check(of("mk").every(p => p.level === "4/5" && /= 100$/.test(p.big)), "Make 10 problems are on level 4/5, making 100: " + of("mk").map(p => p.big).join(", "));
+  check(of("np").every(p => p.level === "2/5"), "Number Patterns starts at the age's level 2/5");
+  check(new Set(got.picked).size === 10, "at age 8, a set has 10 different games: " + got.picked.join(", "));
+  // The chip above each problem in the page says the game and its level.
+  const chip = await page.locator("#kind").innerText();
+  check(/Level \d\/\d/i.test(chip), "the chip says the level: " + chip);
+  check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
+  await ctx.close();
+}
+
+console.log("6. The level stepper next to the age picker");
+{
+  const { ctx, page, errors } = await open("math/make-10/", { "mk.lv.a8": '"100"' });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.click("#settings-toggle");
+  const row = await page.evaluate(() => { const a = document.getElementById("age-picker").getBoundingClientRect(), l = document.getElementById("level-picker").getBoundingClientRect(); return { sameRow: Math.abs(a.top - l.top) < 4, fits: l.right <= innerWidth }; });
+  check(row.sameRow && row.fits, "level and age share one row at 360px: " + JSON.stringify(row));
+  check(await page.locator("#level-label").innerText() === "Level 4/5", "the stepper says Level 4/5");
+  await page.click("#level-up");
+  await page.waitForTimeout(250);
+  check((await level(page)).startsWith("Level 5 of 5") && await kid(page, "mk.lv.a8") === '"1000"', "+ goes to level 5 and saves it for age 8");
+  check(/1,000$/.test(await page.locator("#eq-n").innerText()), "the question on screen is a Make 1,000 one now: " + await page.locator("#eq-n").innerText());
+  check(await page.locator("#level-up").isDisabled() && await page.locator("#level-label").innerText() === "Level 5/5", "+ stops at the last level");
+  for (let i = 0; i < 4; i++) await page.click("#level-down");
+  check((await level(page)).startsWith("Level 1 of 5") && await page.locator("#level-down").isDisabled(), "− goes down to level 1 and stops");
   check(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join("; ") : ""));
   await ctx.close();
 }

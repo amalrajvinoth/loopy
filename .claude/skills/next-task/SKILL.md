@@ -1,6 +1,6 @@
 ---
 name: next-task
-description: Build the next open loopy roadmap task(s). Use for "Start next", "Take next task", "Pickup next task", "Start next task", "take next 3 tasks and execute", or "do the next N".
+description: Build the next open loopy roadmap task(s). Use for "Start next", "Take next task", "take next 3 tasks", or "do the next N".
 ---
 
 <!-- Copied from plugins/loopy/skills/next-task/ by plugins/sync.py. Edit the source there, then run python3 plugins/sync.py. -->

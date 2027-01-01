@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UloYseaCqC3g4OUO1bzl/TkTxc748zTD4ckVd/YsI3c='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-bjMELR2ilEwC0lfsSyC8yLHpsS+6Tj7sD9+j2Dtz7RA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-3g1AoLMs4khCIB009XwQJD/FZCUuAi12GF/3h0uEX7w='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P1TiRi8y0Xn13JNRA8+/jGjPqud9p1cMNgCWbnx6Ixg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-bjMELR2ilEwC0lfsSyC8yLHpsS+6Tj7sD9+j2Dtz7RA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-t/1I3XgrxE+w0YWNe7AeOgkXBpR6JzDYKtrVVGB4/Q4='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="shName" data-sfx=" · loopy">Shapes and Angles · loopy</title>
+<title data-de="Formen und Winkel: Geometrie üben · loopy">Shapes and Angles: free geometry game · loopy</title>
 <meta name="description" content="Shapes and Angles on loopy: name shapes, count corners, spot right angles, parallel lines and symmetry, and work out perimeter and area on a grid. Five levels, ages 7 to 14. Free, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/shapes-angles/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Shapes and Angles · loopy">
+<meta property="og:title" content="Shapes and Angles: free geometry game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/shapes-angles/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Shapes and Angles","url":"https://loopykids.de/math/shapes-angles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Shapes and Angles","url":"https://loopykids.de/math/shapes-angles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 9","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -219,6 +221,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 }
 /* Laptops and monitors: the game's own picture and keys grow with the screen (loopy.css --card-zoom, --side-zoom; 1 elsewhere). */
 .problem-card > * { zoom: var(--card-zoom); }
+/* A phone on its side: the picture does not shrink while the text grows (issue #614). */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 599px) { .pic { flex: none; } }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
 <script src="../../loopy.js"></script>
@@ -242,6 +246,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="shapes-angles"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Formen und Winkel ist ein kostenloses Mathespiel für Klasse 2 bis 9 (7 bis 14 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Shapes and Angles is a free math game for grades 2 to 9 (ages 7 to 14), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -831,7 +840,7 @@ function makeProblem(level, t, nOpts, lastTypes) {
   loadForAge();
   // Opened from the grown-ups' page to practise one topic (#practise=sh-area): that level for this visit, without saving.
   { const m = /^sh-(name|lines|area|angle|tri)$/.exec(Loopy.log.hint || ""); if (m) { level = ["name", "lines", "area", "angle", "tri"].indexOf(m[1]) + 1; Loopy.log.hint = ""; } }
-  Loopy.levels.init({ names: ["shL1", "shL2", "shL3", "shL4", "shL5"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["shL1", "shL2", "shL3", "shL4", "shL5"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("sh.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-MdfKk7sxScoK27i6SBMWnE4ye8mFvKuKm5je6EXT+GI='; style-src 'self' 'sha256-pPc76vQHadXkMm/hqDY4vLXS0Jq32kwetC+1cxu3Fok='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YCVEmz0HfSX32fb+u9phaf8XkC5fXql/iaULC5FxaYk='; style-src 'self' 'sha256-s4l8+kwEocVHgO+08LFT2tnXRKtqe3/BwCa04NBRX6M='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -29,6 +29,7 @@
   --font: "Lexend", "Lexend Fallback", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -41,8 +42,7 @@ h2 { margin: 0; font-family: var(--display); font-size: 1.5rem; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 section { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-section[hidden] { display: none; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips, .sum-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: var(--chip); font-weight: 600; }
 .chips svg { flex: none; width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ic-star svg { color: var(--c5); fill: currentColor; }
@@ -62,17 +62,27 @@ section[hidden] { display: none; }
 .weeks { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
 .weeks dt { color: var(--muted); font-size: 0.9rem; }
 .weeks dd { margin: 0; display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
-.ok { color: var(--good); font-weight: 700; }
-.no { color: var(--bad); font-weight: 700; }
+.ok, .up { color: var(--good); font-weight: 700; }
+.no, .down { color: var(--bad); font-weight: 700; }
 .split { flex: 1; min-width: 40px; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; }
 .split i { display: block; height: 100%; background: var(--good); }
 .tip { padding: 8px 12px; border-radius: 12px; background: var(--chip); font-weight: 600; }
-.best { margin: 0; color: var(--muted); font-weight: 600; }
-.lvl { margin: 0; color: var(--muted); font-weight: 600; }
+.best, .lvl { margin: 0; color: var(--muted); font-weight: 600; }
 .lvl b { color: var(--ink); margin-left: 6px; }
 .play { align-self: flex-start; color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+/* A phone (issue #616): shorter cards, Play is a pill beside the name, and no line for a last week with nothing in it. */
+@media screen and (max-width: 599px) {
+  .games { gap: 12px; }
+  .game { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 14px; }
+  .game > * { grid-column: 1 / -1; }
+  .game h3, .game .lvl { grid-column: 1; font-size: 1.2rem; }
+  .game .lvl { font-size: 0.9rem; line-height: 1.35; }
+  .game .play { grid-area: 1 / 2 / span 2; align-self: center; padding: 0 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--chip); text-decoration: none; }
+  .game .tip { padding: 0; background: none; font-size: 0.95rem; }
+  .none > :nth-child(n+3) { display: none; }
+}
 .misses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.misses h3 { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.misses h3, .week h3 { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .misses li:first-child h3 { margin-top: 0; }
 .miss { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; padding: 8px 0; border-top: 2px solid var(--line); align-items: baseline; }
 .miss .q { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -83,21 +93,17 @@ section[hidden] { display: none; }
   background: var(--chip); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
 }
 .quiet { grid-column: 1 / -1; border: 2px dashed var(--line); border-radius: 16px; padding: 10px 14px; }
-.quiet summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; box-sizing: border-box; }
+.quiet summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
 .quiet p { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
-.quiet .play { min-height: 44px; }
 .btn.danger { border-color: var(--bad); color: var(--bad); background: var(--card); }
 .btn.sure { background: var(--bad); border-color: var(--bad); color: var(--card); }
-.btn:focus-visible, .play:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
+.btn:focus-visible, .play:focus-visible, .pn .go:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
 
 .sum { border: 3px solid var(--c3); box-shadow: 0 6px 0 var(--c3); border-radius: 24px; gap: 8px; }
 .sum .big { font-family: var(--display); font-size: clamp(1.5rem, 6vw, 1.9rem); line-height: 1.15; }
 .sum .big b { color: var(--good); }
 .sum .row { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 0.95rem; }
-.up { color: var(--good); font-weight: 700; }
-.down { color: var(--bad); font-weight: 700; }
 .bars { display: flex; align-items: flex-end; gap: 8px; margin-top: 4px; }
-.bars[hidden] { display: none; }
 .bars span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 48px; }
 .bars i { display: block; width: 100%; height: 44px; border-radius: 8px 8px 0 0; background: var(--line); position: relative; overflow: hidden; }
 .bars i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h, 0%); background: var(--c3); opacity: 0.45; }
@@ -110,7 +116,6 @@ section[hidden] { display: none; }
 .pn .how { font-size: 0.9rem; }
 .pn .go { grid-row: 1 / span 3; grid-column: 2; min-height: 44px; padding: 8px 16px; border-radius: 999px; background: var(--c1); color: var(--accent-ink, #fff); font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
 .pn .go.soft { background: var(--chip); color: var(--ink); border: 2px solid var(--line); }
-.pn .go:focus-visible { outline: 3px solid var(--mark, var(--c2)); outline-offset: 3px; }
 .topic { border-top: 2px solid var(--line); padding: 6px 0; }
 .topic:first-child { border-top: 0; }
 .topic summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
@@ -128,12 +133,11 @@ section[hidden] { display: none; }
 .week { border: 3px solid var(--c1); box-shadow: 0 6px 0 var(--c1); border-radius: 24px; gap: 10px; }
 .week .who { display: flex; align-items: center; gap: 10px; }
 .week .who > span { font-size: 2rem; line-height: 1; }
-.week h2 { font-size: 1.5rem; }
 .week .stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .week .stat div { background: var(--chip); border-radius: 14px; padding: 10px 12px; }
 .week .stat b { display: block; font-family: var(--display); font-size: 1.6rem; line-height: 1.1; }
 .week .stat small { color: var(--muted); }
-.week h3 { margin: 4px 0 0; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.week h3 { margin: 4px 0 0; }
 .week ul { margin: 0; padding-left: 1.2em; }
 .week .brand { color: var(--muted); font-size: 0.85rem; text-align: center; }
 .brand-logo { color: var(--ink); display: flex; margin-left: auto; align-self: flex-start; flex: 0 0 auto; }
@@ -142,10 +146,8 @@ section[hidden] { display: none; }
 /* stylelint-disable-next-line loopy/no-hard-colour -- paper is black on white */
 .print-head svg { height: 12mm; width: auto; overflow: visible; color: #000; }
 .week-foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: -8px; }
-.week-foot[hidden] { display: none; }
 .btn.main { background: var(--c1); border-color: var(--c1); color: var(--accent-ink, #fff); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.sum-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .sheet-row { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; }
 /* stylelint-disable loopy/no-hard-colour -- paper colours, whatever the theme */
 .week.paper { --ink: #000; --muted: #444; --chip: #fff; --card: #fff; --c1: #000; --line: #999; box-shadow: none; color: #000; background: #fff; }
@@ -158,14 +160,14 @@ section[hidden] { display: none; }
   .wrap .bar, .settings-panel, #kid-picker, .week-foot, .sheet-row, .wrap .btn, .wrap button { display: none !important; }
   section, .game { box-shadow: none; break-inside: avoid; }
   html.week-print body > :not(main), html.week-print .wrap > :not(.week) { display: none !important; }
-  html.week-print, html.week-print body { background: #fff !important; }
-  html.week-print .week { --ink: #000; --muted: #444; --chip: #fff; --card: #fff; --c1: #000; --line: #999; box-shadow: none; color: #000; background: #fff; }
+  html.week-print .week { --c1: #000; box-shadow: none; }
   html.week-print .week .stat div { border: 1px solid #999; }
 }
 </style>
 <link rel="stylesheet" href="../loopy.css">
 <script src="../loopy.js"></script>
 <script src="../loopy-levels.js"></script>
+<script src="../loopy-kinds.js"></script>
 </head>
 <body>
 <main class="wrap">
@@ -221,7 +223,7 @@ section[hidden] { display: none; }
 
   <section aria-labelledby="miss-title">
     <h2 id="miss-title" data-t="prMisses">Answers to practise</h2>
-    <p class="muted" data-t="prMissesText">Wrong answers from the last 30 days, grouped by what they practise. Next to each group: how this week went. Tap a group to see them, newest first.</p>
+    <p class="muted" data-t="prMissesText">Wrong answers from the last 30 days, grouped by what they practise, with how this week went. Tap a group to see them, newest first.</p>
     <ul class="misses" id="misses"></ul>
   </section>
 
@@ -236,13 +238,14 @@ section[hidden] { display: none; }
 Loopy.addStrings({
   en: {
     prTitle: "How it's going · loopy", prHeading: "How it's going", prHeadingKid: "How it's going for {name}", prLead: "For grown-ups. Answers from this device in the last 30 days.",
-    prWeeks: "Game by game", prThis: "This week", prLast: "Last week", prRight: "✓ {n}", prWrong: "✗ {n}",
+    prWeeks: "Game by game", prThis: "This week", prLast: "Last week",
     prRightAria: "{r} right, {w} wrong", prNone: "Not played", prQuiet: "Not played in the last two weeks ({n})",
-    prMisses: "Answers to practise", prMissesText: "Wrong answers from the last 30 days, grouped by what they practise. Next to each group: how this week went. Tap a group to see them, newest first.",
+    prMisses: "Answers to practise", prMissesText: "Wrong answers from the last 30 days, grouped by what they practise, with how this week went. Tap a group to see them, newest first.",
     prRightAns: "Right answer", prTheirs: "Answer given", prNoMisses: "No wrong answers in the last 30 days.",
     prMore: "Show {n} more", prToday: "Today", prYesterday: "Yesterday",
     prClearTitle: "Your data", prClear: "Clear answers", prSure: "Tap again to clear all answers", prCleared: "Cleared. Stars and badges are kept.",
     prPrivacy: "These answers are saved only in this browser. Nothing is sent anywhere. They move with the stars code, and answers older than 30 days are deleted by themselves.",
+    prPupil: "Your stars are also saved for your class, locked.",
     prSumTitle: "This week, Monday to today", prSumAnswers: "{n} answers", prSumAnswer: "1 answer", prSumRight: "{p}% right", prSumNone: "Nothing played yet this week.", prSumNever: "Nothing played in the last 30 days.",
     prUp: "▲ up from {p}% last week", prDown: "▼ down from {p}% last week", prSame: "Same as last week", prNoLast: "Nothing played last week",
     prDaysPlayed: "Played {p} of {n} days", prBarsAria: "Right answers in the last four weeks: {list}", prBarWeek: "{p}% right", prBarNone: "not played",
@@ -253,191 +256,26 @@ Loopy.addStrings({
     prBetter: "▲ Better than last week.", prWorse: "▼ Harder than last week.",
     prThisN: "{n} this week", prMonthN: "{n} in 30 days", prClockQ: "Read the clock",
     prKindRight: "{r} of {n} right this week.", prKindOf: "{r} of {n} right", prKindAria: "{r} of {n} right this week",
-    "nm-add": "Adding", "nm-add-rg": "Adding with carrying", "nm-sub": "Taking away", "nm-sub-rg": "Taking away with regrouping",
-    "nm-st-add": "Adding in steps", "nm-st-sub": "Taking away in steps",
-    "nm-sh-name": "Shapes, corners and sides", "nm-sh-lines": "Right angles, lines and symmetry", "nm-sh-area": "Perimeter and area", "nm-sh-angle": "Angles", "nm-sh-tri": "Triangles and formulas",
-    "nm-cd-week": "Days of the week", "nm-cd-grid": "Reading the month grid", "nm-cd-count": "Counting days and weeks", "nm-cd-month": "Months, seasons and dates",
-    "nm-mi-read": "Reading a ruler, jug, scale or thermometer", "nm-mi-cmp": "Comparing lengths, weights and amounts", "nm-mi-conv": "Changing units", "nm-mi-time": "Minutes, hours and days", "nm-mi-neg": "Below zero",
-    "nm-ca-3": "Counting to 3", "nm-ca-5": "Counting to 5", "nm-ca-10": "Counting to 10", "nm-co-red": "Color red", "nm-co-yellow": "Color yellow", "nm-co-blue": "Color blue", "nm-co-green": "Color green", "nm-co-orange": "Color orange", "nm-co-purple": "Color purple", "nm-co-pink": "Color pink", "nm-co-brown": "Color brown",
-    "nm-cp-pieces": "How the chess pieces move", "nm-cp-mate": "Checkmate puzzles", "nm-cp-win": "Winning pieces in chess", "nm-cp-defend": "Defending in chess", "nm-cp-sac": "Sacrifices and attacks in chess", "nm-cp-open": "Chess openings and rules",
-    "nm-np-step": "Counting on in steps", "nm-np-back": "Counting backwards", "nm-np-double": "Doubling and square numbers", "nm-np-grow": "Growing steps", "nm-np-mix": "Two rules mixed",
-    "nm-sq-mine": "Words from your list", "nm-sq-loopy": "Tricky spellings", "nm-mw-mine": "Typing words from your list", "nm-mw-loopy": "Typing spelling words",
-    "nm-wf-plural": "Plurals", "nm-wf-past": "Past tense", "nm-wf-comp": "Comparing (big, bigger, biggest)", "nm-wf-opp": "Opposites", "nm-wf-art": "a or an",
-    "nm-ra-find": "It says so in the text", "nm-ra-why": "Why and how", "nm-ra-think": "A title or an ending",
-    "nm-tg-fill": "Times table answers", "nm-tg-factor": "The missing factor", "nm-tg-split": "Splitting a times sum",
-    "nm-to-read": "Reading tens and ones", "nm-to-num": "The number from tens and ones", "nm-to-draw": "Drawing a number", "nm-to-gd": "Giants and dwarfs",
-    "nm-em-count": "Counting notes and coins", "nm-em-yn": "Is the money enough?", "nm-em-diff": "How much is left or missing",
-    "nm-wy-name": "Naming the way", "nm-wy-pick": "Picking the way from the sum", "nm-wy-why": "Saying why a way fits", "nm-wy-true": "Which sentence is true", "nm-wy-fill": "Filling in the steps",
-    "nm-wd-3": "Mystery words with 3 letters", "nm-wd-4": "Mystery words with 4 letters", "nm-wd-5": "Mystery words with 5 letters", "nm-wd-6": "Mystery words with 6 letters",
-    "nm-wt-3": "Hidden words with 3 to 4 letters", "nm-wt-5": "Hidden words with 5 to 6 letters", "nm-wt-7": "Hidden words with 7 to 8 letters",
-    "nm-mul": "{n} times table", "nm-mul-big": "Times with bigger numbers", "nm-div": "Sharing by {n}", "nm-div-big": "Sharing bigger numbers",
-    "nm-cl-0": "Clock: o'clock", "nm-cl-30": "Clock: half past", "nm-cl-15": "Clock: quarter past and quarter to", "nm-cl-5": "Clock: minutes in fives", "nm-cl-1": "Clock: single minutes", "nm-cl-24": "Clock: 24-hour time",
-    "nm-ss-start": "Sound at the start of a word", "nm-ss-end": "Sound at the end of a word",
-    "nm-mk-10": "Pairs that make 10", "nm-mk-20": "Pairs that make 20", "nm-mk-100": "Pairs that make 100", "nm-mk-1000": "Pairs that make 1,000",
-    "nm-bs-cmp": "Comparing numbers", "nm-bs-ord": "Putting numbers in order", "nm-bs-rnd": "Rounding", "nm-bs-dec": "Comparing decimals", "nm-bs-neg": "Minus numbers",
-    "nm-pz-name": "Naming fractions", "nm-pz-cmp": "Comparing fractions", "nm-pz-add": "Adding fractions",
-    "nm-cc-small": "Adding small coins", "nm-cc-count": "Counting notes and coins", "nm-cc-ch10": "Giving change", "nm-cc-ch": "Change with any price",
-    "nm-wm-animals": "Words for animals", "nm-wm-food": "Words for food", "nm-wm-home": "Words for things at home", "nm-wm-school": "Words for school",
-    "nm-si-3": "Spelling 3-letter words", "nm-si-4": "Spelling 4-letter words", "nm-si-5": "Spelling 5-letter words", "nm-si-6": "Spelling 6-letter words", "nm-si-7": "Spelling longer words",
-    "nm-sb-3": "3-word sentences", "nm-sb-5": "4 to 5-word sentences", "nm-sb-6": "6-word sentences and questions", "nm-sb-8": "Longer sentences with a comma",
-    "nm-qf-space": "Space facts", "nm-qf-animals": "Animal facts", "nm-qf-body": "Body facts",
-    "nm-so-animal": "Animal groups", "nm-so-living": "Alive or not", "nm-so-matter": "Solid, liquid or gas", "nm-so-food": "Food groups",
-    "nm-so-space": "Planet, star or moon", "nm-so-material": "Materials", "nm-so-sense": "The five senses",
-    "nm-wi-cont": "Continents and oceans", "nm-wi-eu": "Countries of Europe", "nm-wi-euc": "Capitals of Europe", "nm-wi-wd": "Countries of the world", "nm-wi-wdc": "Capitals of the world",
-    "nm-eb-box": "Missing numbers", "nm-eb-add": "x + a = b", "nm-eb-mul": "3x = 12", "nm-eb-two": "3x + 4 = 19", "nm-eb-both": "x on both sides",
-    "nm-fc-flag": "Flags", "nm-fc-cap": "Capitals",
-    "nm-pr-frac": "Half, quarter and tenth percents", "nm-pr-any": "Any percent", "nm-pr-disc": "Discounts and price rises", "nm-pr-ratio": "Ratios",
-    "nm-gd-read": "Reading charts", "nm-gd-total": "Chart totals", "nm-gd-diff": "How many more", "nm-gd-mean": "The mean", "nm-gd-median": "The median", "nm-gd-cmp": "Comparing charts",
-    "nm-bm-small": "Splitting a number", "nm-bm-one": "Tens times ones", "nm-bm-three": "Three-digit times one-digit", "nm-bm-two": "Two-digit times two-digit", "nm-bm-big": "Big box grids", "nm-bm-dec": "Decimals in boxes",
-    prShare: "Share this week", prWeekTitle: "{name}'s week at loopy", prWeekTitleNo: "This week at loopy", prWeekDates: "{a} to {b}",
-    prStatAnswers: "answers", prStatRight: "right", prStatRightUp: "right, up from {p}%", prStatRightDown: "right, down from {p}%", prStatDays: "days played", prStatStars: "stars",
-    prGoingWell: "Going well", prToPractise: "To practise", prAllRight: "{game}: every answer right.", prMostRight: "{game}: {r} of {n} right.",
-    prGoodNone: "Play a bit more this week to fill this line.", prPracNone: "Nothing missed this week.",
-    prSharePic: "Share picture", prSavePic: "Save picture", prPrint: "Print", prMaking: "Making the picture…", prNoPic: "This browser cannot make the picture. Print instead.", prPickPrint: "In the menu, pick Print.", prAppPrint: "If no print menu opened: open loopy in Safari to print. The app on the home screen cannot print on iPhone.", prShared: "Shared.", prSaved: "Saved to your pictures or downloads.",
+    prShare: "Share this week",
+    prGoingWell: "Going well", prToPractise: "To practise",
+    prSharePic: "Share picture", prPrint: "Print",
     prBrand: "Learn. Play. Repeat.",
-    prSheet: "Print a practice sheet", prSheetMaking: "Making the sheet…", prSheetGo: "Print the sheet", prSheetReady: "The sheet is ready. Tap Print the sheet.", prSheetFail: "The sheet could not be made. Open a game and print its worksheet from Settings instead.",
-    prSheetTitle: "Practice sheet", prSheetTitleKid: "Practice sheet for {name}", prSheetHow: "20 problems of the kinds missed most. Answers on the last page.",
-    prStars: "{n} stars", prStar: "1 star", prDays: "{n} days in a row", prDay: "1 day in a row", prBadge: "{name}", prBest: "Best streak: {n}", prGameBest: "Best streak: {n} in a row", prPlay: "Play →",
-    gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colours",
+    prSheet: "Print a practice sheet", prSheetFail: "The sheet could not be made. Open a game and print its worksheet from Settings instead.",
+    prStars: "{n} stars", prStar: "1 star", prDays: "{n} days in a row", prDay: "1 day in a row", prBest: "Best streak: {n}", prGameBest: "Best streak: {n} in a row", prPlay: "Play →",
+    gPlusMinus: "Plus and Minus", gTimesShare: "Times and Share", gTimesSprint: "Times Tables Sprint", gClock: "What Time Is It?", gSoundSpell: "Sound Spell", gDailyMix: "Today's 10", gMake10: "Make 10", gBiggerSmaller: "Bigger or Smaller", gPizza: "Pizza Fractions", gCoinsChange: "Coins and Change", gWordMatch: "Word Match", gSpellIt: "Spell It", gSentence: "Sentence Builder", gQuickFacts: "Quick Facts", gSortIt: "Sort It", gGraphs: "Graphs and Data", gBox: "Box Multiplication", gWhereIsIt: "Where Is It?", gFlags: "Flags and Capitals", gEquation: "Equation Balance", gPercent: "Percent and Ratio", gStep: "Step by Step", gShapes: "Shapes and Angles", gCalendar: "Calendar and Dates", gMeasure: "Measure It", gNumberLab: "Number Lab", gPatterns: "Number Patterns", gTimesGrid: "Times Table Grid", gTensOnes: "Tens and Ones", gEnough: "Is It Enough?", gWhichWay: "Which Way?", gClassTest: "Class Test", gSpellQuiz: "Spelling Quiz", gWordTrail: "Word Trail", gWordDetective: "Word Detective", gMyWords: "My Words", gWordForms: "Word Forms", gReadAnswer: "Read and Answer", gChess: "Chess Puzzles", gCountAlong: "Count Along", gColours: "Colours", gFindShapes: "Find the Shape", gLetters: "Letters", gLifeCycles: "Life Cycles", gPairs: "Pairs", gMoreOrFewer: "More or Fewer",
     tipNone: "Not played this week. A few minutes a day helps.", tipAll: "All right this week. Try a harder level in Settings.",
     tipLast: "Mostly right. Keep going.",
-    "tip-add": "Practise adding.", "tip-add-rg": "Practise adding with carrying, like 38 + 25.",
-    "tip-sub": "Practise taking away.", "tip-sub-rg": "Practise taking away with regrouping, like 52 − 17.",
-    "tip-mul": "Practise the {n} times table.", "tip-mul-big": "Practise times with bigger numbers.",
-    "tip-div": "Practise sharing by {n}.", "tip-div-big": "Practise sharing bigger numbers.",
-    "tip-cl-0": "Practise o'clock times: the long hand points to 12.", "tip-cl-30": "Practise half past: the long hand points to 6.",
-    "tip-cl-15": "Practise quarter past and quarter to.", "tip-cl-5": "Practise counting the minutes in fives.",
-    "tip-cl-1": "Practise reading single minutes between the numbers.", "tip-cl-24": "Practise 24-hour time: after 12 noon add 12 to the hour, so 3 in the afternoon is 15:00.",
-    "tip-ss-start": "Practise the sound at the start of a word.", "tip-ss-end": "Practise the sound at the end of a word.",
-    "tip-mk-10": "Practise pairs that make 10, like 7 + 3.", "tip-mk-20": "Practise pairs that make 20, like 13 + 7.",
-    "tip-mk-100": "Practise pairs that make 100, like 64 + 36.", "tip-mk-1000": "Practise pairs that make 1,000, like 640 + 360.",
-    "tip-bs-cmp": "Practise comparing numbers: count the digits, then look at the biggest place.", "tip-bs-ord": "Practise putting numbers in order on a number line.",
-    "tip-bs-rnd": "Practise rounding: find the halfway point first.", "tip-bs-dec": "Practise comparing decimals: give them the same number of places.",
-    "tip-bs-neg": "Practise minus numbers: closer to 0 is bigger.",
-    "tip-pz-name": "Practise naming fractions: count all the pieces for the bottom, the colored ones for the top.",
-    "tip-pz-cmp": "Practise comparing fractions: more pieces means smaller pieces.",
-    "tip-pz-add": "Practise adding fractions: make the pieces the same size, then add only the top numbers.",
-    "tip-cc-small": "Practise adding small coins, biggest first.", "tip-cc-count": "Practise counting notes and coins: big money first, then the cents.",
-    "tip-cc-ch10": "Practise giving change: count up from the price.", "tip-cc-ch": "Practise change with any price: count up to the next 10 cents first.",
-    "tip-wm-animals": "Practise words for animals.", "tip-wm-food": "Practise words for food.",
-    "tip-wm-home": "Practise words for things at home.", "tip-wm-school": "Practise words for school.",
-    "tip-si-3": "Practise spelling 3-letter words: say each sound slowly.", "tip-si-4": "Practise spelling 4-letter words: say each sound slowly.",
-    "tip-si-5": "Practise spelling 5-letter words: clap the parts, then write them.", "tip-si-6": "Practise spelling 6-letter words: clap the parts, then write them.", "tip-si-7": "Practise spelling longer words: clap the parts, then write them.",
-    "tip-sb-3": "Practise 3-word sentences: say who does it, then what they do.", "tip-sb-5": "Practise short sentences: read them out loud, then build them.",
-    "tip-sb-6": "Practise questions: the question word comes first, the question mark last.", "tip-sb-8": "Practise longer sentences: find the comma, then the part before it comes first.",
-    "tip-qf-space": "Talk about space: the Sun, the Moon and the planets.", "tip-qf-animals": "Talk about animals: what they eat and how they live.",
-    "tip-qf-body": "Talk about the body: what the heart, lungs and bones do.",
-    "tip-so-animal": "Sort animals together: does it have fur, feathers, scales or six legs?", "tip-so-living": "Ask about things at home: does it eat, grow and breathe?",
-    "tip-so-matter": "Look in the kitchen: what keeps its shape, what pours, what fills the room?", "tip-so-food": "Sort the shopping: fruit, vegetable, grain, dairy or protein?",
-    "tip-so-space": "Talk about the sky: a star makes its own light, a planet goes around a star, a moon goes around a planet.",
-    "tip-so-material": "Touch things at home: is it wood, metal, glass, plastic or fabric?", "tip-so-sense": "Play a guessing game: which sense tells you that?",
-    "tip-wi-cont": "Practise the continents and oceans on a world map or globe.", "tip-wi-eu": "Practise the countries of Europe on a map.",
-    "tip-wi-euc": "Practise the capitals of Europe: say the country and its capital together.", "tip-wi-wd": "Practise countries around the world, one continent at a time.",
-    "tip-wi-wdc": "Practise capitals around the world, one continent at a time.",
-    "tip-eb-box": "Practise missing numbers: count back from the total, like 9 − 4 for □ + 4 = 9.",
-    "tip-eb-add": "Practise x + a = b: do the same to both sides to get x alone.",
-    "tip-eb-mul": "Practise 3x = 12: share both sides by the number in front of x.",
-    "tip-eb-two": "Practise 3x + 4 = 19: undo the + 4 first, then share.",
-    "tip-eb-both": "Practise x on both sides: take the smaller lot of x from both sides first.",
-    "tip-fc-flag": "Look at flags together: name the colors and shapes, then say the country.", "tip-fc-cap": "Practise capitals: say the country and its capital together.",
-    "tip-pr-frac": "Practise halves, quarters and tenths: 50% is ÷ 2, 25% is ÷ 4, 10% is ÷ 10.",
-    "tip-pr-any": "Practise any percent: find 10% first, then count up, like 30% = 3 × 10%.",
-    "tip-pr-disc": "Practise discounts: work out the percent, then take it off (or add it on) the price.",
-    "tip-pr-ratio": "Practise ratios: add the parts, share the total into that many, then count the parts you need.",
-    "tip-gd-read": "Read a chart together: find one bar and say its number, then the biggest and the smallest.",
-    "tip-gd-total": "Add up all the numbers in a chart or table together.",
-    "tip-gd-diff": "Compare two bars or two points: how many more is the bigger one?",
-    "tip-gd-mean": "Practise the mean: add the numbers, then share by how many there are.",
-    "tip-gd-median": "Practise the median: put the numbers in order and find the middle one.",
-    "tip-gd-cmp": "Compare two charts: add each one up, then say which total is bigger.",
-    "tip-bm-small": "Practise splitting: 13 is 10 + 3. Times each part by the small number, then add.",
-    "tip-bm-one": "Practise tens times ones: 40 × 6 is 4 × 6 with one zero added.",
-    "tip-bm-three": "Practise three parts: 234 is 200 + 30 + 4. Times each one, then add all three.",
-    "tip-bm-two": "Practise the four boxes: split both numbers into tens and ones, fill each box, then add.",
-    "tip-bm-big": "Practise big grids: count the zeros in each box, like 200 × 40 = 8 with three zeros.",
-    "tip-bm-dec": "Practise decimals: 0.3 × 4 is 3 × 4 made 10 times smaller.",
-    "tip-st-add": "Practise adding in steps: split the second number, add the tens first, then the ones, like 47 + 20 = 67, then 67 + 5 = 72.",
-    "tip-st-sub": "Practise taking away in steps: take away the tens first, then the ones, like 83 − 30 = 53, then 53 − 6 = 47.",
-    "tip-sh-name": "Spot shapes at home: how many corners has the table, the window, the clock? Count the sides with a finger.",
-    "tip-sh-lines": "Look for right angles in a door frame, and for lines of symmetry: fold a paper shape in half and see if the halves match.",
-    "tip-sh-area": "Use squared paper: draw a rectangle, count the squares inside for the area, and count along the edge for the perimeter.",
-    "tip-sh-angle": "Compare every angle with the corner of a sheet of paper, 90°. Smaller is acute, bigger is obtuse.",
-    "tip-sh-tri": "Say the rules out loud: the angles of a triangle make 180°, and the area is base times height, halved.",
-    "tip-cd-week": "Say the days of the week in order every morning, and ask what day tomorrow is.",
-    "tip-cd-grid": "Hang a calendar in the kitchen. Each day, find the date together and read the day at the top of its column.",
-    "tip-cd-count": "Count days to a birthday or a trip on the calendar, one finger per day, then count the weeks in sevens.",
-    "tip-cd-month": "Say the months in order like a song, and talk about which season each one is in.",
-    "tip-mi-read": "Measure things at home together: a pencil with a ruler, flour on the kitchen scale, water in a measuring jug, the thermometer outside the window.",
-    "tip-mi-cmp": "Ask at the shop or in the kitchen: which is heavier, 1 kg of flour or 800 g of sugar? Which is more, 1 l or 750 ml?",
-    "tip-mi-conv": "Say the unit ladder out loud: 1 m is 100 cm, 1 kg is 1000 g, 1 l is 1000 ml. Then change a real size: how many cm is the table?",
-    "tip-mi-time": "Look at the clock together: how many minutes is half an hour? How many hours is a day? Count it on the clock face.",
-    "tip-mi-neg": "On a cold morning, read the thermometer together and count the steps from −3 up to 0 and on. A number line with the minus numbers on the left helps.",
-    "tip-cp-pieces": "Set up a real board and move one piece at a time: the rook goes straight, the bishop slants, the knight jumps an L.",
-    "tip-cp-mate": "Look for checks first. Then ask: can the king get away, can a piece block, can the attacker be taken?",
-    "tip-cp-win": "Before every move ask: which piece is not protected? Which can I take for free?",
-    "tip-cp-defend": "When the other side moves, first ask what that move wants to do.",
-    "tip-cp-sac": "Giving a piece can pay when it ends in checkmate or wins more back. Count the pieces after.",
-    "tip-cp-open": "Pawns to the middle, knights and bishops out, castle early. Shake hands before and after.",
-    "tip-ca-3": "Count small things together, like three spoons or two shoes. Touch each one and say its number.",
-    "tip-ca-5": "Count things you find all day, like the steps or the grapes on a plate. Touch each one as you say its number.",
-    "tip-ca-10": "Count up to ten with real things, like blocks or socks. Move each one to the side as you count it, so none is counted twice.",
-    "tip-co-red": "Look for red things at home and on walks. Ask: what is red here?",
-    "tip-co-yellow": "Look for yellow things at home and on walks. Ask: what is yellow here?",
-    "tip-co-blue": "Look for blue things at home and on walks. Ask: what is blue here?",
-    "tip-co-green": "Look for green things at home and on walks. Ask: what is green here?",
-    "tip-co-orange": "Look for orange things at home and on walks. Ask: what is orange here?",
-    "tip-co-purple": "Look for purple things at home and on walks. Ask: what is purple here?",
-    "tip-co-pink": "Look for pink things at home and on walks. Ask: what is pink here?",
-    "tip-co-brown": "Look for brown things at home and on walks. Ask: what is brown here?",
-    "tip-np-step": "Count out loud in twos, fives and tens on the stairs or while walking: 5, 10, 15, 20.",
-    "tip-np-back": "Count backwards together, from 20 in twos or from 100 in tens, like a rocket launch.",
-    "tip-np-double": "Double a number again and again: 1, 2, 4, 8, 16. How far can you get? Build square numbers with coins in a square.",
-    "tip-np-grow": "Write the numbers in a row and the jump between each pair under them. Does the jump grow by the same amount each time?",
-    "tip-np-mix": "Look at every second number: does one rule fit the odd places and another the even ones?",
-    "tip-sq-mine": "Practise the missed words from your list: look, say, cover, write, check.",
-    "tip-sq-loopy": "Practise tricky spellings: say the word slowly, find the tricky part, then write it twice.",
-    "tip-wd-3": "Play word detective: read the clue out loud, then try a vowel first. Say each sound of the word.",
-    "tip-wd-4": "Play word detective: open a clue, then try a word with common letters like e, a, s and t first.",
-    "tip-wd-5": "Play word detective: start with a word full of common letters, then use the green and yellow tiles.",
-    "tip-wd-6": "Play word detective: read the meaning and the silly sentence together, then guess the word.",
-    "tip-wt-3": "Play Word Trail: say the word, find its first letter in the grid, then look at the boxes around it.",
-    "tip-wt-5": "Play Word Trail: find the first letter, then follow the word one letter at a time. Trails can bend.",
-    "tip-wt-7": "Play Word Trail: long words bend and can run backwards. Find a rare letter of the word first, like k or z.",
-    "tip-mw-mine": "Play My Words with your list: hear the word, say it slowly, then type it sound by sound.",
-    "tip-mw-loopy": "Play My Words: hear the word, say it slowly, then type it sound by sound. Look at the underlined part after a miss.",
-    "tip-wf-plural": "Say one and two: one cat, two cats; one mouse, two mice. The odd ones out are fun to collect.",
-    "tip-wf-past": "Tell what you did yesterday in full sentences: I went, I ate, I saw. Irregular verbs stick when you hear them a lot.",
-    "tip-wf-comp": "Compare three things at home: this cup is big, that one is bigger, the jug is the biggest.",
-    "tip-wf-opp": "Play the opposite game on a walk: you say hot, the child says cold, as fast as you can.",
-    "tip-wf-art": "Say the sound the word starts with: an apple, an egg, but a banana. The h in hour is silent, so it is an hour.",
-    "tip-ra-find": "Read the text out loud together, then ask: where does it say that? Point at the sentence with a finger.",
-    "tip-ra-why": "After a story, ask why and how: why did the fox stop coming? Let the child explain in their own words.",
-    "tip-ra-think": "Ask for a title for a story or a page in a book. A good title says what the whole text is about, not just the first line.",
-    "tip-tg-fill": "Say one table out loud every day, up and down: 3, 6, 9, 12. Point at the grid and say the row, then the column.",
-    "tip-tg-factor": "Turn it around: 21 is in the 7 row. Count in 7s until you reach 21: 7, 14, 21. That is 3 times.",
-    "tip-tg-split": "Hard sums are two easy ones: 7 × 4 is 5 × 4 and 2 × 4. Let your child pick the easy part first, then add.",
-    "tip-to-read": "Count the lines first, then the dots. Say it out loud: 4 lines, that is 4 tens. Then 7 dots, 7 ones.",
-    "tip-to-num": "Say the tens and the ones together: 4 tens and 7 ones is 47. Point at each digit while you say it.",
-    "tip-to-draw": "Draw numbers on paper with lines and dots. Start with round numbers like 30, then 32, then 38.",
-    "tip-to-gd": "Ask which digit changes before working it out: the dwarf changes the ones, the giant changes the tens. 68 − 5 keeps the 6, 68 − 50 keeps the 8.",
-    "tip-em-count": "Count the big notes first and say the total out loud after each one: 50, 70, 80. Then the coins.",
-    "tip-em-yn": "Add the prices first, then compare with the money. Ask: which number is bigger? Play it with real notes and coins at home.",
-    "tip-em-diff": "Left over is money minus prices. Missing is prices minus money. Say which one it is before working it out.",
-    "tip-wy-name": "Look at the first step. Adding a round ten is Tens first, adding a bigger round number and taking some back is Nearly round, tens plus tens is Place by place.",
-    "tip-wy-pick": "Look at the second number first. 9 or 11: let 10 help. One digit that stays under 10 with the ones: giants and dwarfs. One digit that crosses the ten: to the ten. A round ten, nearly a ten, or small ones: tens first, nearly round, place by place.",
-    "tip-wy-why": "Say the reason in your own words first: what makes the second number easy? Round, nearly round, or small ones.",
-    "tip-wy-true": "Look at the ones of the second number. 0 is a round ten. 1, 2, 8 and 9 are nearly round. In between, add the ones and see if they cross 10.",
-    "tip-wy-fill": "Say each step out loud before writing it. The last step always gives the sum, so check it with another way."
   },
   de: {
     prTitle: "So läuft es · loopy", prHeading: "So läuft es", prHeadingKid: "So läuft es bei {name}", prLead: "Für Erwachsene. Antworten auf diesem Gerät aus den letzten 30 Tagen.",
-    prWeeks: "Spiel für Spiel", prThis: "Diese Woche", prLast: "Letzte Woche", prRight: "✓ {n}", prWrong: "✗ {n}",
+    prWeeks: "Spiel für Spiel", prThis: "Diese Woche", prLast: "Letzte Woche",
     prRightAria: "{r} richtig, {w} falsch", prNone: "Nicht gespielt", prQuiet: "In den letzten zwei Wochen nicht gespielt ({n})",
-    prMisses: "Das üben wir noch", prMissesText: "Falsche Antworten aus den letzten 30 Tagen, geordnet nach dem, was sie üben. Neben jeder Gruppe steht, wie es diese Woche lief. Tippe auf eine Gruppe, die neuesten zuerst.",
+    prMisses: "Das üben wir noch", prMissesText: "Falsche Antworten aus den letzten 30 Tagen, nach dem geordnet, was sie üben, mit dem Stand dieser Woche. Tippe auf eine Gruppe, die neuesten zuerst.",
     prRightAns: "Richtig", prTheirs: "Gegeben", prNoMisses: "Keine falschen Antworten in den letzten 30 Tagen.",
     prMore: "{n} weitere zeigen", prToday: "Heute", prYesterday: "Gestern",
     prClearTitle: "Deine Daten", prClear: "Antworten löschen", prSure: "Nochmal tippen, um alle Antworten zu löschen", prCleared: "Gelöscht. Sterne und Abzeichen bleiben.",
     prPrivacy: "Diese Antworten liegen nur in diesem Browser. Nichts wird gesendet. Sie ziehen mit dem Sterne-Code um, und Antworten älter als 30 Tage werden von selbst gelöscht.",
+    prPupil: "Deine Sterne werden auch für deine Klasse gespeichert, verschlüsselt.",
     prSumTitle: "Diese Woche, Montag bis heute", prSumAnswers: "{n} Antworten", prSumAnswer: "1 Antwort", prSumRight: "{p}% richtig", prSumNone: "Diese Woche noch nichts gespielt.", prSumNever: "In den letzten 30 Tagen nichts gespielt.",
     prUp: "▲ mehr als letzte Woche ({p}%)", prDown: "▼ weniger als letzte Woche ({p}%)", prSame: "Wie letzte Woche", prNoLast: "Letzte Woche nichts gespielt",
     prDaysPlayed: "An {p} von {n} Tagen gespielt", prBarsAria: "Richtige Antworten in den letzten vier Wochen: {list}", prBarWeek: "{p}% richtig", prBarNone: "nicht gespielt",
@@ -448,239 +286,77 @@ Loopy.addStrings({
     prBetter: "▲ Besser als letzte Woche.", prWorse: "▼ Schwerer als letzte Woche.",
     prThisN: "{n} diese Woche", prMonthN: "{n} in 30 Tagen", prClockQ: "Uhr ablesen",
     prKindRight: "{r} von {n} diese Woche richtig.", prKindOf: "{r} von {n} richtig", prKindAria: "{r} von {n} diese Woche richtig",
-    "nm-add": "Plusrechnen", "nm-add-rg": "Plus mit Übertrag", "nm-sub": "Minusrechnen", "nm-sub-rg": "Minus mit Zehnerübergang",
-    "nm-st-add": "Schrittweise plus", "nm-st-sub": "Schrittweise minus",
-    "nm-sh-name": "Formen, Ecken und Seiten", "nm-sh-lines": "Rechte Winkel, Linien und Symmetrie", "nm-sh-area": "Umfang und Fläche", "nm-sh-angle": "Winkel", "nm-sh-tri": "Dreiecke und Formeln",
-    "nm-cd-week": "Wochentage", "nm-cd-grid": "Im Monatskalender lesen", "nm-cd-count": "Tage und Wochen zählen", "nm-cd-month": "Monate, Jahreszeiten und Datum",
-    "nm-mi-read": "Lineal, Messbecher, Waage oder Thermometer ablesen", "nm-mi-cmp": "Längen, Gewichte und Mengen vergleichen", "nm-mi-conv": "Einheiten umwandeln", "nm-mi-time": "Minuten, Stunden und Tage", "nm-mi-neg": "Unter null",
-    "nm-ca-3": "Bis 3 zählen", "nm-ca-5": "Bis 5 zählen", "nm-ca-10": "Bis 10 zählen", "nm-co-red": "Farbe Rot", "nm-co-yellow": "Farbe Gelb", "nm-co-blue": "Farbe Blau", "nm-co-green": "Farbe Grün", "nm-co-orange": "Farbe Orange", "nm-co-purple": "Farbe Lila", "nm-co-pink": "Farbe Rosa", "nm-co-brown": "Farbe Braun",
-    "nm-cp-pieces": "Wie die Schachfiguren ziehen", "nm-cp-mate": "Schachmatt-Rätsel", "nm-cp-win": "Figuren gewinnen im Schach", "nm-cp-defend": "Verteidigen im Schach", "nm-cp-sac": "Opfer und Angriff im Schach", "nm-cp-open": "Schach-Eröffnungen und Regeln",
-    "nm-np-step": "In Schritten weiterzählen", "nm-np-back": "Rückwärts zählen", "nm-np-double": "Verdoppeln und Quadratzahlen", "nm-np-grow": "Wachsende Schritte", "nm-np-mix": "Zwei Regeln gemischt",
-    "nm-sq-mine": "Wörter aus eurer Liste", "nm-sq-loopy": "Knifflige Schreibweisen", "nm-mw-mine": "Wörter aus eurer Liste tippen", "nm-mw-loopy": "Lernwörter tippen",
-    "nm-wf-plural": "Mehrzahl", "nm-wf-past": "Vergangenheit", "nm-wf-comp": "Steigern (groß, größer, am größten)", "nm-wf-opp": "Gegenteile", "nm-wf-art": "der, die, das",
-    "nm-ra-find": "Steht im Text", "nm-ra-why": "Warum und wie", "nm-ra-think": "Ein Titel oder ein Ende",
-    "nm-tg-fill": "Einmaleins-Ergebnisse", "nm-tg-factor": "Die fehlende Zahl am Rand", "nm-tg-split": "Eine Malaufgabe zerlegen",
-    "nm-to-read": "Zehner und Einer ablesen", "nm-to-num": "Die Zahl aus Zehnern und Einern", "nm-to-draw": "Eine Zahl zeichnen", "nm-to-gd": "Riesen und Zwerge",
-    "nm-em-count": "Scheine und Münzen zählen", "nm-em-yn": "Reicht das Geld?", "nm-em-diff": "Wie viel übrig bleibt oder fehlt",
-    "nm-wy-name": "Den Weg benennen", "nm-wy-pick": "Den Weg an der Aufgabe erkennen", "nm-wy-why": "Sagen, warum ein Weg passt", "nm-wy-true": "Welcher Satz stimmt", "nm-wy-fill": "Schritte ausfüllen",
-    "nm-wd-3": "Rätselwörter mit 3 Buchstaben", "nm-wd-4": "Rätselwörter mit 4 Buchstaben", "nm-wd-5": "Rätselwörter mit 5 Buchstaben", "nm-wd-6": "Rätselwörter mit 6 Buchstaben",
-    "nm-wt-3": "Versteckte Wörter mit 3 bis 4 Buchstaben", "nm-wt-5": "Versteckte Wörter mit 5 bis 6 Buchstaben", "nm-wt-7": "Versteckte Wörter mit 7 bis 8 Buchstaben",
-    "nm-mul": "{n}er-Reihe", "nm-mul-big": "Mal mit größeren Zahlen", "nm-div": "Teilen durch {n}", "nm-div-big": "Teilen mit größeren Zahlen",
-    "nm-cl-0": "Uhr: volle Stunden", "nm-cl-30": "Uhr: halbe Stunden", "nm-cl-15": "Uhr: Viertel nach und Viertel vor", "nm-cl-5": "Uhr: Minuten in Fünferschritten", "nm-cl-1": "Uhr: einzelne Minuten", "nm-cl-24": "Uhr: 24-Stunden-Zeit",
-    "nm-ss-start": "Laut am Wortanfang", "nm-ss-end": "Laut am Wortende",
-    "nm-mk-10": "Zahlenpartner bis 10", "nm-mk-20": "Ergänzen bis 20", "nm-mk-100": "Ergänzen bis 100", "nm-mk-1000": "Ergänzen bis 1.000",
-    "nm-bs-cmp": "Zahlen vergleichen", "nm-bs-ord": "Zahlen ordnen", "nm-bs-rnd": "Runden", "nm-bs-dec": "Kommazahlen vergleichen", "nm-bs-neg": "Minuszahlen",
-    "nm-pz-name": "Brüche benennen", "nm-pz-cmp": "Brüche vergleichen", "nm-pz-add": "Brüche addieren",
-    "nm-cc-small": "Kleine Münzen zusammenzählen", "nm-cc-count": "Scheine und Münzen zählen", "nm-cc-ch10": "Wechselgeld", "nm-cc-ch": "Wechselgeld mit jedem Preis",
-    "nm-wm-animals": "Wörter für Tiere", "nm-wm-food": "Wörter für Essen", "nm-wm-home": "Wörter für zu Hause", "nm-wm-school": "Wörter für die Schule",
-    "nm-si-3": "Wörter mit 3 Buchstaben", "nm-si-4": "Wörter mit 4 Buchstaben", "nm-si-5": "Wörter mit 5 Buchstaben", "nm-si-6": "Wörter mit 6 Buchstaben", "nm-si-7": "Längere Wörter",
-    "nm-sb-3": "Sätze mit 3 Wörtern", "nm-sb-5": "Sätze mit 4 bis 5 Wörtern", "nm-sb-6": "Sätze mit 6 Wörtern und Fragen", "nm-sb-8": "Längere Sätze mit Komma",
-    "nm-qf-space": "Weltall-Wissen", "nm-qf-animals": "Tier-Wissen", "nm-qf-body": "Körper-Wissen",
-    "nm-so-animal": "Tiergruppen", "nm-so-living": "Lebendig oder nicht", "nm-so-matter": "Fest, flüssig oder Gas", "nm-so-food": "Lebensmittelgruppen",
-    "nm-so-space": "Planet, Stern oder Mond", "nm-so-material": "Materialien", "nm-so-sense": "Die fünf Sinne",
-    "nm-wi-cont": "Kontinente und Ozeane", "nm-wi-eu": "Länder Europas", "nm-wi-euc": "Hauptstädte Europas", "nm-wi-wd": "Länder der Welt", "nm-wi-wdc": "Hauptstädte der Welt",
-    "nm-eb-box": "Fehlende Zahlen", "nm-eb-add": "x + a = b", "nm-eb-mul": "3x = 12", "nm-eb-two": "3x + 4 = 19", "nm-eb-both": "x auf beiden Seiten",
-    "nm-fc-flag": "Flaggen", "nm-fc-cap": "Hauptstädte",
-    "nm-pr-frac": "Hälfte, Viertel und Zehntel in Prozent", "nm-pr-any": "Beliebige Prozente", "nm-pr-disc": "Rabatte und Preiserhöhungen", "nm-pr-ratio": "Verhältnisse",
-    "nm-gd-read": "Diagramme lesen", "nm-gd-total": "Summen im Diagramm", "nm-gd-diff": "Wie viel mehr", "nm-gd-mean": "Der Mittelwert", "nm-gd-median": "Der Median", "nm-gd-cmp": "Diagramme vergleichen",
-    "nm-bm-small": "Eine Zahl zerlegen", "nm-bm-one": "Zehner mal Einer", "nm-bm-three": "Dreistellig mal einstellig", "nm-bm-two": "Zweistellig mal zweistellig", "nm-bm-big": "Große Malkreuze", "nm-bm-dec": "Kommazahlen im Malkreuz",
-    prShare: "Diese Woche teilen", prWeekTitle: "{name}s Woche bei loopy", prWeekTitleNo: "Diese Woche bei loopy", prWeekDates: "{a} bis {b}",
-    prStatAnswers: "Antworten", prStatRight: "richtig", prStatRightUp: "richtig, vorher {p}%", prStatRightDown: "richtig, vorher {p}%", prStatDays: "Tage gespielt", prStatStars: "Sterne",
-    prGoingWell: "Läuft gut", prToPractise: "Zum Üben", prAllRight: "{game}: alles richtig.", prMostRight: "{game}: {r} von {n} richtig.",
-    prGoodNone: "Spielt diese Woche noch ein bisschen, dann steht hier etwas.", prPracNone: "Diese Woche nichts falsch.",
-    prSharePic: "Bild teilen", prSavePic: "Bild speichern", prPrint: "Drucken", prMaking: "Bild wird gemacht…", prNoPic: "Dieser Browser kann das Bild nicht machen. Druckt es stattdessen.", prPickPrint: "Wähle im Menü Drucken.", prAppPrint: "Wenn sich kein Druckmenü geöffnet hat: Öffne loopy in Safari, um zu drucken. Die App auf dem Home-Bildschirm kann auf dem iPhone nicht drucken.", prShared: "Geteilt.", prSaved: "In den Bildern oder Downloads gespeichert.",
+    prShare: "Diese Woche teilen",
+    prGoingWell: "Läuft gut", prToPractise: "Zum Üben",
+    prSharePic: "Bild teilen", prPrint: "Drucken",
     prBrand: "Lernen. Spielen. Wiederholen.",
-    prSheet: "Übungsblatt drucken", prSheetMaking: "Blatt wird gemacht…", prSheetGo: "Blatt drucken", prSheetReady: "Das Blatt ist fertig. Tippe auf Blatt drucken.", prSheetFail: "Das Blatt konnte nicht gemacht werden. Öffnet ein Spiel und druckt dort in den Einstellungen das Arbeitsblatt.",
-    prSheetTitle: "Übungsblatt", prSheetTitleKid: "Übungsblatt für {name}", prSheetHow: "20 Aufgaben der Arten, die am häufigsten falsch waren. Lösungen auf der letzten Seite.",
-    prStars: "{n} Sterne", prStar: "1 Stern", prDays: "{n} Tage hintereinander", prDay: "1 Tag hintereinander", prBadge: "{name}", prBest: "Beste Serie: {n}", prGameBest: "Beste Serie: {n} hintereinander", prPlay: "Spielen →",
-    gPlusMinus: "Plus und Minus", gTimesShare: "Mal und Teilen", gTimesSprint: "Einmaleins-Sprint", gClock: "Wie spät ist es?", gSoundSpell: "Anlaut und Endlaut", gDailyMix: "Die 10 von heute", gMake10: "Ergänze bis 10", gBiggerSmaller: "Größer oder kleiner", gPizza: "Pizza-Brüche", gCoinsChange: "Münzen und Wechselgeld", gWordMatch: "Bild und Wort", gSpellIt: "Wörter schreiben", gSentence: "Satzbau", gQuickFacts: "Blitzwissen", gSortIt: "Sortieren", gGraphs: "Diagramme und Daten", gBox: "Malkreuz", gWhereIsIt: "Wo liegt das?", gFlags: "Flaggen und Hauptstädte", gEquation: "Waage", gPercent: "Prozent und Verhältnis", gStep: "Schrittweise rechnen", gShapes: "Formen und Winkel", gCalendar: "Kalender und Datum", gMeasure: "Messen", gPatterns: "Zahlenmuster", gTimesGrid: "Einmaleins-Tabelle", gTensOnes: "Zehner und Einer", gEnough: "Reicht das Geld?", gWhichWay: "Welcher Weg?", gClassTest: "Klassenarbeit", gSpellQuiz: "Rechtschreib-Quiz", gWordTrail: "Wortpfad", gWordDetective: "Wortdetektiv", gMyWords: "Meine Wörter", gWordForms: "Wortformen", gReadAnswer: "Lesen und Antworten", gChess: "Schachrätsel", gCountAlong: "Zähl mit", gColours: "Farben",
+    prSheet: "Übungsblatt drucken", prSheetFail: "Das Blatt konnte nicht gemacht werden. Öffnet ein Spiel und druckt dort in den Einstellungen das Arbeitsblatt.",
+    prStars: "{n} Sterne", prStar: "1 Stern", prDays: "{n} Tage hintereinander", prDay: "1 Tag hintereinander", prBest: "Beste Serie: {n}", prGameBest: "Beste Serie: {n} hintereinander", prPlay: "Spielen →",
+    gPlusMinus: "Plus und Minus", gTimesShare: "Mal und Teilen", gTimesSprint: "Einmaleins-Sprint", gClock: "Wie spät ist es?", gSoundSpell: "Anlaut und Endlaut", gDailyMix: "Die 10 von heute", gMake10: "Ergänze bis 10", gBiggerSmaller: "Größer oder kleiner", gPizza: "Pizza-Brüche", gCoinsChange: "Münzen und Wechselgeld", gWordMatch: "Bild und Wort", gSpellIt: "Wörter schreiben", gSentence: "Satzbau", gQuickFacts: "Blitzwissen", gSortIt: "Sortieren", gGraphs: "Diagramme und Daten", gBox: "Malkreuz", gWhereIsIt: "Wo liegt das?", gFlags: "Flaggen und Hauptstädte", gEquation: "Waage", gPercent: "Prozent und Verhältnis", gStep: "Schrittweise rechnen", gShapes: "Formen und Winkel", gCalendar: "Kalender und Datum", gMeasure: "Messen", gNumberLab: "Zahlenlabor", gPatterns: "Zahlenmuster", gTimesGrid: "Einmaleins-Tabelle", gTensOnes: "Zehner und Einer", gEnough: "Reicht das Geld?", gWhichWay: "Welcher Weg?", gClassTest: "Klassenarbeit", gSpellQuiz: "Rechtschreib-Quiz", gWordTrail: "Wortpfad", gWordDetective: "Wortdetektiv", gMyWords: "Meine Wörter", gWordForms: "Wortformen", gReadAnswer: "Lesen und Antworten", gChess: "Schachrätsel", gCountAlong: "Zähl mit", gColours: "Farben", gFindShapes: "Formen finden", gLetters: "Buchstaben", gLifeCycles: "Kreisläufe", gPairs: "Paare", gMoreOrFewer: "Mehr oder weniger",
     tipNone: "Diese Woche nicht gespielt. Ein paar Minuten am Tag helfen.", tipAll: "Diese Woche alles richtig. Probiert in den Einstellungen eine schwerere Stufe.",
     tipLast: "Fast alles richtig. Weiter so.",
-    "tip-add": "Übt Plusrechnen.", "tip-add-rg": "Übt Plusrechnen mit Übertrag, wie 38 + 25.",
-    "tip-sub": "Übt Minusrechnen.", "tip-sub-rg": "Übt Minusrechnen mit Zehnerübergang, wie 52 − 17.",
-    "tip-mul": "Übt die {n}er-Reihe.", "tip-mul-big": "Übt Malrechnen mit größeren Zahlen.",
-    "tip-div": "Übt Teilen durch {n}.", "tip-div-big": "Übt Teilen mit größeren Zahlen.",
-    "tip-cl-0": "Übt volle Stunden: der lange Zeiger zeigt auf die 12.", "tip-cl-30": "Übt halbe Stunden: der lange Zeiger zeigt auf die 6.",
-    "tip-cl-15": "Übt Viertel nach und Viertel vor.", "tip-cl-5": "Übt, die Minuten in Fünferschritten zu zählen.",
-    "tip-cl-1": "Übt, einzelne Minuten zwischen den Zahlen abzulesen.", "tip-cl-24": "Übt die 24-Stunden-Zeit: nach 12 Uhr mittags 12 zur Stunde zählen, 3 Uhr nachmittags ist 15:00.",
-    "tip-ss-start": "Übt den Laut am Wortanfang.", "tip-ss-end": "Übt den Laut am Wortende.",
-    "tip-mk-10": "Übt Zahlenpartner bis 10, wie 7 + 3.", "tip-mk-20": "Übt Ergänzen bis 20, wie 13 + 7.",
-    "tip-mk-100": "Übt Ergänzen bis 100, wie 64 + 36.", "tip-mk-1000": "Übt Ergänzen bis 1.000, wie 640 + 360.",
-    "tip-bs-cmp": "Übt Zahlen vergleichen: erst die Stellen zählen, dann die größte Stelle ansehen.", "tip-bs-ord": "Übt Zahlen am Zahlenstrahl ordnen.",
-    "tip-bs-rnd": "Übt Runden: zuerst die Mitte finden.", "tip-bs-dec": "Übt Kommazahlen vergleichen: gleich viele Stellen nach dem Komma schreiben.",
-    "tip-bs-neg": "Übt Minuszahlen: näher an 0 ist größer.",
-    "tip-pz-name": "Übt Brüche benennen: alle Stücke zählen für unten, die bunten für oben.",
-    "tip-pz-cmp": "Übt Brüche vergleichen: mehr Stücke heißt kleinere Stücke.",
-    "tip-pz-add": "Übt Brüche addieren: die Stücke gleich groß machen, dann nur die oberen Zahlen zusammenzählen.",
-    "tip-cc-small": "Übt kleine Münzen zusammenzählen, die größte zuerst.", "tip-cc-count": "Übt Scheine und Münzen zählen: erst das große Geld, dann die Cent.",
-    "tip-cc-ch10": "Übt Wechselgeld: vom Preis aus hochzählen.", "tip-cc-ch": "Übt Wechselgeld mit jedem Preis: erst bis zu den nächsten 10 Cent hochzählen.",
-    "tip-wm-animals": "Übt Wörter für Tiere.", "tip-wm-food": "Übt Wörter für Essen.",
-    "tip-wm-home": "Übt Wörter für Dinge zu Hause.", "tip-wm-school": "Übt Wörter für die Schule.",
-    "tip-si-3": "Übt Wörter mit 3 Buchstaben: jeden Laut langsam sprechen.", "tip-si-4": "Übt Wörter mit 4 Buchstaben: jeden Laut langsam sprechen.",
-    "tip-si-5": "Übt Wörter mit 5 Buchstaben: die Silben klatschen, dann schreiben.", "tip-si-6": "Übt Wörter mit 6 Buchstaben: die Silben klatschen, dann schreiben.", "tip-si-7": "Übt längere Wörter: die Silben klatschen, dann schreiben.",
-    "tip-sb-3": "Übt Sätze mit 3 Wörtern: erst wer, dann was er tut.", "tip-sb-5": "Übt kurze Sätze: laut vorlesen, dann bauen.",
-    "tip-sb-6": "Übt Fragen: das Fragewort kommt zuerst, das Fragezeichen zuletzt.", "tip-sb-8": "Übt längere Sätze: das Komma suchen, der Teil davor kommt zuerst.",
-    "tip-qf-space": "Sprecht über das Weltall: Sonne, Mond und Planeten.", "tip-qf-animals": "Sprecht über Tiere: was sie fressen und wie sie leben.",
-    "tip-qf-body": "Sprecht über den Körper: was Herz, Lunge und Knochen tun.",
-    "tip-so-animal": "Sortiert Tiere zusammen: hat es Fell, Federn, Schuppen oder sechs Beine?", "tip-so-living": "Fragt bei Dingen zu Hause: isst es, wächst es, atmet es?",
-    "tip-so-matter": "Schaut in der Küche: was behält seine Form, was fließt, was füllt den Raum?", "tip-so-food": "Sortiert den Einkauf: Obst, Gemüse, Getreide, Milchprodukt oder Eiweiß?",
-    "tip-so-space": "Sprecht über den Himmel: ein Stern leuchtet selbst, ein Planet kreist um einen Stern, ein Mond um einen Planeten.",
-    "tip-so-material": "Fasst Dinge zu Hause an: ist es Holz, Metall, Glas, Plastik oder Stoff?", "tip-so-sense": "Spielt ein Ratespiel: welcher Sinn verrät dir das?",
-    "tip-wi-cont": "Übt die Kontinente und Ozeane auf einer Weltkarte oder einem Globus.", "tip-wi-eu": "Übt die Länder Europas auf der Karte.",
-    "tip-wi-euc": "Übt die Hauptstädte Europas: Land und Hauptstadt zusammen sagen.", "tip-wi-wd": "Übt Länder auf der ganzen Welt, einen Kontinent nach dem anderen.",
-    "tip-wi-wdc": "Übt Hauptstädte auf der ganzen Welt, einen Kontinent nach dem anderen.",
-    "tip-eb-box": "Übt fehlende Zahlen: vom Ergebnis zurückrechnen, wie 9 − 4 bei □ + 4 = 9.",
-    "tip-eb-add": "Übt x + a = b: auf beiden Seiten das Gleiche rechnen, bis x allein steht.",
-    "tip-eb-mul": "Übt 3x = 12: beide Seiten durch die Zahl vor dem x teilen.",
-    "tip-eb-two": "Übt 3x + 4 = 19: erst das + 4 rückgängig machen, dann teilen.",
-    "tip-eb-both": "Übt x auf beiden Seiten: erst auf beiden Seiten das kleinere x wegnehmen.",
-    "tip-fc-flag": "Schaut Flaggen gemeinsam an: Farben und Formen nennen, dann das Land sagen.", "tip-fc-cap": "Übt Hauptstädte: Land und Hauptstadt zusammen sagen.",
-    "tip-pr-frac": "Übt Hälften, Viertel und Zehntel: 50 % ist : 2, 25 % ist : 4, 10 % ist : 10.",
-    "tip-pr-any": "Übt beliebige Prozente: erst 10 % finden, dann hochzählen, wie 30 % = 3 · 10 %.",
-    "tip-pr-disc": "Übt Rabatte: erst den Prozentwert ausrechnen, dann vom Preis abziehen (oder dazuzählen).",
-    "tip-pr-ratio": "Übt Verhältnisse: die Teile zusammenzählen, das Ganze in so viele Teile teilen, dann die nötigen Teile zählen.",
-    "tip-gd-read": "Lest zusammen ein Diagramm: sucht einen Balken und sagt seine Zahl, dann den größten und den kleinsten.",
-    "tip-gd-total": "Zählt alle Zahlen in einem Diagramm oder einer Tabelle zusammen.",
-    "tip-gd-diff": "Vergleicht zwei Balken oder zwei Punkte: wie viel mehr ist der größere?",
-    "tip-gd-mean": "Übt den Mittelwert: Zahlen zusammenzählen, dann durch die Anzahl teilen.",
-    "tip-gd-median": "Übt den Median: Zahlen der Reihe nach ordnen und die Mitte finden.",
-    "tip-gd-cmp": "Vergleicht zwei Diagramme: zählt jedes zusammen und sagt, welche Summe größer ist.",
-    "tip-bm-small": "Übt das Zerlegen: 13 ist 10 + 3. Jeden Teil mit der kleinen Zahl malnehmen, dann zusammenzählen.",
-    "tip-bm-one": "Übt Zehner mal Einer: 40 · 6 ist 4 · 6 mit einer Null dran.",
-    "tip-bm-three": "Übt drei Teile: 234 ist 200 + 30 + 4. Jeden Teil malnehmen, dann alle drei zusammenzählen.",
-    "tip-bm-two": "Übt die vier Kästchen: beide Zahlen in Zehner und Einer zerlegen, jedes Kästchen füllen, dann zusammenzählen.",
-    "tip-bm-big": "Übt große Malkreuze: die Nullen in jedem Kästchen zählen, wie 200 · 40 = 8 mit drei Nullen.",
-    "tip-bm-dec": "Übt Kommazahlen: 0,3 · 4 ist 3 · 4, nur 10-mal kleiner.",
-    "tip-st-add": "Übt schrittweises Plusrechnen: die zweite Zahl zerlegen, erst die Zehner, dann die Einer, wie 47 + 20 = 67, dann 67 + 5 = 72.",
-    "tip-st-sub": "Übt schrittweises Minusrechnen: erst die Zehner abziehen, dann die Einer, wie 83 − 30 = 53, dann 53 − 6 = 47.",
-    "tip-sh-name": "Sucht Formen zu Hause: wie viele Ecken hat der Tisch, das Fenster, die Uhr? Zählt die Seiten mit dem Finger.",
-    "tip-sh-lines": "Sucht rechte Winkel am Türrahmen und Symmetrieachsen: faltet eine Papierform in der Mitte und schaut, ob die Hälften passen.",
-    "tip-sh-area": "Nehmt Kästchenpapier: zeichnet ein Rechteck, zählt die Kästchen innen für die Fläche und am Rand entlang für den Umfang.",
-    "tip-sh-angle": "Vergleicht jeden Winkel mit der Ecke eines Blatts Papier, 90°. Kleiner heißt spitz, größer heißt stumpf.",
-    "tip-sh-tri": "Sagt die Regeln laut: die Winkel im Dreieck ergeben 180°, und die Fläche ist Grundseite mal Höhe, halbiert.",
-    "tip-cd-week": "Sagt jeden Morgen die Wochentage der Reihe nach auf und fragt, welcher Tag morgen ist.",
-    "tip-cd-grid": "Hängt einen Kalender in die Küche. Sucht jeden Tag das Datum und lest den Wochentag oben in der Spalte.",
-    "tip-cd-count": "Zählt im Kalender die Tage bis zum Geburtstag oder zur Reise, ein Finger pro Tag, dann die Wochen in Siebenern.",
-    "tip-cd-month": "Sagt die Monate der Reihe nach wie ein Lied und sprecht darüber, in welcher Jahreszeit jeder liegt.",
-    "tip-mi-read": "Messt zu Hause zusammen: einen Stift mit dem Lineal, Mehl auf der Küchenwaage, Wasser im Messbecher, das Thermometer vor dem Fenster.",
-    "tip-mi-cmp": "Fragt beim Einkaufen oder in der Küche: Was ist schwerer, 1 kg Mehl oder 800 g Zucker? Was ist mehr, 1 l oder 750 ml?",
-    "tip-mi-conv": "Sagt die Einheiten-Leiter laut auf: 1 m sind 100 cm, 1 kg sind 1000 g, 1 l sind 1000 ml. Dann rechnet etwas Echtes um: Wie viele cm ist der Tisch lang?",
-    "tip-mi-time": "Schaut zusammen auf die Uhr: Wie viele Minuten ist eine halbe Stunde? Wie viele Stunden hat ein Tag? Zählt es am Zifferblatt ab.",
-    "tip-mi-neg": "Lest an einem kalten Morgen zusammen das Thermometer ab und zählt die Schritte von −3 bis 0 und weiter. Ein Zahlenstrahl mit den Minuszahlen links hilft.",
-    "tip-cp-pieces": "Baut ein echtes Brett auf und zieht eine Figur nach der anderen: der Turm geradeaus, der Läufer schräg, der Springer springt wie ein L.",
-    "tip-cp-mate": "Sucht zuerst nach Schachs. Dann fragt: Kann der König weg, kann eine Figur dazwischen, kann man den Angreifer schlagen?",
-    "tip-cp-win": "Fragt vor jedem Zug: Welche Figur ist nicht geschützt? Was kann ich umsonst schlagen?",
-    "tip-cp-defend": "Wenn die andere Seite zieht, fragt zuerst, was dieser Zug will.",
-    "tip-cp-sac": "Eine Figur zu geben lohnt sich, wenn danach Matt kommt oder mehr zurückkommt. Zählt danach die Figuren.",
-    "tip-cp-open": "Bauern in die Mitte, Springer und Läufer raus, früh rochieren. Gebt euch vor und nach dem Spiel die Hand.",
-    "tip-ca-3": "Zählt zusammen kleine Dinge, zum Beispiel drei Löffel oder zwei Schuhe. Tippt jedes an und sagt seine Zahl.",
-    "tip-ca-5": "Zählt Dinge, die ihr am Tag findet, zum Beispiel die Stufen oder die Trauben auf dem Teller. Tippt jedes an und sagt seine Zahl.",
-    "tip-ca-10": "Zählt bis zehn mit echten Dingen, zum Beispiel Bausteinen oder Socken. Schiebt jedes zur Seite, wenn ihr es zählt, dann zählt keins doppelt.",
-    "tip-co-red": "Sucht Dinge, die rot sind, zu Hause und beim Spazieren. Fragt: Was ist hier rot?",
-    "tip-co-yellow": "Sucht Dinge, die gelb sind, zu Hause und beim Spazieren. Fragt: Was ist hier gelb?",
-    "tip-co-blue": "Sucht Dinge, die blau sind, zu Hause und beim Spazieren. Fragt: Was ist hier blau?",
-    "tip-co-green": "Sucht Dinge, die grün sind, zu Hause und beim Spazieren. Fragt: Was ist hier grün?",
-    "tip-co-orange": "Sucht Dinge, die orange sind, zu Hause und beim Spazieren. Fragt: Was ist hier orange?",
-    "tip-co-purple": "Sucht Dinge, die lila sind, zu Hause und beim Spazieren. Fragt: Was ist hier lila?",
-    "tip-co-pink": "Sucht Dinge, die rosa sind, zu Hause und beim Spazieren. Fragt: Was ist hier rosa?",
-    "tip-co-brown": "Sucht Dinge, die braun sind, zu Hause und beim Spazieren. Fragt: Was ist hier braun?",
-    "tip-np-step": "Zählt laut in Zweier-, Fünfer- und Zehnerschritten auf der Treppe oder beim Gehen: 5, 10, 15, 20.",
-    "tip-np-back": "Zählt zusammen rückwärts, von 20 in Zweiern oder von 100 in Zehnern, wie beim Raketenstart.",
-    "tip-np-double": "Verdoppelt eine Zahl immer wieder: 1, 2, 4, 8, 16. Wie weit kommt ihr? Legt Quadratzahlen mit Münzen als Quadrat.",
-    "tip-np-grow": "Schreibt die Zahlen in eine Reihe und darunter den Sprung zwischen je zwei Zahlen. Wächst der Sprung jedes Mal um gleich viel?",
-    "tip-np-mix": "Schaut jede zweite Zahl an: passt eine Regel auf die ungeraden Stellen und eine andere auf die geraden?",
-    "tip-sq-mine": "Übt die falschen Wörter aus eurer Liste: anschauen, sagen, abdecken, schreiben, prüfen.",
-    "tip-sq-loopy": "Übt knifflige Wörter: langsam sprechen, die schwierige Stelle finden, dann zweimal schreiben.",
-    "tip-wd-3": "Spielt Wortdetektiv: lest den Hinweis laut vor, dann probiert zuerst einen Vokal. Sprecht jeden Laut.",
-    "tip-wd-4": "Spielt Wortdetektiv: öffnet einen Hinweis, dann probiert zuerst ein Wort mit häufigen Buchstaben wie e, n, s und r.",
-    "tip-wd-5": "Spielt Wortdetektiv: fangt mit einem Wort voller häufiger Buchstaben an, dann nutzt die grünen und gelben Kästchen.",
-    "tip-wd-6": "Spielt Wortdetektiv: lest Bedeutung und lustigen Satz zusammen, dann ratet das Wort.",
-    "tip-wt-3": "Spielt Wortpfad: sagt das Wort, sucht seinen ersten Buchstaben im Gitter, dann schaut auf die Felder drum herum.",
-    "tip-wt-5": "Spielt Wortpfad: sucht den ersten Buchstaben, dann folgt dem Wort Buchstabe für Buchstabe. Pfade dürfen knicken.",
-    "tip-wt-7": "Spielt Wortpfad: lange Wörter knicken und laufen auch rückwärts. Sucht zuerst einen seltenen Buchstaben des Wortes, wie k oder z.",
-    "tip-mw-mine": "Spielt Meine Wörter mit eurer Liste: Wort anhören, langsam sprechen, dann Laut für Laut tippen.",
-    "tip-mw-loopy": "Spielt Meine Wörter: Wort anhören, langsam sprechen, dann Laut für Laut tippen. Nach einem Fehler auf die unterstrichene Stelle schauen.",
-    "tip-wf-plural": "Sagt Einzahl und Mehrzahl: ein Apfel, zwei Äpfel; ein Haus, zwei Häuser. Hört auf den Umlaut.",
-    "tip-wf-past": "Erzählt, was gestern war, in ganzen Sätzen: ich ging, ich aß, ich sah. Starke Verben bleiben, wenn man sie oft hört.",
-    "tip-wf-comp": "Vergleicht drei Dinge zu Hause: diese Tasse ist groß, die ist größer, der Krug ist am größten.",
-    "tip-wf-opp": "Spielt das Gegenteil-Spiel beim Spazierengehen: du sagst heiß, das Kind sagt kalt, so schnell es geht.",
-    "tip-wf-art": "Lernt jedes neue Wort gleich mit seinem Artikel: der Apfel, die Katze, das Haus. Wörter auf -chen sind immer das.",
-    "tip-ra-find": "Lest den Text zusammen laut, dann fragt: Wo steht das? Mit dem Finger auf den Satz zeigen.",
-    "tip-ra-why": "Fragt nach einer Geschichte nach dem Warum und Wie: Warum kam der Fuchs nicht mehr? Das Kind erklärt es mit eigenen Worten.",
-    "tip-ra-think": "Lasst euch einen Titel für eine Geschichte oder eine Buchseite ausdenken. Ein guter Titel sagt, worum es im ganzen Text geht, nicht nur im ersten Satz.",
-    "tip-tg-fill": "Sagt jeden Tag eine Reihe laut auf, vorwärts und rückwärts: 3, 6, 9, 12. Zeigt auf die Tabelle und sagt erst die Zeile, dann die Spalte.",
-    "tip-tg-factor": "Dreht es um: 21 steht in der 7er-Reihe. Zählt in 7er-Schritten bis 21: 7, 14, 21. Das ist 3 mal.",
-    "tip-tg-split": "Schwere Aufgaben sind zwei leichte: 7 · 4 ist 5 · 4 und 2 · 4. Lass dein Kind erst den leichten Teil rechnen, dann zusammenzählen.",
-    "tip-to-read": "Erst die Striche zählen, dann die Punkte. Laut sagen: 4 Striche, das sind 4 Zehner. Dann 7 Punkte, 7 Einer.",
-    "tip-to-num": "Zehner und Einer zusammen sagen: 4 Zehner und 7 Einer sind 47. Dabei auf jede Ziffer zeigen.",
-    "tip-to-draw": "Malt Zahlen auf Papier mit Strichen und Punkten. Fangt mit runden Zahlen wie 30 an, dann 32, dann 38.",
-    "tip-to-gd": "Fragt vor dem Rechnen, welche Ziffer sich ändert: der Zwerg ändert die Einer, der Riese die Zehner. Bei 68 − 5 bleibt die 6, bei 68 − 50 bleibt die 8.",
-    "tip-em-count": "Erst die großen Scheine zählen und nach jedem laut die Summe sagen: 50, 70, 80. Dann die Münzen.",
-    "tip-em-yn": "Erst die Preise zusammenzählen, dann mit dem Geld vergleichen. Fragt: Welche Zahl ist größer? Spielt es zu Hause mit echten Scheinen und Münzen nach.",
-    "tip-em-diff": "Übrig ist Geld minus Preise. Fehlt ist Preise minus Geld. Sagt erst, welches von beiden es ist, dann rechnen.",
-    "tip-wy-name": "Schaut auf den ersten Schritt. Ein voller Zehner dazu ist Zehner zuerst, eine größere runde Zahl dazu und dann etwas zurück ist Fast rund, Zehner plus Zehner ist Stellenweise.",
-    "tip-wy-pick": "Schaut zuerst auf die zweite Zahl. 9 oder 11: die 10 hilft. Eine Ziffer, die mit den Einern unter 10 bleibt: Riesen und Zwerge. Eine Ziffer, die über den Zehner geht: verliebt in den Zehner. Voller Zehner, fast ein Zehner oder kleine Einer: schrittweise, Hilfsaufgabe, stellenweise.",
-    "tip-wy-why": "Sagt den Grund erst in eigenen Worten: Was macht die zweite Zahl leicht? Rund, fast rund oder kleine Einer.",
-    "tip-wy-true": "Schaut auf die Einer der zweiten Zahl. 0 ist ein voller Zehner. 1, 2, 8 und 9 sind fast rund. Dazwischen: Einer zusammenzählen und schauen, ob es über 10 geht.",
-    "tip-wy-fill": "Sagt jeden Schritt laut, bevor ihr ihn schreibt. Der letzte Schritt ist immer die Summe, prüft sie mit einem anderen Weg."
   }
 });
 (function () {
   const t = Loopy.t, num = Loopy.num, $ = (id) => document.getElementById(id);
   // The games, in the same order as the home page. Today's 10 is its own row.
-  const GAMES = [
-    { id: "plus-minus", name: "gPlusMinus", path: "../math/plus-minus/" },
-    { id: "times-share", name: "gTimesShare", path: "../math/times-share/" },
-    { id: "make-10", name: "gMake10", path: "../math/make-10/" },
-    { id: "clock", name: "gClock", path: "../math/what-time-is-it/" },
-    { id: "bigger-smaller", name: "gBiggerSmaller", path: "../math/bigger-or-smaller/" },
-    { id: "pizza-fractions", name: "gPizza", path: "../math/pizza-fractions/" },
-    { id: "coins-change", name: "gCoinsChange", path: "../math/coins-change/" },
-    { id: "equation-balance", name: "gEquation", path: "../math/equation-balance/" },
-    { id: "times-sprint", name: "gTimesSprint", path: "../math/times-sprint/" },
-    { id: "percent-ratio", name: "gPercent", path: "../math/percent-ratio/" },
-    { id: "graphs-data", name: "gGraphs", path: "../math/graphs-data/" },
-    { id: "box-multiply", name: "gBox", path: "../math/box-multiply/" },
-    { id: "step-by-step", name: "gStep", path: "../math/step-by-step/" },
-    { id: "shapes-angles", name: "gShapes", path: "../math/shapes-angles/" },
-    { id: "calendar-dates", name: "gCalendar", path: "../math/calendar-dates/" },
-    { id: "measure-it", name: "gMeasure", path: "../math/measure-it/" },
-    { id: "number-patterns", name: "gPatterns", path: "../math/number-patterns/" },
-    { id: "times-grid", name: "gTimesGrid", path: "../math/times-grid/" },
-    { id: "tens-ones", name: "gTensOnes", path: "../math/tens-ones/" },
-    { id: "enough-money", name: "gEnough", path: "../math/enough-money/" },
-    { id: "which-way", name: "gWhichWay", path: "../math/which-way/" },
-    { id: "class-test", name: "gClassTest", path: "../mix/class-test/" },
-    { id: "sound-spell", name: "gSoundSpell", path: "../languages/sound-spell/" },
-    { id: "word-match", name: "gWordMatch", path: "../languages/word-match/" },
-    { id: "spell-it", name: "gSpellIt", path: "../languages/spell-it/" },
-    { id: "sentence-builder", name: "gSentence", path: "../languages/sentence-builder/" },
-    { id: "spelling-quiz", name: "gSpellQuiz", path: "../languages/spelling-quiz/" },
-    { id: "word-detective", name: "gWordDetective", path: "../languages/word-detective/" },
-    { id: "word-trail", name: "gWordTrail", path: "../languages/word-trail/" },
-    { id: "my-words", name: "gMyWords", path: "../languages/my-words/" },
-    { id: "word-forms", name: "gWordForms", path: "../languages/word-forms/" },
-    { id: "read-answer", name: "gReadAnswer", path: "../languages/read-answer/" },
-    { id: "quick-facts", name: "gQuickFacts", path: "../science/quick-facts/" },
-    { id: "sort-it", name: "gSortIt", path: "../science/sort-it/" },
-    { id: "where-is-it", name: "gWhereIsIt", path: "../geography/where-is-it/" },
-    { id: "flags-capitals", name: "gFlags", path: "../geography/flags-capitals/" },
-    { id: "chess-puzzles", name: "gChess", path: "../brain/chess-puzzles/" },
-    { id: "count-along", name: "gCountAlong", path: "../math/count-along/" },
-    { id: "colours", name: "gColours", path: "../languages/colours/" },
-    { id: "daily-mix", name: "gDailyMix", path: "../mix/daily-mix/" }
-  ];
+  // One game a line: id, name string (after "g"), subject, and the folder when it is not the id.
+  const GAMES = `plus-minus PlusMinus math
+times-share TimesShare math
+make-10 Make10 math
+clock Clock math/what-time-is-it
+bigger-smaller BiggerSmaller math/bigger-or-smaller
+pizza-fractions Pizza math
+coins-change CoinsChange math
+equation-balance Equation math
+times-sprint TimesSprint math
+percent-ratio Percent math
+graphs-data Graphs math
+box-multiply Box math
+step-by-step Step math
+shapes-angles Shapes math
+calendar-dates Calendar math
+measure-it Measure math
+number-lab NumberLab math
+number-patterns Patterns math
+times-grid TimesGrid math
+tens-ones TensOnes math
+enough-money Enough math
+which-way WhichWay math
+class-test ClassTest mix
+sound-spell SoundSpell languages
+word-match WordMatch languages
+spell-it SpellIt languages
+sentence-builder Sentence languages
+spelling-quiz SpellQuiz languages
+word-detective WordDetective languages
+word-trail WordTrail languages
+my-words MyWords languages
+word-forms WordForms languages
+read-answer ReadAnswer languages
+quick-facts QuickFacts science
+sort-it SortIt science
+life-cycles LifeCycles science
+where-is-it WhereIsIt geography
+flags-capitals Flags geography
+chess-puzzles Chess brain
+count-along CountAlong math
+colours Colours languages
+find-shapes FindShapes math
+letters Letters languages
+pairs Pairs brain
+more-or-fewer MoreOrFewer math
+daily-mix DailyMix mix`.split("\n").map(l => {
+    const [id, n, p] = l.split(" ");
+    return { id, name: "g" + n, path: "../" + (p.includes("/") ? p : p + "/" + id) + "/" };
+  });
   // Which game practises a kind of question. Today's 10 and Class Test mix other games, so their misses point to those.
   const MIXES = ["daily-mix", "class-test"];
   const OWNER = { add: "plus-minus", sub: "plus-minus", mul: "times-share", div: "times-share", cl: "clock", ss: "sound-spell", mk: "make-10",
-    bs: "bigger-smaller", pz: "pizza-fractions", cc: "coins-change", wm: "word-match", si: "spell-it", sb: "sentence-builder", qf: "quick-facts", so: "sort-it", wi: "where-is-it", eb: "equation-balance", fc: "flags-capitals", pr: "percent-ratio", gd: "graphs-data", bm: "box-multiply", st: "step-by-step", sq: "spelling-quiz", sh: "shapes-angles", wd: "word-detective", wt: "word-trail", mw: "my-words", cd: "calendar-dates", mi: "measure-it", np: "number-patterns", wf: "word-forms", ra: "read-answer", tg: "times-grid", to: "tens-ones", em: "enough-money", wy: "which-way", cp: "chess-puzzles", ca: "count-along", co: "colours" };
+    bs: "bigger-smaller", pz: "pizza-fractions", cc: "coins-change", wm: "word-match", si: "spell-it", sb: "sentence-builder", qf: "quick-facts", so: "sort-it", lc: "life-cycles", wi: "where-is-it", eb: "equation-balance", fc: "flags-capitals", pr: "percent-ratio", gd: "graphs-data", bm: "box-multiply", st: "step-by-step", sq: "spelling-quiz", sh: "shapes-angles", wd: "word-detective", wt: "word-trail", mw: "my-words", cd: "calendar-dates", mi: "measure-it", nl: "number-lab", np: "number-patterns", wf: "word-forms", ra: "read-answer", tg: "times-grid", to: "tens-ones", em: "enough-money", wy: "which-way", cp: "chess-puzzles", ca: "count-along", co: "colours", fs: "find-shapes", lb: "letters", pa: "pairs", mf: "more-or-fewer" };
   const gameOf = (id) => GAMES.find(g => g.id === id);
   const nameOf = (id) => t(gameOf(id).name);
-  // Weeks start on Monday. Week 0: Monday to today. Week 1: the 7 days before, and so on, back four weeks.
-  const dow = (new Date().getDay() + 6) % 7;
-  const WEEKS = [[], [], [], []];
-  for (let i = 0; i <= dow; i++) WEEKS[0].push(Loopy.dayKey(-i));
-  for (let w = 1; w < 4; w++) for (let i = 1; i <= 7; i++) WEEKS[w].push(Loopy.dayKey(-(dow + 7 * (w - 1) + i)));
+  const WEEKS = Loopy.kinds.weeks();
   const thisWeek = WEEKS[0], lastWeek = WEEKS[1];
 
   // With more than one child, the page is about the child picked above.
@@ -689,37 +365,21 @@ Loopy.addStrings({
     h1.removeAttribute("data-t");
     h1.textContent = t("prHeadingKid", { name: Loopy.kids.label(Loopy.kids.current()) });
   }
+  // A pupil from a class code: their things are also sent, so the note about this browser is not true.
+  if (Loopy.kids.pupil) {
+    const note = document.querySelector('[data-t="prPrivacy"]');
+    note.dataset.t = "prPupil";
+    note.textContent = t("prPupil");
+  }
   let log = Loopy.log.get();
 
-  // Right and wrong on these days, in one game or in all of them.
-  function totals(days, game) {
-    let r = 0, w = 0;
-    days.forEach(d => {
-      const row = log.days[d];
-      if (!row) return;
-      (game ? [game] : Object.keys(row)).forEach(g => { if (row[g]) { r += row[g][0]; w += row[g][1]; } });
-    });
-    return { r, w, n: r + w };
-  }
+  const totals = (days, game) => Loopy.kinds.totals(log, days, game);
   const pct = (c) => c.n ? Math.round(c.r / c.n * 100) : 0;
-  // A plain name for a kind of question, and the line of what to practise.
-  function kindName(k) {
-    const m = /^(mul|div)-(\d+)$/.exec(k);
-    return m ? t("nm-" + m[1], { n: num(+m[2]) }) : t("nm-" + k);
-  }
+  // The plain name of a kind of question (loopy-kinds.js), and the line of what to practise.
+  const kindName = Loopy.kinds.name;
   function kindTip(k) {
-    const m = /^(mul|div)-(\d+)$/.exec(k);
-    return m ? t("tip-" + m[1], { n: num(+m[2]) }) : t("tip-" + k);
-  }
-  // The wrong answers of these days, counted by kind: { kind: { n, games: { game: n } } }, most missed first.
-  function missedBy(days) {
-    const by = {};
-    log.wrong.forEach(x => {
-      if (!days.includes(x.d)) return;
-      const e = by[x.k] = by[x.k] || { k: x.k, n: 0, games: {} };
-      e.n++; e.games[x.g] = (e.games[x.g] || 0) + 1;
-    });
-    return Object.values(by).sort((a, b) => b.n - a.n);
+    const m = /^(mul|div|pa|ca)-(\d+)$/.exec(k);
+    return m ? t("tip-" + m[1], { n: num(+m[2]) }) : t("tip-" + (k.startsWith("mf-") ? "mf" : k.startsWith("co-") ? "co" : k));
   }
   // One line of what to practise: the kind of problem missed most this week, the newest one on a tie.
   function tip(game, week) {
@@ -746,15 +406,14 @@ Loopy.addStrings({
   function levelLine(id, seen) {
     const lv = levelOf(id);
     if (!lv) return null;
-    const rec = seen[id];
-    const p = el("p", "lvl", t("prLevel", { n: num(lv.at + 1), of: num(lv.of), name: lv.name }));
+    const rec = seen[id], p = el("p", "lvl", t("prLevel", { n: num(lv.at + 1), of: num(lv.of), name: lv.name }));
     if (rec && rec[0] === lv.at && rec[1] !== null && rec[1] !== rec[0] && rec[2] >= Loopy.dayKey(-6)) p.append(" ", el("b", "", t(rec[0] > rec[1] ? "prLevelWentUp" : "prLevelEasier")));
     return p;
   }
   function trend(now, before) {
     if (now.n < 5 || before.n < 5) return "";
     const d = pct(now) - pct(before);
-    return d >= 5 ? t("prBetter") : d <= -5 ? t("prWorse") : "";
+    return d >= 5 ? t("prBetter") + " " : d <= -5 ? t("prWorse") + " " : "";
   }
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 
@@ -771,7 +430,7 @@ Loopy.addStrings({
     const chip = (ic, text) => { const s = el("span", "ic-" + ic); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[ic] + "</svg>"; s.append(text); box.appendChild(s); };
     chip("star", stars === 1 ? t("prStar") : t("prStars", { n: num(stars) }));
     if (day.streak) chip("flame", day.streak === 1 ? t("prDay") : t("prDays", { n: day.streak }));
-    if (badge) chip("medal", t("prBadge", { name: badge.name }));
+    if (badge) chip("medal", badge.name);
     const best = Loopy.rewards.bestStreak();
     if (best) chip("trophy", t("prBest", { n: num(best) }));
   }
@@ -781,21 +440,15 @@ Loopy.addStrings({
     const now = totals(thisWeek), before = totals(lastWeek), month = totals([].concat(...WEEKS));
     const big = $("sum-big"), row = $("sum-trend"), bars = $("bars");
     row.textContent = ""; bars.textContent = "";
-    if (!now.n) { big.textContent = t(month.n ? "prSumNone" : "prSumNever"); }
+    if (!now.n) big.textContent = t(month.n ? "prSumNone" : "prSumNever");
     else {
       big.textContent = (now.n === 1 ? t("prSumAnswer") : t("prSumAnswers", { n: num(now.n) })) + " · ";
       big.appendChild(el("b", "", t("prSumRight", { p: num(pct(now)) })));
-    }
-    if (now.n) {
       const d = before.n ? pct(now) - pct(before) : 0;
-      const tr = el("span", d > 0 ? "up" : d < 0 ? "down" : "",
-        !before.n ? t("prNoLast") : d > 0 ? t("prUp", { p: num(pct(before)) }) : d < 0 ? t("prDown", { p: num(pct(before)) }) : t("prSame"));
-      row.appendChild(tr);
-      row.appendChild(el("span", "", t("prDaysPlayed", { p: num(thisWeek.filter(d => log.days[d]).length), n: num(thisWeek.length) })));
+      row.append(el("span", d > 0 ? "up" : d < 0 ? "down" : "", t(!before.n ? "prNoLast" : d > 0 ? "prUp" : d < 0 ? "prDown" : "prSame", { p: num(pct(before)) })), el("span", "", t("prDaysPlayed", { p: num(thisWeek.filter(d => log.days[d]).length), n: num(thisWeek.length) })));
     }
-    bars.setAttribute("aria-label", t("prBarsAria", { list: t("prBarNone") }));
-    if (!month.n) { bars.hidden = true; return; }
-    bars.hidden = false;
+    bars.hidden = !month.n;
+    if (!month.n) return;
     const said = [];
     WEEKS.slice().reverse().forEach(days => {
       const c = totals(days), s = el("span"), bar = el("i");
@@ -807,28 +460,21 @@ Loopy.addStrings({
     bars.setAttribute("aria-label", t("prBarsAria", { list: said.join(", ") }));
   }
 
-  // Practise next: the three kinds missed most this week (last week fills in when this week is short),
-  // each with a button that opens the game that practises it, and one "ready for more" game.
-  // The three kinds missed most this week (last week fills in when this week is short), each with the
-  // game to practise it in: the game it was missed in most; a Today's 10 miss points to the game that owns the kind.
-  // A kind with 10 or more answers this week and 85% or more right is not a weak spot, even with a few misses.
-  const GOOD = 0.85, ENOUGH = 10;
-  const goesWell = (c) => c && c.r + c.w >= ENOUGH && c.r / (c.r + c.w) >= GOOD;
-  // The counts per kind started on 24 Oct 2026. Until every day of the week has them, a kind's count can miss
-  // some of the week's wrong answers; then the count is left out rather than shown wrong.
+  // Practise next: the three weak spots of Loopy.kinds.weak, each with a button that opens the game that
+  // practises it, and one "ready for more" game.
+  // The count of right answers per kind is shown only when it holds all of the week's wrong answers: the counts
+  // per kind started on 24 Oct 2026, and a count with some of the week missing would be wrong.
   const counted = (c, misses) => (c && c.w >= misses ? c : null);
+  // Each with the game to practise it in: the game it was missed in most; a Today's 10 miss points to the game
+  // that owns the kind.
   function weakSpots() {
-    const week = Loopy.log.byKind(thisWeek);
-    const items = missedBy(thisWeek).map(e => ({ ...e, when: "prMissed", c: counted(week[e.k], e.n) })).filter(e => !goesWell(e.c));
-    const seen = new Set(items.map(e => e.k));
-    missedBy(lastWeek).forEach(e => { if (items.length < 3 && !seen.has(e.k)) items.push({ ...e, when: "prMissedLast" }); });
-    return items.slice(0, 3).map(e => {
+    return Loopy.kinds.weak(log, WEEKS).map(e => {
       const by = Object.keys(e.games).sort((a, b) => e.games[b] - e.games[a]);
-      return { ...e, by, game: gameOf(by.find(g => !MIXES.includes(g)) || OWNER[e.k.split("-")[0]]) };
+      return { ...e, when: e.last ? "prMissedLast" : "prMissed", by, game: gameOf(by.find(g => !MIXES.includes(g)) || OWNER[e.k.split("-")[0]]) };
     });
   }
-  // Count Along and Colours have no worksheet, so their misses never go on a practice sheet.
-  const NO_SHEET = ["count-along", "colours"];
+  // The Little games have no worksheet, so their misses never go on a practice sheet.
+  const NO_SHEET = ["count-along", "colours", "find-shapes", "letters", "pairs", "more-or-fewer"];
   const sheetSpots = () => weakSpots().filter(e => !NO_SHEET.includes(e.game.id));
   function next() {
     const box = $("next"), items = weakSpots();
@@ -847,10 +493,10 @@ Loopy.addStrings({
     const ready = GAMES.filter(g => !MIXES.includes(g.id)).map(g => ({ g, c: totals(two, g.id) }))
       .filter(x => x.c.n >= 20 && pct(x.c) >= 90).filter(x => { const lv = levelOf(x.g.id); return !lv || lv.at < lv.of - 1; }).sort((a, b) => b.c.r - a.c.r)[0];
     if (ready) {
-      const row = el("div", "pn"), go = el("a", "go soft", t("prLevelUp"));
+      const row = el("div", "pn"), go = el("a", "go soft", t("prLevelUp")), name = nextLevelName(ready.g.id);
       go.href = ready.g.path + "#practise=harder";
       go.setAttribute("aria-label", t("prLevelUp") + " " + nameOf(ready.g.id));
-      row.append(el("b", "", t("prReady", { game: nameOf(ready.g.id) })), el("small", "", t("prReadyText", { r: num(ready.c.r), n: num(ready.c.n) })), el("span", "how", nextLevelName(ready.g.id) ? t("prReadyNext", { name: nextLevelName(ready.g.id) }) : t("prReadyHow")), go);
+      row.append(el("b", "", t("prReady", { game: nameOf(ready.g.id) })), el("small", "", t("prReadyText", { r: num(ready.c.r), n: num(ready.c.n) })), el("span", "how", name ? t("prReadyNext", { name }) : t("prReadyHow")), go);
       box.appendChild(row);
     }
     if (!box.children.length) box.appendChild(el("p", "muted", t("prNextNone")));
@@ -862,8 +508,8 @@ Loopy.addStrings({
     if (!c.n) { dd.className = "muted"; dd.textContent = t("prNone"); }
     else {
       dd.setAttribute("aria-label", t("prRightAria", { r: num(c.r), w: num(c.w) }));
-      const ok = el("span", "ok", t("prRight", { n: num(c.r) })), no = el("span", "no", t("prWrong", { n: num(c.w) })), bar = el("span", "split"), fill = el("i");
-      ok.setAttribute("aria-hidden", "true"); no.setAttribute("aria-hidden", "true"); bar.setAttribute("aria-hidden", "true");
+      const ok = el("span", "ok", "✓ " + num(c.r)), no = el("span", "no", "✗ " + num(c.w)), bar = el("span", "split"), fill = el("i");
+      [ok, no, bar].forEach(x => x.setAttribute("aria-hidden", "true"));
       fill.style.width = pct(c) + "%";
       bar.appendChild(fill);
       dd.append(ok, no, bar);
@@ -878,18 +524,13 @@ Loopy.addStrings({
     GAMES.forEach(g => {
       const now = totals(thisWeek, g.id), before = totals(lastWeek, g.id);
       if (!now.n && !before.n) { quiet.push(g); return; }
-      const card = el("article", "game"), dl = el("dl", "weeks"), a = el("a", "play", t("prPlay"));
+      const card = el("article", "game"), dl = el("dl", before.n ? "weeks" : "weeks none"), a = el("a", "play", t("prPlay"));
       weekRow(dl, t("prThis"), now);
       weekRow(dl, t("prLast"), before);
-      const tr = trend(now, before);
       a.href = g.path;
       const best = Loopy.rewards.get().best[g.id];
-      card.appendChild(el("h3", "", t(g.name)));
-      const lvl = levelLine(g.id, seen);
-      if (lvl) card.appendChild(lvl);
-      card.appendChild(dl);
-      if (best >= 3) card.appendChild(el("p", "best", t("prGameBest", { n: num(best) })));
-      card.append(el("p", "tip", (tr ? tr + " " : "") + tip(g.id, now)), a);
+      card.append(el("h3", "", t(g.name)), levelLine(g.id, seen) || "", dl, best >= 3 ? el("p", "best", t("prGameBest", { n: num(best) })) : "",
+        el("p", "tip", trend(now, before) + tip(g.id, now)), a);
       box.appendChild(card);
     });
     // Games with no answers in both weeks share one folded line, with a link to each.
@@ -904,8 +545,7 @@ Loopy.addStrings({
   function dayLabel(d) {
     if (d === Loopy.dayKey(0)) return t("prToday");
     if (d === Loopy.dayKey(-1)) return t("prYesterday");
-    const [y, m, day] = d.split("-").map(Number);
-    return new Date(y, m - 1, day).toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-US", { weekday: "short", day: "numeric", month: "short" });
+    return new Date(d + "T12:00").toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-US", { weekday: "short", day: "numeric", month: "short" });
   }
 
   // Wrong answers, grouped by kind. The group missed most this week comes first and starts open.
@@ -923,16 +563,17 @@ Loopy.addStrings({
     all.forEach((g, i) => {
       const li = el("li"), d = el("details", "topic"), s = el("summary"), span = el("span"), c = counted(week[g.k], g.week);
       s.appendChild(el("b", "", kindName(g.k)));
+      const month = g.items.length > g.week ? t("prMonthN", { n: num(g.items.length) }) : "";
       if (c) {
         // Since 24 Oct 2026 the games count right answers per kind too: "7 of 10 right" and a bar.
         const n = c.r + c.w, bar = el("i", "bar"), fill = el("i");
         fill.style.setProperty("--w", Math.round(c.r / n * 100) + "%");
         bar.appendChild(fill);
         span.append(el("b", "", t("prKindOf", { r: num(c.r), n: num(n) })), bar);
-        span.setAttribute("aria-label", t("prKindAria", { r: num(c.r), n: num(n) }) + (g.items.length > g.week ? ", " + t("prMonthN", { n: num(g.items.length) }) : ""));
-        if (g.items.length > g.week) span.appendChild(el("small", "", t("prMonthN", { n: num(g.items.length) })));
+        span.setAttribute("aria-label", t("prKindAria", { r: num(c.r), n: num(n) }) + (month && ", " + month));
+        if (month) span.append(el("small", "", month));
       } else {
-        span.textContent = [g.week ? t("prThisN", { n: num(g.week) }) : "", g.items.length > g.week ? t("prMonthN", { n: num(g.items.length) }) : ""].filter(Boolean).join(" · ");
+        span.textContent = [g.week ? t("prThisN", { n: num(g.week) }) : "", month].filter(Boolean).join(" · ");
       }
       s.appendChild(span);
       d.appendChild(s);
@@ -961,199 +602,23 @@ Loopy.addStrings({
     });
   }
 
-  // The weekly card: who, the week's dates, four numbers, what goes well, what to practise. Shown on tap.
-  function dateText(d, year) {
-    const [y, m, day] = d.split("-").map(Number);
-    return new Date(y, m - 1, day).toLocaleDateString(Loopy.lang === "de" ? "de-DE" : "en-US", year ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "long" });
-  }
-  function week() {
-    const kid = Loopy.kids.current(), now = totals(thisWeek), before = totals(lastWeek), day = Loopy.daily.get();
-    const named = Loopy.kids.list().length > 1 || kid.name;
-    $("week-pic").textContent = kid.pic;
-    $("week-title").textContent = named ? t("prWeekTitle", { name: Loopy.kids.label(kid) }) : t("prWeekTitleNo");
-    $("week-dates").textContent = t("prWeekDates", { a: dateText(thisWeek[thisWeek.length - 1]), b: dateText(thisWeek[0], true) });
-    const stat = $("week-stat");
-    stat.textContent = "";
-    const d = before.n && now.n ? pct(now) - pct(before) : 0;
-    [[num(now.n), t("prStatAnswers")],
-      [num(pct(now)) + "%", d > 0 ? t("prStatRightUp", { p: num(pct(before)) }) : d < 0 ? t("prStatRightDown", { p: num(pct(before)) }) : t("prStatRight")],
-      [num(thisWeek.filter(x => log.days[x]).length), t("prStatDays")],
-      ["⭐ " + num(Loopy.rewards.get().stars), t("prStatStars") + (day.streak ? " · " + (day.streak === 1 ? t("prDay") : t("prDays", { n: day.streak })) : "")]
-    ].forEach(([big, small]) => { const box = el("div"); box.append(el("b", "", big), el("small", "", small)); stat.appendChild(box); });
-    const good = $("week-good"), prac = $("week-prac");
-    good.textContent = ""; prac.textContent = "";
-    GAMES.map(g => ({ g, c: totals(thisWeek, g.id) })).filter(x => x.c.n >= 10).sort((a, b) => pct(b.c) - pct(a.c) || b.c.r - a.c.r).slice(0, 2)
-      .forEach(x => good.appendChild(el("li", "", x.c.w ? t("prMostRight", { game: nameOf(x.g.id), r: num(x.c.r), n: num(x.c.n) }) : t("prAllRight", { game: nameOf(x.g.id) }))));
-    if (!good.children.length) good.appendChild(el("li", "muted", t("prGoodNone")));
-    weakSpots().forEach(e => prac.appendChild(el("li", "", kindName(e.k))));
-    if (!prac.children.length) prac.appendChild(el("li", "muted", t("prPracNone")));
-  }
-  // The real loopy logo on everything that prints: the weekly card and the top of the printed page.
-  $("week-logo").innerHTML = Loopy.logo("logo", "lwc");
+  // The weekly card (share, print) and the practice sheet are in loopy-handout.js. It loads at the first touch
+  // of one of their buttons, so by the click it is usually in and Print still prints from that same tap.
+  const page = { totals, pct, thisWeek, lastWeek, GAMES, gameOf, nameOf, kindName, weakSpots, sheetSpots, log: () => log };
+  let handout = null;
+  const withHandout = (run) => handout ? Promise.resolve(run(handout)) : Loopy.load("handout").then(() => run(handout || (handout = Loopy.handout(page))));
+  [["week-open", "open"], ["sum-print", "print"], ["sheet-btn", "sheet"]].forEach(([id, what]) => {
+    const btn = $(id), early = () => { withHandout(() => {}).catch(() => {}); };
+    btn.addEventListener("pointerdown", early);
+    btn.addEventListener("focus", early);
+    btn.addEventListener("click", () => {
+      const tapped = Date.now();
+      if (handout) handout[what](tapped);
+      else withHandout(h => h[what](tapped)).catch(() => { $("sheet-msg").textContent = t("prSheetFail"); });
+    });
+  });
+  // The real loopy logo on top of the printed page.
   $("print-head").innerHTML = Loopy.logo("logo", "lph");
-  $("week-open").addEventListener("click", () => {
-    week();
-    $("week").hidden = false; $("week-foot").hidden = false; $("week-open").hidden = $("sum-print").hidden = true;
-    $("week").scrollIntoView({ behavior: "smooth", block: "start" });
-    $("week-share").textContent = t(navigator.canShare ? "prSharePic" : "prSavePic");
-    // Make the pictures now, so Share and Print can open the share menu straight from the tap:
-    // phones only allow that right after a tap, and drawing the picture can take longer.
-    pics = { screen: cardPic(false), paper: inApp ? cardPic(true) : null };
-  });
-  // The picture is drawn in the browser (the same code as Report a problem), then shared with the phone's
-  // own share sheet, or saved when the browser cannot share pictures. Nothing leaves the device otherwise.
-  // loopy opened from the home screen icon on iPhone or iPad has no print menu, so Print shares a
-  // black-on-white picture of the card instead; the share menu has Print.
-  const inApp = navigator.standalone === true;
-  let pics = {};
-  function cardPic(paper) {
-    const card = $("week"), r = card.getBoundingClientRect(), copy = card.cloneNode(true);
-    if (paper) copy.classList.add("paper");
-    const job = Loopy.load("report").then(() => Loopy.report.snap(copy, Math.round(r.width) + 32, Math.round(r.height) + 32, paper)).then(url => {
-      if (!url) return null;
-      // The PNG comes back as a data: address; it is turned into a file here (the page may not fetch data: addresses).
-      const bin = atob(url.split(",")[1]), bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return { url, file: new File([bytes], paper ? "loopy-week-print.png" : "loopy-week.png", { type: "image/png" }) };
-    }).catch(() => null);
-    job.then(p => { job.done = p; });
-    return job;
-  }
-  const canShare = p => p && navigator.canShare && navigator.canShare({ files: [p.file] });
-  function share(p, msg, after) {
-    return navigator.share({ files: [p.file], title: $("week-title").textContent })
-      .then(() => { msg.textContent = after; }, e => { if (e && e.name !== "AbortError") throw e; msg.textContent = ""; });
-  }
-  $("week-share").addEventListener("click", () => {
-    if ($("week").hidden) $("week-open").click();
-    const btn = $("week-share"), msg = $("week-msg"), job = pics.screen || (pics.screen = cardPic(false));
-    // Ready: share straight from the tap.
-    if (job.done && canShare(job.done)) { share(job.done, msg, t("prShared")).catch(() => { msg.textContent = t("prNoPic"); }); return; }
-    btn.disabled = true; msg.textContent = t("prMaking");
-    job.then(p => {
-      if (!p) throw new Error("no picture");
-      if (canShare(p)) return share(p, msg, t("prShared"));
-      const a = el("a"); a.href = p.url; a.download = "loopy-week.png"; document.body.appendChild(a); a.click(); a.remove();
-      msg.textContent = t("prSaved");
-    }).catch(() => { msg.textContent = t("prNoPic"); }).then(() => { btn.disabled = false; });
-  });
-  // Print right away, without Share this week first: the card opens and prints in the same tap.
-  $("sum-print").addEventListener("click", () => $("week-print").click());
-  // Print only the card. The card stays the thing to print until the next tap or key on the page:
-  // Safari on iPhone and iPad sends "afterprint" before it draws the page for paper, so undoing it
-  // there printed the whole page instead (and in the dark themes that came out blank).
-  $("week-print").addEventListener("click", () => {
-    if ($("week").hidden) $("week-open").click();
-    const html = document.documentElement, hadSheet = html.classList.contains("loopy-print");
-    html.classList.add("week-print"); html.classList.remove("loopy-print");
-    const back = () => {
-      html.classList.remove("week-print"); if (hadSheet) html.classList.add("loopy-print");
-      ["pointerdown", "keydown"].forEach(k => document.removeEventListener(k, back, true));
-    };
-    ["pointerdown", "keydown"].forEach(k => document.addEventListener(k, back, true));
-    const msg = $("week-msg"), job = pics.paper;
-    if (inApp && job && job.done && canShare(job.done)) {
-      msg.textContent = t("prPickPrint");
-      share(job.done, msg, "").catch(() => { msg.textContent = t("prAppPrint"); });
-      return;
-    }
-    window.print();
-    if (inApp) msg.textContent = t("prAppPrint");
-  });
-  // The practice sheet's print styles (print.css) are added when the sheet is first made. Wait for them,
-  // so the browser does not print before they are there. Then the games' own print rules (gathered
-  // below) go into that stylesheet, so each box looks as on the game's own worksheet.
-  function printStyles() {
-    const l = document.querySelector('link[href$="print.css"]');
-    const loaded = l && !l.sheet ? new Promise(r => { l.addEventListener("load", r); l.addEventListener("error", r); setTimeout(r, 3000); }) : Promise.resolve();
-    return loaded.then(() => {
-      const sheet = l && l.sheet;
-      if (!sheet) return;
-      gameRules.splice(0).forEach(r => { try { sheet.insertRule(r, sheet.cssRules.length); } catch (e) { /* a rule this browser does not know */ } });
-    });
-  }
-  // A game keeps the print look of its boxes (drawings, tables, word lists) in its own page. Those rules
-  // are read from the hidden frame, once per game, and added to print.css (above): its print rules, and
-  // the rules for any class its cells use (a flag's edge, a map). Changing the stylesheet this way is
-  // allowed by the page's security policy; a copied <style> tag would not be.
-  const gameRules = [], rulesOf = new Set();
-  function gatherRules(w, id, cells) {
-    if (rulesOf.has(id)) return;
-    rulesOf.add(id);
-    const classes = new Set();
-    cells.forEach(c => [c, ...c.querySelectorAll("*")].forEach(n => { for (const k of n.classList) classes.add(k); }));
-    const used = new RegExp("\\.(" + [...classes].join("|").replace(/[^\w|-]/g, "") + ")(?![\\w-])");
-    for (const s of w.document.styleSheets) {
-      if (!s.ownerNode || s.ownerNode.tagName !== "STYLE") continue;
-      for (const r of s.cssRules) {
-        if (r.media ? /print/.test(r.media.mediaText) : classes.size && used.test(r.selectorText || "")) gameRules.push(r.cssText);
-      }
-    }
-  }
-
-  // The practice sheet: 20 problems from the weak spots. Each game is opened in a hidden frame with its
-  // practise hint, and its own worksheet maker gives the problems, so they look like the game's worksheet.
-  let sheetItems = [], sheetReady = false, sheetMade = false;
-  function collect(spot, n) {
-    return new Promise(resolve => {
-      const f = el("iframe");
-      f.hidden = true; f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = kindName(spot.k);
-      const done = (items) => { clearTimeout(timer); f.remove(); resolve(items); };
-      const timer = setTimeout(() => done([]), 12000);
-      f.addEventListener("load", () => {
-        try {
-          const w = f.contentWindow, o = w.Loopy && w.Loopy.worksheet && w.Loopy.worksheet.state.opts;
-          // Each cell names its game's layout, so its box on the mixed sheet gets that layout's styles (loopy-sheet.js).
-          const cell = p => { const c = document.adoptNode(o.cell(p)); c.dataset.layout = o.layout || "line"; return c; };
-          const items = o ? o.make(n).slice(0, n).map(p => ({ cell: cell(p), answer: o.answer(p) })) : [];
-          if (o) gatherRules(w, game.id, items.map(x => x.cell));
-          done(items);
-        } catch (e) { done([]); }
-      });
-      // One times table on paper comes from Times Tables Sprint, the game that can pick a single table.
-      const game = /^(mul|div)-\d+$/.test(spot.k) ? gameOf("times-sprint") : spot.game;
-      f.src = game.path + "#practise=" + spot.k;
-      document.body.appendChild(f);
-    });
-  }
-  // Print straight from a tap: phones may ignore a print that comes seconds later. When making the
-  // sheet took too long for that, the button turns into "Print the sheet" for a second tap.
-  function printSheet() {
-    const html = document.documentElement, btn = $("sheet-btn");
-    html.classList.remove("week-print"); html.classList.add("loopy-print");
-    Loopy.sheet.fill(); window.print();
-    sheetMade = false; btn.dataset.t = "prSheet"; btn.textContent = t("prSheet");
-    $("sheet-msg").textContent = inApp ? t("prAppPrint") : "";
-  }
-  $("sheet-btn").addEventListener("click", () => {
-    const btn = $("sheet-btn"), msg = $("sheet-msg"), spots = sheetSpots();
-    if (sheetMade) return printSheet();
-    if (!spots.length) return;
-    const tapped = Date.now();
-    btn.disabled = true; msg.textContent = t("prSheetMaking");
-    const share = spots.length === 1 ? [20] : spots.length === 2 ? [10, 10] : [7, 7, 6];
-    Promise.all(spots.map((s, i) => collect(s, share[i]))).then(parts => {
-      sheetItems = [].concat(...parts);
-      if (!sheetItems.length) throw new Error("no problems");
-      if (!sheetReady) {
-        sheetReady = true;
-        const kid = Loopy.kids.current(), named = Loopy.kids.list().length > 1 || kid.name;
-        Loopy.worksheet({
-          quiet: true, layout: "mixed",
-          title: () => named ? t("prSheetTitleKid", { name: Loopy.kids.label(kid) }) : t("prSheetTitle"),
-          level: () => sheetSpots().map(e => kindName(e.k)).join(" · "),
-          how: () => t("prSheetHow"),
-          make: () => sheetItems, cell: p => p.cell, answer: p => p.answer
-        });
-      }
-      return Promise.all([Loopy.load("sheet"), printStyles()]).then(() => {
-        sheetMade = true;
-        const tap = navigator.userActivation;
-        if (Date.now() - tapped < 4000 && (!tap || tap.isActive)) return printSheet();
-        btn.dataset.t = "prSheetGo"; btn.textContent = t("prSheetGo"); msg.textContent = t("prSheetReady");
-      });
-    }).catch(() => { msg.textContent = t("prSheetFail"); }).then(() => { btn.disabled = false; });
-  });
 
   function render() { log = Loopy.log.get(); chips(); summary(); next(); games(); misses(); $("week-open").hidden = $("sum-print").hidden = !totals(thisWeek).n; }
 

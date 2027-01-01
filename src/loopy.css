@@ -79,7 +79,8 @@
    sets the page padding, the row gap, the card padding, the column width, the big number, the keys, the
    answer buttons and the picture on every screen size. --ans-floor is a floor for answer text that a game sizes
    itself: 0 on phones and tablets, bigger on a laptop or a monitor. --card-zoom and --side-zoom scale a game's own
-   problem picture and its own keyboard or answer list on a laptop or a monitor (1 everywhere else). Widths over 1200px count only in landscape. */
+   problem picture and its own keyboard or answer list on a laptop or a monitor (1 everywhere else, but loopy.js sets --card-zoom for a .play.fit card on a
+   tablet and on a phone on its side, below). Widths over 1200px count only in landscape. */
 /* Safe areas. --safe-top and --safe-bottom are the parts of the screen the phone itself covers: the notch or
    status bar at the top, the home indicator or gesture bar at the bottom. Every one-screen game pads the page by
    them (html padding, body height), and the scrolling pages add --safe-bottom under their last line. In a home
@@ -158,7 +159,7 @@
    or letter tiles take the spare room, up to --ans-max and --key-max (--ans-grow and --key-grow times their size,
    per size class above). What is left after that stays page. In portrait the answers stay at the bottom; when the
    feedback line appears the card grows down into the gap and the buttons give back height, so nothing jumps. In
-   landscape both columns centre on each other. A game whose sum, grid or map sizes itself to the card (Plus and
+   landscape the card fills its column (issue #614, below) and the answers are centred in theirs. A game whose sum, grid or map sizes itself to the card (Plus and
    Minus, Make 10, Word Detective and others) does not use .fit and keeps the full-height card.
    The rows are minmax(auto, 1fr): their natural height is the buttons' own, so the card keeps its room, and they
    stretch only inside a definite height. The cap is a max-height from the row count, which loopy.js writes as
@@ -179,15 +180,15 @@
   .play.fit .letters.kbd { flex: 1 1 auto; min-height: 0; justify-content: flex-end; }
 }
 @media (orientation: landscape) and (min-width: 640px) {
-  .play.fit > .problem-card { height: auto; max-height: 100%; }
   .play.fit > .side, .play.fit > .pick:not([hidden]), .play.fit > .yn:not([hidden]) { height: 100%; justify-content: center; }
   .play.fit > .pad { height: 100%; align-self: center; }
   .play.fit .letters.kbd { flex: 1 1 auto; min-height: 0; justify-content: center; }
 }
-/* Tablets (issue #370): width and height both 600px or more. The card fills all the room on the question side and
+/* Tablets (issue #370: width and height both 600px or more) and a phone on its side (issue #614: landscape, 640px
+   wide or more). The card fills all the room on the question side and
    what is in it grows with it: loopy.js picks the biggest --card-zoom at which the question, picture and feedback
    still fit, and the !important makes that one scale hold after an answer too. The answers keep their own size. */
-@media (min-width: 600px) and (min-height: 600px) {
+@media (min-width: 600px) and (min-height: 600px), (orientation: landscape) and (min-width: 640px) {
   .play.fit > .problem-card > :not(.read-btn) { zoom: var(--card-zoom) !important; }
   .play.fit > .problem-card > .read-btn { zoom: 1 !important; }
   .play.fit > .problem-card { padding-bottom: calc(var(--card-pad) + var(--hint-room, 0px)); }
@@ -196,8 +197,12 @@
   .play.fit > .problem-card { flex: 1 1 auto; }
   .play.fit > .side, .play.fit > .pick, .play.fit > .yn { flex: 0 0 auto; }
 }
-@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) {
+@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape), (orientation: landscape) and (min-width: 640px) {
   .play.fit > .problem-card { height: 100%; max-height: none; }
+}
+/* Only a phone on its side: the explanation never gets smaller than its own size. */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 599px) {
+  .play.fit > .problem-card > .feedback { zoom: max(1, var(--card-zoom)) !important; }
 }
 :root[data-theme="black"] {
   --bg: #0a0a0c; --card: #16161b; --ink: #f5f5f7; --muted: #a1a1ab; --line: #2a2a33; --chip: #23232b; --key: #1c1c22;
@@ -284,6 +289,18 @@
 }
 .age-picker button:disabled { opacity: 0.35; cursor: default; }
 .age-picker button:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+/* With a level stepper next to it (Loopy.levels) the age picker gives up its label's minimum width, so the two share one row;
+   under 400px the label is a little smaller and the round buttons are 32px (44px to tap, through a bigger ::after), so both
+   still fit 360px wide, also at "Age 16+" in German. */
+.controls:has(.level-picker) { column-gap: 8px; }
+.controls:has(.level-picker) .age-picker span { min-width: 0; }
+.level-picker span { white-space: nowrap; }
+@media (max-width: 399px) {
+  .controls:has(.level-picker) .age-picker { gap: 2px; padding: 3px; }
+  .controls:has(.level-picker) .age-picker span { font-size: .9rem; }
+  .controls:has(.level-picker) .age-picker button { width: 32px; height: 32px; }
+  .controls:has(.level-picker) .age-picker button::after { inset: -6px; }
+}
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Who is playing? One chip per child (picture and name), the child playing is filled in.
@@ -370,6 +387,14 @@
 /* Rewards */
 .star-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 999px; padding: 6px 14px 6px 10px; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 2px var(--line); }
 .star-chip svg { width: 22px; height: 22px; fill: var(--c5); }
+/* The ring fills toward the next badge; the small number is the star level (issue #520). Same height as the old 22px star plus 4px. */
+.star-ring { position: relative; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: -2px 2px -2px 0; }
+.star-chip .star-ring svg { width: 15px; height: 15px; }
+.star-chip .star-ring .ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 4; transform: rotate(-90deg); }
+.ring circle { stroke: color-mix(in srgb, var(--c5) 28%, transparent); }
+.ring .ring-fill { stroke: var(--c5); stroke-linecap: round; transition: stroke-dasharray .5s ease; }
+.star-lv::before { content: attr(data-lv); }
+.star-lv { position: absolute; right: -8px; bottom: -7px; min-width: 17px; height: 17px; padding: 0 3px; box-sizing: border-box; border-radius: 999px; background: var(--c1); color: var(--on-accent); font: 700 0.72rem/17px "Lexend", sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--chip); }
 /* On the home page the top-row counter is a link to the My stars shelf: same pill, no underline, 44px tall. */
 a.star-chip { color: inherit; text-decoration: none; min-height: 44px; flex: none; }
 a.star-chip:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
@@ -400,8 +425,6 @@ a.star-chip:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px;
 .shelf-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
 .shelf h2 { margin: 0; font-family: "Fredoka", "Lexend", sans-serif; font-size: 1.5rem; }
 .shelf-next { margin: 0; color: var(--muted); }
-.meter { height: 12px; background: var(--chip); border-radius: 999px; overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--c5); border-radius: 999px; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
 .badge { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
 .badge .medal { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--chip); border: 3px dashed var(--line); }
@@ -462,6 +485,12 @@ button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
 .game-bar.rp-tight .settings-toggle { padding: 0 12px; }
 .game-bar.rp-tight .bar-right { gap: 8px; } /* three same-looking round buttons: 8px keeps a thumb off the neighbour */
 .game-bar.rp-hide .report-toggle { display: none; }
+/* The one-line answer under a game's title (tools/seo.py): for search and AI answers and for a grown-up on a big screen.
+   Phones, tablets and laptops keep the whole screen for the game (at 1180 x 820 Where Is It? lost room for its first-time hint, and at 820 x 1180 a two line German line pushed Times Table Grid's answer out of its card). */
+.about-line { display: none; }
+@media (min-width: 1100px) and (min-height: 900px) {
+  .about-line { display: block; margin: 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+}
 .report-toggle:focus-visible, .report-dialog a:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 .report-dialog { width: min(94vw, 440px); padding: 16px; }
 .report-dialog form { gap: 10px; }
@@ -487,6 +516,19 @@ button, a, label, summary { touch-action: manipulation; -webkit-tap-highlight-co
   .report-part { gap: 8px; }
   .report-pic img { height: 64px; }
   .report-step { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+}
+/* "Save my stars" strip (issue #512): over the top row and the title of a game, off the sum and the keys, once a day; ✕ closes it. */
+.save-strip {
+  position: fixed; z-index: 45; inset: calc(var(--safe-top) + 4px) 0 auto; margin: auto; width: min(94vw, var(--col));
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 6px; padding: 6px 2px 6px 14px; font-size: 0.92rem;
+  border: 3px solid var(--c1); border-radius: 20px; background: var(--card); color: var(--ink); box-shadow: 0 6px 0 var(--c1);
+}
+.save-strip p, .save-strip .kid-note, .save-sheet p { margin: 0; }
+.save-x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.3rem; }
+.save-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+/* Upright screens: the sheet sits at the bottom, where a thumb is. */
+@media (orientation: portrait) {
+  .save-sheet { margin: auto auto 0; width: min(100vw, 560px); max-width: 100vw; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: calc(20px + var(--safe-bottom)); box-shadow: none; }
 }
 .touch-agree { display: flex; gap: 10px; align-items: flex-start; color: var(--ink); font-size: 0.95rem; line-height: 1.35; cursor: pointer; }
 .touch-agree > span { padding-top: 2px; } /* half the 24px box minus half a 0.95rem line: centres the box on the first line of words, not a size-class gap */
@@ -642,12 +684,16 @@ button.next.skip:hover { color: var(--ink) !important; }
 @keyframes hint-bob-up { 50% { transform: translate(-50%, 6px); } }
 .loopy-hint.up { animation-name: hint-bob-up; }
 .loopy-hint.fade { opacity: 0; transition: opacity .6s ease; animation: none; }
+/* No room beside the answers: the hint takes the title row, whose score pills make way for it (opacity, so the
+   row keeps its height and the aria-live score stays read). */
+.hint-top .top > :not(h1) { opacity: 0; }
 /* Short screens: a slimmer bubble, so it can have a row of its own without crowding the card. */
 @media (max-height: 700px) { .loopy-hint { font-size: 1.05rem; padding: 7px 14px; border-radius: 16px; } }
-/* No room for the arrow between the card and the keys: slimmer and without it (place() in loopy.js, spot 6). */
+/* The tight bubble: slimmer and with no arrow (look() in loopy-hint.js). */
 .loopy-hint.tight { font-size: 1.05rem; line-height: 1.2; padding: 4px 14px; border-radius: 14px; animation: none; } /* no bob: there is no room for it */
+.hint-top .loopy-hint { padding: 4px 8px; }
 /* At the card's top edge (spot 3) an arrow would point at the picture, so the bubble has none there either. */
 .loopy-hint.tight::after, .loopy-hint.plain::after { display: none; }
 /* Reduced motion: the cheer, the star chip's bump and the hint stand still. */
-@media (prefers-reduced-motion: reduce) { .loopy-cheer, .loopy-cheer svg, .star-chip.bump, .loopy-hint { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .loopy-cheer, .loopy-cheer svg, .star-chip.bump, .loopy-hint { animation: none; } .ring .ring-fill { transition: none; } }
 @media print { .loopy-hint, .loopy-plus { display: none; } }

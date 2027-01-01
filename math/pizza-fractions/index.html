@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s4sp96bkfPA6Qnxf1zONhLGp61Z5m6mJYw/m45FA1p0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ROuEr5xhrUCdirh52nAPV9XVMnCITJlBsWF6rzjNxU4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-fyr2iyHYOS2QvKIX/s4YdxoRp/35gbARW8SI6SEnQW0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XvB0LN1/7WCrf1NoCQ8Zg8/I+s3iZfOZg9JCa0q18SE='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ROuEr5xhrUCdirh52nAPV9XVMnCITJlBsWF6rzjNxU4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-TR+ug91805ejVbtW/FCOadzkLtWUz6zG0NbIEdCFNJE='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="pzName" data-sfx=" · loopy">Pizza Fractions · loopy</title>
+<title data-de="Pizza-Brüche: Bruchrechnen üben · loopy">Pizza Fractions: learn fractions, free game · loopy</title>
 <meta name="description" content="Pizza Fractions on loopy: name, compare and add fractions with pizzas and bars. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/pizza-fractions/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pizza Fractions · loopy">
+<meta property="og:title" content="Pizza Fractions: learn fractions, free game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/pizza-fractions/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pizza Fractions","url":"https://loopykids.de/math/pizza-fractions/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":11},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Pizza Fractions","url":"https://loopykids.de/math/pizza-fractions/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 6","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":11},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -171,6 +173,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
   .play { flex: 1 1 auto; min-height: 0; }
   .problem-card { flex: 1 1 auto; min-height: 0; overflow: hidden; }
   .feedback { flex: 0 1 auto; min-height: 0; max-height: 6.5em; overflow-y: auto; }
+  /* After a miss the whole reason shows and the picture gives up the room. */
+  .problem-card.bad .feedback { flex: 0 0 auto; max-height: none; }
 }
 /* Landscape: the same one-screen fit, problem on the left, answers on the right. */
 @media (orientation: landscape) and (min-width: 640px) {
@@ -187,6 +191,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 @media (max-height: 700px) and (orientation: portrait) {
   .problem-card { padding: 10px 12px; gap: 4px; }
   .pic { min-height: 60px; }
+  .problem-card.bad .feedback { font-size: 0.86rem; line-height: 1.28; }
 }
 /* After answering on smaller screens, shrink the problem so the picture and the reason have room. */
 @media (max-height: 900px), (max-width: 599px) {
@@ -234,6 +239,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="pizza-fractions"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Pizza-Brüche ist ein kostenloses Mathespiel für Klasse 2 bis 6 (7 bis 11 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Pizza Fractions is a free math game for grades 2 to 6 (ages 7 to 11), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -398,7 +408,7 @@ Loopy.addStrings({
   // The ladder: name with 4 pieces, name with 8, compare, add, then all three mixed with 12 pieces.
   const LADDER = [[0, "name"], [1, "name"], [1, "cmp"], [1, "add"], [2, "mix"]];
   const rung = (l, m) => { const i = LADDER.findIndex(r => r[0] === l && r[1] === m); return i >= 0 ? i : m === "name" ? (l ? 1 : 0) : m === "cmp" ? 2 : m === "add" ? 3 : 4; };
-  Loopy.levels.init({ names: ["pzLv1", "pzLv2", "pzLv3", "pzLv4", "pzLv5"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["pzLv1", "pzLv2", "pzLv3", "pzLv4", "pzLv5"],
     get: () => rung(lv, mode), base: () => rung(levelForAge(age), modeForAge(age)),
     set: (i) => { [lv, mode] = LADDER[i]; store.set("pz.level.a" + age, lv); store.set("pz.mode.a" + age, mode); render(); } });
   let right = 0, tried = 0, streak = 0;
@@ -676,7 +686,8 @@ Loopy.addStrings({
     if (m[1] === "name") p = nameProblem(L, a);
     else if (m[1] === "cmp") { if (a.d === b.d || a.n === b.n || same(a, b) || lcm(a.d, b.d) <= 24) p = { type: "cmp", a, b, kind: "pz-cmp", key: "c" + txt(a) + txt(b) }; }
     else if (L.max > 4 || (a.d !== 3 && b.d !== 3)) p = addProblem(a, b);
-    if (p) p.look = look === "both" ? pick(["pizza", "bar"]) : look;
+    // Again and Show me ask the question on screen once more: it keeps its picture.
+    if (p) p.look = look !== "both" ? look : cur && note(cur) === r ? cur.look : pick(["pizza", "bar"]);
     return p;
   }
 

@@ -11,8 +11,9 @@
 
 ## Before and after
 
-<!-- Only for changes you can see on screen. Delete this section if nothing looks different.
-     Use a phone-size screenshot. Add more rows for other screens. -->
+<!-- Only for changes you can see on screen, or a changed game. Delete this section if nothing looks different and no game changed.
+     Use a phone-size screenshot. Add more rows for other screens.
+     A changed game also gets its short recording here (plugins/loopy/scripts/record.mjs). -->
 
 | Before | After |
 | --- | --- |

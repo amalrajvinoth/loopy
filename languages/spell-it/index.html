@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sBCqAEpALn+ijIQFQtEItxKDyeH8nhdY40Hw0j/Ftkg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RqgtrcHrrRd9ED893vdTyrMe2RiLm5LKoa1mGR1yz6g=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-0YO+yjGu48SJeS/zZ+a9oBncRQ/LaLE6vXKK/maA9kQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-u1VvYjz7xbkJ7pLRNJZU1AJV5OG6BuXqmhe6M+bVDCI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-RqgtrcHrrRd9ED893vdTyrMe2RiLm5LKoa1mGR1yz6g=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-LlqaX6/09fzY9dqqVfag+Lfb7fqSiK8gVQv4bgb3s44='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="siName" data-sfx=" · loopy">Spell It · loopy</title>
+<title data-de="Wörter schreiben: Rechtschreibung üben · loopy">Spell It: spelling practice for kids · loopy</title>
 <meta name="description" content="Spell It on loopy: hear a word and spell it on a letter pad, from 3 letters up to 8. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/spell-it/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Spell It · loopy">
+<meta property="og:title" content="Spell It: spelling practice for kids · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/spell-it/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spell It","url":"https://loopykids.de/languages/spell-it/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":10},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spell It","url":"https://loopykids.de/languages/spell-it/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 5","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":10},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -201,6 +203,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .speak svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .speak:hover { border-color: var(--accent); }
 .speak[hidden] { display: none; }
+.feedback .word u { color: var(--accent); text-decoration-thickness: 0.12em; text-underline-offset: 0.18em; }
 .slots { display: flex; justify-content: center; gap: 0.18em; font-size: clamp(1.9rem, min(10vw, 7dvh), 3.2rem); font-weight: 700; line-height: 1.2; }
 .slots.long { font-size: clamp(1.5rem, min(7vw, 5.5dvh), 2.6rem); }
 .slot { min-width: 1.05em; text-align: center; border-bottom: 0.09em solid var(--line); color: var(--ink); }
@@ -279,6 +282,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="spell-it"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Wörter schreiben ist ein kostenloses Wörterspiel für Klasse 1 bis 5 (6 bis 10 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Spell It is a free word game for grades 1 to 5 (ages 6 to 10), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -366,6 +374,14 @@ function makeProblem(lang, len, avoid) {
   return { pic: w[0], word: w[1], letters, tiles: shuffle([...need, ...extra]), len, key: w[1] };
 }
 
+// The right spelling in three parts: before, from the first to the last letter typed wrong, and after. The
+// hyphens between the letters do not break a line.
+function siParts(letters, typed, shown) {
+  const wrong = letters.map((c, i) => typed[i] === c ? -1 : i).filter(i => i >= 0);
+  const all = letters.map(shown).join("\u2011"), from = wrong[0] * 2, to = wrong[wrong.length - 1] * 2 + 1;
+  return [all.slice(0, from), all.slice(from, to), all.slice(to)];
+}
+
 (function () {
   const $ = (id) => document.getElementById(id);
   const card = $("card"), picEl = $("pic"), slotsEl = $("slots"), revealEl = $("reveal"), lettersEl = $("letters"),
@@ -397,7 +413,7 @@ function makeProblem(lang, len, avoid) {
     if (m) { len = +m[1]; Loopy.log.hint = ""; }
   }
   loadForAge();
-  Loopy.levels.init({ names: ["siL3", "siL4", "siL5", "siL6", "siL7"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["siL3", "siL4", "siL5", "siL6", "siL7"],
     get: () => LENS.indexOf(len), base: () => LENS.indexOf(lenForAge(age)),
     set: (i) => { len = LENS[i]; store.set("si.len.a" + age, len); recent = []; render(); } });
   let right = 0, tried = 0, streak = 0;
@@ -406,12 +422,8 @@ function makeProblem(lang, len, avoid) {
   // Read the word aloud with the browser's own voice, in the language of the words.
   // Nothing is downloaded. If there is no voice for that language, the button hides.
   const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  function voiceFor(lang) {
-    const list = speechSynthesis.getVoices().map(v => ({ v, l: String(v.lang).toLowerCase().replace("_", "-") }));
-    const mine = list.filter(x => x.l === lang || x.l.startsWith(lang + "-"));
-    const best = mine.find(x => x.v.default) || mine.find(x => x.v.localService) || mine[0];
-    return best ? best.v : null;
-  }
+  // loopy picks the voice for every page (no funny or robot voices), so a word sounds the same in each game.
+  function voiceFor(lang) { return Loopy.speech.voice(lang); }
   function voiceOk() {
     if (!canSpeak) return false;
     try { const all = speechSynthesis.getVoices(); return !all.length || !!voiceFor(wordsLang); } catch (e) { return false; }
@@ -419,12 +431,14 @@ function makeProblem(lang, len, avoid) {
   function speak() {
     if (!canSpeak || !current) return;
     try {
-      speechSynthesis.cancel();
+      Loopy.speech.stop();
       const u = new SpeechSynthesisUtterance(current.word);
-      u.lang = wordsLang === "de" ? "de-DE" : "en-US";
       const v = voiceFor(wordsLang);
       if (v) u.voice = v;
+      // The voice and the language must agree, or some phones and Brave play a distorted voice.
+      u.lang = v ? v.lang : (wordsLang === "de" ? "de-DE" : "en-US");
       u.rate = 0.8;
+      u.pitch = 1;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -533,9 +547,15 @@ function makeProblem(lang, len, avoid) {
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    const spelled = current.letters.map(shown).join("\u2011");
-    feedbackEl.appendChild(document.createTextNode(ok ? t("siYes", { w: current.word }) : t("siSpelled", { s: spelled })));
-    if (!ok) reveal();
+    if (ok) feedbackEl.appendChild(document.createTextNode(t("siYes", { w: current.word })));
+    else {
+      // The letters that went wrong are underlined; the words stay the same for screen readers.
+      const [pre, post] = t("siSpelled", { s: "\u0000" }).split("\u0000"), [a, miss, b] = siParts(current.letters, typed, shown);
+      const word = Loopy.el("span", "word", a);
+      word.append(Loopy.el("u", "", miss), b);
+      feedbackEl.append(pre, word, post);
+      reveal();
+    }
     render();
     goBtn.focus({ preventScroll: true });
     if ((!ok || autoRead) && interacted && Loopy.sound.isOn()) speak();

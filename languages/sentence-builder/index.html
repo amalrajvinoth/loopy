@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BMzGjoYwhJmoloi4RjfCR3Q7cLVbDyhNS6SXz1R6A3U='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-sGIIKTK0DfT1wLFplJXE9+LYgf3crgXHeeTCuaxhl74=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-matOerb2sODHhcgSYRxvTaDRZY4/P4AV5jWdEZqmaG8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-91XwmmJviY5ksgopSh4wvTSg2Jc5IqDLVNay+IuBW3g='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-sGIIKTK0DfT1wLFplJXE9+LYgf3crgXHeeTCuaxhl74=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-matOerb2sODHhcgSYRxvTaDRZY4/P4AV5jWdEZqmaG8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="sbName" data-sfx=" · loopy">Sentence Builder · loopy</title>
+<title data-de="Satzbau: Sätze bilden üben · loopy">Sentence Builder: put words in order, free game · loopy</title>
 <meta name="description" content="Sentence Builder on loopy: tap the words in the right order to build a sentence, from 3 words up to 8, with questions and commas. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/sentence-builder/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sentence Builder · loopy">
+<meta property="og:title" content="Sentence Builder: put words in order, free game · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/sentence-builder/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sentence Builder","url":"https://loopykids.de/languages/sentence-builder/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sentence Builder","url":"https://loopykids.de/languages/sentence-builder/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 7","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -236,6 +238,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="sentence-builder"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Satzbau ist ein kostenloses Wörterspiel für Klasse 1 bis 7 (6 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Sentence Builder is a free word game for grades 1 to 7 (ages 6 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -286,7 +293,7 @@ Loopy.addStrings({
     sbL1: "3 words", sbL2: "4 to 5 words", sbL3: "6 words, with questions", sbL4: "7 to 8 words, with a comma",
     sbEraseAria: "Erase the last word",
     sbKbd: "Keyboard works too: 1 to 9 tap a word, Backspace erases, Enter checks.",
-    sbAsk: "Tap the words in the right order.", sbPic: "Picture", sbBoxes: "{n} words",
+    sbAsk: "Make a sentence and tap the words in the right order.", sbPic: "Picture", sbBoxes: "{n} words",
     sbYes: "You built “{s}”.", sbRight: "The sentence is “{s}”.",
     sbCap: "A sentence starts with a capital letter.", sbVerb: "The verb comes right after who does it.",
     sbDot: "The full stop goes at the end.", sbBang: "The exclamation mark goes at the end.", sbQ: "The question mark goes at the end.",
@@ -299,7 +306,7 @@ Loopy.addStrings({
     sbL1: "3 Wörter", sbL2: "4 bis 5 Wörter", sbL3: "6 Wörter, mit Fragen", sbL4: "7 bis 8 Wörter, mit Komma",
     sbEraseAria: "Letztes Wort löschen",
     sbKbd: "Die Tastatur geht auch: 1 bis 9 tippt ein Wort, Rücktaste löscht, Enter prüft.",
-    sbAsk: "Tippe die Wörter in der richtigen Reihenfolge an.", sbPic: "Bild", sbBoxes: "{n} Wörter",
+    sbAsk: "Bilde einen Satz und tippe die Wörter in der richtigen Reihenfolge an.", sbPic: "Bild", sbBoxes: "{n} Wörter",
     sbYes: "Du hast „{s}“ gebaut.", sbRight: "Der Satz heißt „{s}“.",
     sbCap: "Ein Satz beginnt mit einem großen Buchstaben.", sbVerb: "Das Verb steht an zweiter Stelle.",
     sbDot: "Der Punkt kommt ans Ende.", sbBang: "Das Ausrufezeichen kommt ans Ende.", sbQ: "Das Fragezeichen kommt ans Ende.",
@@ -369,7 +376,7 @@ function problemFor(s, level) {
     if (m) { level = +Object.keys(KINDS).find(l => KINDS[l] === m[0]); Loopy.log.hint = ""; }
   }
   loadForAge();
-  Loopy.levels.init({ names: ["sbL1", "sbL2", "sbL3", "sbL4"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["sbL1", "sbL2", "sbL3", "sbL4"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = LEVELS[i]; store.set("sb.level.a" + age, level); recent = []; render(); } });
   let right = 0, tried = 0, streak = 0;

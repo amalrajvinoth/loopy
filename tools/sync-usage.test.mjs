@@ -30,6 +30,11 @@ if (/FROM families$/.test(sql) && /COUNT/.test(sql)) {
 } else if (/FROM stats/.test(sql)) {
   const since = /'(\\d{4}-\\d\\d-\\d\\d)'/.exec(sql)[1];
   results = nights.filter(n => n.day >= since).sort((a, b) => b.day < a.day ? -1 : 1).map(n => ({ day: n.day, families: n.families }));
+} else if (/sqlite_master/.test(sql) && /testers/.test(sql)) {
+  results = process.env.NO_TESTERS_TABLE ? [] : [{ name: "testers" }];
+} else if (/FROM testers/.test(sql)) {
+  if (process.env.TESTERS_FAIL) { process.stderr.write("D1 is down\\n"); process.exit(1); }
+  results = [{ f: "a1b2c3", n: "Anne (friend from work)", a: ${now} - 9 * ${DAY}, s: ${now} - 3600000, e: null }];
 } else if (/sqlite_master/.test(sql)) {
   results = process.env.NO_QUIET_TABLE || process.env.NO_ACCOUNTS_TABLE ? [] : [{ name: "quiet" }];
 } else if (/FROM accounts WHERE id IN \\(SELECT a FROM quiet\\)/.test(sql)) {
@@ -107,6 +112,9 @@ ok(/Families on the sync server: 3/.test(r), "families script counts 3");
 ok(/^a1b2c3 .*today .*2 KB$/m.test(r) && /^0a0b0c .*40 days .*1 KB$/m.test(r), "one row per family with handle, ago and size");
 ok(/Saved today: 1\nSaved this week: 1\nSaved this month: 0\nLonger ago: 1/.test(r), "buckets");
 ok(/Stay in touch list: 3\. These are personal.*\n  de .*one@example\.com  \(checked: signed in with Google\)\n  en .*three@example\.com  \(checked: signed in with Google\) \(no more news\)\n  en .*two@example\.com\n/.test(r), "one line per email: accounts first, marked checked, a typed row with the same email not listed twice");
+ok(/Test families: 1 .*\n  a1b2c3  seen today +no end +Anne \(friend from work\)\n/.test(r), "test families at the end: handle, last seen, end and name");
+ok(!/Test families/.test(run("tools/sync-families.mjs", { NO_TESTERS_TABLE: "1" })), "no testers table yet: no test families part, no warning");
+ok(/Warning: could not read the test families/.test(run("tools/sync-families.mjs", { TESTERS_FAIL: "1" })), "a failed testers query is a warning, never an empty list");
 r = run("tools/sync-families.mjs", { QUIET_FAILS: "1" });
 ok(/Warning: could not read who wants no more news/.test(r) && (r.match(/\(news state unknown\)/g) || []).length === 2 && !/\(no more news\)/.test(r), "a failed quiet query is a warning and unknown, never an empty list");
 r = run("tools/sync-families.mjs", { NO_QUIET_TABLE: "1" });

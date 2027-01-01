@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kiLYkSefHoh6o1znXKRZ6hwMcI+yOgPo0TXt1j5F6Jg='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-pP8JpoJEBBd4JHDclTsHXtqQXDW6BogHY6py9HUMioo='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Vu6dWWFGCZ/ncWgwUc2uM3bwTah0blO8uiuOj2UulJE='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-pP8JpoJEBBd4JHDclTsHXtqQXDW6BogHY6py9HUMioo='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="tsName" data-sfx=" · loopy">Times and Share · loopy</title>
+<title data-de="Mal und Teilen: Einmaleins und Division · loopy">Times and Share: times tables and division game · loopy</title>
 <meta name="description" content="Times and Share on loopy: times tables with dots to count, and sharing into equal groups. Free practice for kids that grows with age. English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/times-share/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Times and Share · loopy">
+<meta property="og:title" content="Times and Share: times tables and division game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/times-share/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Times and Share","url":"https://loopykids.de/math/times-share/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Times and Share","url":"https://loopykids.de/math/times-share/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 10","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -242,6 +244,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="times-share"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Mal und Teilen ist ein kostenloses Mathespiel für Klasse 1 bis 10 (6 bis 16 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Times and Share is a free math game for grades 1 to 10 (ages 6 to 16), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -432,7 +439,7 @@ function explain(p) {
     dotsBox.disabled = level.kind !== "facts";
   }
   loadForAge();
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({ names: LADDER.map(l => () => t(l.note).replace(/\.$/, "")),
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(), names: LADDER.map(l => () => t(l.note).replace(/\.$/, "")),
     get: () => rung, base: () => rungForAge(age),
     set: (i) => { rung = i; level = LADDER[i]; store.set("ts.lv.a" + age, i); showLevel(); render(); } });
 

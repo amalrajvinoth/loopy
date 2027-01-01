@@ -15,7 +15,7 @@ Read the task (the issue, its comments and the plan it links), `AGENTS.md`, `DES
 Return, in plain short sentences:
 1. The goal in one line.
 2. The files to change, one line each. Mark `src/` files (they need `tools/build.py`) and the shared lists other pull requests also change (`Loopy.GAMES`, the home GAMES list, the progress page, RELEASES.md).
-3. The approach in at most six steps. A new game starts with the `new-game` skill.
+3. The approach in at most six steps. A new game starts with the `new-game` skill. Name what already does part of the job (a helper in `src/`, a browser feature) before you plan new code.
 4. The risks: saved data (a changed key or format needs a migration), German, the eight screen sizes, the size budgets, the page policies, outside requests.
 5. What only the owner may do: a merge that deploys `sync/` or changes a live table, a secret, a repo setting.
 6. The checks by name, and a "Done when" list that a script or a screenshot can prove.

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-psjrHpzyVHi7smmWxmWZk2Yr/sXFjcmaNieT/lqKog4='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-bQpUtARxM3xCqmDUQTafvoINb67NNcHb/eLbwapWmdE='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GGhdnVALyOjYERujuxzrzGCmfo0MYIAfd7XDIbF6CQ8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-bQpUtARxM3xCqmDUQTafvoINb67NNcHb/eLbwapWmdE='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="ccName" data-sfx=" · loopy">Coins and Change · loopy</title>
+<title data-de="Münzen und Wechselgeld: Rechnen mit Geld · loopy">Coins and Change: learn to count money, free game · loopy</title>
 <meta name="description" content="Coins and Change on loopy: count coins and notes, then give change, in euros, pounds or dollars. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/coins-change/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Coins and Change · loopy">
+<meta property="og:title" content="Coins and Change: learn to count money, free game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/coins-change/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Coins and Change","url":"https://loopykids.de/math/coins-change/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Coins and Change","url":"https://loopykids.de/math/coins-change/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 7","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -269,6 +271,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="coins-change"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Münzen und Wechselgeld ist ein kostenloses Mathespiel für Klasse 1 bis 7 (6 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Coins and Change is a free math game for grades 1 to 7 (ages 6 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -580,7 +587,7 @@ function tagSvg(c, cur, px) {
     if (m) { lv = { small: "small", count: "count", ch10: "easy", ch: "change" }[m[1]]; Loopy.log.hint = ""; }
   }
   loadForAge();
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({ names: ["ccLvSmall", "ccLvCount", "ccLvEasy", "ccLvChange", "ccLvBig"],
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(), names: ["ccLvSmall", "ccLvCount", "ccLvEasy", "ccLvChange", "ccLvBig"],
     get: () => LEVELS.indexOf(lv), base: () => LEVELS.indexOf(levelForAge(age)),
     set: (i) => { lv = LEVELS[i]; store.set("cc.lv.a" + age, lv); recent = []; render(); } });
 

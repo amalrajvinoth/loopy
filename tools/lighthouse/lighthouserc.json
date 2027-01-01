@@ -1,5 +1,5 @@
 {
-  "//": "Lighthouse on every pull request (checks.yml, job lighthouse): the pages a change touches, served by serve.mjs with gzip, scored the way a phone on slow data sees them, three runs and the median (one run on a shared runner swings by five points). The budgets below turn the run red, except the size line: Lighthouse counts everything a page loads (headers, icon, manifest and the lazy parts too), so it warns in the log, and `python3 tools/review.py --budget` is the 100 KB gate (the progress page is 101 KB by Lighthouse's count, 96 KB by review.py's). The monthly run on the live site is lighthouse.yml. SEO is scored on every page except the progress page, which says noindex on purpose (a child's own page), so Lighthouse cannot call it crawlable.",
+  "//": "Lighthouse on every pull request (checks.yml, job lighthouse): the pages a change touches, served by serve.mjs with gzip, scored the way a phone on slow data sees them, three runs and the median (one run on a shared runner swings by five points). The budgets below turn the run red, except the size line: Lighthouse counts everything a page loads (headers, icon, manifest and the lazy parts too), so it warns in the log, and `python3 tools/review.py --budget` is the 100 KB gate (the progress page is 101 KB by Lighthouse's count, 96 KB by review.py's). The monthly run on the live site is lighthouse.yml. SEO is scored on every page except the progress and class pages, which say noindex on purpose (a child's own page, and a page not open yet), so Lighthouse cannot call it crawlable.",
   "ci": {
     "collect": {
       "numberOfRuns": 3,
@@ -53,7 +53,7 @@
           }
         },
         {
-          "matchingUrlPattern": "^(?!.*/progress/).*$",
+          "matchingUrlPattern": "^(?!.*/(progress|class)/).*$",
           "aggregationMethod": "median",
           "assertions": {
             "categories:seo": [

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WaAum714rwNBL2SnitQpzkGR1Druz7iIZDKePWNhEsI='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-HS7a9iq1cQCGjjxRQrUhJS1MpjKfK7UBdwfVL8XIOXQ=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-oq0hH1DTW0aEZQykTxKgdRvMhF++tkxY6cz3gnZUMxg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/LoDc9IObQ1hW+iE3Jh3H37ski9rqJ7ARViAgDNyMxs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-HS7a9iq1cQCGjjxRQrUhJS1MpjKfK7UBdwfVL8XIOXQ=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-oq0hH1DTW0aEZQykTxKgdRvMhF++tkxY6cz3gnZUMxg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="cdName" data-sfx=" · loopy">Calendar and Dates · loopy</title>
+<title data-de="Kalender und Datum: Wochentage und Monate · loopy">Calendar and Dates: days, weeks and months game · loopy</title>
 <meta name="description" content="Calendar and Dates on loopy: the days of the week, a month grid, counting days and weeks, months and seasons. Free practice for ages 6 to 11, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/calendar-dates/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Calendar and Dates · loopy">
+<meta property="og:title" content="Calendar and Dates: days, weeks and months game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/calendar-dates/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calendar and Dates","url":"https://loopykids.de/math/calendar-dates/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":11},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calendar and Dates","url":"https://loopykids.de/math/calendar-dates/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 6","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":11},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -241,6 +243,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="calendar-dates"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Kalender und Datum ist ein kostenloses Mathespiel für Klasse 1 bis 6 (6 bis 11 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Calendar and Dates is a free math game for grades 1 to 6 (ages 6 to 11), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -378,7 +385,7 @@ Loopy.addStrings({
   const levelForAge = (a) => a <= 6 ? 1 : a <= 8 ? 2 : a === 9 ? 3 : 4;
   function loadForAge() { level = store.get("cd.level.a" + age, levelForAge(age), [1, 2, 3, 4]); }
   loadForAge();
-  Loopy.levels.init({ names: ["cdL1", "cdL2", "cdL3", "cdL4"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["cdL1", "cdL2", "cdL3", "cdL4"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("cd.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;
@@ -434,13 +441,14 @@ Loopy.addStrings({
       if (!inRange(dow, 0, 6) || !inRange(k, 0, 3)) return null;
       const first = 1 + (dow - f + 7) % 7, d = first + 7 * k;
       if (d > n) return fx ? null : makeGrid();
-      const a = nthA(d), wrong = others([first, first + 7, first + 14, first + 21, first + 28].filter(x => x <= n && x !== d).map(nthA).concat([nthA(d + 1), nthA(d - 1)].filter(x => x !== nthA(0))), a, 3);
+      const a = nthA(d), wrong = others([first, first + 7, first + 14, first + 21, first + 28, d + 1, d - 1].filter(x => x > 0 && x <= n && x !== d).map(nthA), a, 3);
       return problem("grid", "g:nth:" + m + ":" + dow + ":" + k, t("cdNth", { n: NTHS[k], d: DAYS[dow], m: MONTHS[m] }), a, wrong, t("cdNthWhy", { d: DAYS[dow], n: NTHS[k], a }), { month: m });
     }
     const d = fx ? fx.n[1] : 1 + randInt(n - 10), k = fx ? fx.n[2] : 2 + randInt(9), e = d + k;
     if (!inRange(d, 1, n) || !inRange(k, 1, 10) || e > n) return null;
     const a = dayDate(dowOf(e), e);
-    const wrong = others([dayDate(dowOf(e), e + 1), dayDate(dowOf(e - 1), e - 1), dayDate((dowOf(e) + 1) % 7, e), dayDate(dowOf(e + 1), e + 1), dayDate((dowOf(e) + 6) % 7, e)].filter(x => x !== a), a, 3);
+    const next = e < n ? [dayDate(dowOf(e), e + 1), dayDate(dowOf(e + 1), e + 1)] : []; // no "Friday 32" at the end of the month
+    const wrong = others([...next, dayDate(dowOf(e - 1), e - 1), dayDate((dowOf(e) + 1) % 7, e), dayDate((dowOf(e) + 6) % 7, e)], a, 3);
     return problem("grid", "g:in:" + m + ":" + d + ":" + k, t("cdInDays", { d: dayDateQ(dowOf(d), d), n: k }), a, wrong, t("cdInDaysWhy", { d: nth(d), n: k, a }), { month: m, mark: d });
   }
   // Level 3: counting days and weeks.
@@ -467,7 +475,7 @@ Loopy.addStrings({
       if (!inRange(m, 0, 11)) return null;
       const n = daysIn(m), w = fx ? fn[2] : 1 + randInt(3), d = fx ? fn[1] : 1 + randInt(n - 7 * w), e = d + 7 * w;
       if (!inRange(w, 1, 3) || !inRange(d, 1, n) || e > n) return null;
-      return problem("count", "c:inweeks:" + m + ":" + d + ":" + w, t("cdInWeeks", { d: nth(d), w, ...units(w) }), nthA(e), others([nthA(e + 1), nthA(e - 1), nthA(d + w), nthA(e + 7), nthA(e - 7)].filter(x => x !== nthA(0)), nthA(e), 3), t("cdInWeeksWhy", { w, n: 7 * w, d: nth(d), a: nth(e), ...units(w) }), { month: m, mark: d });
+      return problem("count", "c:inweeks:" + m + ":" + d + ":" + w, t("cdInWeeks", { d: nth(d), w, ...units(w) }), nthA(e), others([e + 1, e - 1, d + w, e + 7, e - 7].filter(x => x > 0 && x <= n).map(nthA), nthA(e), 3), t("cdInWeeksWhy", { w, n: 7 * w, d: nth(d), a: nth(e), ...units(w) }), { month: m, mark: d });
     }
     const d = fx ? fn[0] : randInt(7), n = fx ? fn[1] : 8 + randInt(13);
     if (!inRange(d, 0, 6) || !inRange(n, 1, 30)) return null;

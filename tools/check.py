@@ -86,10 +86,20 @@ CHECKS = [
      "Run python3 tools/build.py. Never hand-edit the policy line.", "Page security policy out of date"),
     ("outside", f"{PY} tools/check_external.py", "nothing loads from another website", ALWAYS, [],
      "Put the file in the repo or remove it. loopy makes no outside requests.", "Something loads from outside"),
+    ("site-files", f"{PY} tools/site.py --check", "only the files visitors need go live", ALWAYS, [],
+     "A page needs the file? Add it to EXTRA in tools/site.py. Only for people working on loopy? Add it to DEV_NAMES / DEV_TYPES.",
+     "A file is on no deploy list"),
     ("guide-pages", f"{PY} tools/guide_check.py", "every game has a guide page, in English and German", ALWAYS, [],
      "Add the missing guide page in both languages.", "Guide page missing for a game"),
     ("review", f"{PY} tools/review.py", "the loopy rules, saved data, sizes and docs, against main", ALWAYS, [],
      "A `must` this change added must be fixed. `docs` rows are docs the change may have missed.", 'review.py "must"'),
+    ("plain-words", f"{PY} tools/plain_words.py --self-test && {PY} tools/plain_words.py",
+     "every new or changed on-screen sentence is short: 20 words for a child, 30 on grown-up pages, in English and German", ALWAYS, [],
+     "Split the sentence. When a long one is the point, a line `Long text: <why>` in the pull request body allows it. "
+     "`python3 tools/plain_words.py --report` shows reading ease per page.", "Plain words check is red"),
+    ("rubrics", f"{PY} tools/rubric_stats.py --self-test", "the rubric shuffle test does its sums right and every rubric in tools/rubrics/ is well formed",
+     paths(r"^tools/(rubric_stats\.py | rubrics/)"), [],
+     "A wrong sum would trust a rubric question that measures nothing. Fix the sum, never the test.", "Rubric self-test fails"),
     ("budget", f"{PY} tools/review.py --budget", "the size budgets: 100 KB a page, loopy.js and loopy.css grow by at most 2 KB", ALWAYS, [],
      "Make it smaller. When the growth is the point, a line `Size budget: <why>` in the pull request body allows it.",
      "Size budget is red"),
@@ -104,6 +114,9 @@ CHECKS = [
      "See sync/README.md.", "Family sync fails"),
     ("sync-usage", "node tools/sync-usage.test.mjs", "the Monday usage report prints counts only", ALWAYS, [],
      "The issue and the log are public: counts only.", "Family sync usage job is red"),
+    ("show-me", "node tools/show.test.mjs", "Show me's pictures and sentences have the right numbers, for every question that gets the button",
+     paths(r"^(src/loopy-(show|again)\.js | tools/show\.test\.mjs)"), [],
+     "A wrong number teaches the wrong sum. Fix src/loopy-show.js, never the test.", "Show me numbers are wrong"),
     ("chess", "node tools/chess/build.mjs --check", "every chess puzzle plays through with the game's own rules, and its files are current",
      paths(r"^(brain/chess-puzzles/ | tools/chess/)"), [],
      "A puzzle that no longer plays means the rules in the page changed: fix the rules, never drop the check.", "Chess puzzles check fails"),
@@ -130,6 +143,8 @@ CHECKS = [
      "Picture test is red"),
     ("fit", "node tools/e2e/fit.mjs", "every game fits the eight screen sizes in English and German: no scroll, nothing cut off (GAME=<id> SIZE=360x640 LANG=de for one)", SITE,
      BROWSER, "Fix the page's layout with the size-class variables in src/loopy.css, never the test.", "Fit test: a game is cut off at a size"),
+    ("german", "node tools/e2e/german.mjs", "no English left on a game page in German, and the loopy logo on every worksheet (GAME=<id> for one)", SITE,
+     BROWSER, "Give the text its German words (Loopy.addStrings, data-t) or the sheet its Loopy.logo(). Never loosen the test.", "German test: English on a German page, or a worksheet without the logo"),
     ("retry", "node tools/e2e/retry.mjs", "Try again in every game: a mistake comes back until it is fixed", SITE, BROWSER,
      "Make the game's rebuild accept every question it makes. Never loosen the test.", "Try again test: the missed question does not come first"),
     ("levels", "node tools/e2e/levels.mjs", "levels follow the child: up when ready, kept over the birthday", SITE, BROWSER,
@@ -141,17 +156,21 @@ CHECKS = [
     ("hello", "node tools/e2e/hello.mjs", "the first visit: the welcome sheet once, the family code row until a code is set",
      SITE, BROWSER,
      "A test that starts with an empty browser must set loopy.hello.", "First visit test fails"),
-    ("little", "node tools/e2e/little.mjs", "Little mode: the picture home for ages 3 and 4, the grown-up gate, and Count Along and Colours at the eight sizes in English and German",
+    ("little", "node tools/e2e/little.mjs", "Little mode: the picture home for ages 3 to 5, the grown-up gate, the six Little games, Break time and the front door /little/ (a new device asks the age, any other changes nothing), at the eight sizes in English and German",
      SITE, BROWSER, "A child who cannot read must never meet the normal page, and every tap is 64px or more. A test that starts with an empty browser must set loopy.hello.",
      "Little mode test fails"),
     ("taskbar", "node tools/e2e/taskbar.mjs", "every game as a home screen app: nothing under a phone's or tablet's bottom bar",
      SITE, BROWSER, "Read var(--safe-bottom) from src/loopy.css, never raw env().", "Taskbar test fails"),
-    ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a card asks a grown-up to sign in (every 5 answers): Not now always works, nothing breaks anywhere else",
+    ("gate", "node tools/e2e/gate.mjs", "on loopykids.de a \"Save my stars\" strip shows at most once a day and never stops play (hard mode: the sign-in card), nothing breaks anywhere else",
      SITE, BROWSER, "A child is never stuck on the soft card. Never loosen the test; change the switch in src/loopy.js only on purpose.", "Sign-in card test fails"),
+    ("move", "node tools/e2e/move.mjs", "a stars link (?to= and #load=) asks once, loads the stars and opens the same game; Not now loads nothing",
+     SITE, BROWSER, "A child's stars are never left behind. Never loosen the test.", "Move test fails"),
     ("offline", "node tools/e2e/offline.mjs", "after an update the offline copy saves the new pages, never an old one",
      SITE, BROWSER, "See the recipe.", "Offline copy keeps an old page"),
     ("sync", "node tools/e2e/sync.mjs", "Family sync keeps two devices in step and sends nothing when off; Report a problem sends only when Send is tapped",
      SITE, BROWSER, "See sync/README.md.", "Family sync fails"),
+    ("class", "node tools/e2e/class.mjs", "class codes: a pupil joins, plays and says I'm done; nothing of the family is touched and no star is lost",
+     SITE, BROWSER, "A star is never lost and nothing of the pupil stays on the device. Never loosen the test.", "Class codes test fails"),
     ("guide", f"npm run build --prefix guide-src && {PY} tools/csp.py --check && {PY} tools/check_external.py && node guide-src/scripts/check.mjs",
      "the guide builds; its policies, links, search and accessibility are right",
      GUIDE_JOB, GUIDE, "When a game looks different, also run npm run screens --prefix guide-src and commit the pictures.",
@@ -162,7 +181,7 @@ CHECKS = [
      "Look for layout that leans on dvh, :has(), dialogs, speech or audio.", "A browser test is red in WebKit only"),
 ]
 ENV = {"pictures": {"ENGINE": "pinned"}, "a11y-webkit": {"ENGINE": "webkit"}, "play-webkit": {"ENGINE": "webkit"}}
-SLOW = {"a11y", "play", "fit", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "guide", "a11y-webkit", "play-webkit"}
+SLOW = {"a11y", "play", "fit", "german", "pictures", "retry", "levels", "switch", "hello", "little", "taskbar", "gate", "offline", "sync", "class", "guide", "a11y-webkit", "play-webkit"}
 
 
 # A browser test says this when its browser is not on the machine; the line after "Run:" installs it.
@@ -213,7 +232,8 @@ def musts_on_base(base):
 
 
 # The browser tests that test only the pages a change touches, and the key of tools/ci_changes.py that says which.
-SCOPED = {"a11y": "a11y", "play": "play", "pictures": "pictures", "retry": "retry", "a11y-webkit": "a11y", "play-webkit": "play", "fit": "play"}
+SCOPED = {"a11y": "a11y", "play": "play", "pictures": "pictures", "retry": "retry", "a11y-webkit": "a11y", "play-webkit": "play", "fit": "play", "german": "play",
+          "taskbar": "taskbar"}
 
 
 def wanted(check, changed, ci):
@@ -322,7 +342,7 @@ def main(argv):
             print(f"-  {name}: not run here. Get it with: {how}", flush=True)
             continue
         began = time.time()
-        p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, env={**os.environ, **env})
+        p = subprocess.run(cmd, shell=True, cwd=ROOT, capture_output=True, text=True, env={**os.environ, "CHECK_BASE": base, **env})
         took = f"{time.time() - began:.0f}s"
         if p.returncode == 0:
             passed.append(name)

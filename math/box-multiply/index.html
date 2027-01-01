@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EI/rOkZXFhdlpEZ52AUrJu1sbzw8Tyi4/GKQJ/Lfh1o='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-87zjEkVsrzwPoAbSDoN/ZnW0StRKiyidSvqU1E5sMok=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-/+SNdVCrzG/ooleFrbRN0kaSq7M7xJixN2mgJHbzqzY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CzPXcdVh47GCf2WzLNSw8ZpzCHlau7VohEYyQGu5sIU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-87zjEkVsrzwPoAbSDoN/ZnW0StRKiyidSvqU1E5sMok=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-/+SNdVCrzG/ooleFrbRN0kaSq7M7xJixN2mgJHbzqzY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="bmName" data-sfx=" · loopy">Box Multiplication · loopy</title>
+<title data-de="Malkreuz: große Zahlen malnehmen · loopy">Box Multiplication: the grid method, free game · loopy</title>
 <meta name="description" content="Box Multiplication on loopy: learn the grid method step by step. Split 23 × 14 into 20 + 3 and 10 + 4, fill each box, then add them up. Free practice for ages 7 to 12, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/box-multiply/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Box Multiplication · loopy">
+<meta property="og:title" content="Box Multiplication: the grid method, free game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/box-multiply/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Box Multiplication","url":"https://loopykids.de/math/box-multiply/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Box Multiplication","url":"https://loopykids.de/math/box-multiply/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 7","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -262,6 +264,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="box-multiply"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Malkreuz ist ein kostenloses Mathespiel für Klasse 2 bis 7 (7 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Box Multiplication is a free math game for grades 2 to 7 (ages 7 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -426,7 +433,7 @@ function hint(p, bx) {
     if (m) { lv = KINDS.indexOf(m[1]); Loopy.log.hint = ""; }
   }
   loadForAge();
-  Loopy.levels.init({ names: LEVELS.map((l, i) => "bmLv" + i),
+  Loopy.levels.init({ fresh: () => newRound(), names: LEVELS.map((l, i) => "bmLv" + i),
     get: () => lv, base: () => levelForAge(age),
     set: (i) => { lv = i; store.set("bm.level.a" + age, lv); recent = []; render(); } });
 
@@ -524,6 +531,8 @@ function hint(p, bx) {
   // A long hint on a small screen: shorter boxes until the feedback line fits the card.
   function fit() {
     card.classList.remove("tight", "tighter");
+    // A phone on its side: measured at the card's own size (issue #614); loopy.js then picks the zoom again.
+    if (matchMedia("(orientation: landscape) and (max-height: 599px)").matches) card.style.setProperty("--card-zoom", 1);
     const over = () => feedbackEl.scrollHeight > feedbackEl.clientHeight + 1;
     if (over()) card.classList.add("tight");
     if (over()) card.classList.add("tighter");
@@ -542,9 +551,10 @@ function hint(p, bx) {
   }
 
   function newRound() {
+    const last = current && current.key;
     current = Loopy.retry.fresh(GAME, recent, () => makeProblem(lv), rebuild, 12);
-    // Quick: one of the boxes or the total is empty; the total a third of the time.
-    step = mode === "quick" ? (Math.random() < 0.34 ? current.boxes.length : randInt(0, current.boxes.length - 1)) : 0;
+    // Quick: one of the boxes or the total is empty; the total a third of the time. The same sum again (Again) keeps it.
+    step = mode !== "quick" ? 0 : current.key === last ? step : Math.random() < 0.34 ? current.boxes.length : randInt(0, current.boxes.length - 1);
     typed = ""; tries = 0; missed = false; done = false; shaken = false;
     Loopy.sum($("q"), sumText(current));
     card.classList.remove("good", "bad");

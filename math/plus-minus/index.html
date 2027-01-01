@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gB3O9blgJmqFlxpwe5UA4h2N0r954SHeUPmy1M9i3kY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-aIVC7NC+rTOxLcL79AO8WlBT/AiZ+uU7ZPC2VlnwFWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IfH+9j29u9DzCfu6+DI45GYM9h/Q9Vb9JGQiVmFtEkk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-aIVC7NC+rTOxLcL79AO8WlBT/AiZ+uU7ZPC2VlnwFWk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="pmName" data-sfx=" · loopy">Plus and Minus · loopy</title>
+<title data-de="Plus und Minus: Rechnen üben · loopy">Plus and Minus: free adding and taking away · loopy</title>
 <meta name="description" content="Plus and Minus on loopy: free adding and taking away practice for kids, with sums on a big number pad that grow with the child's age. English and German, no ads.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/plus-minus/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Plus and Minus · loopy">
+<meta property="og:title" content="Plus and Minus: free adding and taking away · loopy">
 <meta property="og:url" content="https://loopykids.de/math/plus-minus/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Plus and Minus","url":"https://loopykids.de/math/plus-minus/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Plus and Minus","url":"https://loopykids.de/math/plus-minus/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 10","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -228,6 +230,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="plus-minus"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Plus und Minus ist ein kostenloses Mathespiel für die Vorschule bis Klasse 10 (5 bis 16 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Plus and Minus is a free math game for preschool to grade 10 (ages 5 to 16), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -284,7 +291,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 <script>
 Loopy.addStrings({
   en: {
-    pmName: "Plus and Minus", pmTitle: "Plus and Minus to {max}", pmUpTo: "Up to {n}", pmLvCarry: "Up to {n} with carrying",
+    pmTitle: "Plus and Minus to {max}", pmUpTo: "Up to {n}", pmLvCarry: "Up to {n} with carrying",
     problems: "Problems", adding: "Adding", takingAway: "Taking away",
     regrouping: "Regrouping", none: "None", some: "Some", always: "Always",
     place0: "Ones", place1: "Tens", place2: "Hundreds", place3: "Thousands", place4: "Ten thousands",
@@ -300,7 +307,7 @@ Loopy.addStrings({
     pmHow: "Work out each sum. Write the answer under the line."
   },
   de: {
-    pmName: "Plus und Minus", pmTitle: "Plus und Minus bis {max}", pmUpTo: "Bis {n}", pmLvCarry: "Bis {n} mit Übertrag",
+    pmTitle: "Plus und Minus bis {max}", pmUpTo: "Bis {n}", pmLvCarry: "Bis {n} mit Übertrag",
     problems: "Aufgaben", adding: "Plus", takingAway: "Minus",
     regrouping: "Übertrag", none: "Nie", some: "Manchmal", always: "Immer",
     place0: "Einer", place1: "Zehner", place2: "Hunderter", place3: "Tausender", place4: "Zehntausender",
@@ -437,7 +444,7 @@ function explain(p) {
   const LADDER = [[20, "add", "no"], [100, "mix", "no"], [100, "mix", "mix"], [1000, "mix", "no"], [1000, "mix", "mix"], [10000, "mix", "mix"], [100000, "mix", "mix"]];
   const rung = (m, rg) => m === 20 ? 0 : m === 100 ? (rg === "no" ? 1 : 2) : m === 1000 ? (rg === "no" ? 3 : 4) : m === 10000 ? 5 : 6;
   const upTo = (n, carry) => () => t(carry ? "pmLvCarry" : "pmUpTo", { n: Loopy.num(n) });
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(),
     names: [upTo(20), upTo(100), upTo(100, true), upTo(1000), upTo(1000, true), upTo(10000), upTo(100000)],
     get: () => rung(max, rgMode), base: () => rung(maxForAge(age), defaultsForAge(age).rg),
     set: (i) => {

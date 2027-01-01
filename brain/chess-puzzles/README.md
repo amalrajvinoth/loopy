@@ -41,6 +41,8 @@ Level 1 and "check, mate or stalemate?" are made by the game itself. The opening
 
 The board is maple and walnut with a dark frame, and the pieces are boxwood and ebony, like a real wooden set. It looks the same in every theme, the way a picture keeps its own colours. Letters and numbers sit on the frame. The child always plays from the bottom of the board.
 
+On a phone or a tablet held upright, the board sits inside the card with the same space on every side. The task sits just above it, and any spare room goes evenly above the task and under the board. The title is a little smaller on phones and tablets, so the board gets more room. On a laptop or a monitor nothing changes.
+
 ## Last 5
 
 At the top, **Last 5** shows your last 5 answers as dots: green for right, red for wrong. The newest one is on the right.

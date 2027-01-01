@@ -1,5 +1,5 @@
 # loopy Family sync server on Cloudflare (free plan). See sync/README.md.
-# GitHub Actions deploys it (.github/workflows/sync.yml). Both database_id values are filled in by that job.
+# GitHub Actions deploys it (.github/workflows/sync.yml). The database_id values are filled in by that job.
 name = "loopy-sync"
 main = "worker.js"
 compatibility_date = "2026-10-01"
@@ -51,6 +51,14 @@ binding = "GROWNUPS"
 database_name = "loopy-grownups"
 database_id = "GROWNUPS_ID"
 
+# Class codes (sync/classes.js, issue #590), in their own database, kept in the EU (made with --jurisdiction eu).
+# Switched off until the Worker secret CLASS_KEY is set (Cloudflare dashboard, 32 characters or more, never in this
+# repo): unset means nobody can make a class.
+[[d1_databases]]
+binding = "CLASSES"
+database_name = "loopy-classes"
+database_id = "CLASSES_ID"
+
 # No Workers logs. The sign-in callback address carries the one-time state and the code from Google, so
 # nothing may record request URLs. Keep this off.
 [observability]
@@ -92,4 +100,23 @@ simple = { limit = 6, period = 60 }
 [[ratelimits]]
 name = "LIMIT_REPORT"
 namespace_id = "1005"
+simple = { limit = 6, period = 60 }
+
+# Class codes (/c/ and /p/). LIMIT_CLASS stands in for LIMIT on these: a whole school shares one address.
+[[ratelimits]]
+name = "LIMIT_CLASS"
+namespace_id = "1006"
+simple = { limit = 600, period = 60 }
+
+# LIMIT_JOIN is counted per class tag, not per address: it slows the guessing of a pupil's own code from anywhere.
+# New code for a lost card has its own count here, per class id.
+[[ratelimits]]
+name = "LIMIT_JOIN"
+namespace_id = "1007"
+simple = { limit = 60, period = 60 }
+
+# LIMIT_NEW covers making a class only, per address: the one request that takes CLASS_KEY.
+[[ratelimits]]
+name = "LIMIT_NEW"
+namespace_id = "1008"
 simple = { limit = 6, period = 60 }

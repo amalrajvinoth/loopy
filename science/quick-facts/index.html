@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ncsBUTEJEQIW3KrFL2LVOBxSO/HysXuVmFKwKk4OmJY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9S1b5rzfcS000NPTlmiftNCXibHx73Yk+YhVxCRbSig=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-LstUd7eESOyweqqBNSJcJdkaB8gKa+A+DOZSVHlSAsY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rs40zTnGXFJmd6SYXp/HtvZvoTpd1C32V2gB0NBgtVA='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-9S1b5rzfcS000NPTlmiftNCXibHx73Yk+YhVxCRbSig=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-LstUd7eESOyweqqBNSJcJdkaB8gKa+A+DOZSVHlSAsY='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="qfName" data-sfx=" · loopy">Quick Facts · loopy</title>
+<title data-de="Blitzwissen: Sachkunde-Quiz für Kinder · loopy">Quick Facts: free science quiz for kids · loopy</title>
 <meta name="description" content="Quick Facts on loopy: short science quizzes about space, animals and the body, with one line of why after each answer. Free, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/science/quick-facts/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Quick Facts · loopy">
+<meta property="og:title" content="Quick Facts: free science quiz for kids · loopy">
 <meta property="og:url" content="https://loopykids.de/science/quick-facts/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Quick Facts","url":"https://loopykids.de/science/quick-facts/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Quick Facts","url":"https://loopykids.de/science/quick-facts/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 7","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -273,6 +275,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="quick-facts"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Blitzwissen ist ein kostenloses Wissensspiel für Klasse 2 bis 7 (7 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Quick Facts is a free science game for grades 2 to 7 (ages 7 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -370,7 +377,7 @@ function makeProblem(lang, topic, level, avoid) {
   const levelForAge = (a) => a <= 8 ? 1 : a <= 10 ? 2 : 3;
   function loadForAge() { level = store.get("qf.level.a" + age, levelForAge(age), [1, 2, 3]); }
   loadForAge();
-  Loopy.levels.init({ names: ["qfL1", "qfL2", "qfL3"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["qfL1", "qfL2", "qfL3"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("qf.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;

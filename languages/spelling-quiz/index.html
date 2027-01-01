@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ocCz2yXCxQ/x8ZrNa8DZvN3oeSbo22e4iSWs282erT8='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ABwuanKcnz107xYFOpBZFak0mXO5u6bz/s+nSd1x5xk=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-OqtlLmk/+xpcia1cKdN8oqNUWnLGJPg81fharWt3RJQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gQRrjqaaxFZgznoT0trXrKiIOZSarVWKlZruClCiCJk='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ABwuanKcnz107xYFOpBZFak0mXO5u6bz/s+nSd1x5xk=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-OqtlLmk/+xpcia1cKdN8oqNUWnLGJPg81fharWt3RJQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="sqName" data-sfx=" · loopy">Spelling Quiz · loopy</title>
+<title data-de="Rechtschreib-Quiz: richtige Wörter finden · loopy">Spelling Quiz: pick the right spelling · loopy</title>
 <meta name="description" content="Spelling Quiz on loopy: pick the right spelling out of 3 or 4. Grown-ups can add the week's spelling words, and the wrong spellings are new every time. English and German, free, no ads.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/spelling-quiz/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Spelling Quiz · loopy">
+<meta property="og:title" content="Spelling Quiz: pick the right spelling · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/spelling-quiz/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spelling Quiz","url":"https://loopykids.de/languages/spelling-quiz/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Spelling Quiz","url":"https://loopykids.de/languages/spelling-quiz/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 7","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -296,6 +298,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="spelling-quiz"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Rechtschreib-Quiz ist ein kostenloses Wörterspiel für Klasse 1 bis 7 (6 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Spelling Quiz is a free word game for grades 1 to 7 (ages 6 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -364,14 +371,14 @@ Loopy.addStrings({
     sqList: "Your word list", sqListHelp: "For grown-ups: type or paste the words to practise, with commas between them. A meaning in brackets after a word shows under the question. Up to 50 words. Leave it empty and loopy picks words for the age.",
     sqPlaceholder: "friend (Freund), because, said, beautiful", sqSave: "Save list", sqClear: "Clear list",
     sqTrans: "Meaning under the question", sqTransNote: "Shows the meaning from your list as small text, like \"the bee\" for Biene. Give it in brackets after the word: Biene (the bee).",
-    sqMeans: "{n} of them have a meaning.", sqLongTrans: "Meanings longer than 30 letters, or with numbers or signs, were left out.",
+    sqMeans: "{n} of them have a meaning.", sqMeans1: "1 of them has a meaning.", sqLongTrans: "Meanings longer than 30 letters, or with numbers or signs, were left out.",
     sqSaved: "{n} words saved. The quiz now uses your list.", sqSaved1: "1 word saved. Add a few more for a better mix.",
     sqLeftOut: "Left out (letters only, 2 to 24 long): {list}.", sqTooMany: "Only the first 50 words are kept.",
     sqEmpty: "The list is empty. loopy picks words for the age.",
     sqL1: "Grade 1 words", sqL2: "Grade 2 words", sqL3: "Grade 3 words", sqL4: "Grade 4 to 5 words", sqL5: "Grade 6 words and up",
     sqLevelNote: "Levels 1 to 3 show 3 spellings, levels 4 and 5 show 4. With your own list, the level only changes that.",
     sqKbd: "Keyboard works too: 1 to 4 picks a spelling, Enter goes on.",
-    sqMine: "Your list · {n} words",
+    sqMine: "Your list · {n} words", sqMine1: "Your list · 1 word",
     sqRightIs: "It is spelled {w}.", sqWell: "{w} is spelled right.",
     sqHow: "Circle the right spelling in each row."
   },
@@ -381,14 +388,14 @@ Loopy.addStrings({
     sqList: "Eure Wortliste", sqListHelp: "Für Erwachsene: Tippt oder kopiert die Übungswörter hier hinein, mit Kommas dazwischen. Eine Bedeutung in Klammern nach dem Wort steht unter der Frage. Bis zu 50 Wörter. Bleibt die Liste leer, wählt loopy Wörter für das Alter.",
     sqPlaceholder: "Freund (friend), Straße, fahren, plötzlich", sqSave: "Liste speichern", sqClear: "Liste leeren",
     sqTrans: "Bedeutung unter der Frage", sqTransNote: "Zeigt die Bedeutung aus eurer Liste als kleinen Text, etwa \"the bee\" zu Biene. Sie steht in Klammern nach dem Wort: Biene (the bee).",
-    sqMeans: "{n} davon haben eine Bedeutung.", sqLongTrans: "Bedeutungen mit mehr als 30 Zeichen oder mit Zahlen und Sonderzeichen wurden weggelassen.",
+    sqMeans: "{n} davon haben eine Bedeutung.", sqMeans1: "1 davon hat eine Bedeutung.", sqLongTrans: "Bedeutungen mit mehr als 30 Zeichen oder mit Zahlen und Sonderzeichen wurden weggelassen.",
     sqSaved: "{n} Wörter gespeichert. Das Quiz nimmt jetzt eure Liste.", sqSaved1: "1 Wort gespeichert. Mit ein paar mehr wird es abwechslungsreicher.",
     sqLeftOut: "Weggelassen (nur Buchstaben, 2 bis 24 lang): {list}.", sqTooMany: "Nur die ersten 50 Wörter bleiben.",
     sqEmpty: "Die Liste ist leer. loopy wählt Wörter für das Alter.",
     sqL1: "Wörter Klasse 1", sqL2: "Wörter Klasse 2", sqL3: "Wörter Klasse 3", sqL4: "Wörter Klasse 4 bis 5", sqL5: "Wörter ab Klasse 6",
     sqLevelNote: "Stufe 1 bis 3 zeigt 3 Schreibweisen, Stufe 4 und 5 zeigt 4. Mit eurer eigenen Liste ändert die Stufe nur das.",
     sqKbd: "Die Tastatur geht auch: 1 bis 4 wählt ein Wort, Enter geht weiter.",
-    sqMine: "Eure Liste · {n} Wörter",
+    sqMine: "Eure Liste · {n} Wörter", sqMine1: "Eure Liste · 1 Wort",
     sqRightIs: "Richtig geschrieben: {w}.", sqWell: "{w} ist richtig geschrieben.",
     sqHow: "Kreise in jeder Reihe das richtig geschriebene Wort ein."
   }
@@ -573,6 +580,7 @@ function makeQuestion(word, lang, n, extra, trans) {
   const transOf = (w) => mine.length ? meanings[lower(w)] || "" : "";
   const make = () => { const p = pool(), w = p[randInt(p.length)]; return makeQuestion(w, wordsLang, choices(), extra(), transOf(w)); };
 
+  const mineText = () => t(mine.length === 1 ? "sqMine1" : "sqMine", { n: Loopy.num(mine.length) });
   function render() {
     Loopy.levels.render();
     $("score").textContent = right + " / " + tried;
@@ -580,7 +588,7 @@ function makeQuestion(word, lang, n, extra, trans) {
     wordsBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.words === wordsLang)));
     levelBtns.forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.level === level)));
     transBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.trans === "on") === showTrans)));
-    srcEl.textContent = mine.length ? t("sqMine", { n: Loopy.num(mine.length) }) : t("sqL" + level);
+    srcEl.textContent = mine.length ? mineText() : t("sqL" + level);
     // With a grown-up's list there is no bee: the meaning from the list shows under the question instead.
     card.classList.toggle("mine", mine.length > 0);
     const tr = showTrans && current ? current.trans : "";
@@ -666,7 +674,7 @@ function makeQuestion(word, lang, n, extra, trans) {
     Loopy.store.set(LIST_KEY[wordsLang], listText(mine, meanings));
     const msg = [mine.length === 0 ? t("sqEmpty") : mine.length === 1 ? t("sqSaved1") : t("sqSaved", { n: Loopy.num(mine.length) })];
     const means = Object.keys(meanings).length;
-    if (means) msg.push(t("sqMeans", { n: Loopy.num(means) }));
+    if (means) msg.push(t(means === 1 ? "sqMeans1" : "sqMeans", { n: Loopy.num(means) }));
     if (r.bad.length) msg.push(t("sqLeftOut", { list: r.bad.join(", ") }));
     if (r.cut) msg.push(t("sqTooMany"));
     if (r.longTrans) msg.push(t("sqLongTrans"));
@@ -699,7 +707,7 @@ function makeQuestion(word, lang, n, extra, trans) {
   // Print worksheet: 20 rows, each with the spellings to circle.
   Loopy.worksheet({
     title: () => t("sqName"),
-    level: () => [t("ageLabel", { n: age }), mine.length ? t("sqMine", { n: Loopy.num(mine.length) }) : t("sqL" + level), wordsLang === "de" ? "Deutsch" : "English"].join(" · "),
+    level: () => [t("ageLabel", { n: age }), mine.length ? mineText() : t("sqL" + level), wordsLang === "de" ? "Deutsch" : "English"].join(" · "),
     how: () => t("sqHow"),
     layout: "line",
     // Every word of the list once before any comes back.

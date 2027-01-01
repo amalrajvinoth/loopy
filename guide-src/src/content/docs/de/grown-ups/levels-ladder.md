@@ -6,21 +6,15 @@ sidebar:
 ---
 Jedes Spiel hat Stufen, von leicht bis schwer. Klettere eine Stufe nach der anderen!
 
-Jede Spielkarte auf [der Seite für Erwachsene](/loopy/guide/de/grown-ups/grown-ups-page/) beginnt mit einer Stufen-Zeile. Sie nutzt die gleichen Wörter wie das Spiel selbst.
-
 ## So liest du sie
 
-Nimm "Stufe 3 von 5 · Alle 5 Min.":
+"Stufe 3 von 5 · Alle 5 Min." heißt:
 
-- **3** ist die Stufe, auf der das Kind gerade ist.
-- **von 5** sagt, wie viele Stufen das Spiel hat.
-- **Alle 5 Min.** ist der Name dieser Stufe.
+- **3**: die Stufe, auf der das Kind ist.
+- **von 5**: wie viele Stufen das Spiel hat.
+- **Alle 5 Min.**: der Name dieser Stufe.
 
-"▲ diese Woche aufgestiegen" oder "▼ diese Woche etwas leichter" steht da, wenn sich die Stufe in den letzten 7 Tagen geändert hat. Verglichen wird mit dem letzten Mal, als die Seite offen war.
-
-Das Alter wählt die Startstufe. Eine Stufe bleibt für jedes Alter und jedes Kind. Die Seite liest die Stufe nur. Sie ändert nie die Einstellungen eines Spiels. Um eine Stufe zu ändern, nimm die ⚙ Einstellungen im Spiel. Mehr unter [Stufen](/loopy/guide/de/playing/levels/).
-
-**Bereit für mehr** nennt die nächste Stufe, zum Beispiel "Probiert die nächste Stufe: Jede Minute." Ein Spiel auf seiner obersten Stufe wird nicht angeboten.
+"▲ diese Woche aufgestiegen" oder "▼ diese Woche etwas leichter" zeigt, wenn sich die Stufe geändert hat. Eine Stufe änderst du in den **Einstellungen** des Spiels. Siehe [Stufen](/loopy/guide/de/playing/levels/).
 
 ## Die Stufen jedes Spiels
 
@@ -39,11 +33,12 @@ Von der ersten bis zur letzten Stufe. Die 10 von heute hat keine Stufen.
 | Einmaleins-Sprint | 5 | Reihen 1, 2 und 10, bis 5 mal → Reihen 2, 5 und 10 → Alle Reihen bis 10 · 10 → Alle Reihen bis 12 · 12 → Alle Reihen bis 12 · 12, gemischt mit Teilen |
 | Prozent und Verhältnis | 4 | Hälften, Viertel und Zehntel → Jeder Prozentsatz → Rabatt und Aufschlag → Verhältnis und Maßstab |
 | Diagramme und Daten | 4 | Balkendiagramme und Piktogramme → Tabellen und Liniendiagramme → Mittelwert und Median → Zwei Diagramme vergleichen |
-| Malkreuz | 6 | Zweistellig · 2 bis 5 → Zweistellig · einstellig → Dreistellig · einstellig → Zweistellig · zweistellig → Dreistellig · zweistellig → Kommazahlen |
-| Schrittweise rechnen | 6 | Über den Zehner, bis 20 → Bis 100 → Bis 100 mit Übertrag → Bis 1.000 → Bis 1.000 mit Übertrag → Bis 10.000 |
+| Malkreuz | 6 | Zweistellig · 2 oder 5 → Zweistellig · einstellig → Dreistellig · einstellig → Zweistellig · zweistellig → Dreistellig · zweistellig → Kommazahlen |
+| Schrittweise rechnen | 6 | Über den Zehner, bis 20 → Bis 100 → Bis 100 mit Übertrag → Bis 1.000 → Bis 1.000 mit Übertrag → Bis 100.000 |
 | Formen und Winkel | 5 | Formen, Ecken und Seiten → Linien und Symmetrie → Umfang und Fläche → Winkel → Dreiecke und Formeln |
 | Kalender und Datum | 4 | Wochentage → Der Monat → Tage und Wochen → Monate und Datum |
 | Messen | 5 | Ganze Zahlen → Halbe und Viertel → Kleine Einheiten und vergleichen → Einheit umwandeln → Zeit und unter null |
+| Zahlenlabor | 5 | Ein Schritt → Zwei Schritte → Große Zahlen → Potenzen, Klammern → Alles gemischt |
 | Zahlenmuster | 5 | Schritte von 1, 2 und 10 → Jeder Schritt, auch rückwärts → Verdoppeln und Quadratzahlen → Wachsende Schritte → Zwei Regeln gemischt |
 | Einmaleins-Tabelle | 5 | Die 2er-, 5er- und 10er-Reihe → Eine Zahl am Rand fehlt → Größere Tabelle → Leichte Aufgaben zuerst → Reihen bis 12 |
 | Zehner und Einer | 5 | Lesen bis 20 → Lesen bis 100 → Zeichne die Zahl → Riesen und Zwerge → Auch Hunderter |
@@ -62,6 +57,7 @@ Von der ersten bis zur letzten Stufe. Die 10 von heute hat keine Stufen.
 | Lesen und Antworten | 4 | Zwei Sätze → Drei Sätze → Warum und wie → Ein Titel oder ein Ende |
 | Blitzwissen | 3 | Einsteiger → Entdecker → Profi |
 | Sortieren | 4 | Tiere und Lebewesen → Materialien und Stoffe → Essen, Weltall und Sinne → Alles gemischt, mit kniffligen |
+| Kreisläufe | 4 | 3 Schritte → 4 Schritte → 5 Schritte → Zwei Dinge |
 | Wo liegt das? | 5 | Kontinente und Ozeane → Länder Europas → Hauptstädte Europas → Länder der Welt → Hauptstädte der Welt |
 | Flaggen und Hauptstädte | 4 | Flaggen Europas → Europa mit Hauptstädten → Flaggen der Welt → Welt mit Hauptstädten |
 

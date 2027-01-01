@@ -17,12 +17,22 @@ A loop that says nothing when nothing needs a person. One message at most, one s
 - Open roadmap issues in #21: the next one in order, and any issue with no pull request for more than two weeks.
 - On a fresh clone of `main`: `python3 plugins/loopy/scripts/drift.py` and `python3 tools/review.py` (its `docs` rows). Nothing else runs; the browser tests ran on every merge.
 
+## Monthly: tidy the setup
+
+On the first Monday of the month, also look at what Claude reads every time, and cut what got old:
+- `AGENTS.md` and `CLAUDE.md`, line by line: could Claude find this by reading the code? Would it look for it? A line that fails both is a cut. A "never" or "always" rule a hook or a `permissions.deny` entry could hold instead is a hook.
+- Skills in `.claude/skills/`: two with near the same description (Claude may pick either), or one no ask has used in two months.
+- Scheduled tasks and loops: still needed, still green.
+- Project memory, when this task can reach it: read `status-active.md`. List files past their review date, and `owner` or `check` lines older than a month. A file whose work merged moves to `status-done.md`; moving, not deleting.
+
+Put what you found in the message as numbered options, one line each, the recommended one marked ⭐. Cutting a rule, skill or task is the owner's word.
+
 ## 2. Decide
 
 | Found | Do |
 | --- | --- |
 | Nothing red, nothing waiting, plugins in step | Say nothing. The silence is the result. |
-| A red workflow on `main`, a conflict, or a pull request waiting on the owner | One short message: what, where (link), and what the owner should do. Plain English, under 80 words. |
+| A red workflow on `main`, a conflict, or a pull request waiting on the owner | One short message: what, where (link), and what the owner should do. Plain English, short enough to read on a phone. |
 | `drift.py` says the plugins are behind | Run the `evolve` skill: one small pull request "Plugin: learn <what>". Mention it in the same message. |
 | A red Dependabot pull request | The `fix-dependabot` skill, without its merge step. One line in the message: fixed and green, waiting for the owner's merge; or closed and why. |
 | `review.py` names docs that lag | Add it to the message as one line. Do not open a docs pull request from here. |

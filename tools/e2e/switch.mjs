@@ -138,14 +138,14 @@ const homeStars = () => page.evaluate(() => {
 });
 let home = await homeStars();
 check(home && home.n === 3, "the top row counter shows Dio's 3 stars");
-check(home && home.label === "Dio's stars: 3", "its name for screen readers says whose stars and how many");
+check(home && home.label === "Dio's stars: 3, star level 1", "its name for screen readers says whose stars and how many");
 const logoTop = await page.evaluate(() => document.querySelector("h1").getBoundingClientRect().top);
 check(home && Math.abs(home.row - logoTop) < 8, "it sits in the one top row with the logo");
 await page.click(".kid-set-row .kid-chip");
 await Promise.all([page.waitForEvent("load"), page.locator(".kid-switch .kid-list .kid-row").nth(1).click()]);
 await page.waitForTimeout(300);
 home = await homeStars();
-check(home && home.n === 2 && home.label === "Max's stars: 2", "after switching to Max the top row shows Max's 2 stars");
+check(home && home.n === 2 && home.label === "Max's stars: 2, star level 1", "after switching to Max the top row shows Max's 2 stars");
 check((await page.evaluate(() => document.querySelectorAll("[data-loopy-stars]").length)) === 2, "the My stars shelf shows the same number");
 
 console.log("6. Change a child's age from the sheet");

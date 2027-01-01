@@ -37,7 +37,7 @@ def add(level, where, what):
 
 
 def rel(p):
-    return str(p.relative_to(ROOT))
+    return p.relative_to(ROOT).as_posix()
 
 
 def block(text, start):
@@ -147,7 +147,7 @@ def base_text(base, path):
 def code_files(read):
     """{path: text} for src/loopy.js and every page, read with read(path) (now or on the base)."""
     out = {}
-    for path in ["src/loopy.js", "src/loopy-report.js", "src/loopy-backup.js", "src/loopy-sheet.js", "src/loopy-levels.js", "src/loopy-install.js", "src/loopy-sync.js", "src/loopy-hello.js", "src/loopy-hint.js", "src/loopy-little.js", "src/loopy-kids.js"] + [rel(p) for p in sorted(ROOT.glob("**/index.html"))
+    for path in ["src/loopy.js", "src/loopy-report.js", "src/loopy-backup.js", "src/loopy-sheet.js", "src/loopy-levels.js", "src/loopy-install.js", "src/loopy-sync.js", "src/loopy-hello.js", "src/loopy-hint.js", "src/loopy-again.js", "src/loopy-show.js", "src/loopy-little.js", "src/loopy-kids.js", "src/loopy-handout.js", "src/loopy-class.js", "src/loopy-kinds.js", "src/loopy-teacher.js"] + [rel(p) for p in sorted(ROOT.glob("**/index.html"))
                                      if not build.SKIP_DIRS & set(p.relative_to(ROOT).parts)]:
         text = read(path)
         if text is not None:
@@ -241,7 +241,7 @@ BIG_FILE = 50 * 1024
 
 
 def sent(data, path):
-    """Bytes sent over the network: GitHub Pages compresses text, not fonts or pictures."""
+    """Bytes sent over the network: static hosts compress text, not fonts or pictures."""
     if data is None:
         return None
     return len(data) if path.endswith((".woff2", ".png")) else len(gzip.compress(data, 9))

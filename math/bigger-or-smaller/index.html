@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z/02OnZPLfXe+NW5EEpJEXoa2HEmRy7qL+xpo5Wpw/k='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-6McyZt8BhvL1IthNw9ITJslABKg9UOaVwnkCb4HsPh4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-nBU5rECe+dobg0TWh9czTumHd8e94lwyi2zXpSekJPs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Gd88LdBplTL7hhHJjgMzZtgdOzZDpa6u1mB5OiXhlME='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-6McyZt8BhvL1IthNw9ITJslABKg9UOaVwnkCb4HsPh4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-nBU5rECe+dobg0TWh9czTumHd8e94lwyi2zXpSekJPs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="bsName" data-sfx=" · loopy">Bigger or Smaller · loopy</title>
+<title data-de="Größer oder kleiner: Zahlen vergleichen · loopy">Bigger or Smaller: compare numbers, free game · loopy</title>
 <meta name="description" content="Bigger or Smaller on loopy: compare, order and round numbers, with a number line to show why. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/bigger-or-smaller/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Bigger or Smaller · loopy">
+<meta property="og:title" content="Bigger or Smaller: compare numbers, free game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/bigger-or-smaller/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Bigger or Smaller","url":"https://loopykids.de/math/bigger-or-smaller/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Bigger or Smaller","url":"https://loopykids.de/math/bigger-or-smaller/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 7","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -236,6 +238,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="bigger-smaller"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Größer oder kleiner ist ein kostenloses Mathespiel für Klasse 1 bis 7 (6 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Bigger or Smaller is a free math game for grades 1 to 7 (ages 6 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -376,7 +383,7 @@ Loopy.addStrings({
   let mode = store.get("bs.mode.a" + age, modeForAge(age), MODES);
   // Opened from the grown-ups' page to practise one kind: set it for this visit, without saving.
   { const m = /^bs-(cmp|ord|rnd|dec|neg)$/.exec(Loopy.log.hint || ""); if (m) { mode = m[1] === "ord" ? "ord" : m[1] === "rnd" ? "rnd" : "cmp"; Loopy.log.hint = ""; } }
-  Loopy.levels.init({ names: LVS.map(i => i < 5 ? () => t("bsUpTo", { n: Loopy.num(LEVELS[i].max) }) : "bsDecNeg"),
+  Loopy.levels.init({ fresh: () => newRound(), names: LVS.map(i => i < 5 ? () => t("bsUpTo", { n: Loopy.num(LEVELS[i].max) }) : "bsDecNeg"),
     get: () => lv, base: () => levelForAge(age),
     set: (i) => { lv = i; store.set("bs.level.a" + age, lv); render(); } });
   let right = 0, tried = 0, streak = 0;

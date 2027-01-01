@@ -10,6 +10,8 @@ A map game. The game names a place and the child taps it on the map: a continent
 4. A short line under the map says what the place is, and its capital.
 5. Tap **Next** to go on. Every right answer earns a star.
 
+After a wrong tap the line also says which way to look, like "That was Spain. Look further north-east. Shown in green: France." It leaves the direction out when the two places almost sit on one spot.
+
 Small countries, like Luxembourg or Belgium, are hard to hit with a finger. A tap just next to the right country counts as a tap on it, if it is under the fingertip (10 pixels around the tap).
 
 ## Age levels
@@ -71,7 +73,7 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 ## For grown-ups
 
 - The maps are simple outlines drawn in the page itself. Nothing is loaded from other websites.
-- The outlines come from [Natural Earth](https://www.naturalearthdata.com/) (public domain), at the 1:110 million scale. Borders are simplified, so they are close but not exact.
+- The outlines come from [Natural Earth](https://www.naturalearthdata.com/) (public domain), at the 1:110 million scale. Borders are simplified (`tools/map_simplify.py`, which keeps shared borders identical), so they are close but not exact.
 - The map uses the Mercator projection, like most wall maps and map apps. Places far north and south, like Greenland and Russia, look bigger than they are.
 - The places, names and capitals are in the `PLACES` list in `data.js`, next to the game page, with the map outlines. The German name or capital is left empty when it is the same as the English one. Run `python3 tools/build.py` after a change. Each one has a map view and a level: 1 for well-known, 2 for the rest.
 - The progress page groups missed places by mode, like "Practise the countries of Europe on a map."

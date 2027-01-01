@@ -21,6 +21,10 @@ Options:
 - `--model <name>` and `--max-turns 40`: per run.
 - `--resume`: carry on a loop you stopped.
 
+## Ralph or `/goal`
+
+Claude Code now has `/goal <condition>` built in: one session, and a second model checks the condition after every turn. Use it when the task fits one session and one context ("all tests in tests/auth pass and lint is clean"). Use Ralph when the task is long, you want a fresh memory each round, a budget cap, and a throwaway worktree. Pick one per run, not both.
+
 ## What happens
 
 1. It makes a git worktree next to this repo, `../loopy-ralph-<name>`, on the branch `ralph/<name>`, from the latest `main`. Never on `main`, never in your working copy.

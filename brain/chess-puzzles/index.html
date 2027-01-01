@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-86jXoSvFubFqobBwFKmCkW6QdRshC7gLxd1bP4ROqRU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-dkHbj3hYEPWNlWd4X78ScME97GMTkRFHFA/tSrMpxdI='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3FOu+hdwZJkRrN4p+4fpN3xH+fdnKT4Cz1RJkF14FDs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-gXuE470CGOOaLXM5hIKkXEBccTz/9i+UmVq5nXTsIVM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="cpName" data-sfx=" · loopy">Chess Puzzles · loopy</title>
+<title data-de="Schachrätsel: Schach lernen für Kinder · loopy">Chess Puzzles: chess for kids, free · loopy</title>
 <meta name="description" content="Chess Puzzles on loopy: real chess puzzles in six levels, from how the pieces move to checkmates, forks, pins, sacrifices and opening traps. Free practice for ages 5 to 16, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/brain/chess-puzzles/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Chess Puzzles · loopy">
+<meta property="og:title" content="Chess Puzzles: chess for kids, free · loopy">
 <meta property="og:url" content="https://loopykids.de/brain/chess-puzzles/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Puzzles","url":"https://loopykids.de/brain/chess-puzzles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Chess Puzzles","url":"https://loopykids.de/brain/chess-puzzles/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 10","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,7 +66,7 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 .problem-card {
   background: var(--card); border: 1px solid var(--line); border-radius: 24px; display: flex; flex-direction: column; align-items: center;
   gap: var(--card-gap); padding: var(--card-pad) var(--card-pad) calc(var(--card-pad) - 2px);
-  --card-gap: 8px; --rim-w: 3px; /* the gap between the card's parts; the rim is the 1px border and the 2px right or wrong ring */
+  --card-gap: 8px; /* the gap between the card's parts */
 }
 .problem-card.good { border-color: var(--good); box-shadow: 0 0 0 2px var(--good) inset; }
 .problem-card.bad { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad) inset; }
@@ -104,7 +106,7 @@ button:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 }
 .rank { display: contents; }
 /* The first-time hint stands still here: the board leaves it only a tight band, and a bobbing bubble is
-   measured at a different height each time loopy.js looks again, so it would jump between spots. */
+   measured at a different height each time loopy-hint.js looks again, so it would jump between spots. */
 body .loopy-hint, body .loopy-hint.up { animation: none; }
 .sq { position: relative; border: 0; padding: 0; margin: 0; background: transparent; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 0; min-height: 0; }
 .sq.d { background: var(--grain-2) 0 0 / 800% 800%, linear-gradient(135deg, var(--walnut), var(--walnut-2)); }
@@ -166,19 +168,13 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
   .wrap { flex: 1 1 auto; min-height: 0; width: 100%; }
   .play { flex: 1 1 auto; min-height: 0; }
   .problem-card { flex: 1 1 auto; min-height: 0; justify-content: center; overflow: hidden; }
-  /* What room the board leaves goes half above the task and half between the task and the board: the
-     first-time hint sits there, its arrow on the board, instead of covering Clue and Skip. The negative
-     margins take back the card's gap. */
-  .problem-card::before { content: ""; order: -2; flex: 1 1 0; margin-bottom: calc(-1 * var(--card-gap)); }
-  .problem-card::after { content: ""; order: -1; flex: 1 1 0; margin-top: calc(-1 * var(--card-gap)); }
-  /* When that band is too thin for the hint (a tablet's home screen app, over its taskbar), the task's words get
-     smaller and all the room goes under them, so the board keeps its size and the hint never lands on Clue and Skip.
-     Only for the first puzzle. --hint-room is the bubble's height and arrow. */
-  .problem-card.hint-room::before { flex: 0 0 0; }
-  .problem-card.hint-room::after { min-height: var(--hint-room); }
-  .problem-card.hint-room .question { font-size: max(1rem, calc(var(--q-font) * 0.7)); }
-  /* The board as big as the card allows: it reaches out over the card's own padding to just inside its rim. */
-  .boardbox { flex: 0 1 auto; aspect-ratio: 1; width: calc(100% + 2 * (var(--card-pad) - var(--rim-w))); margin-inline: calc(var(--rim-w) - var(--card-pad)); }
+  /* A fixed band between the task and the board: the first-time hint sits there, its arrow on the board, instead
+     of covering Clue and Skip. It is there for every puzzle, so the board never moves when the hint goes. What room
+     is left goes evenly above the task and under the board (the card centres its content). The negative margin
+     takes back the card's gap, so the band is 56px, the hint room loopy.js keeps in other games. */
+  .problem-card::after { content: ""; order: -1; flex: 0 1 calc(56px - var(--card-gap)); margin-top: calc(-1 * var(--card-gap)); }
+  /* The board as big as the card allows, with the card's own padding all round, so it never touches the rim. */
+  .boardbox { flex: 0 1 auto; aspect-ratio: 1; width: 100%; }
   .problem-card.text .boardbox { flex: 0 0 auto; }
   /* The task is read first, so it sits above the board; the answer shows under it. */
   .topic, .question { order: -1; }
@@ -191,17 +187,18 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
   /* The board as tall as the screen allows: from under the top bar to the bottom. The title, score and
      Settings sit over the side column beside it, so they take no height from the board. */
   .wrap { flex: 1 1 auto; min-height: 0; width: 100%; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr); column-gap: var(--play-gap); row-gap: 0;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr); column-gap: var(--play-gap); row-gap: 0;
     --bar-h: 48px; /* the top bar's height: the loopy back link is its tallest part */ }
   .game-bar { grid-column: 1 / -1; grid-row: 1; margin-bottom: var(--row-gap); }
   .top { grid-column: 2; grid-row: 2; margin-bottom: var(--row-gap); }
-  .settings-panel { grid-column: 2; grid-row: 3; margin-bottom: var(--row-gap); }
+  .wrap > .about-line { grid-column: 2; grid-row: 3; margin-bottom: var(--row-gap); }
+  .settings-panel { grid-column: 2; grid-row: 4; margin-bottom: var(--row-gap); }
   /* Settings open: the page may scroll, so the board keeps the screen's height (less the top bar) by itself. */
   body:has(#settings-panel:not([hidden])) .boardbox { height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--page-pad-top) - var(--page-pad-bottom) - var(--bar-h) - var(--row-gap)); align-self: start; }
   .play, .problem-card { display: contents; }
   .boardbox { grid-column: 1; grid-row: 2 / -1; height: 100%; aspect-ratio: 1; width: auto; }
   /* The words move into the side column here (see placeWords), above the answers and buttons. */
-  .side { grid-column: 2; grid-row: 4; min-height: 0; }
+  .side { grid-column: 2; grid-row: 5; min-height: 0; }
   .side .card-words { flex: 0 1 auto; margin-block: auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; align-items: flex-start; }
   .card-words .question, .card-words .intro, .card-words .feedback { text-align: left; }
   .side .choices, .side .row2 { flex: 0 0 auto; }
@@ -220,6 +217,8 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
   .question { font-size: 1rem; } .intro { font-size: 0.85rem; } .feedback { font-size: 0.9rem; } .feedback strong { font-size: 1.05rem; }
   .more, .next { min-height: 44px; }
 }
+/* Phones and tablets (not laptops or monitors): the smaller title the other games use on phones, so the board gets the room. */
+@media (orientation: portrait), (max-width: 1199px) { h1 { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* Worksheet (only printed): nine puzzles, three across, each a small black-and-white diagram and its task. */
@@ -260,6 +259,11 @@ body .loopy-hint, body .loopy-hint.up { animation: none; }
       <div id="last5" data-game="chess-puzzles"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Schachrätsel ist ein kostenloses Denkspiel für die Vorschule bis Klasse 10 (5 bis 16 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Chess Puzzles is a free brain game for preschool to grade 10 (ages 5 to 16), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -548,21 +552,6 @@ const CHESS = (function () {
   const card = $("card"), boardEl = $("board"), coordsEl = $("coords"), arrowsEl = $("arrows"), topicEl = $("topic"), picEl = $("pic");
   const qEl = $("question"), introEl = $("intro"), promoEl = $("promo"), feedbackEl = $("feedback"), choicesEl = $("choices");
   const clueBtn = $("clue"), nextBtn = $("next");
-  // The first-time hint goes between the task and the board. If it found no room there and fell under the board
-  // (onto Clue and Skip), the board makes room for this puzzle and loopy places the hint again.
-  // The room stays until the next puzzle, so the board never moves under a child's first tap. loopy places the
-  // hint again later (a turn of the screen), so each move of the hint is looked at too.
-  const hintMoved = new MutationObserver(() => roomForHint());
-  const roomForHint = () => {
-    const hint = document.querySelector("body > .loopy-hint"), box = document.querySelector(".boardbox");
-    if (hint && !hint.dataset.watched) { hint.dataset.watched = "1"; hintMoved.observe(hint, { attributes: true, attributeFilter: ["style"] }); }
-    if (!hint || !box || card.classList.contains("hint-room") || wide.matches) return;
-    if (hint.getBoundingClientRect().top < box.getBoundingClientRect().top) return;
-    card.style.setProperty("--hint-room", hint.offsetHeight + 24 + "px");
-    card.classList.add("hint-room");
-    dispatchEvent(new Event("resize"));
-  };
-  new MutationObserver(roomForHint).observe(document.body, { childList: true });
   const levelBtns = [...document.querySelectorAll("#level-seg button")], topicSeg = $("topic-seg");
   const randInt = (n) => Math.floor(Math.random() * n), pick = (a) => a[randInt(a.length)];
   const store = {

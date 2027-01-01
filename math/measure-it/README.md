@@ -2,7 +2,7 @@
 
 Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare lengths, weights and amounts. Change units: cm and m, g and kg, ml and l, minutes and hours. The drawing is on the card, the child reads it and picks the answer, or types it on the number pad. One line says why. In German the game is called "Messen".
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/measure-it/)
+[Play it](https://loopykids.de/math/measure-it/)
 
 ## How to play
 
@@ -12,6 +12,8 @@ Read a ruler, a measuring jug, a kitchen scale and a thermometer. Compare length
 4. On the unit levels there is a sum instead, like "2 m 50 cm = ? cm". Type the number on the pad and tap **Check**.
 5. One line says why, like "The pencil reaches the 7 on the ruler. That is 7 cm." After a wrong answer it says the right answer first.
 6. Tap **Next** to go on. Every right answer earns a star.
+
+After a wrong reading of the jug, the scale or the thermometer, the line shows how to read it. Like "Each small mark stands for 50 g. The needle is 3 marks after 200." The drawing stays, so the child can count the marks. It goes only when a screen is too small for both. Then the thermometer line does without marks: "The column in the thermometer reaches 17 °C. That is 2 °C above 15 °C."
 
 On a keyboard, 1 to 4 picks an answer. On the unit levels the number keys type, **Backspace** erases and **Enter** checks or goes on.
 
@@ -55,6 +57,7 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 - "How long is the pencil?" / "Wie lang ist der Stift?"
 - "Correct! The pencil reaches the 7 on the ruler. That is 7 cm." / "Richtig! Der Stift reicht bis zur 7 auf dem Lineal. Das sind 7 cm."
 - "Not quite. The answer is: 1 m. 1 m = 100 cm. 100 cm is more than 90 cm." / "Nicht ganz. Die Antwort ist: 1 m. 1 m = 100 cm. 100 cm ist mehr als 90 cm."
+- "Not quite. The answer is: 350 g. Each small mark stands for 50 g. The needle is 3 marks after 200." / "Nicht ganz. Die Antwort ist: 350 g. Jeder kleine Strich steht für 50 g. Der Zeiger steht 3 Striche nach 200."
 - "Not quite. The answer is: 250. 2 m = 200 cm, and 200 + 50 = 250." / "Nicht ganz. Die Antwort ist: 250. 2 m = 200 cm, und 200 + 50 = 250."
 - "Correct! Count 5 steps up from −3 °C: −2, −1, 0, 1, 2." / "Richtig! Zähle von −3 °C aus 5 Schritte nach oben: −2, −1, 0, 1, 2."
 

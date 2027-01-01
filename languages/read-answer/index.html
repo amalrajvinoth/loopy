@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XCwTAPmajNmrUOBzAb96rq3rRLtvDBU5rED9BIFEw30='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-q2mX1UnbO+AXoKSuF6Us+cyI7u9u2faHGSEn2O9lFUM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-O1ifQzkozkoi6iR4vwzxZE3nbVE6XOTGUAURNaa6Sd0='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ym/QHAICRTUqhrQ7cHKsNvUkF0CumccGqoHPhDjKK/4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-G54mxZVhWTDCmWsWSMAJKyzC4Qy09FyBhBF6DT/b4Iw='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="raName" data-sfx=" · loopy">Read and Answer · loopy</title>
+<title data-de="Lesen und Antworten: Leseverstehen üben · loopy">Read and Answer: reading comprehension game · loopy</title>
 <meta name="description" content="Read and Answer on loopy: a short text of two to four sentences and a question with three answers. Free reading practice for ages 7 to 14, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/read-answer/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Read and Answer · loopy">
+<meta property="og:title" content="Read and Answer: reading comprehension game · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/read-answer/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Read and Answer","url":"https://loopykids.de/languages/read-answer/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Read and Answer","url":"https://loopykids.de/languages/read-answer/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 9","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -153,6 +155,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .story:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 /* The text and the question grow with --fit, which the page sets (1 to 2) so they fill the card without scrolling. */
 .story p { margin: 0; font-size: calc(var(--fit, 1) * clamp(0.95rem, min(4vw, 2.7dvh), 1.35rem)); line-height: 1.42; color: var(--ink); text-wrap: pretty; }
+/* After a wrong answer the sentence with the clue is marked: the line under it too, the tint alone is faint on dark themes. */
+.story mark { background: var(--good-bg); color: inherit; border-radius: 3px; text-decoration: underline 0.12em var(--good); text-underline-offset: 0.18em; }
 .question { margin: 0; font-size: calc(var(--fit, 1) * clamp(1.15rem, min(5vw, 3.4dvh), 1.7rem)); font-weight: 700; line-height: 1.3; text-align: center; max-width: 30ch; text-wrap: balance; }
 .side { display: flex; flex-direction: column; gap: 10px; }
 .choices { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -197,6 +201,10 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 @media (max-height: 900px) and (max-width: 599px) {
   .feedback:empty { display: none; }
 }
+/* A phone: after a wrong answer the kind chip gives its room to the longer line, so the text can stay large. */
+@media (max-width: 599px) {
+  .problem-card.bad .kind { display: none; }
+}
 @media (max-height: 700px) {
   .story { padding: 9px 11px; gap: 8px; }
   .story p { font-size: calc(var(--fit, 1) * clamp(0.88rem, min(3.9vw, 2.5dvh), 1.1rem)); line-height: 1.36; }
@@ -209,6 +217,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
   /* After the answer the text folds to three lines (it scrolls), so the right answer always shows. */
   .problem-card.good .kind, .problem-card.bad .kind { display: none; }
   .problem-card.good .story p, .problem-card.bad .story p { font-size: 0.85rem; line-height: 1.3; max-height: 4em; overflow-y: auto; }
+  /* After a wrong answer the whole clue must show: no picture, and the other sentences fold to "…". */
+  .problem-card.bad .story:has(mark) .pic { display: none; }
+  .problem-card.bad .story p:has(mark) { max-height: none; }
+  .problem-card.bad .story .rest { font-size: 0; }
+  .problem-card.bad .story .rest::before { content: "… "; font-size: 0.85rem; }
 }
 @media (max-height: 500px) {
   .story p { font-size: calc(var(--fit, 1) * 0.85rem); line-height: 1.3; }
@@ -232,6 +245,10 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 /* Laptops and monitors: the game's own picture and keys grow with the screen (loopy.css --card-zoom, --side-zoom; 1 elsewhere). */
 .problem-card > * { zoom: var(--card-zoom); }
 .choices { zoom: var(--side-zoom); }
+/* On a phone the score pills need a second row, and they come with the script: keep both rows free from the first paint, so the game does not jump down. */
+@media (max-width: 599px) { .bar-right { min-height: 44px; } .top { min-height: 71px; align-content: flex-start; } }
+/* A phone on its side: the story has its own size ladder (--fit), so no card zoom on top (issue #614). */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1199px) and (max-height: 599px) { main.play.fit > .problem-card > :not(.read-btn) { zoom: 1 !important; } main.play.fit > .problem-card { padding-bottom: calc(var(--card-pad) - 2px + var(--hint-room, 0px)); } }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
 </head>
@@ -254,6 +271,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="read-answer"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Lesen und Antworten ist ein kostenloses Wörterspiel für Klasse 2 bis 9 (7 bis 14 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Read and Answer is a free word game for grades 2 to 9 (ages 7 to 14), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -314,7 +336,7 @@ Loopy.addStrings({
     raKbd: "Keyboard works too: 1 to 3 picks an answer, Enter goes on.",
     raKFind: "It says so in the text", raKWhy: "Why and how", raKThink: "Think about it",
     raRead: "{text} {q} Is it {list}?", raSaid: "{q} {a}.",
-    raLookAgain: "Read the text once more and find the sentence that says so.",
+    raMarked: "See the marked text.", raWhole: "A title fits the whole text, not just one part.",
     raHow: "Read the text. Then circle the right answer."
   },
   de: {
@@ -323,10 +345,17 @@ Loopy.addStrings({
     raKbd: "Die Tastatur geht auch: 1 bis 3 wählt eine Antwort, Enter geht weiter.",
     raKFind: "Steht im Text", raKWhy: "Warum und wie", raKThink: "Nachdenken",
     raRead: "{text} {q} Ist es {list}?", raSaid: "{q} {a}.",
-    raLookAgain: "Lies den Text noch einmal und such den Satz, in dem es steht.",
+    raMarked: "Sieh dir den markierten Text an.", raWhole: "Ein Titel passt zum ganzen Text, nicht nur zu einem Teil.",
     raHow: "Lies den Text. Dann kreise die richtige Antwort ein."
   }
 });
+
+// The text in its sentences, each with the space after it, and the line after a wrong answer. where: the
+// question's sentence numbers ("23"), none for a title.
+const raSentences = (text) => text.match(/[^.!?]+[.!?]+["“”]?(\s+|$)/g) || [text];
+const raLine = (answer, where) => Loopy.t("qfAnswerIs", { a: answer }) + " " + Loopy.t(where ? "raMarked" : "raWhole");
+// "The answer is: {a}." is the same line as in Quick Facts.
+Loopy.addStrings({ en: { qfAnswerIs: "The answer is: {a}." }, de: { qfAnswerIs: "Die Antwort ist: {a}." } });
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -346,7 +375,7 @@ Loopy.addStrings({
   const levelForAge = (a) => a <= 8 ? 1 : a <= 10 ? 2 : a <= 12 ? 3 : 4;
   function loadForAge() { level = store.get("ra.level.a" + age, levelForAge(age), [1, 2, 3, 4]); }
   loadForAge();
-  Loopy.levels.init({ names: ["raL1", "raL2", "raL3", "raL4"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["raL1", "raL2", "raL3", "raL4"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("ra.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;
@@ -358,7 +387,7 @@ Loopy.addStrings({
   // One question: text number ti in the list, question number qi (0 or 1). The key is "ti:qi".
   function build(ti, qi) {
     const row = TEXTS[ti], q = row[3][qi];
-    return { kind: KIND_OF[row[0]], key: ti + ":" + qi, pic: row[1], text: row[2], q: q[0], answer: q[1], options: shuffle(q.slice(1)) };
+    return { kind: KIND_OF[row[0]], key: ti + ":" + qi, pic: row[1], text: row[2], q: q[0], answer: q[1], options: shuffle(q.slice(1, 4)), where: q[4] || "" };
   }
   const atLevel = () => TEXTS.map((row, i) => row[0] === level ? i : -1).filter(i => i >= 0);
   function makeProblem() {
@@ -403,6 +432,7 @@ Loopy.addStrings({
   window.addEventListener("resize", () => { if (!answered) fitMax = 2; fit(); });
   // The web font lands after the first fit and makes the text a little longer, so fit again then.
   if (document.fonts) document.fonts.addEventListener("loadingdone", fit);
+  if ("ResizeObserver" in window) new ResizeObserver(() => requestAnimationFrame(fit)).observe(card);
   $("settings-toggle").addEventListener("click", () => requestAnimationFrame(fit));
   function newRound() {
     current = Loopy.retry.fresh("read-answer", recent, makeProblem, rebuild, 20);
@@ -447,13 +477,31 @@ Loopy.addStrings({
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    if (!ok) feedbackEl.appendChild(document.createTextNode(t("qfAnswerIs", { a: current.answer }) + (current.kind === "find" ? " " + t("raLookAgain") : "")));
+    if (!ok) { feedbackEl.appendChild(document.createTextNode(raLine(current.answer, current.where))); mark(); }
     fitMax = parseFloat(card.style.getPropertyValue("--fit")) || 1;
     render();
+    showMark();
     nextBtn.focus({ preventScroll: true });
   }
-  // "The answer is: {a}." is the same line as in Quick Facts.
-  Loopy.addStrings({ en: { qfAnswerIs: "The answer is: {a}." }, de: { qfAnswerIs: "Die Antwort ist: {a}." } });
+  function mark() {
+    if (!current.where) return;
+    textEl.textContent = "";
+    let rest = null;
+    raSentences(current.text).forEach((s, i) => {
+      if (!current.where.includes(String(i))) {
+        if (!rest) { rest = Loopy.el("span", "rest", ""); textEl.append(rest); }
+        rest.append(s); return;
+      }
+      rest = null;
+      const body = s.trimEnd();
+      textEl.append(Loopy.el("mark", "", body), s.slice(body.length));
+    });
+  }
+  // On a short phone the text folds after an answer: scroll its own boxes to the mark, never the page.
+  function showMark() {
+    const m = textEl.querySelector("mark");
+    if (m) [storyEl, textEl].forEach(box => { box.scrollTop += m.getBoundingClientRect().top - box.getBoundingClientRect().top; });
+  }
 
   nextBtn.addEventListener("click", newRound);
   levelBtns.forEach(b => b.addEventListener("click", () => { level = +b.dataset.level; store.set("ra.level.a" + age, level); recent = []; newRound(); }));

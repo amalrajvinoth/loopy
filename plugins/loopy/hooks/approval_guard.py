@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse on Bash and the GitHub tools: stop the steps that only the owner may take.
 
-main is live (GitHub Pages deploys it), and a merged sync/ change deploys the Family sync Worker and runs its
+main is live (the Pages workflow deploys it to Cloudflare Pages), and a merged sync/ change deploys the Family sync Worker and runs its
 table files on the live databases. So these wait for the owner's yes, never Claude's own judgement:
   - deploying: wrangler deploy / publish / rollback / delete / restore, wherever the word stands (pages deploy, triggers deploy)
   - the live databases and other live resources: any wrangler command with --remote, wrangler d1 create

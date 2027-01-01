@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-W0B4/zSjoUgG7HQdCmxpCTZL9B83jMm+aUoFUsQlb2s='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-5Hrau6bNVna5MRLgimNorEcRpdD9UkC5YjaePywazX4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-iOO1zlUabgE3X2NDJFp6nJubxxIK62VOR5ee1Or2mBs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-503otbegurVYWBLxm1MgiEvX+xtgIPbTgEEd/Kfn+NU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-5Hrau6bNVna5MRLgimNorEcRpdD9UkC5YjaePywazX4=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-XPqL4ecpB6hEEehnNs9c7YRGCJpnJN1Dn88gSTJY0lo='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="fcName" data-sfx=" · loopy">Flags and Capitals · loopy</title>
+<title data-de="Flaggen und Hauptstädte: Quiz für Kinder · loopy">Flags and Capitals: free flag quiz for kids · loopy</title>
 <meta name="description" content="Flags and Capitals on loopy: see a flag, pick its country, then its capital. Europe first, then the world. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/geography/flags-capitals/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Flags and Capitals · loopy">
+<meta property="og:title" content="Flags and Capitals: free flag quiz for kids · loopy">
 <meta property="og:url" content="https://loopykids.de/geography/flags-capitals/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Flags and Capitals","url":"https://loopykids.de/geography/flags-capitals/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Flags and Capitals","url":"https://loopykids.de/geography/flags-capitals/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 10","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -248,6 +250,8 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
   .sheet-word .ws-fc .ws-cap { margin-top: 1.2mm; font-size: 8.5pt; white-space: nowrap; }
   .sheet-word .ws-fc .ws-gap { display: inline-block; min-width: 18mm; border-bottom: 0.3mm solid #000; margin-left: 1mm; }
 }
+/* A phone on its side: the flag keeps its size while the text grows (issue #614). */
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 599px) { .flag { flex: none; height: 32dvh; } .problem-card.good .flag, .problem-card.bad .flag { height: 20dvh; } }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
 <script src="../../loopy.js"></script>
@@ -272,6 +276,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="flags-capitals"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Flaggen und Hauptstädte ist ein kostenloses Erdkundespiel für Klasse 2 bis 10 (7 bis 16 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Flags and Capitals is a free geography game for grades 2 to 10 (ages 7 to 16), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -321,6 +330,10 @@ Loopy.addStrings({
     fcWhich: "Which country has this flag?", fcCapQ: "What is the capital of {c}?",
     fcInEu: "In Europe", fcInAm: "In the Americas", fcInAs: "In Asia", fcInAf: "In Africa", fcInOc: "In Oceania",
     fcFlagOf: "This is the flag of {c}.", fcCapOf: "{cap} is the capital of {c}.",
+    fcBoth: "The flag of {c} has {x}, this one has {y}.", fcTheirs: "The flag of {c} has {x}, this one does not.", fcOurs: "This flag has {y}, the flag of {c} does not.",
+    fcDown: "Here the stripes go up and down, on the flag of {c} they go across.", fcAcross: "Here the stripes go across, on the flag of {c} they go up and down.",
+    fcTop: "Here the top stripe is {y}, on the flag of {c} it is {x}.", fcLeft: "Here the left stripe is {y}, on the flag of {c} it is {x}.",
+    fcCross: "This flag has a big cross, the flag of {c} does not.", fcCrossC: "The flag of {c} has a big cross, this one does not.", fcCols: "red, white, blue, green, yellow, orange, black",
     fcLogFlag: "Flag of {c}", fcLogCap: "Capital of {c}",
     fcReadQ: "{q} Is it {list}?",
     fcHow: "Circle the country for each flag.", fcHowCap: "Circle the country for each flag, then write its capital.", fcCapLine: "Capital:"
@@ -333,6 +346,10 @@ Loopy.addStrings({
     fcWhich: "Welches Land hat diese Flagge?", fcCapQ: "Was ist die Hauptstadt {c}?",
     fcInEu: "In Europa", fcInAm: "In Amerika", fcInAs: "In Asien", fcInAf: "In Afrika", fcInOc: "In Ozeanien",
     fcFlagOf: "Das ist die Flagge {c}.", fcCapOf: "{cap} ist die Hauptstadt {c}.",
+    fcBoth: "Auf der Flagge {c} siehst du {x}, auf dieser {y}.", fcTheirs: "Die Flagge {c} hat {x}, diese nicht.", fcOurs: "Diese Flagge hat {y}, die Flagge {c} nicht.",
+    fcDown: "Hier gehen die Streifen von oben nach unten, auf der Flagge {c} von links nach rechts.", fcAcross: "Hier gehen die Streifen von links nach rechts, auf der Flagge {c} von oben nach unten.",
+    fcTop: "Hier ist der oberste Streifen {y}, auf der Flagge {c} ist er {x}.", fcLeft: "Hier ist der linke Streifen {y}, auf der Flagge {c} ist er {x}.",
+    fcCross: "Diese Flagge hat ein großes Kreuz, die Flagge {c} nicht.", fcCrossC: "Die Flagge {c} hat ein großes Kreuz, diese nicht.", fcCols: "Rot, Weiß, Blau, Grün, Gelb, Orange, Schwarz",
     fcLogFlag: "Flagge {c}", fcLogCap: "Hauptstadt {c}",
     fcReadQ: "{q} Ist es {list}?",
     fcHow: "Kreise bei jeder Flagge das Land ein.", fcHowCap: "Kreise bei jeder Flagge das Land ein und schreibe die Hauptstadt dazu.", fcCapLine: "Hauptstadt:"
@@ -354,6 +371,26 @@ const DE_OF = { CHE: "der Schweiz", NLD: "der Niederlande", GBR: "des Vereinigte
 function nameOf(f, lang) {
   if (lang === "de") return DE_OF[f.code] || "von " + f.de.name;
   return (EN_THE.includes(f.code) ? "the " : "") + f.en.name;
+}
+
+// What tells the picked country's flag (o) from the one shown (f), the first that fits: a colour only one of them
+// has, stripes the other way, another top or left stripe, a big cross. "" when none does. Orange is never set
+// against yellow: a child can hardly tell them apart. FLAG_COLS: data.js.
+function fcClue(f, o, lang) {
+  const [mine, top] = FLAG_COLS[f.code].split("/"), [theirs, oTop] = FLAG_COLS[o.code].split("/");
+  const word = (l) => Loopy.t("fcCols").split(", ")["RWBGYOK".indexOf(l)];
+  const near = (l, b) => (l === "O" && /y/i.test(b)) || (l === "Y" && /o/i.test(b));
+  const own = (a, b) => (a.match(/[RWBGYOK]/g) || []).find(l => !b.toUpperCase().includes(l) && !near(l, b));
+  const way = (g) => (/^(?:w \d+;)?([hv]) /.exec(g.draw) || [])[1], x = own(theirs, mine), y = own(mine, theirs), c = nameOf(o, lang);
+  if (x && y) return Loopy.t("fcBoth", { c, x: word(x), y: word(y) });
+  if (x) return Loopy.t("fcTheirs", { c, x: word(x) });
+  if (y) return Loopy.t("fcOurs", { c, y: word(y) });
+  const d = way(f), e = way(o);
+  if (d && e && d !== e) return Loopy.t(d === "v" ? "fcDown" : "fcAcross", { c });
+  if (d && e && top !== oTop && !near(top, oTop)) return Loopy.t(d === "h" ? "fcTop" : "fcLeft", { c, x: word(oTop).toLowerCase(), y: word(top).toLowerCase() });
+  const cross = mine.includes("+");
+  // These three have a small cross, so "a big cross" would not help.
+  return cross === theirs.includes("+") || /GRC|SVK|SRB/.test(f.code + o.code) ? "" : Loopy.t(cross ? "fcCross" : "fcCrossC", { c });
 }
 
 const randInt = (n) => Math.floor(Math.random() * n);
@@ -578,7 +615,7 @@ function drawFlag(svg, f) {
     // This visit's last few flags stay out while something else is left: at most 12, fewer in a small region.
     const keep = Math.max(1, Math.min(12, poolFor(region, age).length - 1));
     current = Loopy.retry.fresh("flags-capitals", recent, () => makeProblem(region, age, recent), rebuild, keep);
-    remember(current.key);
+    if (!current.redo) remember(current.key); // a second go (Again) is not a new flag
     step = current.step === "cap" ? "cap" : "flag";
     if (step === "cap") document.body.setAttribute("data-q", current.key + ".cap");
     drawFlag(flagEl, current.f);
@@ -608,7 +645,13 @@ function drawFlag(svg, f) {
     // One fact line: whose flag it is, or the capital. With capitals still to come, the capital waits for its own step.
     const capNext = step === "flag" && mode === "cap" && current.caps;
     const fact = step === "flag" && (capNext || !f.en.cap) ? t("fcFlagOf", { c: of }) : t("fcCapOf", { cap: f[lang].cap, c: of });
-    feedbackEl.appendChild(document.createTextNode(fact));
+    // After a miss: what sets the picked flag apart, or whose capital the picked one is.
+    let more = "";
+    if (!ok) {
+      const picked = (step === "flag" ? current.options : current.caps)[+btn.id.slice(7)];
+      more = step === "flag" ? fcClue(f, picked, lang) : t("fcCapOf", { cap: picked[lang].cap, c: nameOf(picked, lang) });
+    }
+    feedbackEl.appendChild(document.createTextNode(fact + (more ? " " + more : "")));
     render();
     nextBtn.focus({ preventScroll: true });
   }

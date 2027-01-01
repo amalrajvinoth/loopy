@@ -1,9 +1,9 @@
 // A small stand-in for Cloudflare D1, with just the queries sync/worker.js makes, for the tests
-// (sync/test.mjs and tools/e2e/sync.mjs). Rows live in Maps: rows (families), stats, grownups, and for sign-in accounts, identities, sessions and states, and kept (family codes kept with an account), news (notes being sent), quiet (accounts that want no more notes), reportIn (sign-ins started from Report a problem) and reportDay (the counts of Report a problem).
+// (sync/test.mjs and tools/e2e/sync.mjs). Rows live in Maps: rows (families), stats, grownups, and for sign-in accounts, identities, sessions and states, and kept (family codes kept with an account), news (notes being sent), quiet (accounts that want no more notes), reportIn (sign-ins started from Report a problem), reportDay (the counts of Report a problem) and testers (test families, issue #503).
 // Row numbers (rowid) for the news paging live in their own Map, so a row in grownups or accounts keeps exactly its columns.
 // One fake stands in for both databases (DB and GROWNUPS).
 export function fakeD1() {
-  const rows = new Map(), stats = new Map(), grownups = new Map(), accounts = new Map(), identities = new Map(), sessions = new Map(), states = new Map(), kept = new Map(), news = new Map(), quiet = new Map(), reportDay = new Map(), reportIn = new Map();
+  const rows = new Map(), stats = new Map(), grownups = new Map(), accounts = new Map(), identities = new Map(), sessions = new Map(), states = new Map(), kept = new Map(), news = new Map(), quiet = new Map(), reportDay = new Map(), reportIn = new Map(), testers = new Map();
   // SQLite's rowid: the next number for a row seen the first time (rows are numbered in the order they were added).
   const nums = { g: new Map(), a: new Map() }; let next = 0;
   const rowid = (kind, table) => { for (const k of table.keys()) if (!nums[kind].has(k)) nums[kind].set(k, ++next); return k => nums[kind].get(k); };
@@ -34,9 +34,6 @@ export function fakeD1() {
       return { first: { f, a7, a30, bytes } };
     }
     if (/^INSERT INTO stats .* ON CONFLICT\(day\) DO UPDATE/.test(sql)) { stats.set(a[0], { day: a[0], families: a[1], active7: a[2], active30: a[3], bytes: a[4] }); return { changes: 1 }; }
-    if (/^SELECT day, families, active7, active30, bytes FROM stats ORDER BY day DESC LIMIT \?$/.test(sql)) {
-      return { all: [...stats.values()].sort((x, y) => (x.day < y.day ? 1 : -1)).slice(0, a[0]) };
-    }
     if (/^SELECT k, t FROM grownups WHERE m = \?$/.test(sql)) { const r = grownups.get(a[0]); return { first: r ? { k: r.k, t: r.t } : null }; }
     if (/^DELETE FROM grownups WHERE m = \? AND k = \?$/.test(sql)) { const r = grownups.get(a[0]); const hit = r && r.k === a[1]; if (hit) grownups.delete(a[0]); return { changes: hit ? 1 : 0 }; }
     if (/^UPDATE grownups SET l = \?, t = \?, f = \? WHERE m = \? AND k = \?$/.test(sql)) { const r = grownups.get(a[3]); if (!r || r.k !== a[4]) return { changes: 0 }; Object.assign(r, { l: a[0], t: a[1], f: a[2] }); return { changes: 1 }; }
@@ -154,10 +151,17 @@ export function fakeD1() {
     if (/^DELETE FROM signin_report WHERE e < \?$/.test(sql)) { let n = 0; for (const [h, r] of reportIn) if (r.e < a[0]) { reportIn.delete(h); n++; } return { changes: n }; }
     if (/^INSERT INTO quiet \(a, t\) VALUES \(\?, \?\)$/.test(sql)) { if (quiet.has(a[0])) throw new Error("UNIQUE constraint failed: quiet"); quiet.set(a[0], { t: a[1] }); return { changes: 1 }; }
     if (/^DELETE FROM report_day WHERE d < \?$/.test(sql)) { let n = 0; for (const [k, r] of reportDay) if (r.d < a[0]) { reportDay.delete(k); n++; } return { changes: n }; }
+    // Test families (sync/testers.sql, issue #503). testers.off = true stands in for a database without the table.
+    if (/testers/.test(sql) && testers.off) throw new Error("no such table: testers");
+    if (/testers/.test(sql) && testers.fail) throw new Error("D1_ERROR: database is busy");
+    if (/^SELECT s FROM testers WHERE f = \? AND \(e IS NULL OR e > \?\)$/.test(sql)) { const r = testers.get(a[0]); return { first: r && (r.e === null || r.e > a[1]) ? { s: r.s } : null }; }
+    if (/^UPDATE testers SET s = \? WHERE f = \?$/.test(sql)) { const r = testers.get(a[1]); if (r) r.s = a[0]; return { changes: r ? 1 : 0 }; }
+    if (/^DELETE FROM testers WHERE f = \?$/.test(sql)) { return { changes: testers.delete(a[0]) ? 1 : 0 }; }
+    if (/^DELETE FROM testers WHERE e < \? OR COALESCE\(s, a\) < \?$/.test(sql)) { let n = 0; for (const [f, r] of testers) if ((r.e !== null && r.e < a[0]) || (r.s ?? r.a) < a[1]) { testers.delete(f); n++; } return { changes: n }; }
     throw new Error("fake D1 does not know: " + sql);
   };
   return {
-    rows, stats, grownups, accounts, identities, sessions, states, kept, news, quiet, reportDay, reportIn,
+    rows, stats, grownups, accounts, identities, sessions, states, kept, news, quiet, reportDay, reportIn, testers,
     prepare(sql) {
       let args = [];
       const q = {

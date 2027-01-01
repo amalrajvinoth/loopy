@@ -4,35 +4,38 @@ description: Die Karte Nochmal versuchen bringt die Fehler dieser Woche zurück,
 sidebar:
   order: 4
 ---
-Eine Antwort war falsch? Sie kommt wieder, damit du sie richtig machen kannst!
+Eine falsch? Sie kommt wieder, damit du sie richtig machst!
 
-Zwei Karten oben auf der Startseite helfen einem Kind, dort weiterzumachen, wo es war.
+Zwei Karten oben auf der Startseite. Auf dem Handy stehen sie nebeneinander.
 
 ## Weiterspielen
 
-**Weiterspielen** zeigt das letzte Spiel, das das Kind gespielt hat, mit Bild und Namen. Tippe auf **Los →**, um es mit derselben Stufe und denselben Einstellungen zu öffnen. Das kann auch **Die 10 von heute** sein.
-
-Die Karte erscheint, sobald ein Kind ein Spiel gespielt hat. Bei mehr als einem Kind hat jedes Kind sein eigenes **Weiterspielen**.
+Öffnet das letzte Spiel, auf derselben Stufe. Jedes Kind hat sein eigenes.
 
 ## Nochmal versuchen
 
-Eine falsche Antwort geht nicht verloren. Wenn ein Kind etwas falsch hat, erscheint die Karte **Nochmal versuchen** unter **Weiterspielen**. Sie nennt ein Spiel und zeigt die Fehler dieser Woche, zum Beispiel „3 von dieser Woche, 52 − 17, 7 · 8“.
+Zeigt das Spiel mit den Fehlern dieser Woche. Auf einem größeren Bildschirm stehen einige dabei, zum Beispiel „3 von dieser Woche: 52 − 17, 7 · 8“. Tippe darauf, und das Spiel mit den meisten Fehlern öffnet sich mit diesen Aufgaben zuerst.
 
-1. Tippe auf die Karte **Nochmal versuchen**.
-2. Das Spiel mit den meisten Fehlern öffnet sich.
-3. Genau diese Aufgaben kommen zuerst.
+- Ein Fehler bleibt 7 Tage.
+- Er geht weg, sobald er zweimal richtig ist.
+- In jedem Spiel kann jede fünfte Frage ein alter Fehler sein.
+- Ist nichts mehr da, verschwindet die Karte.
 
-## Wann ein Fehler verschwindet
+Die [Seite für Erwachsene](/loopy/guide/de/grown-ups/grown-ups-page/) zeigt dieselben Fehler nach Art.
 
-- Ein Fehler bleibt 7 Tage auf der Liste.
-- Ist er zweimal richtig gelöst, kommt er von der Liste.
-- In jedem Spiel kann jede fünfte Frage ein alter Fehler sein, auch ohne die Karte.
-- Fehler aus **Die 10 von heute** kommen im Spiel wieder, zu dem sie gehören.
+## Nochmal, im Spiel
 
-Sind keine Fehler mehr übrig, verschwindet die Karte.
+Nach einer falschen Antwort tippst du auf **Nochmal** und versuchst dieselbe Frage gleich noch einmal.
 
-## Gut zu wissen
+- Die Frage kommt leer zurück. Oben steht **Zweiter Versuch**, danach **Noch ein Versuch**.
+- Ist sie richtig, steht da **Jetzt stimmt es!** Du bekommst einen Stern.
+- Sonst ändert ein zweiter Versuch nichts. Die letzten 5, die Stufe und die beste Serie bleiben gleich.
+- Die Seite für Erwachsene zählt nur deine erste Antwort.
+- Der Fehler kommt später trotzdem wieder, bei **Nochmal versuchen**.
+- Bei Die 10 von heute zählt für das Ergebnis deine erste Antwort. Am Ende steht auch, wie viele du verbessert hast.
 
-Die Liste liegt auf diesem Gerät. Nichts wird gesendet. Der Sterne-Code bringt sie auf ein anderes Gerät. Siehe [Sterne umziehen](/loopy/guide/de/stars/move-stars/).
+Nochmal gibt es nicht bei Klassenarbeit, Einmaleins-Sprint, Wortpfad, Wortdetektiv, Paare und den Spielen für die Kleinen.
 
-Die Seite für Eltern zeigt dieselben Fehler nach Art geordnet und kann ein Übungsblatt drucken. Siehe [Seite für Eltern](/loopy/guide/de/grown-ups/grown-ups-page/).
+## Zeig mir
+
+Nach einer falschen Antwort zeichnet **Zeig mir** den Weg zum Ergebnis, ein Bild nach dem anderen. Den Knopf gibt es bei Plus und Minus (Zahlen und Ergebnis bis 999), Mal und Teilen (Reihen bis 12 · 12), Wie spät ist es? und Pizza-Brüche. Mit **Weiter** geht es vor, mit **Zurück** zurück. Beim letzten Schritt steht **Jetzt du**: Dieselbe Frage kommt wieder. Sind Vorlesen und der Ton an, wird jeder Schritt vorgelesen.

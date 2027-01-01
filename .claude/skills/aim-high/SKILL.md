@@ -34,7 +34,7 @@ Drop a viewpoint only if it truly does not apply, and say so.
 - A shared change goes first as its own pull request, the rest stack on it. Say the merge order.
 
 ## 5. Write it down
-Show the owner the rewritten prompt in this shape, no more than 15 lines:
+Show the owner the rewritten prompt in this shape, short enough to read on a phone:
 
 > **Goal:** one sentence that stays true.
 > **Done when:** the checks and numbers.

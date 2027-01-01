@@ -7,6 +7,12 @@
 # pulled from the registry within days, so the wait keeps it out of loopy; a security fix skips the wait
 # (Dependabot security updates ignore the cooldown). dependabot-merge.yml then merges only patch and minor bumps
 # by itself; a major version waits for a person. (Security review, 21 November 2026.)
+#
+# Security fixes: with "Dependabot security updates" on in the repo settings, Dependabot opens a pull request
+# for each open alert, also for a package that is only pulled in by another one (a lockfile-only fix). It comes
+# from the same bot on a dependabot/ branch with the same "from X to Y" title, so dependabot-merge.yml merges
+# it like any other patch or minor bump. The main ruleset requires "All checks", so no red one can merge.
+# (Issue #530, 15 December 2026.)
 version: 2
 updates:
   - package-ecosystem: "github-actions"

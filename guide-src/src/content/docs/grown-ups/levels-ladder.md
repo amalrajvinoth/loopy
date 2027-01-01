@@ -6,21 +6,15 @@ sidebar:
 ---
 Every game has steps, from easy to hard. Climb one step at a time!
 
-Each game card on [the grown-ups page](/loopy/guide/grown-ups/grown-ups-page/) starts with a level line. It uses the same words as the game itself.
-
 ## How to read it
 
-Take "Level 3 of 5 · Every 5 min":
+"Level 3 of 5 · Every 5 min" means:
 
-- **3** is the step the child is on now.
-- **of 5** is how many steps the game has.
-- **Every 5 min** is the name of that step.
+- **3**: the step the child is on.
+- **of 5**: how many steps the game has.
+- **Every 5 min**: the name of that step.
 
-"▲ went up this week" or "▼ a bit easier this week" shows when the level moved in the last 7 days. It compares with the last time this page was opened.
-
-The age picks the start level. A level is kept for each age and each child. The page only reads the level. It never changes a game's settings. To change a level, use the game's ⚙ Settings. See [Levels](/loopy/guide/playing/levels/).
-
-**Ready for more** names the next step, like "Try the next level: Every minute". A game on its top step is not offered.
+"▲ went up this week" or "▼ a bit easier this week" shows when the level moved. To change a level, use the game's **Settings**. See [Levels](/loopy/guide/playing/levels/).
 
 ## Every game's ladder
 
@@ -39,11 +33,12 @@ From the first step to the last. Today's 10 has no levels.
 | Times Tables Sprint | 5 | Tables of 1, 2 and 10, up to 5 times → Tables of 2, 5 and 10 → All tables up to 10 × 10 → All tables up to 12 × 12 → All tables up to 12 × 12, with sharing mixed in |
 | Percent and Ratio | 4 | Halves, quarters and tenths → Any percent → Discounts and increases → Ratios and scale |
 | Graphs and Data | 4 | Bar charts and pictograms → Tables and line charts → Mean and median → Two charts compared |
-| Box Multiplication | 6 | Two digits × 2 to 5 → Two digits × one digit → Three digits × one digit → Two digits × two digits → Three digits × two digits → Decimals |
-| Step by Step | 6 | Over the ten, to 20 → Up to 100 → Up to 100 with carrying → Up to 1,000 → Up to 1,000 with carrying → Up to 10,000 |
+| Box Multiplication | 6 | Two digits × 2 or 5 → Two digits × one digit → Three digits × one digit → Two digits × two digits → Three digits × two digits → Decimals |
+| Step by Step | 6 | Over the ten, to 20 → Up to 100 → Up to 100 with carrying → Up to 1,000 → Up to 1,000 with carrying → Up to 100,000 |
 | Shapes and Angles | 5 | Shapes, corners and sides → Lines and symmetry → Perimeter and area → Angles → Triangles and formulas |
 | Calendar and Dates | 4 | Days of the week → The month → Days and weeks → Months and dates |
 | Measure It | 5 | Whole numbers → Halves and quarters → Small units and compare → Change the unit → Time and below zero |
+| Number Lab | 5 | One step → Two steps → Big numbers → Powers, brackets → All mixed |
 | Number Patterns | 5 | Steps of 1, 2 and 10 → Any step, backwards too → Doubling and squares → Growing steps → Two rules mixed |
 | Times Table Grid | 5 | Tables of 2, 5 and 10 → A missing factor → Bigger grid → Split it → Tables to 12 |
 | Tens and Ones | 5 | Read to 20 → Read to 100 → Draw it → Giants and dwarfs → Hundreds too |
@@ -62,6 +57,7 @@ From the first step to the last. Today's 10 has no levels.
 | Read and Answer | 4 | Two sentences → Three sentences → Why and how → A title or an ending |
 | Quick Facts | 3 | Starter → Explorer → Expert |
 | Sort It | 4 | Animals and living things → Materials and matter → Food, space and senses → All mixed, with tricky ones |
+| Life Cycles | 4 | 3 steps → 4 steps → 5 steps → Two things |
 | Where Is It? | 5 | Continents and oceans → Countries of Europe → Capitals of Europe → Countries of the world → Capitals of the world |
 | Flags and Capitals | 4 | Flags of Europe → Europe with capitals → Flags of the world → World with capitals |
 

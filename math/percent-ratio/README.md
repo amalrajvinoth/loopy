@@ -3,7 +3,7 @@
 Percents, discounts, ratios and map scales, with a bar that shows the part of the whole.
 German name: Prozent und Verhältnis.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/percent-ratio/)
+[Play it](https://loopykids.de/math/percent-ratio/)
 
 ## How to play
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4fMIqdvDX9PUfdBovPO8pN8RZKTvRbDCZd91wrsdGVQ='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-Q2SjlSgdb7UbU0mU9zEhUOD4+lFEp9eY4HY263rusbk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NaQpsumzw14FeKd1/ZOLDj2Ac8LHGOzhm9SVZbjp91w='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-irfFxHS8qWDzHe2BhK1PhX+h8NXrBfkWSa75vaWWvUU=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-Q2SjlSgdb7UbU0mU9zEhUOD4+lFEp9eY4HY263rusbk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="mkName" data-sfx=" · loopy">Make 10 · loopy</title>
+<title data-de="Ergänze bis 10: verliebte Zahlen üben · loopy">Make 10: number bonds to 10, free game · loopy</title>
 <meta name="description" content="Make 10 on loopy: find the number that makes 10, 20 or 100, with ten-frames to count. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/make-10/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Make 10 · loopy">
+<meta property="og:title" content="Make 10: number bonds to 10, free game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/make-10/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Make 10","url":"https://loopykids.de/math/make-10/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":11},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Make 10","url":"https://loopykids.de/math/make-10/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 6","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":11},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -240,6 +242,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="make-10"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Ergänze bis 10 ist ein kostenloses Mathespiel für die Vorschule bis Klasse 6 (5 bis 11 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Make 10 is a free math game for preschool to grade 6 (ages 5 to 11), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -288,30 +295,30 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 <script>
 Loopy.addStrings({
   en: {
-    mkName: "Make 10", mkTitle: "Make {n}", mkMake: "Make",
+    mkTitle: "Make {n}", mkMake: "Make",
     mk10: "Make 10", mk20: "Make 20", mkTens: "Tens to 100", mk100: "Make 100", mk1000: "Make 1,000",
     picsLabel: "Show the ten-frame picture",
     mkAria: "{a} plus what makes {n}?", mkHint: "What number makes {n}?", mkCount: "Count the empty boxes, or use what you know.",
     mkPair: "{a} and {b} make {n}.",
     mkVia10: "{a} needs {c} more to make 10. Then 10 more makes 20. {c} + 10 = {b}.",
     mkTeen: "{a} is 10 and {o}. {o} needs {b} more to make 10, and 10 + 10 = 20.",
-    mkTensWhy: "{x} tens and {y} tens make 10 tens, and 10 tens are 100.",
-    mkHundredsWhy: "{x} hundreds and {y} hundreds make 10 hundreds, and 10 hundreds are 1,000.",
+    mkTensWhy: "{x} and {y} make 10 tens, and 10 tens are 100.", mkTen: "1 ten", mkTensN: "{n} tens",
+    mkHundredsWhy: "{x} and {y} make 10 hundreds, and 10 hundreds are 1,000.", mkHundred: "1 hundred", mkHundredsN: "{n} hundreds",
     mkVia: "{a} needs {o} more to make {next}. Then {r} more makes {n}. {o} + {r} = {b}.",
     mkEmpty: "The boxes that filled in show {b}.",
    
     mkHow: "Write the missing number."
   },
   de: {
-    mkName: "Ergänze bis 10", mkTitle: "Ergänze bis {n}", mkMake: "Ergänze",
+    mkTitle: "Ergänze bis {n}", mkMake: "Ergänze",
     mk10: "Bis 10", mk20: "Bis 20", mkTens: "Zehner bis 100", mk100: "Bis 100", mk1000: "Bis 1.000",
     picsLabel: "Zehnerfeld-Bild zeigen",
     mkAria: "{a} plus wie viel ergibt {n}?", mkHint: "Welche Zahl fehlt bis {n}?", mkCount: "Zähle die leeren Kästchen oder rechne im Kopf.",
     mkPair: "{a} und {b} ergeben {n}.",
     mkVia10: "{a} braucht {c} bis zur 10. Dann noch 10 bis zur 20. {c} + 10 = {b}.",
     mkTeen: "{a} ist 10 und {o}. {o} braucht {b} bis zur 10, und 10 + 10 = 20.",
-    mkTensWhy: "{x} Zehner und {y} Zehner sind 10 Zehner, und 10 Zehner sind 100.",
-    mkHundredsWhy: "{x} Hunderter und {y} Hunderter sind 10 Hunderter, und 10 Hunderter sind 1.000.",
+    mkTensWhy: "{x} und {y} sind 10 Zehner, und 10 Zehner sind 100.", mkTen: "1 Zehner", mkTensN: "{n} Zehner",
+    mkHundredsWhy: "{x} und {y} sind 10 Hunderter, und 10 Hunderter sind 1.000.", mkHundred: "1 Hunderter", mkHundredsN: "{n} Hunderter",
     mkVia: "{a} braucht {o} bis zur {next}. Dann noch {r} bis zur {n}. {o} + {r} = {b}.",
     mkEmpty: "Die neu gefüllten Kästchen zeigen {b}.",
    
@@ -359,6 +366,8 @@ function makeProblem(lv, avoid) {
 // A short, friendly reason: pairs to 10 first, then the next ten (or hundred), then the rest.
 function explain(p) {
   const a = p.a, b = p.answer;
+  // "1 ten" and "9 tens": a count of one takes the singular.
+  const count = (n, one, many) => n === 1 ? t(one) : t(many, { n: fmt(n) });
   if (p.n === 10) return t("mkPair", { a, b, n: 10 });
   if (p.n === 20) {
     if (a === 10) return t("mkPair", { a, b, n: 20 });
@@ -367,12 +376,12 @@ function explain(p) {
   }
   if (p.n === 1000) {
     // 600 + 400: whole hundreds. 640: up to 700, then 300 more. 647: up to 650, then 350 more.
-    if (a % 100 === 0) return t("mkHundredsWhy", { x: a / 100, y: b / 100 });
+    if (a % 100 === 0) return t("mkHundredsWhy", { x: count(a / 100, "mkHundred", "mkHundredsN"), y: count(b / 100, "mkHundred", "mkHundredsN") });
     const step = a % 10 === 0 ? 100 : 10, next = Math.ceil(a / step) * step;
     if (next === 1000) return t("mkPair", { a: fmt(a), b: fmt(b), n: fmt(1000) });
     return t("mkVia", { a: fmt(a), b: fmt(b), o: next - a, next: fmt(next), r: fmt(1000 - next), n: fmt(1000) });
   }
-  if (a % 10 === 0) return t("mkTensWhy", { x: a / 10, y: b / 10 });
+  if (a % 10 === 0) return t("mkTensWhy", { x: count(a / 10, "mkTen", "mkTensN"), y: count(b / 10, "mkTen", "mkTensN") });
   const next = Math.ceil(a / 10) * 10;
   if (next === 100) return t("mkPair", { a, b, n: 100 });
   return t("mkVia", { a, b, o: next - a, next, r: 100 - next, n: 100 });
@@ -402,7 +411,7 @@ function explain(p) {
     if (m) { lv = m[1]; Loopy.log.hint = ""; }
   }
   loadForAge();
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({ names: ["mk10", "mk20", "mkTens", "mk100", "mk1000"],
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(), names: ["mk10", "mk20", "mkTens", "mk100", "mk1000"],
     get: () => LEVELS.indexOf(lv), base: () => LEVELS.indexOf(levelForAge(age)),
     set: (i) => { lv = LEVELS[i]; store.set("mk.lv.a" + age, lv); recent = []; render(); } });
 

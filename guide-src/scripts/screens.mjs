@@ -96,22 +96,31 @@ for (const lang of ["en", "de"]) {
   await p.click("#settings-toggle"); await pause(p);
   await save(p, lang, "game-settings");
   await p.click("#settings-toggle"); await pause(p, 300);
+  // On a phone the flag can hide for room; then Report a problem in Settings opens the same box.
   const flag = p.locator(".report-toggle");
-  if (await flag.isVisible()) { await flag.click(); await pause(p, 900); await save(p, lang, "report"); }
+  if (await flag.isVisible()) await flag.click();
+  else { await p.click("#settings-toggle"); await pause(p, 300); await p.click(".report-open"); }
+  await pause(p, 900); await save(p, lang, "report");
 
   // The home page, its Settings, My stars and Move my stars.
   await p.goto(BASE); await pause(p, 800);
+  // The "new address" card shows only off loopykids.de, so it never belongs in a picture.
+  await p.evaluate(() => { const m = document.getElementById("moved"); if (m) m.hidden = true; });
   await save(p, lang, "home");
   await p.click("#settings-toggle"); await pause(p);
   await save(p, lang, "home-settings");
   await p.click("#settings-toggle"); await pause(p, 300);
   await p.click(".shelf .fold summary"); await pause(p);
-  await p.locator(".shelf").scrollIntoViewIfNeeded();
+  // To the very top of My stars, so the star count and the badge trail are in the picture.
+  await p.locator(".shelf-top").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 24)); await pause(p);
   await save(p, lang, "my-stars", { clip: await box(p, ".shelf-top", ".fold") });
   await p.click(".shelf .fold summary");
   await p.click(".shelf .transfer summary"); await pause(p, 800);
   await p.locator(".shelf .transfer").scrollIntoViewIfNeeded();
   await save(p, lang, "move-stars", { clip: await box(p, ".shelf .transfer", ".shelf .transfer") });
+  // Join my class. The class overview (class-overview.jpg) needs a class on a test server, so it is made by hand.
+  await p.goto(BASE + "class/"); await pause(p, 600);
+  await save(p, lang, "class-join");
   await ctx.close();
   console.log(`${lang} site pictures`);
 }

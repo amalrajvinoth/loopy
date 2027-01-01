@@ -6,33 +6,36 @@ sidebar:
 ---
 Got one wrong? It comes back, so you can get it right!
 
-Two cards at the top of the home page help a child pick up where they were.
+Two cards at the top of the home page. On a phone they sit side by side.
 
 ## Carry on
 
-**Carry on** shows the last game the child played, with its picture and name. Tap **Go →** to open it at the same level and settings. It can also be **Today's 10**.
-
-The card shows once a child has played a game. With more than one child, each child has their own **Carry on**.
+Opens the last game played, at the same level. Each child has their own.
 
 ## Try again
 
-A wrong answer is not lost. When a child gets something wrong, the **Try again** card shows under **Carry on**. It names a game and lists this week's mistakes, like "3 from this week, 52 − 17, 7 × 8".
+Shows the game with this week's mistakes. On a bigger screen it lists some, like "3 from this week: 52 − 17, 7 × 8". Tap it, and the game with the most mistakes opens with those problems first.
 
-1. Tap the **Try again** card.
-2. The game with the most mistakes opens.
-3. Those exact problems come first.
+- A mistake stays for 7 days.
+- It goes away once answered right twice.
+- In any game, every fifth question can be an old mistake.
+- When nothing is left, the card hides.
 
-## How a mistake goes away
+The [grown-ups page](/loopy/guide/grown-ups/grown-ups-page/) shows the same mistakes by kind.
 
-- A mistake stays on the list for 7 days.
-- Once it is answered right twice, it goes off the list.
-- Inside any game, every fifth question can be an old mistake, even without the card.
-- Mistakes from **Today's 10** come back in the game they belong to.
+## Again, in a game
 
-When there are no mistakes left, the card hides.
+After a wrong answer, tap **Again** to try the same question right now.
 
-## Good to know
+- The question comes back empty. The screen says **Second go**, then **Another go**.
+- Get it right, and it says **You fixed it!** You get a star.
+- A second go changes nothing else. Last 5, the level and your best streak stay as they are.
+- The grown-ups page counts only your first answer.
+- The mistake still comes back later, with **Try again**.
+- In Today's 10 the score keeps your first answer. The results also say how many you fixed.
 
-The list lives on this device. Nothing is sent anywhere. The stars code carries it to another device. See [Move stars](/loopy/guide/stars/move-stars/).
+Again is not in Class Test, Times Tables Sprint, Word Trail, Word Detective, Pairs or the Little games.
 
-The grown-ups' page shows the same mistakes by kind, and can print a practice sheet. See [Grown-ups page](/loopy/guide/grown-ups/grown-ups-page/).
+## Show me
+
+After a wrong answer, **Show me** draws the way to the answer, one picture at a time. It is in Plus and Minus (numbers and answers up to 999), Times and Share (tables up to 12 × 12), What Time Is It? and Pizza Fractions. Tap **Next step** to go on and **Back** to go back. The last step has **Now you try**, which brings the same question back. With Read aloud and the sound on, each step is read to you.

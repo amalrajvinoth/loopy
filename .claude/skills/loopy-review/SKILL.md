@@ -35,6 +35,7 @@ Each is a file next to this one. Read only the ones that fit.
 | Anything saved: a key or its format, `Loopy.store`, `localStorage`, stars codes, levels, the child list | `saved-data.md` |
 | A page, `src/`, or a file a page loads | `speed.md` |
 | It has merged | `release-notes.md` |
+| A game README, a game's English text, or the pull request body, when a score helps | `rubric.md` (scores only for questions proven to beat chance) |
 
 ## 4. Architecture
 

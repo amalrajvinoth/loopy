@@ -28,7 +28,7 @@ It takes a few minutes, prints a table with one row per game and age, and fails 
 
 ## What it does
 
-It serves the site at `/loopy/`, like GitHub Pages. Then, for every game, as a 5-year-old (English), an 8-year-old (German) and a 16-year-old (English), it answers 30 questions in a row. Today's 10 plays one set of 10. It picks the right answer when the game marks it (the multiple-choice games), otherwise the first answer, then presses Next. Box Multiplication is played in steps: while its card says `data-steps="on"`, the test types the answer the game puts on the box being filled (`data-a`), box by box and then the total. The Try again test does the same to finish or replay a sum. Word Trail is played by tracing: while its card says `data-trail="on"`, the test taps the boxes listed in `data-a` (row-col pairs, boxes carry `data-rc`); the word counts on its last box. The Try again test taps them backwards to miss on purpose.
+It serves the site at `/loopy/`, under that path prefix (a local test setup, not the live address). Then, for every game, as a 5-year-old (English), an 8-year-old (German) and a 16-year-old (English), it answers 30 questions in a row. Today's 10 plays one set of 10. It picks the right answer when the game marks it (the multiple-choice games), otherwise the first answer, then presses Next. Box Multiplication is played in steps: while its card says `data-steps="on"`, the test types the answer the game puts on the box being filled (`data-a`), box by box and then the total. The Try again test does the same to finish or replay a sum. Word Trail is played by tracing: while its card says `data-trail="on"`, the test taps the boxes listed in `data-a` (row-col pairs, boxes carry `data-rc`); the word counts on its last box. The Try again test taps them backwards to miss on purpose. Life Cycles is played in order: while its card says `data-order="on"`, the test taps the tile marked `data-correct="true"` again and again until the chain is done (the Try again test taps a tile that is not marked, to miss on purpose).
 
 It checks:
 
@@ -37,9 +37,9 @@ It checks:
 3. **Stars.** The star counter goes up by exactly the number of right answers.
 4. **No repeats.** A question never comes back within the next 10 questions. When a game has fewer than 11 questions at that level (Make 10 to 10, halves and quarters in Pizza Fractions), the questions go round: every one of them comes before any comes back, and never the same one twice in a row. In Today's 10, all ten questions are different.
 
-`SHARD=1/2` plays every other game, starting with the first, and `SHARD=2/2` the rest. CI runs both halves at once to save time.
+`SHARD=1/3` plays about a third of the games, `SHARD=2/3` and `SHARD=3/3` the rest. The parts are cut by how long each game takes (`COST` in `play.mjs`: Chess Puzzles and the Little games take 2 to 3 minutes each in WebKit), so they end at about the same time. CI runs the three parts at once on a full run.
 
-`PAGES='["math/plus-minus/"]'` plays only the games listed. On a pull request CI sets it from `tools/ci_changes.py`: a change to one game plays that game only, and a change to a shared file (`src/`, `loopy.js`, `loopy.css`, fonts) plays every game. The Try again test and the picture test read `PAGES` the same way.
+`PAGES='["math/plus-minus/"]'` plays only the games listed. On a pull request CI sets it from `tools/ci_changes.py`: a change to one game plays that game only, and a change to a shared file (`src/`, `loopy.js`, `loopy.css`, fonts) plays every game. The Try again test, the picture test and the taskbar test read `PAGES` the same way.
 
 ## How games avoid repeats
 
@@ -47,7 +47,7 @@ Each game gets its next question from `Loopy.fresh(recent, make)` in `src/loopy.
 
 ## Try again test
 
-`retry.mjs` checks Try again in every game (Today's 10 only logs, so it is covered through the games that replay its mistakes):
+`retry.mjs` checks Try again in every game (Today's 10 hands its mistakes to the games they come from, so there only **Again** is tested: every one of the ten missed and fixed, in English and German):
 
 ```sh
 node tools/e2e/retry.mjs            # GAME=plus-minus for one game
@@ -55,9 +55,19 @@ node tools/e2e/retry.mjs            # GAME=plus-minus for one game
 
 For each game, as an 8-year-old in English, it answers a question wrong on purpose and checks that the answer log's new row carries a rebuild note. Then it opens the game again from the Try again card (`#retry`) and checks that the missed question comes first. Then it answers it right, opens again (it must still come first), answers it right again, and opens a third time: now it must be gone from `Loopy.retry.list()` and not come first. In the games where the right answer cannot be typed from the log (money, letters), it stops after the "comes first" check and says `not typed`.
 
+After the first wrong answer it also checks the **Again** button, at the eight DESIGN.md sizes in English and German. The button must be there and at least 44px. Its word must be whole, with nothing over it.
+
+A tap brings the same question back, empty, with the **Second go** pill (in a few games by Enter). Missed again, the button shows again. Answered right, it gives one star and says "You fixed it!". The answer log, Last 5, the level, the best streak and the Try again list do not change.
+
+In the four games on the `SHOW` list the second go comes from **Show me**. The test opens the pictures and checks every step at the eight sizes: nothing cut off, room for the picture. Escape closes them and goes back to the button, the arrow keys turn the steps, and **Now you try** asks the same question. The numbers in the pictures and sentences are checked without a browser, by `node tools/show.test.mjs`.
+
+The games without the button are named in `NO_AGAIN`. So a new game cannot lose it without anyone seeing.
+
+In a game that asks several boxes per problem, Try again asks one box alone. For the games in `ALONE` the test also makes the same problem come up right after that box, and checks that the game skips it. The game names its boxes in `blanks`, and `Loopy.fresh` does the rest.
+
 ## Add a new game
 
-Nothing to add here: the test finds every `<subject>/<game>/index.html` by itself. In the game, make the next question with `Loopy.retry.fresh` (which calls `Loopy.fresh`), give each question a `key` that is the same for the same question, log a rebuild note with each wrong answer and rebuild from it (see the README's "Build a game"), and keep the usual ids: `score`, `next` (or `k-go` for a pad), and `choices`, `answers`, `pad`, `letters` or `map` for the answers.
+Nothing to add here: the test finds every `<subject>/<game>/index.html` by itself. In the game, make the next question with `Loopy.retry.fresh` (which calls `Loopy.fresh`), give each question a `key` that is the same for the same question, log a rebuild note with each wrong answer and rebuild from it (see the `docs/developers.md` "Add a new game"), and check that **Again** shows after a wrong answer (a game where it cannot goes in `NO_AGAIN`). Keep the usual ids: `score`, `next` (or `k-go` for a pad), and `choices`, `answers`, `pad`, `letters` or `map` for the answers.
 
 ## Picture test
 
@@ -91,7 +101,16 @@ Right after an update, the site's servers can still hand out an old file for a f
 node tools/e2e/hello.mjs
 ```
 
-A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. CI runs it with the switch test.
+A new browser gets the sheet "Hi! Who is playing?". The test names the child Mia, picks 🦄 and age 7, taps Later on the grown-ups step and Let's play!. Then it checks that the one child was renamed (not doubled), the age is 7 and the top row says Mia. A second visit shows no sheet but the family code row; Not now hides it for the day, and a set family code removes it. A browser that already has stars never gets the sheet and keeps its stars. A `#family=` or `#load=` link shows neither. A German browser starts in German until a language is saved. A child who comes back on a 360 × 640 phone sees a full row of games on the first screen, with Carry on and Try again side by side. CI runs it with the switch test.
+
+`class.mjs` checks class codes (in testing) against the real server code with the real class tables:
+
+```sh
+node tools/e2e/class.mjs              # about 6 minutes
+PART=page node tools/e2e/class.mjs    # or PART=engine, PART=rare or PART=teacher: one part
+```
+
+The engine half calls `Loopy.classes` by hand: a family with Family sync is not touched, no star on the server drops, every way "I'm done" can fail keeps the pupil, two devices add up, and no request holds a code. It also covers a forgotten tablet, a newer loopy's copy, a full storage and a new card after a crash. The page half uses `class/` and the home page's bar like a pupil, in English and German: typed and QR joins, every message, the bar, "Bye", offline and back, long animal names, no scrolling at the eight sizes, and one run with the offline helper on. In Chromium a last run keeps the back cache on (Playwright switches it off). `PART=teacher` calls `Loopy.teacher` by hand, then uses `class/teacher/` like a teacher: make, print (the PDF pages and each card's QR code), open in a second browser, New code, the last day, Forget, Delete, lost answers, every refusal, and a pupil on the device. No code, name or class key is left where it should not be.
 
 `sync.mjs` checks Family sync with two browser profiles, one for each device (and, at the end, the family code row's Turn on and Join with a code on two more):
 
@@ -111,24 +130,27 @@ It serves the site as if `Loopy.syncHost` were `sync.test`. Requests to that add
 8. **Turn off everywhere** removes the copy on the server and the code on this device. Both devices keep their stars, and the other device says the copy was deleted.
 9. **Report a problem** (issue #410), the last part of the test. The Worker runs with a stand-in for the mail service (Resend), so it is on for this part only. The box is checked in both steps: the dropdown has the placeholder and exactly six choices (and the page's six match the Worker's), and the note's hint changes with the choice. Nothing goes to the sync server before **Send**. Send makes one puzzle request and one report request, and the stand-in gets one mail, to `REPORT_TO` only. A 503 (off) turns the box into the "cannot send" one. A 502, a full day and a refused puzzle (more than 20 bits) each say "Not sent" or "Try again tomorrow". A report whose answer never comes says it could not tell if it arrived. All keep the box open with Copy text and the mail link (for the first three the test checks both, for the unanswered one the mail link). The picture's own size is read from the PNG: long side 1000px or less. A 403 puzzle is replaced once. Signed in, step 2 says "Sending as" and sends the session; a 401 says "You were signed out" and shows the typed email box. With children called Mia and Anna-Lena, none of "Mia", "Mias", "Anna" or "Lena" is in the posted text, the note or the picture's page copy. A report on its way to Google comes back at step 2 on the same game with the grown-up tick on and no thank-you cheer; one older than 10 minutes, or one left when the sign-in fails, is dropped. With no sync server there is no Send. The box fits the eight DESIGN.md sizes without scrolling, in English and German, in both steps and with the longest result line, and in German nothing stays English.
 
-CI runs it with the Try again test.
+CI runs it in a browser-tests part of its own ("family sync"), side by side with the others.
 
 ## Little mode test
 
-`little.mjs` checks Little mode, the picture home and the two Little games for a child who cannot read yet (issue #442):
+`little.mjs` checks Little mode, the picture home and the Little games for a child who cannot read yet (issue #442):
 
 ```sh
 node tools/e2e/little.mjs             # ENGINE=webkit for Safari's engine
 ```
 
-1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. Count Along and Colours are tiles.
+1. Ages 3 and 4 open the Little home. The normal page never paints before it, and Today's 10, the family row, Moved up, Carry on and the report flag are not on screen. The six Little games (Count Along, Colours, Find the Shape, Letters, Pairs and More or Fewer) are tiles, 2 columns by 3 rows upright and 3 by 2 on their side.
 2. Age 5 shows the Little home row in Settings, off, and On opens the Little home. Age 6 has no row.
 3. The saved choice: "off" gives the normal home at age 3, a junk value means "by age", "on" is ignored from age 6.
 4. The gate: a 1 second hold on the ring does nothing, a 3.1 second hold opens the grown-up view, and Back to Little home returns.
-5. The eight sizes, English and German: the Little home, Count Along and Colours do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
+5. The eight sizes, English and German: the Little home and the six Little games do not scroll, fresh and after a wrong answer, and the speaker, the tiles and the answers are 64px or more.
 6. With `loopy-little.js` blocked, the normal home shows within 3 seconds.
+7. Little stays on at 5: a Little page saves "on" for a child of 3 or 4 with no saved choice, so at 5 the Little home is still there; "off" is never changed; a child of 5 with no choice gets the normal home.
+8. The front door `little/` and `little/de/`: a named child with stars, a child with "off" and a child of 6 change nothing in localStorage (the German page only saves the language); a new device shows Age 3, 4 and 5, says nothing before a tap, then writes only the age and `loopy.little`, and opens the Little home; a Little child lands on the Little home; both views fit the eight sizes in English and German with taps of 64px or more; `sitemap.xml` lists both pages with the hreflang pair.
+9. Pairs and More or Fewer: 6, 8 and 12 cards and the two groups fit the eight sizes (fresh and after a wrong answer, taps 64px or more). A pair found earns a star and a dot, two cards that do not match turn back by themselves and log one row per board with a rebuild note, Try again deals the same pictures again, "Not quite" is said the first time and not the second, German, the levels by age, the practise links, the stars code and the keyboard. The first-time hint shows in all six Little games and covers no button, words or picture, at the eight sizes in English and German.
 
-A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the two Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
+A headless browser has no voice, so the test gives it one; without a voice the speaker is hidden. The play test also plays the Little games for 30 questions at ages 3 and 4, and every other game for 5 questions there. The Try again test finishes a Little question by tapping the right answer, because a wrong tap leaves the question on screen.
 
 ## Taskbar test
 
@@ -138,7 +160,7 @@ A headless browser has no voice, so the test gives it one; without a voice the s
 node tools/e2e/taskbar.mjs            # GAME=chess-puzzles for one game
 ```
 
-Chrome on Android draws a home screen app under the system's bar at the bottom and can say the bar is 0px tall. So loopy keeps a floor under every game (`--safe-bottom` in `src/loopy.css`). Headless Chrome cannot be a home screen app, so the test's server turns that rule on. Then, at 390 × 844 (a 24px gesture bar) and at 720 × 1112, 820 × 1180 and 1180 × 820 (a 48px tablet taskbar), it checks that no button, field or problem card ends under the bar, and that the page does not scroll. It came from issue #366: on an Android tablet the taskbar covered Clue and Skip in Chess Puzzles. CI runs it when a game or a shared file changes.
+Chrome on Android draws a home screen app under the system's bar at the bottom and can say the bar is 0px tall. So loopy keeps a floor under every game (`--safe-bottom` in `src/loopy.css`). Headless Chrome cannot be a home screen app, so the test's server turns that rule on. Then, at 390 × 844 (a 24px gesture bar), at 720 × 1112, 820 × 1180 and 1180 × 820 (a 48px tablet taskbar), and at 360 × 640 and 844 × 390 (a short phone, upright and on its side), it checks that no button, field or problem card ends under the bar, that the page does not scroll, and that the first-time hint shows in every game and covers no button, field, words or picture (issue #372). In Flags and Capitals and Count Along it also presses each button near its top and bottom edge while the hint shows: the tap must reach that button. It came from issue #366: on an Android tablet the taskbar covered Clue and Skip in Chess Puzzles. CI runs it in a part of its own when a game or a shared file changes. On a pull request `PAGES` keeps only the games the change touches (`""` in the list is the Little home), so a change to one game opens that game only.
 
 ## Sign-in card test
 
@@ -150,11 +172,21 @@ node tools/e2e/gate.mjs               # ENGINE=webkit for Safari's engine
 
 It makes the browser really visit `https://loopykids.de`. Every request is answered from the built files on disk, so nothing goes out and the host and the secure page are real. Google and the sync server are faked the same way. No test code is in the shipped files. The hard and off modes are the shipped `loopy.js` with its one word changed on the way to the browser. The test fails if that word is not in the file exactly once, or if the shipped word is not `soft`.
 
-It checks that every answer counts, a wrong one too, and that a bad saved value is the default. It checks the card at answer 5, 10, 15 and 20 (every 5 answers, on the same page too, one card at a time), with "5 more questions". It checks Not now, closing the card and offline. A signed-in grown-up is not asked again for 40 answers. One older than 90 days is asked. Other addresses (127.0.0.1, www) are never asked and write nothing. Hard has no Not now, and a reload brings the card back on every game page, Today's 10 and the class test too. Hard closes Settings and the first-time hint to show the card. Soft shows no card while a box, a big cheer, the hint or Settings is open. A sign-in goes back to the game with a thank-you, and a bad game address stays on the home page. It also checks English and German, the eight screen sizes with no scroll and buttons of 44px, and axe on the open card.
+It checks that every answer counts, a wrong one too, and that a bad saved value is the default. Soft (issue #512): the "Save my stars" strip at answer 5 takes no focus and opens no box, comes once a day and only with 20 stars, and goes away with ✕ or a tap on the game (the tap still works). Sync on: no strip. Signed in without sync: the strip, and the sheet saves with no Google. Save my stars signs in, turns sync on, keeps the code (when the server keeps codes), and goes back to the game with a thank-you. The home page's "Not saved" chip shows with a star, opens the sheet, and hides with sync on and in Little mode. Hard: a signed-in grown-up is not asked again for 40 answers, one older than 90 days is asked, no Not now, and a reload brings the card back on every game page, Today's 10 and the class test too; it closes Settings and the hint. Other addresses (127.0.0.1, www) never show anything and write nothing. Neither comes while a box, a big cheer, the hint or Settings is open. A bad game address stays on the home page. It also checks English and German, the eight screen sizes with no scroll, buttons of 44px and the sum left free, and axe on the strip, the sheet and the hard card.
 
 In Little mode (a child of 4) 10 answers bring no card and write no `loopy.gate` count, in the soft and the hard mode.
 
 Known limit: when a grown-up signs in and loopy asks the kept-family-code question, the tab stays on the home page and the child taps the game again.
+
+## Move test
+
+`move.mjs` checks a stars link on loopykids.de: `/?to=<page>#load=<code>`. The old github.io page sends one when a child played there (issue #481; no longer deployed since #516), and a plain `#load=` link comes from "Move my stars to another device".
+
+```
+python3 tools/build.py && node tools/e2e/move.mjs     # ENGINE=webkit for Safari's engine
+```
+
+It makes Mia's stars code, opens the link in a new browser and checks: the home page asks "Load Mia's stars here?", Load brings the 42 stars and opens the same game, the same link again opens the game with no question and adds nothing twice, and Not now loads nothing. A bad `?to=` is ignored. CI runs it in the "little, levels, tabs, move" part.
 
 ## Switch test
 
@@ -171,12 +203,28 @@ Two children, Dio and Max, English. Dio gets 3 right in Plus and Minus. The test
 `fit.mjs` opens every game at the eight sizes of DESIGN.md "Screens" (360 × 640 up to 1920 × 1080), in English and German, and measures the real page:
 
 ```sh
-node tools/e2e/fit.mjs                                   # about 25 minutes alone; CI runs four parts at once
+node tools/e2e/fit.mjs                                   # about 25 minutes alone; CI runs three parts at once
 GAME=times-share SIZE=360x640 LANG=de node tools/e2e/fit.mjs   # one game, one size, one language
-SHARD=1/4 node tools/e2e/fit.mjs                         # a quarter of the games
+SHARD=1/3 node tools/e2e/fit.mjs                         # a third of the games
 ```
 
-Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
+Three states per page. Fresh: the page does not scroll, and nothing a child reads or taps goes past the screen's edge or out of its card. After a wrong answer: the same, with the explanation showing. Settings open: nothing goes past the left or right edge (the page may scroll down there, by design). A text cut by its own box counts too. Today's 10 is measured on all ten questions, and its three answers must sit in one column (the three signs in one row). It came from the goal "no game ever looks broken": a first run over 608 pages found Times and Share (the sum pushed out of a short card by the dots) and Step by Step (the line that says what to do cut off under the number line). The questions are random, so a run may meet a worse question than the last. CI runs it when the play test runs, on the same pages.
+
+## German test
+
+`german.mjs` opens every game in English and in German with the same dice, so both show the same question, and compares every text a child can see or hear:
+
+```sh
+node tools/e2e/german.mjs                          # about a minute; CI runs it in the fit job
+GAME=plus-minus node tools/e2e/german.mjs          # one game
+SEED=7 AGE=6 node tools/e2e/german.mjs             # other questions, another age (from 5; default: seed 4711, age 9)
+```
+
+It reads the page fresh, after a wrong answer, with Settings open and on the printed worksheet, with the labels a screen reader says. A text that is the same in both languages is English left on a German page, unless every word in it is in the `SAME` list (Name, Sport, cm) or is the same in the game's own data (Berlin, Sirius, Zebra). Then it taps **Deutsch** on the English page: nothing English may stay. Every page of a worksheet must show the real loopy logo when it prints. The games with no worksheet are named in `NO_SHEET`. The test ends with the games where it could not give a wrong answer.
+
+It also compares the two word lists of a page (`Loopy.addStrings`), so a line that this run does not meet, such as another explanation, counts too.
+
+It does not see: a game's own data (questions, facts) at ages and levels it does not open, English that is not the same as the English page's own text, and pages that are not games.
 
 ## Two windows test
 
@@ -190,13 +238,13 @@ Window B opens first. Window A earns 3 stars, then window B earns 2. Both window
 
 ## Levels test
 
-`levels.mjs` checks that levels follow the child, in Make 10 and Times Tables Sprint:
+`levels.mjs` checks that levels follow the child, in Make 10 and Times Tables Sprint, and the game cards of How it's going on a phone:
 
 ```sh
 node tools/e2e/levels.mjs
 ```
 
-It checks: one more right answer moves the game up a level when 18 of the last 20 are right, the card says so, and **Back a step** goes back. 10 right in a row move it up, after any badge cards. A level reached at age 8 is still there at age 9, and the grown-ups' levels list agrees. An old record without an age carries nothing. A younger age picked by hand starts at its own level. The Last 5 pill shows five dots while 20 answers are kept. The Sprint goes up after a clean round. Today's 10 asks at the level the child reached in each game, and says so above the problem. CI runs it with the Try again test.
+It checks: one more right answer moves the game up a level when 18 of the last 20 are right, the card says so, and **Back a step** goes back. 10 right in a row move it up, after any badge cards. A level reached at age 8 is still there at age 9, and the grown-ups' levels list agrees. An old record without an age carries nothing. A younger age picked by hand starts at its own level. The Last 5 pill shows five dots while 20 answers are kept. The Sprint goes up after a clean round. Today's 10 asks at the level the child reached in each game, and says so above the problem. CI runs it in the "little, levels, tabs, move" part of the browser tests.
 
 ## Slow phone report
 

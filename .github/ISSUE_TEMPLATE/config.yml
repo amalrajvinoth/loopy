@@ -2,10 +2,10 @@ blank_issues_enabled: false
 contact_links:
   - name: Report a problem, share an idea or ask a question
     url: https://loopykids.de/guide/help/report-a-problem/
-    about: In a game, tap the flag at the top. It sends your note by email, so you do not need a GitHub account. You can also write to info@loopykids.de.
+    about: In a game, tap the flag at the top. It sends your note by email, so you do not need a GitHub account. You can also write to hello@loopykids.de.
   - name: Read the FAQ
     url: https://loopykids.de/help/
     about: Answers to common questions.
   - name: Report a security problem privately
     url: https://loopykids.de/guide/help/security/
-    about: Send a plain email to info@loopykids.de. Please do not post security problems in public.
+    about: Send a plain email to security@loopykids.de. Please do not post security problems in public.

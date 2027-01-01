@@ -2,7 +2,7 @@
 
 Read a short text, then answer one question about it. Two to four sentences, three answers to pick from. First the answer is right there in the text. Later the questions ask why and how, and for a title or an ending that fits. In German the game is called "Lesen und Antworten" and plays with German texts.
 
-[Play it](https://amalrajvinoth.github.io/loopy/languages/read-answer/)
+[Play it](https://loopykids.de/languages/read-answer/)
 
 ## How to play
 
@@ -14,7 +14,7 @@ On a keyboard, 1 to 3 picks an answer and **Enter** goes on.
 
 ## When an answer is wrong
 
-The child has one try. The wrong answer turns red and the right one green. The line under the question says the right answer. On the first two levels it adds "Read the text once more and find the sentence that says so."
+The child has one try. The wrong answer turns red and the right one green. The line under the question says the right answer. The sentence with the clue is marked in the text, and the line says "See the marked text." A title has to fit the whole text, so there it says "A title fits the whole text, not just one part." instead.
 
 A missed question goes to **Try again** on the home page and comes back with the very same text and question.
 
@@ -58,13 +58,13 @@ Tap **Settings**, then **Print worksheet**. The print window opens. Print it, or
 
 The text and the question grow to fill the card, up to double size. So a short text on a tablet or a monitor is big and easy to read. The game picks the biggest size that fits without scrolling. After the answer the feedback needs room, so the text may get a step smaller, never bigger.
 
-On the smallest phones a long text can still be longer than the card. Then the text gets a little smaller first. If it still does not fit, the bubble scrolls, and a soft shadow at its bottom edge says there is more. The bubble can be focused with the Tab key and scrolled with the arrow keys. On phones under 700px tall the text folds to three lines after the answer, so the right answer always shows.
+On the smallest phones a long text can still be longer than the card. Then the text gets a little smaller first. If it still does not fit, the bubble scrolls, and a soft shadow at its bottom edge says there is more. The bubble can be focused with the Tab key and scrolled with the arrow keys. On phones under 700px tall the text folds after the answer, so the right answer always shows. After a wrong answer the whole clue still shows there, and the other sentences become "…".
 
 ## Example help text
 
 - "Correct!" / "Richtig!"
-- "Not quite. The answer is: On the red chair. Read the text once more and find the sentence that says so." / "Nicht ganz. Die Antwort ist: Auf dem roten Stuhl. Lies den Text noch einmal und such den Satz, in dem es steht."
-- "Not quite. The answer is: The balloons and the wind." / "Nicht ganz. Die Antwort ist: Die Ballons und der Wind."
+- "Not quite. The answer is: On the red chair. See the marked text." / "Nicht ganz. Die Antwort ist: Auf dem roten Stuhl. Sieh dir den markierten Text an."
+- "Not quite. The answer is: The balloons and the wind. A title fits the whole text, not just one part." / "Nicht ganz. Die Antwort ist: Die Ballons und der Wind. Ein Titel passt zum ganzen Text, nicht nur zu einem Teil."
 
 ## For grown-ups
 

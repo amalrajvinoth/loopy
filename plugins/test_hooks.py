@@ -7,16 +7,20 @@ Add a case here whenever a hook learns a new rule.
 """
 import json, os, pathlib, subprocess, sys, tempfile
 
+# The tests read and write UTF-8 (⭐, ü). On Windows the default code page cannot hold it, so run in UTF-8 mode.
+if os.name == "nt" and not sys.flags.utf8_mode:
+    sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.orig_argv[1:]]).returncode)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WS, LP = ROOT / "plugins/work-style/hooks", ROOT / "plugins/loopy/hooks"
 failed = []
 
 
 def hook(script, payload, project=ROOT):
-    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project)}
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(project), "PYTHONIOENCODING": "utf-8"}  # UTF-8 on Windows too
     env.pop("CLAUDE_PLUGIN_ROOT", None)
     env.pop("LOOPY_OWNER_APPROVED", None)
-    p = subprocess.run([sys.executable, str(script)], input=json.dumps(payload), capture_output=True, text=True, env=env, cwd=project)
+    p = subprocess.run([sys.executable, str(script)], input=json.dumps(payload), capture_output=True, text=True, encoding="utf-8", env=env, cwd=project)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -121,6 +125,8 @@ expect("edit built loopy-little.js", blocked(gf, edit("loopy-little.js", "x")), 
 expect("edit built little.css", blocked(gf, edit("little.css", "x")), True)
 expect("edit src/loopy.js", blocked(gf, edit("src/loopy.js", "x")), False)
 expect("edit src/loopy-little.js", blocked(gf, edit("src/loopy-little.js", "x")), False)
+expect("edit built loopy-show.js", blocked(gf, edit("loopy-show.js", "x")), True)
+expect("edit src/loopy-show.js", blocked(gf, edit("src/loopy-show.js", "x")), False)
 expect("edit src/little.css", blocked(gf, edit("src/little.css", "x")), False)
 expect("style= in a page", blocked(gf, write("math/x/index.html", '<div class="a" sty' 'le="color:red">')), True)
 expect("onclick= in a page", blocked(gf, edit("index.html", '<button on' 'click="go()">')), True)
@@ -248,6 +254,17 @@ with tempfile.TemporaryDirectory() as tmp:
     expect("heal: other projects are left alone", hook(LP / "heal.py", {}, project=pathlib.Path(tmp))[1], "")
     expect("guard: other projects are left alone", hook(gf, {"tool_name": "Write", "tool_input": {"file_path": tmp + "/loopy.js", "content": "x"}},
                                                         project=pathlib.Path(tmp))[0], 0)
+
+# --- the guard hooks fail closed: a crash or a timeout blocks the action, it never lets it through ---------------
+GUARDS = {"guard_files.py", "approval_guard.py", "no_attribution.py"}
+for plugin in ("loopy", "work-style"):
+    for group in json.loads((ROOT / f"plugins/{plugin}/hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].get("PreToolUse", []):
+        for h in group["hooks"]:
+            name = h["command"].rsplit("/", 1)[-1].strip('\\" ')
+            if name in GUARDS:
+                expect(f"fail closed: {name}", h.get("onFailure"), "block")
+                GUARDS.discard(name)
+expect("fail closed: every guard hook was found", GUARDS, set())
 
 if failed:
     print("Plugin hook tests failed:\n - " + "\n - ".join(failed))

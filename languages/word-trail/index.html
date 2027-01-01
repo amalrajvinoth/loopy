@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s610BV8uOBB7QSRPo9q8xHe/lzxIT1gMyJRewqgShuQ='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-TsRdcKdaxeo5vPHObICGQDXi1Af7L2GI/zl6jL/Vt7E=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-oMgrrIUOMei2K/9c4uul+ajBCMTl13TIRIFoGE2xaM8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7ThbmCw70dbWMkkU0nazwFVReLx/zw752OXOMWZG2NY='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-TsRdcKdaxeo5vPHObICGQDXi1Af7L2GI/zl6jL/Vt7E=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-oMgrrIUOMei2K/9c4uul+ajBCMTl13TIRIFoGE2xaM8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="wtName" data-sfx=" · loopy">Word Trail · loopy</title>
+<title data-de="Wortpfad: Wortsuche für Kinder · loopy">Word Trail: word search game for kids · loopy</title>
 <meta name="description" content="Word Trail on loopy: find the words hidden in a letter grid. Connect touching letters to spell the words on the list, with pictures to help. Grids from 4 × 4 to 6 × 6, English or German. Free, no ads.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/word-trail/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Word Trail · loopy">
+<meta property="og:title" content="Word Trail: word search game for kids · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/word-trail/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Word Trail","url":"https://loopykids.de/languages/word-trail/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Word Trail","url":"https://loopykids.de/languages/word-trail/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 1 to 9","audience":{"@type":"PeopleAudience","suggestedMinAge":6,"suggestedMaxAge":14},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -282,6 +284,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="word-trail"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Wortpfad ist ein kostenloses Wörterspiel für Klasse 1 bis 9 (6 bis 14 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Word Trail is a free word game for grades 1 to 9 (ages 6 to 14), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -362,7 +369,7 @@ Loopy.addStrings({
     wtGot: "“{w}”! ⭐", wtAllDone: "All {n} words found!", wtSomeDone: "{r} of {n} words found.", wtStars: "+{n} stars", wtStar: "+1 star",
     wtNext: "Next grid →", wtGo: "Next word →", wtClear: "Clear", wtClearAria: "Clear the trail",
     wtCell: "{l}, row {r}, box {c}", wtFind: "Find this one", wtLetters: "{n} letters",
-    wtRead: "Find these words: {w}.", wtReadHidden: "Topic: {t}. {n} words to find. The next one has {l} letters.",
+    wtRead: "Find these words: {w}.", wtRead1: "Find this word: {w}.", wtReadHidden: "Topic: {t}. {n} words to find. The next one has {l} letters.", wtReadLast: "Topic: {t}. 1 word to find. It has {l} letters.",
     wtHow: "Find the words hidden in the grid. Letters that touch make a word. Draw a line through each one.", wtAnsAt: "row {r}, box {c}",
     "wtT-animals": "Animals", "wtT-food": "Food", "wtT-home": "At home", "wtT-school": "At school", "wtT-body": "Body",
     "wtT-nature": "Nature", "wtT-clothes": "Clothes", "wtT-colours": "Colours", "wtT-sport": "Sport", "wtT-space": "Space",
@@ -378,7 +385,7 @@ Loopy.addStrings({
     wtGot: "„{w}“! ⭐", wtAllDone: "Alle {n} Wörter gefunden!", wtSomeDone: "{r} von {n} Wörtern gefunden.", wtStars: "+{n} Sterne", wtStar: "+1 Stern",
     wtNext: "Nächstes Gitter →", wtGo: "Nächstes Wort →", wtClear: "Löschen", wtClearAria: "Pfad löschen",
     wtCell: "{l}, Zeile {r}, Feld {c}", wtFind: "Dieses Wort suchen", wtLetters: "{n} Buchstaben",
-    wtRead: "Finde diese Wörter: {w}.", wtReadHidden: "Thema: {t}. {n} Wörter zu finden. Das nächste hat {l} Buchstaben.",
+    wtRead: "Finde diese Wörter: {w}.", wtRead1: "Finde dieses Wort: {w}.", wtReadHidden: "Thema: {t}. {n} Wörter zu finden. Das nächste hat {l} Buchstaben.", wtReadLast: "Thema: {t}. 1 Wort zu finden. Es hat {l} Buchstaben.",
     wtHow: "Finde die versteckten Wörter im Gitter. Buchstaben, die sich berühren, bilden ein Wort. Zieh eine Linie durch jedes Wort.", wtAnsAt: "Zeile {r}, Feld {c}",
     "wtT-animals": "Tiere", "wtT-food": "Essen", "wtT-home": "Zu Hause", "wtT-school": "In der Schule", "wtT-body": "Körper",
     "wtT-nature": "Natur", "wtT-clothes": "Kleidung", "wtT-colours": "Farben", "wtT-sport": "Sport", "wtT-space": "Weltraum",
@@ -501,6 +508,9 @@ function makeGrid(lang, lv, topic, avoid, must) {
   e.letters.forEach((ch, k) => { cells[k] = ch; });
   return { n: lv.n, cells, theme: e.theme, words: [{ e, path: e.letters.map((_, k) => k), i: 1, done: false, ok: false, shown: null }] };
 }
+
+// Read aloud while the words are hidden: the topic, how many are left and the length of the next one, or of the last.
+const wtReadLeft = (theme, left, letters) => Loopy.t(left === 1 ? "wtReadLast" : "wtReadHidden", { t: theme, n: Loopy.num(left), l: Loopy.num(letters) });
 
 (function () {
   const GAME = "word-trail";
@@ -861,8 +871,8 @@ function makeGrid(lang, lv, topic, avoid, must) {
     if (!grid) return "";
     if (answered && !remaining().length) return t(grid.words.every(w => w.ok) ? "wtAllDone" : "wtSomeDone", { n: Loopy.num(grid.words.length), r: Loopy.num(grid.words.filter(w => w.ok).length) });
     const left = remaining();
-    if (level <= 2 || (level === 3 && left.length)) return t("wtRead", { w: left.map(w => w.e.word).join(", ") });
-    return t("wtReadHidden", { t: themeName(grid.theme), n: Loopy.num(left.length), l: Loopy.num(target.e.letters.length) });
+    if (level <= 2 || (level === 3 && left.length)) return t(left.length === 1 ? "wtRead1" : "wtRead", { w: left.map(w => w.e.word).join(", ") });
+    return wtReadLeft(themeName(grid.theme), left.length, (answered ? left[0] : target).e.letters.length);
   } });
 
   // Print worksheet: 20 small grids, one word hidden in each, with the picture (and the word at the easy levels) under it.

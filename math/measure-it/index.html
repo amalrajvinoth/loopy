@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vLtbqr4Nf2u0w31mBijxUOCCb8szn9KOUbp3z8pGBLc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-GA/IjeAzZC4PlvvYTwf4ILn05like+tLkZP4TqkoZug='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-EETAj847CPFIA7a+QJpmDIS5wxzdsvmbVtCfVjX0PwU='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-ntAZBWOl7Rehcr58lovxULAgP7acNClddsy2eCDVToA=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-hyT2ia3Y7yQPKAdxjyepZqcQqu/LSMhZ3NETfXb523s='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="miName" data-sfx=" · loopy">Measure It · loopy</title>
+<title data-de="Messen: Längen und Gewichte üben · loopy">Measure It: length, weight and volume game · loopy</title>
 <meta name="description" content="Measure It on loopy: read a ruler, a measuring jug, a kitchen scale and a thermometer, compare lengths and weights, and change units like cm to m. Free practice for ages 7 to 13, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/measure-it/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Measure It · loopy">
+<meta property="og:title" content="Measure It: length, weight and volume game · loopy">
 <meta property="og:url" content="https://loopykids.de/math/measure-it/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Measure It","url":"https://loopykids.de/math/measure-it/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":13},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Measure It","url":"https://loopykids.de/math/measure-it/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Grades 2 to 8","audience":{"@type":"PeopleAudience","suggestedMinAge":7,"suggestedMaxAge":13},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -245,6 +247,9 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 @media (max-height: 700px) {
   .question { font-size: clamp(1rem, min(4.6vw, 3dvh), 1.4rem); }
   .problem-card.good .pic svg, .problem-card.bad .pic svg { display: none; }
+  /* After a wrong reading the drawing stays, in the room the card has left: the line talks about its marks. */
+  .problem-card.bad.reading .pic { flex: 1 1 0; max-height: 220px; }
+  .problem-card.bad.reading .pic svg { display: block; height: 100%; max-height: none; }
 }
 @media (max-height: 500px) {
   .tag { display: none; }
@@ -293,6 +298,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="measure-it"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Messen ist ein kostenloses Mathespiel für Klasse 2 bis 8 (7 bis 13 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Measure It is a free math game for grades 2 to 8 (ages 7 to 13), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -369,11 +379,15 @@ Loopy.addStrings({
     miQJug: "How much water is in the jug?", miQScale: "What does the scale show?", miQTemp: "How warm is it?", miQCold: "How cold is it?",
     miWhyRuler: "{o} reaches the {n} on the ruler. That is {a}.",
     miWhyHalf: "{o} ends halfway between {n} and {m}. That is {a}.",
-    miWhyMm: "{o} ends {k} small marks after the {n}. Each small mark is 1 mm, so that is {a}.",
-    miWhyMm1: "{o} ends 1 small mark after the {n}. Each small mark is 1 mm, so that is {a}.",
+    miWhyMm: "{o} ends {k} small marks after the {n}. Each small mark stands for 1 mm, so that is {a}.",
+    miWhyMm1: "{o} ends 1 small mark after the {n}. Each small mark stands for 1 mm, so that is {a}.",
     miWhyJug: "The water reaches the {a} mark.", miWhyScale: "The needle points at {a}.", miWhyTemp: "The column in the thermometer reaches {a}.",
     miQLonger: "Which is longer?", miQHeavier: "Which is heavier?", miQMore: "Which is more?", miQLongerTime: "Which takes longer?",
     miQColder: "Which is colder?", miQWarmer: "Which is warmer?", miSame: "The same",
+    miMark: "Each small mark stands for {s}.", miMarks: "1 mark|{k} marks", miScaleUp: "The needle is {m} after {n}.",
+    miJugUp: "The water is {m} above {n}.", miJugDown: "The water is {m} below {n}.",
+    miThUp: "The column is {m} above {n}.", miThDown: "The column is {m} below {n}.",
+    miThOver: "That is {d} above {n}.", miThUnder: "That is {d} below {n}.",
     miWhyCmp: "{a} = {b}. {c} is more than {d}.", miWhyCmpSame: "{a} = {b}. They are the same.",
     miWhyCold: "On the thermometer, {a} is below {b}, so {a} is colder.", miWhyWarm: "On the thermometer, {a} is above {b}, so {a} is warmer.",
     miQHow: "How many {u}?",
@@ -383,8 +397,9 @@ Loopy.addStrings({
     miWhyStepsUp: "Count {n} steps up from {a}: {list}.", miWhyStepsDown: "Count {n} steps down from {a}: {list}.",
     miDay: "day|days", miWeek: "week|weeks",
     miReadList: "{q} Is it {list}?", miSayConv: "{q}. That is how many {u}?", miSayMinus: "minus",
-    miSayUnits: "cm=centimetres;mm=millimetres;km=kilometres;m=metres;kg=kilograms;g=grams;ml=millilitres;l=litres;min=minutes;h=hours;s=seconds",
-    miSayFrac: "¼= and a quarter;½= and a half;¾= and three quarters", miSayFracLone: "¼=a quarter;½=a half;¾=three quarters",
+    miSayUnits: "cm=centimetres; mm=millimetres; km=kilometres; m=metres; kg=kilograms; g=grams; ml=millilitres; l=litres; min=minutes; h=hours; s=seconds; °C=degrees",
+    miSayFrac: "¼= and a quarter;½= and a half;¾= and three quarters", miSayOne: "cm=centimetre; mm=millimetre; km=kilometre; m=metre; kg=kilogram; g=gram; ml=millilitre; l=litre; min=minute; h=hour; s=second; °C=degree",
+    miSayLone: "¼ h=a quarter of an hour; ½ h=half an hour; ¾ h=three quarters of an hour; ¼ kg=a quarter of a kilogram; ½ kg=half a kilogram; ¾ kg=three quarters of a kilogram; ¼ l=a quarter of a litre; ½ l=half a litre; ¾ l=three quarters of a litre; ½ cm=half a centimetre",
     miHow: "Read the picture or the sum. Circle the right answer, or write it on the line."
   },
   de: {
@@ -397,11 +412,15 @@ Loopy.addStrings({
     miQJug: "Wie viel Wasser ist im Messbecher?", miQScale: "Was zeigt die Waage?", miQTemp: "Wie warm ist es?", miQCold: "Wie kalt ist es?",
     miWhyRuler: "{o} reicht bis zur {n} auf dem Lineal. Das sind {a}.",
     miWhyHalf: "{o} endet genau zwischen {n} und {m}. Das sind {a}.",
-    miWhyMm: "{o} endet {k} kleine Striche nach der {n}. Jeder kleine Strich ist 1 mm, also {a}.",
-    miWhyMm1: "{o} endet 1 kleinen Strich nach der {n}. Jeder kleine Strich ist 1 mm, also {a}.",
+    miWhyMm: "{o} endet {k} kleine Striche nach der {n}. Jeder kleine Strich steht für 1 mm, also {a}.",
+    miWhyMm1: "{o} endet 1 kleinen Strich nach der {n}. Jeder kleine Strich steht für 1 mm, also {a}.",
     miWhyJug: "Das Wasser reicht bis zur Marke {a}.", miWhyScale: "Der Zeiger zeigt auf {a}.", miWhyTemp: "Die Säule im Thermometer reicht bis {a}.",
     miQLonger: "Was ist länger?", miQHeavier: "Was ist schwerer?", miQMore: "Was ist mehr?", miQLongerTime: "Was dauert länger?",
     miQColder: "Was ist kälter?", miQWarmer: "Was ist wärmer?", miSame: "Gleich viel",
+    miMark: "Jeder kleine Strich steht für {s}.", miMarks: "1 Strich|{k} Striche", miScaleUp: "Der Zeiger steht {m} nach {n}.",
+    miJugUp: "Das Wasser steht {m} über {n}.", miJugDown: "Das Wasser steht {m} unter {n}.",
+    miThUp: "Die Säule steht {m} über {n}.", miThDown: "Die Säule steht {m} unter {n}.",
+    miThOver: "Das liegt {d} über {n}.", miThUnder: "Das liegt {d} unter {n}.",
     miWhyCmp: "{a} = {b}. {c} ist mehr als {d}.", miWhyCmpSame: "{a} = {b}. Das ist gleich viel.",
     miWhyCold: "Auf dem Thermometer liegt {a} unter {b}, also ist {a} kälter.", miWhyWarm: "Auf dem Thermometer liegt {a} über {b}, also ist {a} wärmer.",
     miQHow: "Wie viele {u}?",
@@ -411,11 +430,50 @@ Loopy.addStrings({
     miWhyStepsUp: "Zähle von {a} aus {n} Schritte nach oben: {list}.", miWhyStepsDown: "Zähle von {a} aus {n} Schritte nach unten: {list}.",
     miDay: "Tag|Tage", miWeek: "Woche|Wochen",
     miReadList: "{q} Ist es {list}?", miSayConv: "{q}. Wie viele {u} sind das?", miSayMinus: "minus",
-    miSayUnits: "cm=Zentimeter;mm=Millimeter;km=Kilometer;m=Meter;kg=Kilogramm;g=Gramm;ml=Milliliter;l=Liter;min=Minuten;h=Stunden;s=Sekunden",
-    miSayFrac: "¼= und ein Viertel;½= und ein halb;¾= und drei Viertel", miSayFracLone: "¼=ein Viertel;½=ein halber;¾=drei Viertel",
+    miSayUnits: "cm=Zentimeter; mm=Millimeter; km=Kilometer; m=Meter; kg=Kilogramm; g=Gramm; ml=Milliliter; l=Liter; min=Minuten; h=Stunden; s=Sekunden; °C=Grad",
+    miSayFrac: "¼= und ein Viertel;½= und ein halb;¾= und drei Viertel", miSayOne: "min=Minute; h=Stunde; s=Sekunde",
+    miSayLone: "¼ h=eine Viertelstunde; ½ h=eine halbe Stunde; ¾ h=eine Dreiviertelstunde; ¼ kg=ein Viertel Kilogramm; ½ kg=ein halbes Kilogramm; ¾ kg=drei Viertel Kilogramm; ¼ l=ein Viertel Liter; ½ l=ein halber Liter; ¾ l=drei Viertel Liter; ½ cm=ein halber Zentimeter",
     miHow: "Lies das Bild oder die Aufgabe. Kreise die richtige Antwort ein oder schreib sie auf die Linie."
   }
 });
+
+// Numbers with units. Every value is kept as a whole number of the small unit (mm, ml, g, degrees), so a missed
+// question can be built again from its key. On screen, halves and quarters show as ½ and ¼ ("7½ cm").
+const FRAC = { 1: "¼", 2: "½", 3: "¾" };
+const fq = (q4) => { const w = Math.floor(q4 / 4), f = q4 % 4; return (w || !f ? Loopy.num(w) : "") + (f ? FRAC[f] : ""); };
+const show = (v, big, per, uBig, uSmall) => big ? fq(Math.round(v * 4 / per)) + " " + uBig : Loopy.num(v) + " " + uSmall;
+const temp = (v) => (v < 0 ? "−" : "") + Loopy.num(Math.abs(v)) + " °C";
+// How to read a value off the jug, the scale or the thermometer: what one small mark is, then the marks from a
+// printed number. "" when it sits on a printed number.
+function miWay(inst, v, s) {
+  // Below zero the thermometer counts down from the number nearer 0; the jug prints no 0, so below its first number too.
+  const down = inst === "thermo" ? v < 0 : inst === "jug" && v < s.label, th = inst === "thermo";
+  const n = (down ? Math.ceil(v / s.label) : Math.floor(v / s.label)) * s.label;
+  if (n === v) return "";
+  const k = Math.abs(v - n) / (th ? 1 : s.tick), marks = Loopy.t("miMarks").split("|")[k === 1 ? 0 : 1].replace("{k}", Loopy.num(k));
+  const mark = th ? temp(1) : show(s.tick, s.big, 1000, inst === "jug" ? "l" : "kg", inst === "jug" ? "ml" : "g");
+  const at = th ? temp(n) : s.big ? fq(n * 4 / 1000) : Loopy.num(n);
+  const key = th ? (down ? "miThDown" : "miThUp") : inst === "jug" ? (down ? "miJugDown" : "miJugUp") : "miScaleUp";
+  return Loopy.t("miMark", { s: mark }) + " " + Loopy.t(key, { m: marks, n: at });
+}
+// The same for a thermometer that is not on the screen: no marks, just how far it is from a printed number.
+function miFar(v, s) {
+  const n = Math.trunc(v / s.label) * s.label;
+  return n === v ? "" : " " + Loopy.t(v < 0 ? "miThUnder" : "miThOver", { d: temp(Math.abs(v - n)), n: temp(n) });
+}
+
+// Read aloud: units and fractions in words, so "7½ cm" is heard as "7 and a half centimetres", "½ h" as "half an hour",
+// "1 h" as "1 hour" and "−3 °C" as "minus 3 degrees". A unit stands alone: the l in "länger" is no litre.
+function miSay(s) {
+  const pairs = (key) => Loopy.t(key).split(/; */).map(x => x.split("="));
+  const swap = (key, before) => pairs(key).forEach(([u, w]) => { s = s.replace(new RegExp("(" + before + ")" + u + "(?!\\p{L})", "gu"), "$1" + w); });
+  s = s.replace(/−/g, " " + Loopy.t("miSayMinus") + " ");
+  swap("miSayLone", "^|[^\\d\\p{L}]");
+  pairs("miSayFrac").forEach(([f, w]) => { s = s.replaceAll(f, w); });
+  swap("miSayOne", "(?:^|[^\\d.,])1 ");
+  swap("miSayUnits", "^|[^\\p{L}]");
+  return s;
+}
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -440,18 +498,12 @@ Loopy.addStrings({
   const levelForAge = (a) => a <= 7 ? 1 : a === 8 ? 2 : a === 9 ? 3 : a <= 11 ? 4 : 5;
   function loadForAge() { level = store.get("mi.level.a" + age, levelForAge(age), [1, 2, 3, 4, 5]); }
   loadForAge();
-  Loopy.levels.init({ names: ["miL1", "miL2", "miL3", "miL4", "miL5"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["miL1", "miL2", "miL3", "miL4", "miL5"],
     get: () => level - 1, base: () => levelForAge(age) - 1,
     set: (i) => { level = i + 1; store.set("mi.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;
-  let current = null, typed = "", answered = false, recent = [];
+  let current = null, typed = "", answered = false, recent = [], reason = null;
 
-  // Numbers with units. Every value is kept as a whole number of the small unit (mm, ml, g, degrees), so a missed
-  // question can be built again from its key. On screen, halves and quarters show as ½ and ¼ ("7½ cm").
-  const FRAC = { 1: "¼", 2: "½", 3: "¾" };
-  const fq = (q4) => { const w = Math.floor(q4 / 4), f = q4 % 4; return (w || !f ? num(w) : "") + (f ? FRAC[f] : ""); };
-  const show = (v, big, per, uBig, uSmall) => big ? fq(Math.round(v * 4 / per)) + " " + uBig : num(v) + " " + uSmall;
-  const temp = (v) => (v < 0 ? "−" : "") + num(Math.abs(v)) + " °C";
   // Wrong answers: values near the right one on the same scale, never the right one, never twice.
   function others(all, answer, n) {
     const out = [];
@@ -491,13 +543,13 @@ Loopy.addStrings({
       const v = fx ? fx.v : lv === 5 ? -10 + randInt(10) : s.min + randInt(s.max - s.min + 1);
       if (!inRange(v, s.min, s.max) || (lv === 5 && v >= 0)) return null;
       const a = temp(v), wrong = others(near(v, 1, s.min, s.max, [v + 5, v - 5, -v, v + 10, v - 10]).map(temp), a, 3);
-      return problem({ kind: lv === 5 ? "neg" : "read", key: lv + ":thermo:" + v, tag: "miTagTemp", q: t(v < 0 ? "miQCold" : "miQTemp"), answer: a, options: shuffle([a, ...wrong]), why: t("miWhyTemp", { a }), pic: { inst, v, s } });
+      return problem({ kind: lv === 5 ? "neg" : "read", key: lv + ":thermo:" + v, tag: "miTagTemp", q: t(v < 0 ? "miQCold" : "miQTemp"), answer: a, options: shuffle([a, ...wrong]), why: t("miWhyTemp", { a }), whyNo: miWay(inst, v, s), whyFar: miFar(v, s), pic: { inst, v, s } });
     }
     const vol = inst === "jug", v = fx ? fx.v : s.step * (1 + randInt(s.max / s.step));
     if (!inRange(v, s.step, s.max) || v % s.step) return null;
     const fmt = (x) => show(x, s.big, 1000, vol ? "l" : "kg", vol ? "ml" : "g"), a = fmt(v);
     const wrong = others(near(v, s.step, s.step, s.max).map(fmt), a, 3);
-    return problem({ kind: "read", key: lv + ":" + inst + ":" + v, tag: vol ? "miTagVol" : "miTagWt", q: t(vol ? "miQJug" : "miQScale"), answer: a, options: shuffle([a, ...wrong]), why: t(vol ? "miWhyJug" : "miWhyScale", { a }), pic: { inst, v, s } });
+    return problem({ kind: "read", key: lv + ":" + inst + ":" + v, tag: vol ? "miTagVol" : "miTagWt", q: t(vol ? "miQJug" : "miQScale"), answer: a, options: shuffle([a, ...wrong]), why: t(vol ? "miWhyJug" : "miWhyScale", { a }), whyNo: miWay(inst, v, s), pic: { inst, v, s } });
   }
 
   // Units that change into each other: f small units make one big unit. r: the small amounts used in "2 m 50 cm".
@@ -757,9 +809,25 @@ Loopy.addStrings({
     feedbackEl.className = "feedback " + (ok ? "good" : "bad");
     feedbackEl.innerHTML = "<strong></strong>";
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
-    feedbackEl.appendChild(document.createTextNode((ok ? "" : t("qfAnswerIs", { a: current.answer }) + " ") + current.why));
+    reason = feedbackEl.appendChild(document.createTextNode(""));
     render();
+    explain();
   }
+  // The line under "Correct!" or "Not quite.". On a short screen a wrong reading keeps its drawing when the card has
+  // room for both; when it truly has not, the drawing goes and with it the line about its marks.
+  // The thermometer always goes there: its marks would be too close together to count.
+  function explain() {
+    if (!answered || !reason) return;
+    const ok = card.classList.contains("good"), say = (why) => { reason.textContent = (ok ? "" : t("qfAnswerIs", { a: current.answer }) + " ") + why; };
+    say((!ok && current.whyNo) || current.why);
+    if (ok || !/^(read|neg)$/.test(current.kind) || !current.pic.inst || !matchMedia("(max-height: 700px)").matches) return;
+    card.classList.add("reading");
+    if (current.pic.inst === "thermo" || picEl.clientHeight < 70 || feedbackEl.scrollHeight > feedbackEl.clientHeight + 1) {
+      card.classList.remove("reading");
+      say(current.why + (current.whyFar || ""));
+    }
+  }
+  window.addEventListener("resize", explain);
   function choose(btn) {
     if (answered || isPad()) return;
     const ok = btn.dataset.correct === "true";
@@ -807,20 +875,10 @@ Loopy.addStrings({
     if (n >= 1 && n <= 4 && !answered) { const b = choicesEl.children[n - 1]; if (b) choose(b); }
   });
 
-  // Read aloud: units and fractions in words, so "7½ cm" is heard as "7 and a half centimetres" and "−3 °C" as "minus 3 degrees".
-  const pairs = (key) => t(key).split(";").map(x => x.split("="));
-  function say(s) {
-    const frac = pairs("miSayFrac"), lone = pairs("miSayFracLone");
-    s = s.replace(/−/g, " " + t("miSayMinus") + " ");
-    s = s.replace(/(\d*)([¼½¾])/g, (m, n, f) => n ? n + frac.find(p => p[0] === f)[1] : lone.find(p => p[0] === f)[1]);
-    s = s.replace(/°C/g, lang === "de" ? "Grad" : "degrees");
-    pairs("miSayUnits").forEach(([u, w]) => { s = s.replace(new RegExp("(^|[^A-Za-z])" + u + "(?![A-Za-z])", "g"), "$1" + w); });
-    return s;
-  }
   Loopy.speech.question({ host: card, text: () => {
-    if (isPad()) return say(t("miSayConv", { q: current.left, u: current.unit }));
+    if (isPad()) return miSay(t("miSayConv", { q: current.left, u: current.unit }));
     const o = current.options;
-    return say(t("miReadList", { q: current.q, list: o.slice(0, -1).join(", ") + " " + t("orWord") + " " + o[o.length - 1] }));
+    return miSay(t("miReadList", { q: current.q, list: o.slice(0, -1).join(", ") + " " + t("orWord") + " " + o[o.length - 1] }));
   } });
 
   // Print worksheet: 20 questions at the game's level. A reading question prints its small drawing with the answers

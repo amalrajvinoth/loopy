@@ -3,7 +3,7 @@
 Times tables against the clock. How many can you get right in 60 seconds?
 German name: Einmaleins-Sprint.
 
-[Play it](https://amalrajvinoth.github.io/loopy/math/times-sprint/)
+[Play it](https://loopykids.de/math/times-sprint/)
 
 ## How to play
 

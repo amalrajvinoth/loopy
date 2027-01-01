@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BNwyxdy4xtOKh+tknCv+56I412aodgmlfpGccgLNKsc='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-cFBJvb1sJ3o2NbKm6Bx+Rif3dC7eRezsAQrH8Z97ndg='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QRUliXHh+xXZGKLkTy5YKPo08j3OyplQR6fBIKqlh6g='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-500IJZQTM5XQg0snGNURzU6ygYa12wzpaQSXH00QSIo=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-vH2GGv1aR+VKdLLeo+7OmZOKd5UjrHrQjKZN6oV/828='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="clName" data-sfx=" · loopy">What Time Is It? · loopy</title>
+<title data-de="Wie spät ist es? Uhrzeit lernen · loopy">What Time Is It? Learn to tell the time · loopy</title>
 <meta name="description" content="What Time Is It? on loopy: read the hands on a clock and pick the right time, from half hours down to the minute. Free practice for kids, English and German.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/math/what-time-is-it/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="What Time Is It? · loopy">
+<meta property="og:title" content="What Time Is It? Learn to tell the time · loopy">
 <meta property="og:url" content="https://loopykids.de/math/what-time-is-it/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"What Time Is It?","url":"https://loopykids.de/math/what-time-is-it/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"What Time Is It?","url":"https://loopykids.de/math/what-time-is-it/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 7","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":12},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -138,7 +140,7 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
 .prompt { font-size: 1.15rem; }
 /* 24-hour level: a morning or afternoon badge sits right over the clock, so the child sees the half of the day
    belongs to the question, not to the real time (a child played an "afternoon" clock in the morning, #287). */
-.day { display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; line-height: 1.2; padding: 6px 18px; border-radius: 999px; background: var(--chip); color: var(--ink); border: 2px solid var(--line); }
+.day { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; line-height: 1.2; padding: 6px 18px; border-radius: 999px; background: var(--chip); color: var(--ink); border: 2px solid var(--line); }
 .day b { font-size: 1.35em; line-height: 1; }
 svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
 .legend { font-size: 0.85rem; gap: 4px 14px; }
@@ -176,7 +178,19 @@ svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
 @media (orientation: portrait) {
   .clock-card { flex: 1 1 auto; min-height: 0; }
   svg#clock { flex: 1 1 0; min-height: 120px; width: 100%; max-width: 520px; height: auto; }
-  .feedback { min-height: 4.2em; max-height: 6.5em; overflow-y: auto; }
+  /* The reason takes the lines it needs and the clock gives up the room: nothing of it is cut off. */
+  .feedback { min-height: 4.2em; flex: 0 0 auto; }
+  .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 80px; }
+}
+/* A phone with a long reason (24-hour time, German): after the answer the prompt goes and the text gets smaller, so the clock stays big. */
+@media (max-width: 599px) and (orientation: portrait) {
+  .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
+  .clock-card .feedback { font-size: 0.95rem; line-height: 1.32; }
+}
+@media (max-height: 760px) and (orientation: portrait) {
+  .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
+  .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 60px; }
+  .clock-card .feedback { font-size: 0.86rem; line-height: 1.28; }
 }
 /* Landscape: the same one-screen fit, clock on the left, answers on the right. */
 @media (orientation: landscape) and (min-width: 640px) {
@@ -195,6 +209,9 @@ svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
   .prompt { font-size: 1rem; }
   .day { font-size: 0.95rem; padding: 2px 12px; }
   .clock-card:has(.day:not([hidden])) .legend { display: none; }
+  .clock-card.good .prompt, .clock-card.bad .prompt { display: none; }
+  .clock-card.good svg#clock, .clock-card.bad svg#clock { min-height: 56px; }
+  .clock-card .feedback { font-size: 0.82rem; line-height: 1.25; }
 }
 </style>
 <link rel="stylesheet" href="../../loopy.css">
@@ -219,6 +236,11 @@ svg#clock { width: min(100%, 360px, 36vh); width: min(100%, 360px, 36dvh); }
       <div id="last5" data-game="clock"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Wie spät ist es? ist ein kostenloses Mathespiel für die Vorschule bis Klasse 7 (5 bis 12 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">What Time Is It? is a free math game for preschool to grade 7 (ages 5 to 12), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -267,6 +289,7 @@ Loopy.addStrings({
     clockAria: "Analog clock", clockAsk: "Analog clock showing a time to read",
     clHourOn: "The short hand points to {h}.", clHourPast: "The short hand is just past {h}.", clHourBetween: "The short hand is between {h} and {n}, so the hour is still {h}.",
     clOclock: "The long hand points to 12, so it is {h} o'clock.", clMin: "The long hand points to {n}, which is {m} minutes.",
+    clOne: "The long hand is 1 small mark past the 12. That is 1 minute.",
     clMark: "The long hand is 1 small mark past the {n}, so {b} + 1 = {m} minutes.",
     clMarks: "The long hand is {k} small marks past the {n}, so {b} + {k} = {m} minutes.",
    
@@ -281,6 +304,7 @@ Loopy.addStrings({
     clockAria: "Analoguhr", clockAsk: "Analoguhr mit einer Uhrzeit zum Ablesen",
     clHourOn: "Der kurze Zeiger zeigt auf die {h}.", clHourPast: "Der kurze Zeiger ist kurz nach der {h}.", clHourBetween: "Der kurze Zeiger steht zwischen der {h} und der {n}, die Stunde ist also noch {h}.",
     clOclock: "Der lange Zeiger zeigt auf die 12, also ist es {h} Uhr.", clMin: "Der lange Zeiger zeigt auf die {n}, das sind {m} Minuten.",
+    clOne: "Der lange Zeiger steht 1 kleinen Strich nach der 12. Das ist 1 Minute.",
     clMark: "Der lange Zeiger steht 1 kleinen Strich nach der {n}, also {b} + 1 = {m} Minuten.",
     clMarks: "Der lange Zeiger steht {k} kleine Striche nach der {n}, also {b} + {k} = {m} Minuten.",
    
@@ -314,7 +338,7 @@ Loopy.addStrings({
   { const m = /^cl-(0|30|15|5|1|24)$/.exec(Loopy.log.hint || ""); if (m) { step = m[1] === "0" ? 30 : +m[1]; Loopy.log.hint = ""; } }
   let showHelper = store.get("clockquiz.helper", false, [true, false]);
   // The ladder: hours and halves, quarter hours, every 5 minutes, every minute, 24-hour time.
-  if (window.Loopy && Loopy.levels) Loopy.levels.init({ names: ["lvHalf", "lvQuarter", "lvFive", "lvOne", "lv24"],
+  if (window.Loopy && Loopy.levels) Loopy.levels.init({ fresh: () => newRound(), names: ["lvHalf", "lvQuarter", "lvFive", "lvOne", "lv24"],
     get: () => STEPS.indexOf(step), base: () => STEPS.indexOf(stepForAge(age)),
     set: (i) => { step = STEPS[i]; store.set("clockquiz.step.a" + age, step); render(); } });
   let right = 0, tried = 0, streak = 0;
@@ -415,7 +439,7 @@ Loopy.addStrings({
     if (t.m % 5 !== 0) {
       const base = Math.floor(t.m / 5);
       const marks = t.m % 5;
-      return hour + " " + L(marks > 1 ? "clMarks" : "clMark", { k: marks, n: base || 12, b: base * 5, m: t.m });
+      return hour + " " + L(t.m === 1 ? "clOne" : marks > 1 ? "clMarks" : "clMark", { k: marks, n: base || 12, b: base * 5, m: t.m });
     }
     return hour + " " + (t.m === 0 ? L("clOclock", { h: t.h }) : L("clMin", { n: t.m / 5 || 12, m: t.m }));
   }

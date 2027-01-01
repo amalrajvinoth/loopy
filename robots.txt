@@ -1,4 +1,13 @@
 # loopy is for everyone. Search engines are welcome; the progress page is a child's own and says noindex.
+# The bots that find pages for AI answers (ChatGPT, Perplexity, Claude) are named so nobody wonders.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Allow: /
+
 User-agent: *
 Allow: /
 

@@ -2,7 +2,7 @@
 
 Two grade 3 maths papers, in the order of the paper, with points like the real test. The class test has 12 tasks and 20 points: read the clock, read lines and dots, add and take away in steps. Giants and dwarfs, which way and why. Count money, is the money enough. The times table grid, and easy sums first. The second paper, **Addition to 100**, has the 11 tasks of the worksheet about the six ways to add, 25 points. A strip at the top shows how it is going. At the end: "15 of 20 points". The same test prints on paper for a pencil. In German the game is called "Klassenarbeit".
 
-[Play it](https://amalrajvinoth.github.io/loopy/mix/class-test/)
+[Play it](https://loopykids.de/mix/class-test/)
 
 ## How to play
 

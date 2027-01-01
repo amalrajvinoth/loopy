@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KCe802Grc09jCNQRYzvGYARKnpu5HFbGLUi8nTVuEDs='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IeBUHBIqeCNxrrM5kKr4QZKXz9ZApTMZEVG0Jku7V7o='; style-src 'self' 'sha256-iKqZfY0yOsyVHa/qlTmRsjSUAon+EdDi9RLwucVWFNA=' 'sha256-eShVknMntwfdwOY7zzhbbYwoWE3/abAVSFgwlEal25w=' 'sha256-RT1053JU5UiKvjrCUFx1rlhdFLMmgtuFJ9T8jnMeawQ=' 'sha256-H7tXqnvXMJGEkVejhbp/sVZXj/MrxK/44fE3cTekJfk='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{color-scheme:light;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}body{margin:0}[hidden]{display:none!important}</style>
@@ -14,19 +14,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="loopy">
-<title data-t="wmName" data-sfx=" · loopy">Word Match · loopy</title>
+<title data-de="Bild und Wort: erste Wörter lesen · loopy">Word Match: picture and word game for kids · loopy</title>
 <meta name="description" content="Word Match on loopy: see a picture and pick its word. 100 words about animals, food, home and school, in English or German. Free, no ads.">
 <!-- seo -->
 <link rel="canonical" href="https://loopykids.de/languages/word-match/">
 <meta property="og:site_name" content="loopy">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Word Match · loopy">
+<meta property="og:title" content="Word Match: picture and word game for kids · loopy">
 <meta property="og:url" content="https://loopykids.de/languages/word-match/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="de_DE">
 <meta property="og:image" content="https://loopykids.de/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Word Match","url":"https://loopykids.de/languages/word-match/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":10},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Word Match","url":"https://loopykids.de/languages/word-match/","applicationCategory":"EducationalApplication","operatingSystem":"Any","isAccessibleForFree":true,"inLanguage":["en","de"],"educationalLevel":"Preschool to grade 5","audience":{"@type":"PeopleAudience","suggestedMinAge":5,"suggestedMaxAge":10},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <!-- /seo -->
 <link rel="preload" href="../../fonts/lexend-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -258,6 +260,11 @@ body { min-height: 100vh; min-height: 100dvh; padding-block: var(--page-pad-top)
       <div id="last5" data-game="word-match"></div>
     </div>
   </section>
+  <!-- about --><p class="about-line" data-de="Bild und Wort ist ein kostenloses Wörterspiel für die Vorschule bis Klasse 5 (5 bis 10 Jahre), auf Deutsch und Englisch, ohne Werbung und ohne Anmeldung zum Spielen.">Word Match is a free word game for preschool to grade 5 (ages 5 to 10), in English and German, with no ads and no sign-up to play.</p><!-- /about -->
+  
+  
+  
+  
   <div class="settings-panel" id="settings-panel" hidden>
     <div class="controls"><div id="age-picker"></div><div id="theme-picker"></div><button id="sound-toggle"></button><div id="lang-picker"></div></div>
     <div>
@@ -314,7 +321,7 @@ Loopy.addStrings({
     wmHear: "Hear the word",
     wmKbd: "Keyboard works too: 1 to 4 picks a word, Enter goes on.",
     wmAsk: "Which word goes with the picture?", wmPic: "Picture",
-    wmIs: "It is “{w}”.", wmInEn: "In English:\u00a0{w}", wmInDe: "In German:\u00a0{w}",
+    wmIs: "It is “{w}”.", wmPicked: "“{w}” is {p}.", wmInEn: "In English:\u00a0{w}", wmInDe: "In German:\u00a0{w}",
     wmHow: "Look at each picture. Circle the word that goes with it."
   },
   de: {
@@ -324,7 +331,7 @@ Loopy.addStrings({
     wmHear: "Wort anhören",
     wmKbd: "Die Tastatur geht auch: 1 bis 4 wählt ein Wort, Enter geht weiter.",
     wmAsk: "Welches Wort passt zum Bild?", wmPic: "Bild",
-    wmIs: "Das ist „{w}“.", wmInEn: "Auf Englisch:\u00a0{w}", wmInDe: "Auf Deutsch:\u00a0{w}",
+    wmIs: "Das ist „{w}“.", wmPicked: "„{w}“ ist {p}.", wmInEn: "Auf Englisch:\u00a0{w}", wmInDe: "Auf Deutsch:\u00a0{w}",
     wmHow: "Schau dir jedes Bild an. Kreise das passende Wort ein."
   }
 });
@@ -348,9 +355,10 @@ function wordsFor(topic, age) {
   return ALL.filter(w => (topic === "all" || w.topic === topic) && (age >= 7 || w.level === 1));
 }
 // Wrong choices: other words at this age. Level 5 ("tricky") takes them from the same topic as the picture,
-// the easier levels from the other topics, so they are easy to tell apart.
+// the easier levels from the other topics, so they are easy to tell apart. Never a word with the same picture:
+// milk and glass are both 🥛, so both would be right.
 function distractors(word, lang, age, level, n) {
-  const pool = ALL.filter(w => w !== word && say(w, lang) !== say(word, lang) && (age >= 7 || w.level === 1) &&
+  const pool = ALL.filter(w => w.pic !== word.pic && say(w, lang) !== say(word, lang) && (age >= 7 || w.level === 1) &&
     (level === 5 ? w.topic === word.topic : w.topic !== word.topic));
   return shuffle(pool).slice(0, n);
 }
@@ -362,6 +370,9 @@ function makeProblem(lang, topic, age, level, avoid) {
   const options = shuffle([word, ...distractors(word, lang, age, level, level === 3 ? 2 : 3)]);
   return { word, options, key: word.en, answer: say(word, lang) };
 }
+
+// After a miss: what the picked word is.
+const wmPicked = (picked, lang) => Loopy.t("wmPicked", { w: say(picked, lang), p: picked.pic });
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -391,7 +402,7 @@ function makeProblem(lang, topic, age, level, avoid) {
   const levelForAge = (a) => a <= 6 ? 3 : a <= 8 ? 4 : 5;
   function loadForAge() { level = store.get("wm.level.a" + age, levelForAge(age), [3, 4, 5]); }
   loadForAge();
-  Loopy.levels.init({ names: ["wmThree", "wmFour", "wmTricky"],
+  Loopy.levels.init({ fresh: () => newRound(), names: ["wmThree", "wmFour", "wmTricky"],
     get: () => level - 3, base: () => levelForAge(age) - 3,
     set: (i) => { level = i + 3; store.set("wm.level.a" + age, level); render(); } });
   let right = 0, tried = 0, streak = 0;
@@ -400,12 +411,8 @@ function makeProblem(lang, topic, age, level, avoid) {
   // Read the word aloud with the browser's own voice, in the language being learned.
   // Nothing is downloaded. If there is no voice for that language, the button hides.
   const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  function voiceFor(lang) {
-    const list = speechSynthesis.getVoices().map(v => ({ v, l: String(v.lang).toLowerCase().replace("_", "-") }));
-    const mine = list.filter(x => x.l === lang || x.l.startsWith(lang + "-"));
-    const best = mine.find(x => x.v.default) || mine.find(x => x.v.localService) || mine[0];
-    return best ? best.v : null;
-  }
+  // loopy picks the voice for every page (no funny or robot voices), so a word sounds the same in each game.
+  function voiceFor(lang) { return Loopy.speech.voice(lang); }
   function voiceOk() {
     if (!canSpeak) return false;
     try { const all = speechSynthesis.getVoices(); return !all.length || !!voiceFor(wordsLang); } catch (e) { return false; }
@@ -413,12 +420,14 @@ function makeProblem(lang, topic, age, level, avoid) {
   function speak() {
     if (!canSpeak || !current) return;
     try {
-      speechSynthesis.cancel();
+      Loopy.speech.stop();
       const u = new SpeechSynthesisUtterance(current.answer);
-      u.lang = wordsLang === "de" ? "de-DE" : "en-US";
       const v = voiceFor(wordsLang);
       if (v) u.voice = v;
+      // The voice and the language must agree, or some phones and Brave play a distorted voice.
+      u.lang = v ? v.lang : (wordsLang === "de" ? "de-DE" : "en-US");
       u.rate = 0.85;
+      u.pitch = 1;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -487,7 +496,16 @@ function makeProblem(lang, topic, age, level, avoid) {
     feedbackEl.firstChild.textContent = ok ? (streak >= 3 ? t("correctRow", { n: streak }) : t("correct")) : t("notQuite");
     // The answer, then the same word in the other language, so every round teaches a word in both.
     const other = wordsLang === "de" ? t("wmInEn", { w: current.word.en }) : t("wmInDe", { w: current.word.de });
-    feedbackEl.appendChild(document.createTextNode(t("wmIs", { w: current.answer }) + " " + other));
+    const picked = ok ? "" : wmPicked(current.options[+btn.id.slice(7)], wordsLang);
+    // Each word carries its own language, so a screen reader says it right.
+    const put = (text, w, l) => {
+      const i = text.lastIndexOf(w), word = Loopy.el("span", "", w);
+      word.lang = l;
+      feedbackEl.append(text.slice(0, i), word, text.slice(i + w.length));
+    };
+    put(t("wmIs", { w: current.answer }) + " ", current.answer, wordsLang);
+    put(other + (picked ? ". " : ""), wordsLang === "de" ? current.word.en : current.word.de, wordsLang === "de" ? "en" : "de");
+    if (picked) put(picked, say(current.options[+btn.id.slice(7)], wordsLang), wordsLang);
     render();
     nextBtn.focus({ preventScroll: true });
     if (autoRead && interacted && Loopy.sound.isOn()) speak();

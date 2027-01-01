@@ -1,4 +1,4 @@
-/* The loopy look for the guide. Colors come from loopy.css: Black (dark) and Sunny (light).
+/* The loopy look for the guide. Colors come from loopy.css: Black (dark) and Meadow (light).
    Fonts are the site's own files in /loopy/fonts/, so nothing loads from another website
    and the browser reuses the fonts it already has from the games. */
 @font-face { font-family: "Fredoka"; font-weight: 600 700; font-display: swap; src: url("/loopy/fonts/fredoka-latin.woff2") format("woff2"); }
@@ -28,21 +28,23 @@
   --on-accent: #0a0a0c;
 }
 :root[data-theme="light"] {
-  /* Sunny theme */
-  --sl-color-accent-low: #dde7fb;
-  --sl-color-accent: #2457c5;
-  --sl-color-accent-high: #16367d;
-  --sl-color-white: #1d2a3f;
-  --sl-color-gray-1: #26334a;
-  --sl-color-gray-2: #3b4860;
-  --sl-color-gray-3: #5d6b82;
-  --sl-color-gray-4: #8a95a8;
-  --sl-color-gray-5: #f0e2c8;
-  --sl-color-gray-6: #fdeccc;
-  --sl-color-gray-7: #fff3dd;
-  --sl-color-black: #fff8ec;
-  --c1: #2457c5; --c2: #e2622b; --c3: #1a7742; --c4: #b0359c; --c5: #a87f00;
-  --kids-bg: linear-gradient(135deg, #e8f0ff, #fde9f6);
+  /* Meadow theme (the app's light theme): pale mint page, deep green-black text, AA-safe accents */
+  --sl-color-accent-low: #e3f3ec;
+  --sl-color-accent: #13744f;
+  --sl-color-accent-high: #0c4a33;
+  --sl-color-white: #12332b;
+  --sl-color-gray-1: #1a3c33;
+  --sl-color-gray-2: #2c4b42;
+  --sl-color-gray-3: #4f6a62;
+  --sl-color-gray-4: #7a918a;
+  --sl-color-gray-5: #d5e3dd;
+  --sl-color-gray-6: #eaf4f0;
+  --sl-color-gray-7: #f1f7f4;
+  --sl-color-black: #f6f9f7;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --c1: #13744f; --c2: #17679f; --c3: #1f6b5a; --c4: #12332b; --c5: #82600f;
+  --kids-bg: linear-gradient(135deg, #e3f3ec, #e8f0f8);
   --on-accent: #ffffff;
 }
 
@@ -118,7 +120,7 @@ h1, h2, h3, h4, .sl-markdown-content :is(h1, h2, h3, h4), .site-title, [data-pag
   .sl-markdown-content table.stack td:first-child { font-weight: 700; color: var(--sl-color-white); }
 }
 
-/* The logo in the top bar: white on Black, dark ink on Sunny. */
+/* The logo in the top bar: white on Black, dark ink on Meadow. */
 .loopy-title { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--sl-color-white); }
 .loopy-title img { height: 2.4rem; width: auto; }
 .loopy-title .guide-word { font-family: var(--display); font-weight: 700; font-size: 1.35rem; color: var(--sl-color-gray-3); }
@@ -126,3 +128,15 @@ h1, h2, h3, h4, .sl-markdown-content :is(h1, h2, h3, h4), .site-title, [data-pag
 :root[data-theme="light"] .logo-light { display: block; }
 :root[data-theme="light"] .logo-dark { display: none; }
 .sl-markdown-content img.shot.wide { max-width: min(100%, 640px); }
+
+/* Game and subject icons: the same Lucide line icons as loopy's home page, in the subject's colour. */
+.card-link .pic, .subject-head .pic { display: inline-flex; color: var(--sl-color-accent); }
+.card-link .pic svg { width: 2.2rem; height: 2.2rem; }
+.subject-head { display: flex; align-items: center; gap: 0.5rem; }
+.subject-head .pic svg { width: 1.6rem; height: 1.6rem; }
+.card-link .pic svg, .subject-head .pic svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.subject-math .card-link .pic { color: var(--c1); }
+.subject-languages .card-link .pic { color: var(--c2); }
+.subject-science .card-link .pic { color: var(--c3); }
+.subject-geography .card-link .pic { color: var(--c4); }
+.card-link.today .pic { color: var(--c5); }

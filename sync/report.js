@@ -180,7 +180,7 @@ function mail(env, o, from) {
 }
 
 // Reads the body up to max bytes; null when it is bigger (the reader is cancelled), whatever Content-Length said.
-async function readCapped(req, max) {
+export async function readCapped(req, max) {
   if (!req.body) return "";
   const reader = req.body.getReader(), dec = new TextDecoder();
   let n = 0, out = "";

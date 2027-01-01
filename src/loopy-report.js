@@ -13,7 +13,7 @@
 // into an SVG and drawn on a canvas, 1000 px on the long side at most). Some browsers cannot make it; then the box says to
 // take a screenshot with the device instead.
 (function () {
-  var MAIL = "info@loopykids.de", MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+  var MAIL = ["hello", "loopykids.de"].join("@"), MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
   var NOTE = 500, SHOWN = 400, BIG = 400000, LONG = 1000, WAIT = 30000, KEEP = 600000, DRAFT = "loopy.report";
   // The six kinds: the id the server knows, the fixed English name (the mail is read in English), the label's string key.
   var KINDS = [["question", "The question is wrong", "rpQuestion"], ["answer", "The answer seems wrong", "rpAnswer"],
@@ -197,7 +197,8 @@
   }
   function styles() {
     var easy = document.documentElement.getAttribute("data-font") === "easy", css = [], fonts = [];
-    Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+    // Parts such as loopy-show.js bring their styles as adopted sheets.
+    Array.from(document.styleSheets).concat(document.adoptedStyleSheets || []).forEach(function (sheet) {
       var rules; try { rules = sheet.cssRules; } catch (e) { return; }
       Array.prototype.forEach.call(rules, function (r) {
         var t = r.cssText;
