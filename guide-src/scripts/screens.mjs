@@ -111,7 +111,8 @@ for (const lang of ["en", "de"]) {
   await save(p, lang, "home-settings");
   await p.click("#settings-toggle"); await pause(p, 300);
   await p.click(".shelf .fold summary"); await pause(p);
-  await p.locator(".shelf").scrollIntoViewIfNeeded();
+  // To the very top of My stars, so the star count and the badge trail are in the picture.
+  await p.locator(".shelf-top").evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 24)); await pause(p);
   await save(p, lang, "my-stars", { clip: await box(p, ".shelf-top", ".fold") });
   await p.click(".shelf .fold summary");
   await p.click(".shelf .transfer summary"); await pause(p, 800);

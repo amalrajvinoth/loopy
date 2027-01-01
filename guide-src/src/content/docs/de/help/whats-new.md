@@ -8,6 +8,11 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 1. Januar 2027
+
+- **Neue Bilder in dieser Anleitung.** Jedes Spiel sieht hier so aus wie jetzt. Auch die vier neuesten Spiele für die Kleinen haben ein Bild.
+- **Ein paar Stufen stehen wieder richtig da.** Mit 10 Jahren kommen bei [Die 10 von heute](/loopy/guide/de/games/todays-10/) auch Waage und Prozent und Verhältnis vor. Die letzte Stufe von Schrittweise rechnen geht bis 100.000.
+
 ## 31. Dezember 2026
 
 - **loopy weitersagen.** Ein neuer Knopf auf der [Hilfe-Seite](/loopy/help/#lang=de) schickt den Link an eine andere Familie.
@@ -54,6 +59,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 15. Dezember 2026
 
+- **Mehr Spiele bei Die 10 von heute.** Jetzt sind bis zu 16 Spiele dabei statt 4. Jede Aufgabe passt zur Stufe, die dein Kind in diesem Spiel erreicht hat. [Die 10 von heute](/loopy/guide/de/games/todays-10/).
 - **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann der Text einer Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
 
 ## 14. Dezember 2026

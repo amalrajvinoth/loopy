@@ -33,8 +33,8 @@ From the first step to the last. Today's 10 has no levels.
 | Times Tables Sprint | 5 | Tables of 1, 2 and 10, up to 5 times → Tables of 2, 5 and 10 → All tables up to 10 × 10 → All tables up to 12 × 12 → All tables up to 12 × 12, with sharing mixed in |
 | Percent and Ratio | 4 | Halves, quarters and tenths → Any percent → Discounts and increases → Ratios and scale |
 | Graphs and Data | 4 | Bar charts and pictograms → Tables and line charts → Mean and median → Two charts compared |
-| Box Multiplication | 6 | Two digits × 2 to 5 → Two digits × one digit → Three digits × one digit → Two digits × two digits → Three digits × two digits → Decimals |
-| Step by Step | 6 | Over the ten, to 20 → Up to 100 → Up to 100 with carrying → Up to 1,000 → Up to 1,000 with carrying → Up to 10,000 |
+| Box Multiplication | 6 | Two digits × 2 or 5 → Two digits × one digit → Three digits × one digit → Two digits × two digits → Three digits × two digits → Decimals |
+| Step by Step | 6 | Over the ten, to 20 → Up to 100 → Up to 100 with carrying → Up to 1,000 → Up to 1,000 with carrying → Up to 100,000 |
 | Shapes and Angles | 5 | Shapes, corners and sides → Lines and symmetry → Perimeter and area → Angles → Triangles and formulas |
 | Calendar and Dates | 4 | Days of the week → The month → Days and weeks → Months and dates |
 | Measure It | 5 | Whole numbers → Halves and quarters → Small units and compare → Change the unit → Time and below zero |
