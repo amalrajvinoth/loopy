@@ -59,7 +59,7 @@ Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub]
 
 ## 15. Dezember 2026
 
-- **Mehr Spiele bei Die 10 von heute.** Jetzt sind bis zu 16 Spiele dabei statt 4. Jede Aufgabe passt zur Stufe, die dein Kind in diesem Spiel erreicht hat. [Die 10 von heute](/loopy/guide/de/games/todays-10/).
+- **Mehr Spiele bei Die 10 von heute.** Die Aufgaben kommen jetzt aus 16 Spielen statt aus 4, je nach Alter. Jede Aufgabe passt zur Stufe, die dein Kind in diesem Spiel erreicht hat. [Die 10 von heute](/loopy/guide/de/games/todays-10/).
 - **Leichter zu finden.** Suchmaschinen sehen jetzt, für welche Klassen jedes Spiel ist und wann der Text einer Seite zuletzt neu war. In der deutschen Anleitung öffnet **Spielen** das Spiel auf Deutsch.
 
 ## 14. Dezember 2026

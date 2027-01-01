@@ -169,7 +169,7 @@ Tap the **Grown-ups** button at the bottom of the home page. The first card says
 
 ## Which games are in Today's 10?
 
-The games that fit your child's age, each problem at the level your child has reached in that game. When 10 or more games fit, the ten problems come from 10 different games, so each day brings a new mix. A five-year-old gets 6 games, a child of 6 to 12 gets 11 to 14, and a teenager 5 to 7. Games that need their own picture or several steps, like Pizza Fractions or Chess Puzzles, are not in the mix. The full list by age is in the [guide](https://loopykids.de/guide/games/todays-10/).
+The games that fit your child's age, each problem at the level your child has reached in that game. When 10 or more games fit, the ten problems come from 10 different games, so each day brings a new mix. A five-year-old gets 6 games, a child of 6 to 12 gets 11 to 15, and a teenager 5 to 7. Games that need their own picture or several steps, like Pizza Fractions or Chess Puzzles, are not in the mix. The full list by age is in the [guide](https://loopykids.de/guide/games/todays-10/).
 
 ## What is "Try again" on the home page?
 

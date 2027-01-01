@@ -59,7 +59,7 @@ Newest first. Older changes are in [the full list on GitHub](https://github.com/
 
 ## 15 December 2026
 
-- **More games in Today's 10.** It now mixes up to 16 games instead of 4. Each question is at the level your child has reached in that game. [Today's 10](/loopy/guide/games/todays-10/).
+- **More games in Today's 10.** It now picks from 16 games instead of 4, by your child's age. Each question is at the level your child has reached in that game. [Today's 10](/loopy/guide/games/todays-10/).
 - **Easier to find in search.** Search engines now see which school grades each game is for and when the text on a page last changed. In the German guide, **Spielen** opens the game in German.
 
 ## 14 December 2026
