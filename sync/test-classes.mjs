@@ -311,6 +311,8 @@ export async function testClasses(ok) {
     x = await race("r6b" + i, g => g.teacher(1, d), g => g.end());
     ok(x.outer === 404 && x.same && rowsOf(x.en)[0].d === 1, `races: a teacher's save ${d ? "with" : "without"} a date after the owner ended the class does not bring it back: 404`);
   }
+  x = await race("r6c", g => g.card(), g => g.end());
+  ok(x.outer === 404 && x.same, "races: New code after the owner ended the class changes nothing: 404");
   const moment = () => new Promise(r => setTimeout(r, 5));   // so the marker's date is later than the first request's now
   x = await race("r7b", g => g.teacher(), async g => { await moment(); return g.remove(); });
   ok(x.inner === 200 && x.outer === 404 && x.same && emptied(rowsOf(x.en)[0]), "races: a teacher's save after the class is deleted writes nothing into the marker: 404");
