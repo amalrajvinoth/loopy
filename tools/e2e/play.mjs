@@ -296,6 +296,15 @@ function repeats(keys, whole) {
   return out;
 }
 
+// Word Trail, Read aloud with the words hidden: the last word is "1 word to find", not "1 words".
+async function lastWord(game, run, fail) {
+  const p = await open(game, run, fail), got = await p.evaluate(() => [wtReadLeft("X", 1, 5), wtReadLeft("X", 2, 4)]);
+  const want = run.lang === "de" ? ["Thema: X. 1 Wort zu finden. Es hat 5 Buchstaben.", "Thema: X. 2 Wörter zu finden. Das nächste hat 4 Buchstaben."]
+    : ["Topic: X. 1 word to find. It has 5 letters.", "Topic: X. 2 words to find. The next one has 4 letters."];
+  want.forEach((w, i) => { if (got[i] !== w) fail(`Read aloud says "${got[i]}", not "${w}"`); });
+  await p.context().close();
+}
+
 // Word games: the words follow loopy's language. A "Words in" pick saved before the fix, or one made under the other
 // loopy language, must not keep the words in the other language. A pick made under this loopy language holds.
 const WORDS_IN = { "languages/my-words/": "mw", "languages/sentence-builder/": "sb", "languages/sound-spell/": "ss", "languages/spell-it/": "si",
@@ -749,6 +758,7 @@ for (const game of GAMES) {
     if (game === "math/tens-ones/") { try { await oneTen(game, run, fail); } catch (e) { fail(`one ten: ${e.message.split("\n")[0]}`); } }
     if (REASONS[game] && (run.age === 8 || run.age === 16)) { try { await reasons(game, run, fail); } catch (e) { fail(`the reason: ${e.message.split("\n")[0]}`); } }
     if (WORDS_IN[game]) { try { await wordsFollowLanguage(game, run, fail); } catch (e) { fail(`words language: ${e.message.split("\n")[0]}`); } }
+    if (game === "languages/word-trail/") { try { await lastWord(game, run, fail); } catch (e) { fail(`last word: ${e.message.split("\n")[0]}`); } }
     console.error(`${where}: ${problems.length ? problems.length + " problem(s) so far" : "ok"} (${Math.round(performance.now() / 1000)}s)`);
   }
 }
