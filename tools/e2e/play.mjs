@@ -323,6 +323,18 @@ async function wordsFollowLanguage(game, run, fail) {
   await p.evaluate((l) => Loopy.setLang(l), run.lang);
   await p.waitForFunction((l) => window.Loopy && Loopy.lang === l && document.querySelector('#words-seg [aria-pressed]'), run.lang);
   if (await pick() !== run.lang) fail(`a "Words in" pick of ${other} still held after loopy went to ${other} and back to ${run.lang}`);
+  // A list of one word says "1 word", and its meaning "1 of them has" (the games with a grown-up's list).
+  if (await p.locator("#word-list").count()) {
+    const [src, status] = await p.evaluate(() => {
+      const list = document.getElementById("word-list");
+      list.value = "Apfel (apple)";
+      document.getElementById("list-save").click();
+      return [document.getElementById("src").textContent, document.getElementById("list-status").textContent];
+    });
+    const de = run.lang === "de";
+    if (src !== (de ? "Eure Liste · 1 Wort" : "Your list · 1 word")) fail(`a list of one word says "${src}"`);
+    if (!status.endsWith(de ? " 1 davon hat eine Bedeutung." : " 1 of them has a meaning.")) fail(`one meaning in the list says "${status}"`);
+  }
   await ctx.close();
 }
 
