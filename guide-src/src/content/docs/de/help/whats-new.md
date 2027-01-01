@@ -8,6 +8,10 @@ loopy wird immer besser. Das ist neu!
 
 Die neuesten zuerst. Ältere Änderungen stehen in [der ganzen Liste auf GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 1. Januar 2027
+
+- **Weitersagen auf der Startseite.** Tippe unten neben Anleitung auf **Weitersagen** und schick loopy an eine andere Familie.
+
 ## 31. Dezember 2026
 
 - **loopy weitersagen.** Ein neuer Knopf auf der [Hilfe-Seite](/loopy/help/#lang=de) schickt den Link an eine andere Familie.

@@ -114,7 +114,7 @@ Tippe oben im Spiel auf die Fahne. Siehe [Problem melden](/loopy/guide/de/help/r
 
 ## Wie teile ich loopy?
 
-Tippe auf der [Hilfe-Seite](/loopy/help/#lang=de) auf **loopy weitersagen**, oder schick **loopykids.de/de/**. Der Link enthält nichts über dein Kind.
+Tippe unten auf der Startseite auf **Weitersagen**, oder auf der [Hilfe-Seite](/loopy/help/#lang=de) auf **loopy weitersagen**. Oder schick **loopykids.de/de/**. Der Link enthält nichts über dein Kind.
 
 ## Gibt es eine Seite für Lehrkräfte?
 
