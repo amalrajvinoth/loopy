@@ -16,7 +16,7 @@
 //      hint off the address, works on the other pages too and still gives a new visitor the welcome sheet.
 //   6. A child who comes back, on a small phone (360×640): with Carry on and Try again both showing, a full row of
 //      games is on the first screen, in English and in German, and no word leaves its card.
-//   7. Share loopy on the Help page, in English and German: the share sheet gets the right link, a cancel says
+//   7. Share loopy on the Help page and the home page, in English and German: the share sheet gets the right link, a cancel says
 //      nothing, without a share sheet the link is copied, and when that fails the address is shown.
 import http from "node:http";
 import fs from "node:fs";
@@ -202,9 +202,10 @@ for (const lang of ["en", "de"]) for (const full of [false, true]) {
   await F.ctx.close();
 }
 
-// 7. Share loopy (help/). The share sheet and the clipboard are made up: what the button asks of them is checked.
+// 7. Share loopy (help/ and the home page footer). The share sheet and the clipboard are made up: what the button asks of them is checked.
 console.log("7. Share loopy");
-for (const [lang, url, copied] of [["en", "https://loopykids.de/", "Link copied."], ["de", "https://loopykids.de/de/", "Link kopiert."]]) {
+for (const at of ["help/", ""]) for (const [l, url, copied] of [["en", "https://loopykids.de/", "Link copied."], ["de", "https://loopykids.de/de/", "Link kopiert."]]) {
+  const lang = `${at ? "Help" : "home"} ${l}`;
   const G = await fresh();
   await G.ctx.addInitScript(l => {
     localStorage.setItem("loopy.lang", l); localStorage.setItem("loopy.hello", '{"w":1}');
@@ -217,8 +218,8 @@ for (const [lang, url, copied] of [["en", "https://loopykids.de/", "Link copied.
       if (window.blocked) return Promise.reject(new Error("no"));
       window.copies.push(t); return Promise.resolve();
     } } });
-  }, lang);
-  await G.page.goto(BASE + "help/");
+  }, l);
+  await G.page.goto(BASE + at);
   const button = G.page.locator("#share"), msg = G.page.locator("#share-msg");
   const tap = async () => { await button.click(); await G.page.waitForTimeout(100); return msg.innerText(); };
   check((await button.boundingBox()).height >= 44, `${lang}: the Share loopy button is 44px or more`);

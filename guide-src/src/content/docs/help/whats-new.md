@@ -8,6 +8,10 @@ loopy keeps getting better. Here is what came lately!
 
 Newest first. Older changes are in [the full list on GitHub](https://github.com/amalrajvinoth/loopy/blob/main/RELEASES.md).
 
+## 1 January 2027
+
+- **Share from the home page.** Tap **Share** at the bottom, next to Guide, to send loopy to another family.
+
 ## 31 December 2026
 
 - **Share loopy.** A new button on the [Help page](/loopy/help/) sends the link to another family.

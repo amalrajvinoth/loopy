@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Ff8H+iIUSlQytCru9xR6QDfeEYzmxvfXpJHki43rHc='; style-src 'self' 'sha256-XyGqY/OLt++tDFktj9GJ04T8OXJyT7dqDFcdJz8Xgp0='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-O5C6nukQJEsrJy2S29BP/N6FdwxK9e3az97D1dkXSjM='; style-src 'self' 'sha256-0JBdyfj6MkHdaor/r2cABNrTpLZrGp1eddUBMmlx1PQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -343,8 +343,11 @@ footer { color: var(--muted); font-size: 0.95rem; text-align: center; display: f
 footer p { margin: 0; }
 /* The footer buttons: chip pills with a line icon and one word, like the Settings button at the top. */
 .foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.foot-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--chip); color: var(--ink); font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 2px var(--line); }
+@media (max-width: 499px) { .foot-nav { width: 100%; max-width: 320px; margin-inline: auto; } } /* two and two on a phone, never one alone */
+.foot-btn { font: inherit; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--chip); color: var(--ink); font-weight: 600; text-decoration: none; box-shadow: inset 0 0 0 2px var(--line); }
 .foot-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#share-msg { overflow-wrap: anywhere; }
+#share-msg:empty { margin-top: -14px; } /* no gap while it is empty; display: none would hide it from screen readers */
 .foot-btn:active { transform: translateY(1px); }
 .foot-btn:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
 :root[data-theme="contrast"] .foot-btn:not(:focus-visible) { outline: 2px solid var(--line); outline-offset: -2px; }
@@ -569,7 +572,9 @@ footer p { margin: 0; }
       <a class="foot-btn" href="progress/" data-t-aria="progressLink" aria-label="For grown-ups: how it's going"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span data-t="footGrown">Grown-ups</span></a>
       <a class="foot-btn" href="help/" data-t-aria="helpLink" aria-label="Help and feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h0"/></svg><span data-t="footHelp">Help</span></a>
       <a class="foot-btn" id="guide-link" href="guide/" data-t-aria="guideLink" aria-label="How loopy works: the guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20 19A2 2 0 0 0 22 17V5a2 2 0 0 0-2-2L16 3A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span data-t="footGuide">Guide</span></a>
+      <button type="button" class="foot-btn" id="share" data-t-aria="shareLink" aria-label="Share loopy"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4"/><path d="M15.4 6.5l-6.8 4"/></svg><span data-t="footShare">Share</span></button>
     </nav>
+    <p id="share-msg" aria-live="polite"></p>
     <p class="foot-small"><a href="privacy/" data-t="footPrivacy">Privacy note</a> · <a href="help/teachers/" data-t="footTeachers">For teachers</a></p>
   </footer>
 </div>
@@ -597,7 +602,7 @@ Loopy.addStrings({
     askLoad: "Load", askNo: "Not now",
     movedTag: "New address", movedTitle: "loopy has a new home", movedGo: "Take my stars along", movedLater: "Later", movedFail: "The move did not start. Your stars are still here. Please try again.",
     movedText: "loopy now lives at {host}. Tap the button and your stars, badges and levels come along. This page keeps working for now.",
-    pasteCode: "A code from another device", load: "Load", moreSoon: "More games are on the way!", helpLink: "Help and feedback", guideLink: "How loopy works: the guide", progressLink: "For grown-ups: how it's going", footGrown: "Grown-ups", footHelp: "Help", footGuide: "Guide", footPrivacy: "Privacy note", footTeachers: "For teachers",
+    pasteCode: "A code from another device", load: "Load", moreSoon: "More games are on the way!", helpLink: "Help and feedback", guideLink: "How loopy works: the guide", progressLink: "For grown-ups: how it's going", footGrown: "Grown-ups", footHelp: "Help", footGuide: "Guide", footShare: "Share", shareLink: "Share loopy", shMsg: "Free learning games for kids", shCopied: "Link copied.", shByHand: "Copy this address: {url}", footPrivacy: "Privacy note", footTeachers: "For teachers",
     copied: "Copied!", copyByHand: "Select the code and copy it.", badCode: "That code didn't work. Check it was copied in full.",
     toNext: "{n} more stars to the {name} badge. Every right answer earns a star.", toNextOne: "1 more star to the {name} badge. Every right answer earns a star.",
     allBadges: "You have every badge. You're a loopy Master!", earned: "Earned", nStars: "{n} stars", lvName: "Star level {n}",
@@ -675,7 +680,7 @@ Loopy.addStrings({
     askLoad: "Laden", askNo: "Nicht jetzt",
     movedTag: "Neue Adresse", movedTitle: "loopy hat ein neues Zuhause", movedGo: "Meine Sterne mitnehmen", movedLater: "Später", movedFail: "Das Mitnehmen hat nicht geklappt. Deine Sterne sind noch hier. Versuche es bitte noch einmal.",
     movedText: "loopy wohnt jetzt unter {host}. Tippe auf den Knopf, dann kommen deine Sterne, Abzeichen und Stufen mit. Diese Seite geht erst mal weiter.",
-    pasteCode: "Ein Code von einem anderen Gerät", load: "Laden", moreSoon: "Bald kommen mehr Spiele!", helpLink: "Hilfe und Feedback", guideLink: "So geht loopy: die Anleitung", progressLink: "Für Erwachsene: so läuft es", footGrown: "Erwachsene", footHelp: "Hilfe", footGuide: "Anleitung", footPrivacy: "Datenschutzerklärung", footTeachers: "Für Lehrkräfte",
+    pasteCode: "Ein Code von einem anderen Gerät", load: "Laden", moreSoon: "Bald kommen mehr Spiele!", helpLink: "Hilfe und Feedback", guideLink: "So geht loopy: die Anleitung", progressLink: "Für Erwachsene: so läuft es", footGrown: "Erwachsene", footHelp: "Hilfe", footGuide: "Anleitung", footShare: "Weitersagen", shareLink: "loopy weitersagen", shMsg: "Kostenlose Lernspiele für Kinder", shCopied: "Link kopiert.", shByHand: "Kopiere diese Adresse: {url}", footPrivacy: "Datenschutzerklärung", footTeachers: "Für Lehrkräfte",
     copied: "Kopiert!", copyByHand: "Markiere den Code und kopiere ihn.", badCode: "Der Code hat nicht geklappt. Prüfe, ob er ganz kopiert wurde.",
     toNext: "Noch {n} Sterne bis zum Abzeichen {name}. Jede richtige Antwort gibt einen Stern.", toNextOne: "Noch 1 Stern bis zum Abzeichen {name}. Jede richtige Antwort gibt einen Stern.",
     allBadges: "Du hast alle Abzeichen. Du bist ein loopy-Meister!", earned: "Geschafft", nStars: "{n} Sterne", lvName: "Sternenstufe {n}",
@@ -808,6 +813,20 @@ const CAME_BY_LINK = /^#(family|load|signin)=/.test(location.hash);
 const list = document.getElementById("list");
 // The guide has its own page for each language.
 document.getElementById("guide-link").href = Loopy.lang === "de" ? "guide/de/" : "guide/";
+// Share loopy, as on the Help page (help/index.html; change both): the phone's own share sheet where there is one, else the
+// link is copied. Nothing is saved or sent but what the grown-up sends.
+document.getElementById("share").addEventListener("click", () => {
+  const msg = document.getElementById("share-msg"), url = "https://loopykids.de/" + (Loopy.lang === "de" ? "de/" : "");
+  const byHand = () => { msg.textContent = Loopy.t("shByHand", { url }); };
+  const copy = () => {
+    if (!navigator.clipboard) return byHand();
+    navigator.clipboard.writeText(url).then(() => { msg.textContent = Loopy.t("shCopied"); }, byHand);
+  };
+  msg.textContent = "";
+  // A cancel, or a second tap while the share sheet is open, says nothing. Any other error copies the link.
+  if (!navigator.share) return copy();
+  navigator.share({ title: "loopy", text: Loopy.t("shMsg"), url }).catch(e => { if (e.name !== "AbortError" && e.name !== "InvalidStateError") copy(); });
+});
 
 // The pictures on the game tiles, Carry on and Try again: Lucide icons (ISC, icons/LICENSE.txt), drawn in the tile's colour.
 const ICONS = {

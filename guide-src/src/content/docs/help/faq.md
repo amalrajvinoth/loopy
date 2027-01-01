@@ -114,7 +114,7 @@ Tap the flag at the top of the game. See [Report a problem](/loopy/guide/help/re
 
 ## How do I share loopy?
 
-Tap **Share loopy** on the [Help page](/loopy/help/), or send **loopykids.de**, or **loopykids.de/de/** for German. The link carries nothing about your child.
+Tap **Share** at the bottom of the home page, or **Share loopy** on the [Help page](/loopy/help/). Or send **loopykids.de**, or **loopykids.de/de/** for German. The link carries nothing about your child.
 
 ## Is there a page for teachers?
 
