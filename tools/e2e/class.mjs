@@ -2941,6 +2941,28 @@ async function emptyEngine() {
   a = await A.page.evaluate(([id, g]) => Loopy.teacher.newCode(id, 3, undefined, g), [id, g3 + 1]);
   check("on a new one it works", a.ok === true && await ownNow(3) === a.pupil.own, JSON.stringify(a.why));
 
+  // Two windows of one browser. One empties the place, and its New code for the next child waits. The other one's old
+  // row neither sends that nor takes it off the list.
+  const g5 = g3 + 1, twoA = await A.open(CLASS);
+  await teach(twoA, "load", id);
+  await teach(A.page, "empty", id, 3, g5);
+  A.drop = NEWCODE;
+  await teach(A.page, "newCode", id, 3);
+  n0 = posted(A, NEWCODE).length;
+  const oldRow = (n, g) => twoA.evaluate(([id, n, g]) => Loopy.teacher.newCode(id, n, undefined, g), [id, n, g]);
+  a = await oldRow(3, g5);
+  v = await teach(A.page, "load", id);
+  check("A New code of a newer screen waits: the old row does not send it, and it stays", a.why === "changed" && !a.pupil && posted(A, NEWCODE).length === n0 && !!v.pending && v.pending.n === 3, JSON.stringify([a.why, v.pending]));
+  a = await teach(A.page, "newCode", id, 3);
+  check("and goes with Try again", a.ok === true && await ownNow(3) === a.pupil.own, a.why);
+  A.drop = NEWCODE;
+  await teach(A.page, "newCode", id, 2);
+  a = await oldRow(3, g5);
+  v = await teach(A.page, "load", id);
+  check("A refused New code leaves the change of another place waiting", a.why === "changed" && !!v.pending && v.pending.n === 2, JSON.stringify([a.why, v.pending]));
+  await teach(A.page, "newCode", id, 2);
+  await twoA.close();
+
   // Two windows in a browser without locks: an overview that started before the place was emptied keeps the new name.
   const W2 = await device("no locks");
   await W2.ctx.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
@@ -2956,7 +2978,7 @@ async function emptyEngine() {
   await W2.page.route(/\/p\?after=/, async r => { asked++; await held; await r.fallback(); });
   const slow = teach(W2.page, "load", id);
   await until(() => asked > 0);
-  a = await teach(two2, "empty", id, 3, g3 + 1);
+  a = await teach(two2, "empty", id, 3, await gOf(3));
   await teach(two2, "setName", id, 3, "New");
   free();
   await slow;
@@ -3167,6 +3189,36 @@ async function fullDevice() {
   older();
   await H.page.click("#class-bar button");
   check("also by I'm done", await says(H.page, ".cb-state", W.lost), await text(H.page, ".cb-state"));
+
+  // That loss is known to a window that opens now too, though the one that missed it is gone.
+  const third = await H.open(PLAIN);
+  await ready(third);
+  check("A third window hears it from the second", await until(() => third.evaluate(() => Loopy.classes.state().state === "full"), 5000));
+
+  // A tab and its copy (the browser copies the tab's note): each one's loss is its own.
+  const [L] = await into("a copied tab", 9, GAME);
+  await noRoom(L.page, LOG);
+  await wrong(L.page);
+  const note = await L.page.evaluate(() => sessionStorage.getItem("loopy.classFull")), copy = await L.ctx.newPage();
+  await copy.addInitScript(n => { if (!sessionStorage.getItem("t.copied")) { sessionStorage.setItem("t.copied", "1"); sessionStorage.setItem("loopy.classFull", n); } }, note);
+  await copy.goto(PLAIN); await ready(copy);
+  await wrong(copy);
+  await wait(300);
+  await noRoom(L.page, "");
+  await wrong(L.page);
+  await wait(300);
+  const both = [L.page, copy], full = () => Promise.all(both.map(p => p.evaluate(() => Loopy.classes.state().state === "full")));
+  check("A copied tab misses an answer: the first tab still says so after it has room again", String(await full()) === "true,true", await full());
+  await wrong(copy);
+  check("and both stop when both have room", await until(async () => String(await full()) === "false,false", 5000), await full());
+
+  // Back shows the home page as it was: what the game after it missed is not its own to take back.
+  const [N] = await into("the Back cache", 10, BASE);
+  await N.page.evaluate(() => {
+    sessionStorage.setItem("loopy.classFull", JSON.stringify({ j: JSON.parse(localStorage.getItem("loopy.class")).j, t: 1, o: { abc: 1 } }));
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  check("The home page from the Back cache says what a game missed", await says(N.page, ".cb-state", W.full), await text(N.page, ".cb-state"));
 
   // An answer before the class part is there.
   const [J] = await into("a slow start", 8, BASE);

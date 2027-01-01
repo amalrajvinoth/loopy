@@ -56,9 +56,9 @@
   var pending = null, timer = null, relay = null, warning = null, box = null, pushed = 0, tries = 0, joins = 0, tell = [];
   // stale: a read changed what this page keeps in memory. seen: the last "r". held: "I'm done" or a join is running. met: the last read.
   var stale = false, seen = 0, held = false, met = 0;
-  // "loopy.classFull" (sessionStorage) { j, t: 1 once the card in a game said it, o: 1 when another open window said so }:
-  // something of this join did not fit on the device. early: a page before this one noted it. told: when "I'm done" said it.
-  var FULL = "loopy.classFull", early = false, told = 0;
+  // "loopy.classFull" (sessionStorage): something of this join did not fit on the device (fullNote below). told: when
+  // "I'm done" said it.
+  var FULL = "loopy.classFull", told = 0;
   // Small things that never count as lost: the last answer dots, the last game, tips seen, the time played today.
   var SMALL = /^loopy\.(recent|last|seen|breakUse)$/;
   var spare = null;   // [what is stored, what should be] of "loopy.classSync" after a write that failed (storage full)
@@ -111,41 +111,50 @@
   }
   // Is something that counts (stars, an answer, a level, the age) only in this page, because it did not fit?
   function failing() { return Object.keys(Loopy.store.full || {}).some(function (k) { return !SMALL.test(k); }); }
+  // The note of this tab: { j, t: 1 when the card was shown, o: { mark: 1 } }, a mark for each page, here or in another
+  // window, that misses something. A page with room again takes its own mark back; one that is gone cannot, so its mark
+  // stays until the pupil leaves. (The note of an older loopy has no marks: it counts as one that stays.)
   function fullNote(me) {
-    try { var n = JSON.parse(sessionStorage.getItem(FULL)); return n && n.j === me.j ? n : null; } catch (e) { return null; }
+    try {
+      var n = JSON.parse(sessionStorage.getItem(FULL));
+      if (!n || n.j !== me.j) return null;
+      if (!n.o || typeof n.o !== "object") n.o = { old: 1 };
+      return n;
+    } catch (e) { return null; }
   }
-  // Nothing missing here or in another window: no note.
-  function noteFull(me, n) { try { if (n.w || Object.keys(n.o || {}).length) sessionStorage.setItem(FULL, JSON.stringify(n)); else sessionStorage.removeItem(FULL); } catch (e) {} }
-  // The note: { j, t: 1 when the card was shown, w: this window's mark while something of its own is missing,
-  // o: { mark: 1 } the other windows that miss something }. They tell each other ({ j, w, full }), or "I'm done" in one
-  // would say that all is saved. A window that starts asks ({ j, ask }).
+  function noteFull(me, o, t) {
+    try { if (Object.keys(o).length) sessionStorage.setItem(FULL, JSON.stringify({ j: me.j, t: t, o: o })); else sessionStorage.removeItem(FULL); } catch (e) {}
+  }
+  // my: this page's own mark. over: marks it took back.
+  var my = "", over = {};
+  // The open windows tell each other ({ j, w: mark, full }), or "I'm done" in one would say that all is saved. A window
+  // that starts tells its marks and asks for the others ({ j, ask }).
   var air = mine && "BroadcastChannel" in window ? new BroadcastChannel("loopy.class") : null;
   if (air) air.onmessage = function (e) {
     var d = e.data, n = d && d.j === mine.j ? fullNote(mine) : null;
     if (!d || d.j !== mine.j) return;
-    if (d.ask) { if (n && n.w) spread(mine, { w: n.w, full: true }); return; }
-    var o = Object.assign({}, n && n.o);
+    if (d.ask) { marks(); return; }
+    // A window that did not hear it then.
+    if (d.full && over[d.w]) { spread(mine, { w: d.w, full: false }); return; }
+    var o = n ? n.o : {};
     if (!d.full === !o[d.w]) return;
     if (d.full) o[d.w] = 1; else delete o[d.w];
-    noteFull(mine, { j: mine.j, t: n ? n.t : 1, w: n && n.w, o: o });
+    noteFull(mine, o, n ? n.t : 1);
     say(readSync(mine).x ? "unsaved" : "saved");
   };
   function spread(me, what) { if (air) air.postMessage(Object.assign({ j: me.j }, what)); }
-  // Did something of this join not fit on the device? With room again the next save on the same page brings it back; what
-  // a page before this one had is gone, so that note stays until the pupil leaves.
+  function hello() { marks(); spread(mine, { ask: true }); }
+  function marks() { var n = fullNote(mine); Object.keys(n ? n.o : {}).forEach(function (w) { spread(mine, { w: w, full: true }); }); }
+  // Did something of this join not fit on the device? With room again the next save on the same page brings it back.
   function lost(me) {
-    var note = fullNote(me), now = failing();
-    if (now && !(note && note.w)) {
-      note = { j: me.j, t: note ? 1 : 0, w: hex(crypto.getRandomValues(new Uint8Array(8))), o: note ? note.o : {} };
-      noteFull(me, note);
-      spread(me, { w: note.w, full: true });
-    } else if (!now && note && note.w && !early) {
-      spread(me, { w: note.w, full: false });
-      note.w = "";
-      noteFull(me, note);
-      note = fullNote(me);
+    var n = fullNote(me), o = n ? n.o : {}, now = failing();
+    if (now !== !!my) {
+      if (now) o[my = hex(crypto.getRandomValues(new Uint8Array(8)))] = 1; else { over[my] = 1; delete o[my]; }
+      noteFull(me, o, n ? n.t : 0);
+      spread(me, { w: my, full: now });
+      if (!now) my = "";
     }
-    return now || !!note;
+    return now || Object.keys(o).length > 0;
   }
 
   // ---- the copy into IndexedDB (loopy.js "Safe keeping") ----
@@ -544,7 +553,8 @@
       if (!still(me) || !lost(me)) return;
       // Another card is open (a new badge, a level up): after it.
       if (held || document.querySelector(".loopy-cheer.big")) { warn(me); return; }
-      noteFull(me, Object.assign(fullNote(me) || {}, { t: 1 }));
+      n = fullNote(me);
+      if (n) noteFull(me, n.o, 1);
       Loopy.rewards.celebrate(Loopy.t("clsNot"), Loopy.t("clsFull"), true, [{ label: Loopy.t("clsStay") }], true);
     }, 1500);
   }
@@ -635,9 +645,7 @@
     return;
   }
   shut();
-  var old = fullNote(mine);
-  early = !!old && !!old.w;
-  spread(mine, { ask: true });
+  hello();
   if (mine.out) {
     if (!/\/class\/(index\.html)?$/.test(location.pathname)) location.replace(Loopy.root + "class/");
     return;
@@ -676,7 +684,7 @@
     locked(function () { return (send ? round(me, true) : Promise.resolve("")).then(again); });
   });
   // Back from the browser's Back cache (loopy.js reloads it when the pupil changed).
-  window.addEventListener("pageshow", function (e) { if (e.persisted) save(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { hello(); save(); } });
   window.addEventListener("online", function () { if (waiting()) save(); });
   // The home page saves and reads when it opens; other pages only when something here is not saved yet.
   if (Loopy.little.isHome) save();

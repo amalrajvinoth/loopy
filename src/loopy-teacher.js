@@ -395,7 +395,7 @@
       throw e;
     }
     var q = need(id).c.q, done = null, pending = null;
-    // Nothing here says "print it" then. A New code from an older loopy has no g: no place was emptied yet.
+    // Nothing here says "print it" then. (A New code from a tab with an older loopy has no g: any emptied place counts.)
     if (q && taken(q, q.g || 0, now)) q = null;
     if (q && applied(q, now)) done = about(q);
     // A last day that is past cannot be sent any more.
@@ -468,6 +468,8 @@
     for (var turn = 0; turn < 3; turn++) {
       var c = need(id).c, q = c.q && same(c.q, want) ? c.q : null;
       if (c.m) throw no("pending", { name: c.n });
+      // What waits was asked for on a newer screen, for the next child. It stays, for a Try again there.
+      if (q && want.g !== undefined && (q.g || 0) > want.g) return null;
       if (!q) {
         var now = null;
         try { now = await record(c, progress); }
@@ -478,8 +480,9 @@
         }
         if (now && now.rec.v > 1) throw no("old");
         // Emptied since the teacher looked, or since this was first sent: another child may have the place, so nothing is
-        // sent and no card is offered.
-        if (lost ? taken(lost, lost.g || 0, now) : want.g !== undefined && taken(want, want.g, now)) { update(id, function (x) { delete x.q; }); return null; }
+        // sent and no card is offered. Another change that waits stays.
+        var g = lost && lost.g !== undefined ? lost.g : want.g;
+        if (g !== undefined && taken(lost || want, g, now)) return null;
         // Refused as older, but what was asked for is done (another try of it arrived, or another device did it).
         if (lost && applied(lost, now)) { update(id, function (x) { delete x.q; }); return lost; }
         q = await request(c, now, want, progress);
