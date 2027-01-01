@@ -152,8 +152,9 @@ async function route(req, url, env, send, { lockedOk, over }) {
     // The same save again, because its answer was lost: the class holds just this record and date already.
     if (e === row.e) return send(200, { e, d });
     if (want !== row.e) return send(412, { e: row.e });
-    // e holds the date, so asking for the old e is enough: a save without a date cannot put an old one back.
-    const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7").bind(e, body.b, d, now, id, k, row.e).run();
+    // e holds the date, so a save without a date cannot put an old one back. d > now as well: the owner's query that ends
+    // all classes (docs/data-and-sync.md) moves only d, and a late save must not bring a class back.
+    const r = await db.prepare("UPDATE classes SET e = ?1, b = ?2, d = ?3, t = ?4 WHERE id = ?5 AND k = ?6 AND e = ?7 AND d > ?4").bind(e, body.b, d, now, id, k, row.e).run();
     if (r.meta && r.meta.changes === 1) return send(200, { e, d });
     const cur = await teacherRow(db, id, now);   // somebody saved in between, or this same save came twice at once
     return !cur ? send(404) : cur.e === e ? send(200, { e, d }) : send(412, { e: cur.e });

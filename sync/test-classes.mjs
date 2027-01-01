@@ -251,7 +251,8 @@ export async function testClasses(ok) {
       teacherAt: (e, b, d) => call(en, "POST", `/c/${c.id}?e=${e}`, { k: KEY, b, d }),
       cardAt: async e => go.card("new", OTHER, copy("record card"), e),
       card: async (i = "new", key = OTHER, b = copy("record card"), e = c.e) => call(en, "POST", `/c/${c.id}/new?e=${e}`, { k: KEY, b, n: 1, o: ph, i: i === "new" ? "5555" + await sha("new " + x) : i, w: key, p: copy("moved") }),
-      remove: () => call(en, "POST", `/c/${c.id}?del=1`, { k: KEY })
+      remove: () => call(en, "POST", `/c/${c.id}?del=1`, { k: KEY }),
+      end: () => en.CLASSES.db.exec("UPDATE classes SET d = 1 WHERE e <> ''")
     };
     if (start) await start(go, c);
     let inner;
@@ -305,6 +306,11 @@ export async function testClasses(ok) {
   ok(x.inner === 200 && x.outer === 404 && x.left === 0, "races: a pupil's save after the class is deleted makes no row: 404");
   x = await race("r7", g => g.card(), g => g.remove());
   ok(x.inner === 200 && x.outer === 404 && x.left === 0, "races: New code after the class is deleted makes no row: 404");
+  // The owner ends all classes by hand (docs/data-and-sync.md "Switch class codes off"): only d moves, e stays.
+  for (const [i, d] of [undefined, Date.now() + 300 * DAY].entries()) {
+    x = await race("r6b" + i, g => g.teacher(1, d), g => g.end());
+    ok(x.outer === 404 && x.same && rowsOf(x.en)[0].d === 1, `races: a teacher's save ${d ? "with" : "without"} a date after the owner ended the class does not bring it back: 404`);
+  }
   const moment = () => new Promise(r => setTimeout(r, 5));   // so the marker's date is later than the first request's now
   x = await race("r7b", g => g.teacher(), async g => { await moment(); return g.remove(); });
   ok(x.inner === 200 && x.outer === 404 && x.same && emptied(rowsOf(x.en)[0]), "races: a teacher's save after the class is deleted writes nothing into the marker: 404");
