@@ -100,7 +100,7 @@ export async function answerWrong(page) {
   const mistakes = () => page.evaluate(() => Loopy.log.get().wrong.length);
   for (let i = 0; i < 3; i++) {
     const before = await mistakes();
-    if (!await answerSomething(page, i)) return false;
+    if (!await answerSomething(page)) return false;
     try { await page.waitForFunction(n => Loopy.log.get().wrong.length > n, before, { timeout: 800 }); return true; } catch { /* it was right, or not an answer */ }
     const next = page.locator("#next:visible:enabled, #k-go:visible:enabled").first();
     if (i < 2 && await next.count()) await next.click();
@@ -108,8 +108,8 @@ export async function answerWrong(page) {
   return false;
 }
 
-/** One answer that is wrong as far as the page can tell. turn: the how-manieth try, so a map is tapped somewhere else. */
-async function answerSomething(page, turn) {
+/** One answer that is wrong as far as the page can tell. */
+async function answerSomething(page) {
   const wrong = page.locator('[data-correct="false"]:enabled'), cards = page.locator("#board .pa-card"), go = page.locator("#k-go");
   // A sentence: a word that does not come first, then the others, then Check.
   if (await page.locator("#words button").count() && await go.count()) {
@@ -139,7 +139,12 @@ async function answerSomething(page, turn) {
     await go.click();
     return true;
   }
+  // A map: a place that is not the one asked for (its id is the question's key).
   const places = page.locator('#map [role="button"]');
-  if (await places.count()) { await places.nth(turn).dispatchEvent("click"); return true; }
+  if (await places.count()) {
+    const other = await places.evaluateAll(l => l.findIndex(p => ![p.dataset.o, p.dataset.c, p.dataset.k].includes(document.body.dataset.q)));
+    await places.nth(other).dispatchEvent("click");
+    return true;
+  }
   return false;
 }
