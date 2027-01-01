@@ -370,6 +370,19 @@ async function classTestMoney(run, fail) {
   await ctx.close();
 }
 
+// One ten is "Das ist 1 Zehner" in German, and two are "Das sind 2 Zehner" (Tens and Ones, 12: one line, two dots).
+async function oneTen(game, run, fail) {
+  const p = await open(game, { age: 6, lang: run.lang }, fail), de = run.lang === "de";
+  await p.evaluate(() => Loopy.rewards.wrong("tens-ones", { q: "?", a: "1", y: "7", k: "to-read", r: "1:r:12:t" }));
+  await p.goto(BASE + game + "?again#retry");
+  await p.waitForFunction(() => document.body.getAttribute("data-q") === "1:r:12:t");
+  await p.click('#pad [data-d="7"]');
+  await p.click("#k-go");
+  const got = await p.locator("#feedback").textContent(), want = de ? "Das ist 1 Zehner." : "That is 1 ten.";
+  if (!got.endsWith(want)) fail(`one line in the picture: "${got}" does not end with "${want}"`);
+  await p.context().close();
+}
+
 // Is It Enough? on a phone whose keys leave a short card (issue #310: at 426×828 the "?" box and the kind tag were cut
 // off): the fullest problems are put first through Try again, and every part of the card must be inside it, fresh and
 // after a wrong answer with the explanation, on the phone from the report and on the smallest one.
@@ -717,6 +730,7 @@ for (const game of GAMES) {
     if (game === "math/what-time-is-it/") { try { await oneMinute(game, run, fail); } catch (e) { fail(`one minute past: ${e.message.split("\n")[0]}`); } }
     if (game === "mix/class-test/") { try { await classTestMoney(run, fail); } catch (e) { fail(`money task: ${e.message.split("\n")[0]}`); } }
     if (game === "math/enough-money/" && run.lang === "de") { try { await enoughMoneyFits(run, fail); } catch (e) { fail(`card fit: ${e.message.split("\n")[0]}`); } }
+    if (game === "math/tens-ones/") { try { await oneTen(game, run, fail); } catch (e) { fail(`one ten: ${e.message.split("\n")[0]}`); } }
     if (REASONS[game] && (run.age === 8 || run.age === 16)) { try { await reasons(game, run, fail); } catch (e) { fail(`the reason: ${e.message.split("\n")[0]}`); } }
     if (WORDS_IN[game]) { try { await wordsFollowLanguage(game, run, fail); } catch (e) { fail(`words language: ${e.message.split("\n")[0]}`); } }
     console.error(`${where}: ${problems.length ? problems.length + " problem(s) so far" : "ok"} (${Math.round(performance.now() / 1000)}s)`);
