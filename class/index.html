@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XbnIz3Rp2SNl7wc4q5622a3HhBGA0Wi/1I9MyvHHi6s=' 'sha256-TOezsHJf5gPrFSUVyR3Zp3SthmQwzj3w8yg/u3V4eJQ='; style-src 'self' 'sha256-I/aAXALG8V9WdjrXWw1ezJZtiY/63X4RqFeYy5URc+E='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XbnIz3Rp2SNl7wc4q5622a3HhBGA0Wi/1I9MyvHHi6s=' 'sha256-un49IpHJDJxf8nLxb8LYiSIBKrX+GQ72x1zhG8aDuL4='; style-src 'self' 'sha256-I/aAXALG8V9WdjrXWw1ezJZtiY/63X4RqFeYy5URc+E='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://loopy-sync.loopy-1e2.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script>
 // A card's QR code opens class/#c=CODES. They are read here and taken off the address before anything else loads,
@@ -360,7 +360,7 @@ Loopy.addStrings({
         if (r.ok) { leaving(); return; }
         const i = C.info();
         if (!i) { location.reload(); return; }
-        sure = r.why === "card" || r.why === "ended" ? Date.now() : 0;
+        sure = r.why === "card" || r.why === "ended" || r.why === "full" ? Date.now() : 0;
         say(C.words(r.why, i) + (sure ? " " + t("clsSure", { name: i.name }) : ""));
         second.classList.toggle("danger", !!sure);
         second.classList.toggle("sure", !!sure);

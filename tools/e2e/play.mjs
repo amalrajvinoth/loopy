@@ -85,6 +85,10 @@ await warmUp(browser, BASE + "brain/chess-puzzles/");
 const problems = [];
 const rows = [];
 
+// Waits until nothing is loading on a page from open(). A wrong answer fetches the Again button (loopy-again.js), so a
+// test that leaves the page right after one waits first: see the note on WebKit in open().
+const settled = new WeakMap();
+
 // Open a game as a child of this age, in this language, with sound and Read aloud off.
 async function open(game, { age, lang }, fail) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", serviceWorkers: "block" });
@@ -135,8 +139,11 @@ async function open(game, { age, lang }, fail) {
   // is only asked for 350ms after the page is ready, and a slow machine can take longer than that to get ready (Chess
   // Puzzles), so wait until it is asked for, then until nothing is loading. A load that really fails still fails.
   await p.waitForFunction(() => !Loopy.hint.fresh() || document.querySelector('script[src*="loopy-hint.js"]'));
-  await p.waitForTimeout(100);
-  for (let quiet = 0, i = 0; quiet < 3 && i < 80; i++) { await p.waitForTimeout(50); quiet = loading.size ? 0 : quiet + 1; }
+  settled.set(p, async () => {
+    await p.waitForTimeout(100);
+    for (let quiet = 0, i = 0; quiet < 3 && i < 80; i++) { await p.waitForTimeout(50); quiet = loading.size ? 0 : quiet + 1; }
+  });
+  await settled.get(p)();
   await p.reload();
   await p.waitForFunction(() => window.__questions.length > 0);
   return p;
@@ -351,11 +358,13 @@ async function wordsFollowLanguage(game, run, fail) {
 async function oneMinute(game, run, fail) {
   const p = await open(game, { age: 9, lang: run.lang }, fail);
   await p.evaluate(() => Loopy.rewards.wrong("clock", { q: "?", a: "3:01", y: "3:15", k: "cl-1", r: "3:01" }));
+  await settled.get(p)();
   await p.goto(BASE + game + "?again#retry");
   await p.waitForFunction(() => document.body.getAttribute("data-q") === "3:01");
   await p.locator('#answers [data-correct="false"]').first().click();
   const got = await p.locator("#feedback").textContent(), want = run.lang === "de" ? "nach der 12. Das ist 1 Minute." : "past the 12. That is 1 minute.";
   if (!got.endsWith(want)) fail(`the clock at 3:01: "${got}" does not end with "${want}"`);
+  await settled.get(p)();
   await p.context().close();
 }
 
@@ -395,12 +404,14 @@ async function classTestMoney(run, fail) {
 async function oneTen(game, run, fail) {
   const p = await open(game, { age: 6, lang: run.lang }, fail), de = run.lang === "de";
   await p.evaluate(() => Loopy.rewards.wrong("tens-ones", { q: "?", a: "1", y: "7", k: "to-read", r: "1:r:12:t" }));
+  await settled.get(p)();
   await p.goto(BASE + game + "?again#retry");
   await p.waitForFunction(() => document.body.getAttribute("data-q") === "1:r:12:t");
   await p.click('#pad [data-d="7"]');
   await p.click("#k-go");
   const got = await p.locator("#feedback").textContent(), want = de ? "Das ist 1 Zehner." : "That is 1 ten.";
   if (!got.endsWith(want)) fail(`one line in the picture: "${got}" does not end with "${want}"`);
+  await settled.get(p)();
   await p.context().close();
 }
 

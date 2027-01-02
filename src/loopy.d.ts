@@ -29,8 +29,8 @@ interface LoopyStore {
   watch(k: string, fn: (text: string) => void): void;
   /** Ends saving until the page reloads. */
   stop(): void;
-  /** True once something did not fit (a full storage). */
-  full?: boolean;
+  /** The keys whose last save did not fit (a full storage), each 1. */
+  full: Record<string, number>;
 }
 
 interface LoopyKid {
@@ -118,7 +118,10 @@ interface LoopyTeacher {
   open(code: string, o?: { remember?: boolean; progress?: LoopyTeacherProgress }): LoopyTeacherResult;
   /** look: only to show the teacher code, so a done note is kept for the overview. */
   load(id: string, progress?: LoopyTeacherProgress, look?: boolean): LoopyTeacherResult;
-  newCode(id: string, n: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
+  /** g: the place's g on screen. Emptied meanwhile, nothing is sent: the card would be the next child's. */
+  newCode(id: string, n: number, progress?: LoopyTeacherProgress, g?: number): LoopyTeacherResult;
+  /** A child left: place n gets a new card, no stars and no name. g: the place's g on screen; emptied meanwhile, nothing is sent. */
+  empty(id: string, n: number, g: number, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   setEnd(id: string, last: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   remove(id: string, progress?: LoopyTeacherProgress): LoopyTeacherResult;
   close(): void;
